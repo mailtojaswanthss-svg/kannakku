@@ -1,0 +1,38 @@
+* {box-sizing:border-box}
+body {margin:0;background:#f5f6ee;color:#142f30;font:1.15rem/1.55 system-ui,sans-serif}
+header,main {max-width:76rem;margin:auto;padding:1.4rem 4%;display:flex;gap:2rem;justify-content:space-between;flex-wrap:wrap}
+header {align-items:center;border-bottom:1px solid #b3c7bd}
+h1,h2,h3,p,ol {margin:0 0 1rem}
+h1 {font-size:1.5rem;letter-spacing:-.04em;margin:0}
+h1 span {display:inline-block;background:#114f48;color:#fff;border-radius:.55rem;padding:0 .55rem}
+h2 {font: bold clamp(1.85rem,4vw,2.65rem)/1.15 Georgia,serif;letter-spacing:-.03em}
+h3 {font-size:1rem;margin-bottom:.35rem}
+main {align-items:flex-start;padding-block:2rem}
+section {flex:1 1 22rem;min-width:0;overflow-wrap:anywhere}
+.settings,.row {display:flex;flex-wrap:wrap;gap:.7rem}
+label {font-weight:650;font-size:1rem;display:block}
+button,input,select,summary {font:inherit;color:inherit;min-height:3rem;max-width:100%;cursor:pointer}
+input,select,button {background:white;border:1px solid #50736c;padding:.6rem .9rem;border-radius:.65rem}
+input {flex:1 1 10rem;min-width:0;cursor:text}
+select {display:block;font-weight:400}
+button {font-weight:650}
+button:hover {background:#d9ece5}
+button:disabled {opacity:.6}
+:focus-visible {outline:4px solid #7e3bc2;outline-offset:4px}
+#mic,#send {color:white;background:#07564e;border:0}
+#mic {width:100%;display:flex;align-items:center;justify-content:center;gap:.65rem;min-height:5rem;font-size:1.4rem}
+#mic.active {background:#9c301f}
+#tip,details {font-size:1rem;margin:.6rem 0 1.4rem}
+.row {margin-top:.6rem}
+#state {margin:1rem 0;font-weight:600}
+#error {color:#902016;font-weight:650}
+#response {background:#dfede4;padding:1rem 1.3rem;border-radius:.8rem}
+#stop {margin-top:.7rem}
+summary {font-weight:bold;padding-top:.5rem}
+.paper {background:white;border:1px solid #bccfc6;border-top:6px solid #da8634;border-radius:1rem;padding:clamp(1rem,3vw,2rem);box-shadow:0 8px 20px #163e3410}
+ol {padding-left:2rem}
+li {border-bottom:1px solid #b9ccc7;padding:.75rem 0}
+li button {font-family:ui-monospace,monospace;font-size:1.25rem;overflow-wrap:anywhere;border:0;text-align:left}
+li span {display:block;font-weight:600;color:#28574b}
+li.check span {color:#902016}
+@media(max-width:35rem){header,main{gap:1rem;padding-block:1rem}.settings label,select{width:100%}}

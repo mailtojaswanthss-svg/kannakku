@@ -2,7 +2,7 @@
 
 A voice maths notebook for blind students, in Tamil, English and Tanglish. The student says each line of their own algebra. Kannakku reads it back, remembers it, and says which line to check.
 
-It never gives the answer or the next step. We are building it for the Sarvam Year-End Hackathon. The backend works. The page that students will use is not built yet.
+It never gives the answer or the next step. We are building it for the Sarvam Year-End Hackathon. The backend works. Use the notebook in a browser with a microphone or keyboard.
 
 ## The problem
 
@@ -86,19 +86,21 @@ Then open http://127.0.0.1:5000.
 
 Update this table whenever you push.
 
+Deployment status is in the [Render runbook](DEPLOY.md). Docker and a local TLS proxy passed smoke checks. Public release awaits team review. Production restricts speech to the current reply and rate-limits requests.
+
 | Part | Where | Status |
 |---|---|---|
-| App skeleton | `app.py`, `static/index.html` | Backend works: `/api/turn` takes voice or typed text, `/api/speak` returns sound. Tried with clips from two real people. The page itself is not built yet |
+| App skeleton | `app.py`, `static/index.html` | Backend works: `/api/turn` takes voice or typed text, `/api/speak` returns sound. Tried with clips from two real people. Browser smoke checks are in experiments/browser_smoke.py |
 | Use limit | `kannakku/limits.py`, set in `app.py` | Works in tests and on the running app. One visitor can use about 20 rupees an hour, everyone together 200 a day. After that the app asks them to wait |
 | Voice test | `experiments/saaras_test.py` | Done with 2 real people (the team): 19 of 20 lines right in codemix mode. The other one had the last number twice, so the app would ask again. These are the same 10 lines we built the parser with, so new equations may score lower |
 | Results | `experiments/measure.py`, `experiments/RESULTS.md` | The script works. Steps and speed are measured. The main score, new equations from new people, is not measured yet |
-| Sarvam calls | `kannakku/sarvam.py` | All four APIs verified live. See the integration notes below. |
+| Sarvam calls | `kannakku/sarvam.py` | All four APIs and three synthetic voice round trips verified live. See verification below. |
 | Parser | `kannakku/parser.py` | Works in tests. Knows everyday Tamil such as "x-ஐ 2-ஆல் வகுத்தா 5". No score yet on new equations from new people |
 | Checker | `kannakku/checker.py` | Works in tests. 50 right steps all "ok", 50 wrong steps all "check" |
 | Notebook and commands | `kannakku/notebook.py`, `kannakku/speech.py` | Works in tests, and with real voices. We also tried 47 new Tamil phrases in 3 computer voices: 119 of 141 were understood the first time, none wrongly. We added missing words after that |
 | Replies in English and Tamil | `kannakku/replies.py` | Works. Everything we say is in this one file. A Tamil speaker on the team says the Tamil is fine, with one last look planned before we submit. Equations are read with English maths words |
 | Pause model | `kannakku/meaning.py`, `experiments/meaning_model.py` | Not started. For now `meaning.py` always asks the student |
-| App screen and sound | `static/` | Not started. Comes last |
+| App screen and sound | `static/` | Voice, typed input, keyboard and screen reader mode available. Physical device checks and audible recording cues pending. |
 
 ## Sarvam integration
 
@@ -136,7 +138,14 @@ The meaning module still asks for clarification until selection is wired in.
 
 ### Verification
 
-The current branch passed 498 tests across two runs. The offline suite passed
+Run `python -m pytest tests/test_voice_flow.py` for typed English, Tamil and
+Tanglish turns, wrong steps, editing, undo, reading and clarification. The
+three additional opt-in voice cases use Bulbul prompts, Saaras, the Flask
+notebook and WAV replies. All three passed against the live service. These
+checks verify returned audio data, not human pronunciation or accuracy.
+Use the same opt-in command below with both live test file paths.
+
+An earlier revision passed 498 tests across two runs. The offline suite passed
 495 tests, including a Flask audio turn with mocked HTTP and checks for the
 notebook command interface. All three live tests passed separately.
 
@@ -188,6 +197,23 @@ Use brackets when they meant the whole of something. Then run:
 
 It takes about 2 seconds per clip and writes `experiments/RESULTS.md`, without names or equations. The clips that
 failed are listed in `voices/measure/details.csv`, which stays out of GitHub. Do not remove a clip because it failed.
+
+## Browser notebook
+
+Open localhost or an HTTPS origin. Use the talk button, Space outside controls,
+or the text field and Enter. Choose Tamil for mixed speech. Reply first or
+second to a clarification. Select a line to hear it again. Stop speech with
+Escape. Screen reader mode announces reply text without requesting Bulbul.
+Recording stops after 28 seconds. State text and vibration where available
+indicate start and stop. Refresh clears the in-memory notebook.
+
+For optional offline browser checks install Chrome and the packages in
+`requirements-browser.txt`, then run `python -m experiments.browser_smoke`.
+Set AXE_JS to the local path of axe-core 4.14.1 axe.min.js for accessibility
+scans. The smoke test uses a fake microphone and mocked provider. It checks
+keyboard controls, playback, permission denial, connection errors, missing
+speech, typed fallback, narrow layout and 200% CSS zoom. Check actual devices
+with TalkBack, physical audio and browser zoom before public release.
 
 ## Work on your part
 
