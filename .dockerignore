@@ -1,0 +1,17 @@
+*
+!Dockerfile
+!requirements.txt
+!requirements-prod.txt
+!app.py
+!kannakku/
+!kannakku/*.py
+!static/
+!static/*.html
+!static/*.css
+!static/*.js
+**/.env*
+**/__pycache__/
+**/*.pyc
+**/*.joblib
+**/*.wav
+**/*.m4a
