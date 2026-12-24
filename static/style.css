@@ -450,6 +450,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .talk-text { font-size: 2.125rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
 :lang(ta) .talk-text { font-size: 1.75rem; letter-spacing: 0; }
 .key { font-size: 1.0625rem; }
+.key::after { content: attr(aria-label); } /* a hint, not the name of the button. Voice control goes by the name */
 .when-listening, .when-waiting { display: none; }
 
 [data-state="listening"] #talk { --side: #8e1f06; box-shadow: 0 1.2rem 4rem #ff6a3d99, 0 0 0 calc(var(--level, 0) * 1.6rem) #ff8a5c59, 0 0 0 calc(var(--level, 0) * 3.6rem) #ff8a5c2e; }
