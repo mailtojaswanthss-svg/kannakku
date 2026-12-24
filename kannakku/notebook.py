@@ -19,24 +19,31 @@ MAX_TEXT = 200  # characters in one spoken line
 # ---------------------------------------------------------------- word lists
 # Tamil speakers: correct or add spellings here.
 
-EDIT = set("edit change replace maathu maaththu maatru மாத்து மாற்று எடிட்".split())
-CANCEL = set("no nope undo illa illai vendam cancel இல்ல இல்லை வேண்டாம் நோ அன்டூ".split())
-ASKS_FOR_ANSWER = set("answer answers solve solution hint next vidai badhil adutha விடை பதில் அடுத்த".split())
+EDIT = set("edit change replace maathu maaththu maatru maathunga maathanum மாத்து மாற்று மாத்துங்க மாற்றுங்க "
+           "மாத்தணும் மாற்றணும் எடிட்".split())
+PUT_BACK = set("pazhayapadi பழையபடி".split())  # "pazhayapadi maathu" is undo, not edit
+CANCEL = set("no nope undo illa illai vendam venam cancel இல்ல இல்லை வேண்டாம் வேணாம் நோ அன்டூ".split())
+ASKS_FOR_ANSWER = set("answer answers solve solution hint next vidai badhil adutha aduthu evlo evvalavu "
+                      "விடை பதில் அடுத்த அடுத்து எவ்வளவு எவ்ளோ".split())
 
 COMMANDS = {
-    "read": "read say tell padi sollu vaasi படி சொல்லு வாசி ரீட்",
-    "all": "all everything ellam ellaam எல்லாம்",
+    "read": "read say tell padi padinga sollu sollunga vaasi படி படிங்க படிச்சு சொல்லு சொல்லுங்க வாசி வாசிங்க "
+            "காட்டு காட்டுங்க ரீட்",
+    "all": "all everything full ellam ellaam ella எல்லாம் எல்லா எல்லாத்தையும் முதல்ல ஃபுல்லா முழுசா",
     "what": "what whats enna என்ன",
-    "repeat": "repeat again marupadi thirumba மறுபடி திரும்ப ரிப்பீட்",
-    "check": "check right sariya sari correct சரியா செக்",
+    "repeat": "repeat again marupadi thirumba thiruppi innoru மறுபடி மறுபடியும் திரும்ப திரும்பவும் திருப்பி இன்னொரு சொன்ன சொன்னீங்க ரிப்பீட்",
+    "check": "check right sariya sari correct சரியா சரியான சரியான்னு செக்",
+    "mistake": "mistake wrong thappu தப்பு",
+    "where": "where enga எங்க எங்கே",
+    "is_there": "இருக்கு இருக்கா இருக்கான்னு",
     "undo": "undo அன்டூ",
-    "no": "no nope illa illai vendam remove delete இல்ல இல்லை வேண்டாம் நோ",
+    "no": "no nope illa illai vendam venam remove delete இல்ல இல்லை வேண்டாம் வேணாம் நீக்கு நீக்குங்க அழி அழிச்சிடு அழிச்சிடுங்க நோ",
 }
 KIND = {word: kind for kind, words in COMMANDS.items() for word in words.split()}
 
-SMALL_WORDS = set("the a please me my to as of that it this is line lines லைன் number pannu pannunga la ah "
-                  "பண்ணு பண்ணுங்க".split())
-LINE = set("line லைன் vari வரி".split())
+SMALL_WORDS = set("the a please me my to as of that it this is line lines லைன் வரி வரியும் number pannu pannunga la ah "
+                  "பண்ணு பண்ணுங்க பாரு பாருங்க இருந்து தடவை முறை ஐ உம் ஆ ல".split())
+LINE = set("line லைன் லைனை vari வரி வரியை வரியும்".split())
 LINE_NUMBER = set("no number".split())
 LAST = set("last kadaisi கடைசி".split())
 ORDINALS = {word: number for number, words in enumerate((
@@ -44,14 +51,15 @@ ORDINALS = {word: number for number, words in enumerate((
     "third 3rd moonavadhu moonaavadhu மூணாவது மூன்றாவது", "fourth 4th naalavadhu naalaavadhu நாலாவது நான்காவது",
     "fifth 5th anjavadhu anjaavadhu அஞ்சாவது ஐந்தாவது", "sixth 6th aaravadhu ஆறாவது", "seventh 7th ezhavadhu ஏழாவது",
     "eighth 8th ettavadhu எட்டாவது", "ninth 9th", "tenth 10th pathavadhu பத்தாவது"), start=1) for word in words.split()}
+ORDINALS |= {f"{n}{ending}": n for n in range(1, MAX_LINES + 1) for ending in ("-வது", "வது", "-ஆவது", "ஆவது")}
 
 ANSWERS = {**{word: n - 1 for word, n in ORDINALS.items() if n <= 2}, "1": 0, "2": 1, "whole": 0}
-ANSWER_SMALL_WORDS = set("the one i mean meant option meaning is it yes of".split())
+ANSWER_SMALL_WORDS = set("the one i mean meant option meaning is it yes of தான் அது".split())
 
 # What the AI may ask for when our rules fail. Nothing here can remove or change a line by itself.
 AI_ACTIONS = {"read_all", "read_line", "repeat", "check", "edit"}
 
-_TOKEN = re.compile(r"\d+(?:st|nd|rd|th)?|[a-z]+|[\u0B80-\u0BFF]+")
+_TOKEN = re.compile(r"\d+(?:st|nd|rd|th|-?ஆ?வது)?|[a-z]+|[\u0B80-\u0BFF]+")
 
 
 # ---------------------------------------------------------------- the notebook itself
@@ -132,6 +140,8 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
         action = turn.unclear()
     elif notebook["pending"]:
         action = turn.answer_question()
+    elif turn.words & PUT_BACK and turn.words <= PUT_BACK | EDIT | SMALL_WORDS:
+        action = turn.undo()
     elif turn.words & EDIT:
         action = turn.edit()
     elif meanings := parse(text):
@@ -270,6 +280,9 @@ class _Turn:
                 return self.accept([pending["options"][picked.pop()]], pending["heard"], pending["replace_id"])
         if meanings := parse(self.text):
             return self.accept(meanings, self.text, pending["replace_id"])
+        if self.match_command()[0] == "repeat":
+            self.ask()
+            return "ask"
         return self.unclear("unclear_short")
 
     # ---- commands
@@ -350,7 +363,7 @@ class _Turn:
             return None, None
         kinds = {KIND[word] for word in others}
         if number is not None:
-            kinds -= {"read", "what", "repeat"}
+            kinds -= {"read", "what", "repeat", "is_there"}
             if not kinds:
                 return "read_line", number
             if kinds == {"check"}:
@@ -360,6 +373,9 @@ class _Turn:
             return None, None
         if kinds - {"repeat"} in ({"undo"}, {"no"}):
             return (kinds - {"repeat"}).pop(), None
+        kinds.discard("is_there")  # only now, so "irukka illa" (is it there or not) never removes a line
+        if kinds == {"mistake", "where"}:
+            return "check", None
         if "check" in kinds and kinds <= {"check", "repeat", "all", "what"}:
             return "check", None
         if kinds & {"repeat", "what"} and kinds <= {"repeat", "what", "read"}:
