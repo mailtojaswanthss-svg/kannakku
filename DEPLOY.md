@@ -13,7 +13,27 @@ from a shell with the key already exported. Keep secrets out of build arguments,
 logs, source control and shell history. Only use a trusted Docker host.
 A non-secret dummy value is enough for typed checks. Missing keys prevent startup.
 GET /health checks the process, not the validity of the provider credentials.
-Open http://localhost:10000 and try a typed equation.
+Use the health route directly. For interactive production checks, place a
+trusted HTTPS proxy in front and preserve the original Host header. The
+development server remains available for local HTTP browser checks.
+
+## Public API controls
+
+The production entry point requires HTTPS Origin and same-origin Fetch
+Metadata on POST requests. The browser must allow first-party cookies.
+Each accepted turn issues a five-minute HttpOnly Secure SameSite cookie.
+Only the current reply parts can be spoken, once per occurrence. A new turn
+replaces the allowance, including in other tabs sharing the cookie.
+The worker stores only opaque session IDs, reply hashes, counters and expiry.
+The production layer limits turns to 24 per visitor and 90 total per minute,
+and speech requests to 180 per visitor and 360 total per minute. Very long
+read-backs may hit these limits. API responses use no-store.
+
+These checks complement the existing hourly and daily estimates. They do
+not authenticate anonymous visitors or guarantee a billing ceiling. Do not
+rely on Origin headers alone. Keep the provider balance limited, disable
+automatic top-ups and monitor spend. Restarting resets in-memory limits.
+The health route remains public and never contacts Sarvam.
 
 ## After owner approval
 
