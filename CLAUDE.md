@@ -42,7 +42,7 @@ kannakku/limits.py     use limit, so nobody can finish our credits
 kannakku/meaning.py    chooses between two meanings, or asks
 static/                index.html, app.js, sound.js, style.css
 tests/                 pytest files
-experiments/           saaras_test.py, meaning_model.py, results
+experiments/           saaras_test.py, meaning_model.py, measure.py (writes RESULTS.md, never edit its numbers by hand)
 voices/, recordings/   private, never committed
 
 ## Shared shapes (do not change without telling the team)
