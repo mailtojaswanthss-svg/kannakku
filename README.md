@@ -40,14 +40,50 @@ Update this table whenever you push.
 
 | Part | Where | Status |
 |---|---|---|
-| App skeleton | `app.py`, `static/index.html` | Runs. `/api/turn` works with typed text. Voice needs `sarvam.py`. `/api/speak` is not built yet |
+| App skeleton | `app.py`, `static/index.html` | Runs. `/api/turn` works with typed text. Voice uses Saaras. `/api/speak` is not built yet |
 | Voice test | `experiments/saaras_test.py` | Ready. Waiting for our recordings |
-| Sarvam calls | `kannakku/sarvam.py` | Not started. This is next. `app.py` expects the functions listed below |
+| Sarvam calls | `kannakku/sarvam.py` | All four APIs verified live. See the integration notes below. |
 | Parser | `kannakku/parser.py` | Works in tests. A Tamil speaker still needs to check the word lists. Not tried on real people's speech yet |
 | Checker | `kannakku/checker.py` | Works in tests. 50 right steps all "ok", 50 wrong steps all "check" |
 | Notebook and commands | `kannakku/notebook.py`, `kannakku/speech.py` | Works in tests, with typed text only. A Tamil speaker still needs to check the command words. Replies are in English for now |
 | Pause model | `kannakku/meaning.py`, `experiments/meaning_model.py` | Not started. For now `meaning.py` always asks the student |
 | App screen and sound | `static/` | Not started. Comes last |
+
+## Sarvam integration
+
+The client reads `SARVAM_API_KEY` on the server. Keep it in the ignored
+`.env` file or the process environment. Leave `.env.example` free of secrets.
+
+- `transcribe(audio, filename, language, mode)` sends a clip of up to 30 seconds to Saaras.
+- `speak(text, language)` returns Bulbul WAV bytes for app-written replies.
+- `choose_meaning(heard, options)` returns a Prism candidate and its probability.
+  Ask the student when the grouping is unclear. Never use correctness to choose.
+- `read_command(heard, line_count)` uses 105B only as a fallback after the parser and
+  local command rules fail. Validate the returned line against the notebook.
+
+`/api/turn` now calls the client for audio and command fallback. The Flask
+`/api/speak` route still needs to return Bulbul WAV bytes and handle errors.
+The meaning module still asks for clarification until selection is wired in.
+
+### Verification
+
+The current branch passed 498 tests across two runs. The offline suite passed
+495 tests, including a Flask audio turn with mocked HTTP and checks for the
+notebook command interface. All three live tests passed separately.
+
+Before the notebook update, 344 tests passed across two runs. The offline run passed 293 existing tests
+and 48 mocked client tests, skipping the three live tests. The separate live
+run passed all three. Bulbul audio went directly to Saaras in memory, and
+Prism and 105B each handled a fixed example. All four endpoints returned HTTP 200.
+Real student recordings and Tamil recognition accuracy still need evaluation.
+
+Run the normal pytest command above for offline checks. To repeat the live
+checks in PowerShell, run the following from the repository root. This uses
+API credits and loads the key from the environment or local `.env` for that process.
+
+```powershell
+.\.venv\Scripts\python.exe -c "import os, pytest, dotenv; dotenv.load_dotenv('.env', interpolate=False); os.environ['KANNAKKU_LIVE_SARVAM']='1'; raise SystemExit(pytest.main(['tests/test_sarvam_live.py', '-q', '--tb=no']))"
+```
 
 ### What `app.py` expects from `sarvam.py`
 
