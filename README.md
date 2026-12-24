@@ -43,8 +43,8 @@ Update this table whenever you push.
 | App skeleton | `app.py`, `static/index.html` | Runs. `/health` works, the rest says "not built yet" |
 | Voice test | `experiments/saaras_test.py` | Ready. Waiting for our recordings |
 | Sarvam calls | `kannakku/sarvam.py` | Not started |
-| Parser | `kannakku/parser.py` | Not started |
-| Checker | `kannakku/checker.py` | Not started |
+| Parser | `kannakku/parser.py` | Works in tests. A Tamil speaker still needs to check the word lists. Not tried on real people's speech yet |
+| Checker | `kannakku/checker.py` | Works in tests. 50 right steps all "ok", 50 wrong steps all "check" |
 | Notebook and commands | `kannakku/notebook.py` | Not started |
 | Pause model | `kannakku/meaning.py`, `experiments/meaning_model.py` | Not started. Comes after the backend |
 | App screen and sound | `static/` | Not started. Comes last |

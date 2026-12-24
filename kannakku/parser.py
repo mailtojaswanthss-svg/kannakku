@@ -1,0 +1,401 @@
+"""Turns spoken words into equations. Rules only, no AI.
+
+parse()      reads new speech. It returns no, one or two meanings. If any word is unknown, or there
+             are more than two meanings, it returns none, because a wrong guess would hurt the student.
+read_side()  reads one side of a stored meaning. It follows normal maths order and has one answer.
+"""
+
+import re
+import unicodedata
+from fractions import Fraction
+
+MAX_LENGTH = 200  # characters; a spoken line is far shorter
+MAX_MEANINGS = 2
+
+# ---------------------------------------------------------------- word lists
+# Tamil speakers: correct or add spellings here. Nothing else needs to change.
+
+UNKNOWN = "x ex eggs எக்ஸ்"
+
+SIGNS = {
+    "+": "plus பிளஸ் ப்ளஸ் கூட்டல் koottal",
+    "-": "minus மைனஸ் கழித்தல் kazhithal",
+    "*": "into times இன்டு இன்ட்டு பெருக்கல் perukkal",
+    "/": "by over upon பை வகுத்தல் vaguthal",
+    "=": "equals equal is ஈக்வல்ஸ் ஈக்வல் ஈக்குவல்ஸ் ஈக்குவல் சமம் samam",
+    "whole": "whole ஹோல்",
+    # "A kooda B koottina C" is A + B = C.   "A la irundhu B kazhicha C" is A - B = C.
+    "with": "kooda kuda கூட",
+    "added": "koottina kootina koottinaa கூட்டினா கூட்டுனா கூட்டினால்",
+    "from": "irundhu irunthu irundu இருந்து லிருந்து",
+    "taken": "kazhicha kalicha kazhichaa கழிச்சா கழித்தா கழித்தால்",
+    "at": "la ல ல்",
+}
+
+PHRASES = {  # longer phrases first
+    "is equal to": "=", "equals to": "=", "equal to": "=", "ஈக்வல் டு": "=", "ஈக்குவல் டு": "=",
+    "ஈக்வல் டூ": "unclear", "ஈக்குவல் டூ": "unclear",  # "equal to" or "equals two"?
+    "multiplied by": "*", "divided by": "/",
+    "open bracket": "(", "close bracket": ")",
+    "எக்ஸ்லிருந்து": "x from", "எக்ஸிலிருந்து": "x from", "எக்ஸ்ல": "x at", "எக்ஸில்": "x at",
+}
+
+NUMBERS = {
+    0: "zero பூஜ்ஜியம் poojyam",
+    1: "one ஒன் ஒன்னு ஒண்ணு ஒன்று onnu ondru",
+    2: "two டூ ரெண்டு இரண்டு rendu irandu",
+    3: "three த்ரீ மூணு மூன்று moonu moondru",
+    4: "four ஃபோர் நாலு நான்கு naalu nalu naangu",
+    5: "five ஃபைவ் அஞ்சு ஐந்து anju aindhu",
+    6: "six சிக்ஸ் ஆறு aaru aru",
+    7: "seven செவன் ஏழு ezhu elu",
+    8: "eight எய்ட் எட்டு ettu",
+    9: "nine நைன் ஒம்பது ஒன்பது ombadhu ombathu onbadhu",
+    10: "ten டென் பத்து pathu paththu",
+    11: "eleven எலவன் இலவன் இலேவன் பதினொன்னு பதினொண்ணு பதினொன்று pathinonnu pathinondru",
+    12: "twelve ட்வெல்வ் பன்னெண்டு பன்னிரண்டு pannendu pannirandu",
+    13: "thirteen பதிமூணு பதிமூன்று pathimoonu",
+    14: "fourteen பதினாலு பதினான்கு pathinaalu",
+    15: "fifteen ஃபிஃப்டீன் பதினஞ்சு பதினைந்து pathinanju pathinaindhu",
+    16: "sixteen பதினாறு pathinaaru",
+    17: "seventeen பதினேழு pathinezhu",
+    18: "eighteen பதினெட்டு pathinettu",
+    19: "nineteen பத்தொம்பது பத்தொன்பது pathombadhu",
+    20: "twenty ட்வென்டி இருபது iruvadhu irubadhu iruvathu",
+    30: "thirty தர்ட்டி முப்பது muppadhu muppathu",
+    40: "forty ஃபார்ட்டி நாப்பது நாற்பது naapadhu naarpadhu",
+    50: "fifty ஃபிஃப்டி அம்பது ஐம்பது ambadhu aimbadhu",
+    60: "sixty அறுவது அறுபது aruvadhu arubadhu",
+    70: "seventy எழுவது எழுபது ezhuvadhu ezhubadhu",
+    80: "eighty எம்பது எண்பது embadhu enbadhu",
+    90: "ninety தொண்ணூறு thonnooru",
+    100: "hundred நூறு nooru",
+}
+
+# The form of a ten used before a unit, as in "irubathi naalu", 24.
+TENS_BEFORE_A_UNIT = {
+    20: "இருபத்தி irubathi iruvathi",
+    30: "முப்பத்தி muppathi",
+    40: "நாப்பத்தி நாற்பத்தி naapathi naarpathi",
+    50: "அம்பத்தி ஐம்பத்தி ambathi aimbathi",
+    60: "அறுவத்தி அறுபத்தி aruvathi arubathi",
+    70: "எழுவத்தி எழுபத்தி ezhuvathi ezhubathi",
+    80: "எம்பத்தி எண்பத்தி embathi enbathi",
+    90: "தொண்ணூத்தி thonnoothi",
+}
+
+# How a unit's first vowel is written when Tamil joins it to the ten: அஞ்சு in இருபத்தஞ்சு, 25.
+JOINED_VOWELS = {"அ": "", "ஆ": "ா", "இ": "ி", "எ": "ெ", "ஏ": "ே", "ஐ": "ை", "ஒ": "ொ"}
+
+
+def _build_words() -> dict[str, str | int]:
+    words: dict[str, str | int] = {word: "x" for word in UNKNOWN.split()}
+    for sign, spellings in SIGNS.items():
+        words.update(dict.fromkeys(spellings.split(), sign))
+    for value, spellings in NUMBERS.items():
+        words.update(dict.fromkeys(spellings.split(), value))
+    for ten, spellings in TENS_BEFORE_A_UNIT.items():
+        for spelling in spellings.split():
+            words[spelling] = ten
+            if not spelling.endswith("ி"):
+                continue
+            for unit in range(1, 10):
+                for name in NUMBERS[unit].split():
+                    if name[0] in JOINED_VOWELS:
+                        words[spelling[:-1] + JOINED_VOWELS[name[0]] + name[1:]] = ten + unit
+                    elif not name.isascii():
+                        words[spelling + name] = ten + unit
+    return words
+
+
+WORDS = _build_words()
+
+# ---------------------------------------------------------------- new speech
+
+_PIECES = re.compile(r"\d+|[a-z]+|[\u0B80-\u0BFF]+|\S")
+_IGNORED = set(".,?!;:")
+_SAME_SIGN = str.maketrans({"−": "-", "–": "-", "×": "*", "÷": "/"})
+
+
+class _Unclear(Exception):
+    """We cannot be sure what this means."""
+
+
+def parse(text: str) -> list[dict[str, str]]:
+    """Read a spoken line. Returns [] (not a clear equation), one meaning, or two meanings."""
+    if not isinstance(text, str) or len(text) > MAX_LENGTH:
+        return []
+    try:
+        items = _tamil_order(_join_numbers(_to_items(text)))
+        if items.count("=") != 1:
+            return []
+        middle = items.index("=")
+        lefts, rights = _readings(items[:middle]), _readings(items[middle + 1:])
+        meanings = [{"left": left, "right": right} for left in lefts for right in rights]
+        if len(meanings) > MAX_MEANINGS:
+            return []
+        for meaning in meanings:  # our own strict reader must accept everything we return
+            read_side(meaning["left"])
+            read_side(meaning["right"])
+        return meanings
+    except (_Unclear, ValueError):
+        return []
+
+
+def _to_items(text: str) -> list[str | int]:
+    """Turn text into signs, "x" and whole numbers. An unknown word means we are not sure."""
+    text = unicodedata.normalize("NFC", text).lower().translate(_SAME_SIGN)
+    text = re.sub(r"(?<=[a-z\u0B80-\u0BFF])-(?=[a-z\u0B80-\u0BFF]{2}|[\u0B80-\u0BFF])", " ", text)  # twenty-four, x-la
+    if re.search(r"\d[.,]\d", text):
+        raise _Unclear  # 2.5 or 1,000: not in our scope
+    pieces = [p for p in _PIECES.findall(text) if p not in _IGNORED]
+    line = f" {' '.join(pieces)} "
+    for phrase, sign in PHRASES.items():
+        line = line.replace(f" {phrase} ", f" {sign} ")
+
+    items: list[str | int] = []
+    for piece in line.split():
+        if piece.isdecimal():
+            items.append(f"#{piece}")  # digits are already a finished number
+        elif piece in WORDS:
+            items.append(WORDS[piece])
+        elif piece in "+-*/=()" or piece in ("from", "at"):
+            items.append(piece)
+        elif piece == "and" and items and items[-1] == 100:
+            continue  # one hundred and five
+        else:
+            raise _Unclear
+    return items
+
+
+def _join_numbers(items: list[str | int]) -> list[str]:
+    """Join number words: twenty, four becomes 24. Two separate numbers side by side are not joined."""
+    joined: list[str] = []
+    i = 0
+    while i < len(items):
+        if not isinstance(items[i], int):
+            joined.append(str(items[i]).removeprefix("#"))
+            i += 1
+            continue
+        words = []
+        while i < len(items) and isinstance(items[i], int):
+            words.append(items[i])
+            i += 1
+        joined.append(str(_number_value(words)))
+    return joined
+
+
+def _number_value(words: list[int]) -> int:
+    hundreds = 0
+    if 100 in words:
+        place = words.index(100)
+        before, words = words[:place], words[place + 1:]
+        if len(before) > 1 or (before and not 1 <= before[0] <= 9):
+            raise _Unclear
+        hundreds = 100 * (before[0] if before else 1)
+        if not words:
+            return hundreds
+    if len(words) == 1 and words[0] < 100:
+        return hundreds + words[0]
+    if len(words) == 2 and words[0] in range(20, 100, 10) and 1 <= words[1] <= 9:
+        return hundreds + words[0] + words[1]
+    raise _Unclear  # "two five" could be 25 or a mistake
+
+
+def _tamil_order(items: list[str]) -> list[str]:
+    """Rewrite "A kooda B koottina C" as A + B = C, and "A la irundhu B kazhicha C" as A - B = C."""
+    result: list[str] = []
+    waiting = None  # the word that must finish the pair
+    amount: list[str] = []  # what is being added or taken away
+    implied_equals = "=" not in items
+    for i, item in enumerate(items):
+        if item == "at":
+            if items[i + 1:i + 2] != ["from"]:
+                raise _Unclear
+        elif item in ("with", "from"):
+            if waiting:
+                raise _Unclear
+            waiting, amount = ("added" if item == "with" else "taken"), []
+            result.append("+" if item == "with" else "-")
+        elif item in ("added", "taken"):
+            if item != waiting or any(sign in amount for sign in ("+", "-", "=")):
+                raise _Unclear
+            waiting = None
+            following = items[i + 1:i + 2]
+            if implied_equals:
+                result.append("=")
+            elif following != ["="] and following:
+                raise _Unclear
+        else:
+            amount.append(item)
+            result.append(item)
+    if waiting:
+        raise _Unclear
+    return result
+
+
+def _readings(items: list[str]) -> list[str]:
+    """Every way to read one side, as maths text. Stops once there are too many to ask about."""
+    return _group(_simplify(items))
+
+
+def _simplify(items: list[str]) -> list[str]:
+    """Check the order of the pieces, read brackets, and wrap a minus that follows another sign."""
+    simple: list[str] = []
+    i = 0
+    while i < len(items):
+        item = items[i]
+        before = simple[-1] if simple else None
+        needs_value = before is None or before in ("+", "-", "*", "/")
+        if item == "(":
+            end = _closing_bracket(items, i)
+            inside = _readings(items[i + 1:end])
+            if len(inside) != 1:
+                raise _Unclear  # unclear inside a bracket: ask for the line again
+            if not needs_value and before == "x":
+                raise _Unclear
+            simple.append(f"({inside[0]})")
+            i = end
+        elif item == "-" and needs_value and before is not None:
+            following = items[i + 1:i + 2]
+            if not following or not (following[0].isdecimal() or following[0] == "x"):
+                raise _Unclear
+            simple.append(f"(-{following[0]})")
+            i += 1
+        elif item == "whole":
+            if needs_value or items[i + 1:i + 2] not in (["/"], ["*"]):
+                raise _Unclear
+            simple.append("whole")
+            simple.append(items[i + 1])
+            i += 1
+        elif item in ("+", "-", "*", "/"):
+            if needs_value and not (item == "-" and before is None):
+                raise _Unclear
+            simple.append(item)
+        elif needs_value or (item == "x" and before != "x"):
+            simple.append(item)
+        else:
+            raise _Unclear  # two values side by side
+        i += 1
+    if not simple or simple[-1] in ("+", "-", "*", "/"):
+        raise _Unclear
+    return simple
+
+
+def _closing_bracket(items: list[str], start: int) -> int:
+    depth = 0
+    for i in range(start, len(items)):
+        depth += {"(": 1, ")": -1}.get(items[i], 0)
+        if depth == 0:
+            return i
+    raise _Unclear
+
+
+def _group(items: list[str]) -> list[str]:
+    """Find the readings. "by" and "into" next to a plus or minus can cover one part or the whole."""
+    if "whole" in items:  # "whole by" always covers everything before it
+        i = items.index("whole")
+        return _all(_group([f"({left})", *items[i + 1:]]) for left in _group(items[:i]))
+
+    def sources():
+        for i, item in enumerate(items):
+            if item not in ("*", "/"):
+                continue
+            if _has_plus_or_minus(items[:i]):
+                for left in _group(items[:i]):
+                    yield _group([f"({left})", *items[i:]])
+            if item == "*" and _has_plus_or_minus(items[i + 1:]):
+                for right in _group(items[i + 1:]):
+                    yield _group([*items[:i + 1], f"({right})"])
+        yield [_write(items)]
+
+    return _all(sources())
+
+
+def _has_plus_or_minus(items: list[str]) -> bool:
+    return any(item in ("+", "-") for item in items[1:])  # a minus at the start is just a sign
+
+
+def _all(groups) -> list[str]:
+    """Collect different readings, and stop as soon as there are more than we can ask about."""
+    found: list[str] = []
+    for group in groups:
+        for reading in group:
+            if reading not in found:
+                found.append(reading)
+        if len(found) > MAX_MEANINGS:
+            break
+    return found
+
+
+def _write(items: list[str]) -> str:
+    """Join the pieces as maths text, writing 2*x as 2x and 2*(x+3) as 2(x+3)."""
+    text = ""
+    for i, item in enumerate(items):
+        if item == "*" and items[i - 1].isdecimal() and items[i - 2:i - 1] != ["/"] \
+                and items[i + 1][0] in "x(" and not items[i + 1].startswith("(-"):
+            continue
+        text += item
+    return text
+
+
+# ---------------------------------------------------------------- stored meanings
+
+Tree = Fraction | str | tuple
+
+
+def read_side(text: str) -> Tree:
+    """Read one side of a stored meaning in normal maths order, or raise ValueError.
+
+    Returns a number, "x", or a sign with its parts: "2x+5" gives ("+", ("*", 2, "x"), 5).
+    A minus at the start gives ("-", part).
+    """
+    if not isinstance(text, str) or not 0 < len(text) <= MAX_LENGTH:
+        raise ValueError("not a stored equation side")
+    if not re.fullmatch(r"[0-9x+\-*/()]+", text):
+        raise ValueError("unexpected character")
+    pieces = re.findall(r"\d+|\D", text)
+    tree, end = _read_sum(pieces, 0)
+    if end != len(pieces):
+        raise ValueError("unexpected piece")
+    return tree
+
+
+def _read_sum(pieces: list[str], i: int) -> tuple[Tree, int]:
+    negative = pieces[i:i + 1] == ["-"]
+    tree, i = _read_product(pieces, i + negative)
+    if negative:
+        tree = ("-", tree)
+    while i < len(pieces) and pieces[i] in "+-":
+        sign = pieces[i]
+        right, i = _read_product(pieces, i + 1)
+        tree = (sign, tree, right)
+    return tree, i
+
+
+def _read_product(pieces: list[str], i: int) -> tuple[Tree, int]:
+    tree, i = _read_value(pieces, i)
+    while i < len(pieces):
+        if pieces[i] in "*/":
+            sign, i = pieces[i], i + 1
+        elif pieces[i] in "x(" and pieces[i - 1] != "x":
+            sign = "*"  # 2x means 2 times x
+        else:
+            break
+        right, i = _read_value(pieces, i)
+        tree = (sign, tree, right)
+    return tree, i
+
+
+def _read_value(pieces: list[str], i: int) -> tuple[Tree, int]:
+    piece = pieces[i] if i < len(pieces) else ""
+    if piece.isdecimal():
+        return Fraction(int(piece)), i + 1
+    if piece == "x":
+        return "x", i + 1
+    if piece == "(":
+        tree, i = _read_sum(pieces, i + 1)
+        if pieces[i:i + 1] != [")"]:
+            raise ValueError("bracket not closed")
+        return tree, i + 1
+    raise ValueError("a number or x is missing")
