@@ -3,6 +3,7 @@
 from fractions import Fraction
 
 from kannakku.parser import read_side
+from kannakku.replies import ENGLISH, reply
 
 SIGN_WORDS = {"+": "plus", "-": "minus", "*": "into", "/": "by"}
 
@@ -12,11 +13,11 @@ def say_side(tree) -> str:
     return _words(tree, alone=True)
 
 
-def ask_which(options: list[dict]) -> str:
+def ask_which(options: list[dict], language: str = ENGLISH) -> str:
     """Ask about the side where the two meanings differ, or the whole equation if both sides do."""
     sides = [side for side in ("left", "right") if options[0][side] != options[1][side]]
     first, second = (" equals ".join(say_side(read_side(option[side])) for side in sides) for option in options)
-    return f"Did you mean {first}? Or {second}? Say first, second, or no."
+    return reply("which", language, first=first, second=second)
 
 
 def _words(tree, alone: bool = False) -> str:

@@ -172,3 +172,8 @@ def test_a_stored_meaning_has_exactly_one_reading():
 def test_a_broken_stored_meaning_is_refused(text):
     with pytest.raises(ValueError):
         read_side(text)
+
+
+@pytest.mark.parametrize("heard", ["3x-இல் இருந்து 4 கழிச்சா 11.", "3x-ல இருந்து 4 கழிச்சா 11.", "3x-இலிருந்து 4 கழிச்சா 11."])
+def test_other_ways_saaras_writes_from(heard):
+    assert parse(heard) == [{"left": "3x-4", "right": "11"}]

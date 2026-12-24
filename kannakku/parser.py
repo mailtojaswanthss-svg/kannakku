@@ -27,9 +27,9 @@ SIGNS = {
     # "A kooda B koottina C" is A + B = C.   "A la irundhu B kazhicha C" is A - B = C.
     "with": "kooda kuda கூட",
     "added": "koottina kootina koottinaa கூட்டினா கூட்டுனா கூட்டினால்",
-    "from": "irundhu irunthu irundu இருந்து லிருந்து",
+    "from": "irundhu irunthu irundu இருந்து லிருந்து இலிருந்து",
     "taken": "kazhicha kalicha kazhichaa கழிச்சா கழித்தா கழித்தால்",
-    "at": "la ல ல்",
+    "at": "la ல ல் இல்",
 }
 
 # Words people say before a line, which carry no maths.

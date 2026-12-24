@@ -9,15 +9,12 @@ import re
 from kannakku import meaning
 from kannakku.checker import check
 from kannakku.parser import WORDS, parse, read_side
+from kannakku.replies import ENGLISH, reply
 from kannakku.speech import ask_which, say_side
 
 MAX_LINES = 50
 MAX_HISTORY = 20
 MAX_TEXT = 200  # characters in one spoken line
-
-REPLY_LANGUAGE = "en-IN"  # shortcut: replies are English only, add Tamil wording if testers ask
-UNCLEAR = "I didn't get that. Please say it again."
-NO_ANSWERS = "I can't give the answer or the next step. I can read your lines or check them."
 
 # ---------------------------------------------------------------- word lists
 # Tamil speakers: correct or add spellings here.
@@ -124,12 +121,13 @@ def _with_statuses(lines: list[dict]) -> list[dict]:
 
 # ---------------------------------------------------------------- one turn
 
-def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_command=None) -> dict:
+def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_command=None,
+              language: str = ENGLISH) -> dict:
     """Handle one spoken line. notebook must come from load() or empty()."""
     text = heard.strip()
-    turn = _Turn(text, notebook, audio)
+    turn = _Turn(text, notebook, audio, language)
     if not text:
-        action = turn.unclear("I didn't hear anything. Please say it again.")
+        action = turn.unclear("heard_nothing")
     elif len(text) > MAX_TEXT:
         action = turn.unclear()
     elif notebook["pending"]:
@@ -146,44 +144,50 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
 class _Turn:
     """One turn. Each method changes the notebook, adds to what we say, and returns the action's name."""
 
-    def __init__(self, text: str, notebook: dict, audio: bytes | None):
-        self.text, self.book, self.audio = text, notebook, audio
+    def __init__(self, text: str, notebook: dict, audio: bytes | None, language: str):
+        self.text, self.book, self.audio, self.language = text, notebook, audio, language
         self.say: list[dict] = []
         self.tokens = list(_TOKEN.finditer(text.lower())) if len(text) <= MAX_TEXT else []
         self.words = {token[0] for token in self.tokens}
 
     # ---- speaking
 
-    def speak(self, text: str, side: str = "centre") -> None:
-        self.say.append({"text": text, "language": REPLY_LANGUAGE, "side": side})
+    def tell(self, name: str, **values) -> None:
+        """Say one of the sentences in replies.py, in the student's language."""
+        self.say.append({"text": reply(name, self.language, **values), "language": self.language, "side": "centre"})
 
-    def unclear(self, message: str = UNCLEAR) -> str:
+    def maths(self, text: str, side: str) -> None:
+        """Equations are always read with English maths words."""
+        self.say.append({"text": text, "language": ENGLISH, "side": side})
+
+    def unclear(self, name: str = "unclear") -> str:
         """Nothing changes. If we were waiting for a reply, ask again."""
-        self.speak(message)
+        self.tell(name)
         self.ask()
         return "unclear"
 
     def ask(self) -> None:
         pending = self.book["pending"]
         if pending and pending["options"]:
-            self.speak(ask_which(pending["options"]))
+            self.say.append({"text": ask_which(pending["options"], self.language), "language": self.language,
+                             "side": "centre"})
         elif pending:
-            self.speak(f"Say the new line {pending['replace_id']}.")
+            self.tell("say_new_line", n=pending["replace_id"])
 
     def read(self, line: dict) -> None:
         """Read the stored meaning, never the heard words, then its status."""
-        self.speak(f"Line {line['id']}.")
-        self.speak(say_side(read_side(line["meaning"]["left"])), "left")
-        self.speak("equals")
-        self.speak(say_side(read_side(line["meaning"]["right"])) + ".", "right")
+        self.tell("line", n=line["id"])
+        self.maths(say_side(read_side(line["meaning"]["left"])), "left")
+        self.maths("equals", "centre")
+        self.maths(say_side(read_side(line["meaning"]["right"])) + ".", "right")
         if line["status"] == "ok":
-            self.speak(f"Matches line {self.compared_with(line)}.")
+            self.tell("matches", other=self.compared_with(line))
         elif line["status"] == "check":
-            self.speak(f"Check line {line['id']}.")
+            self.tell("check", n=line["id"])
         elif line["status"] == "unverified":
-            self.speak("I can't verify that step.")
+            self.tell("cannot_verify_step")
         elif check(line["meaning"], line["meaning"]) == "unverified":
-            self.speak("I can't check steps for this kind of question.")
+            self.tell("cannot_check_question")
 
     def compared_with(self, line: dict) -> int:
         return max(ln["id"] for ln in self.book["lines"] if ln["id"] < line["id"] and ln["status"] in ("start", "ok"))
@@ -198,7 +202,7 @@ class _Turn:
         self.book["pending"] = None
         new = self.book["lines"] = _with_statuses(lines)
         if len(new) < len(old):
-            self.speak(f"Removed line {len(old)}.")
+            self.tell("removed", n=len(old))
             return
         different = [i for i in range(len(new)) if i >= len(old) or new[i]["meaning"] != old[i]["meaning"]]
         for i in different:
@@ -206,8 +210,7 @@ class _Turn:
         for i in range(different[-1] + 1 if different else 0, len(new)):
             status = new[i]["status"]
             if status != old[i]["status"]:
-                self.speak({"ok": f"Line {i + 1} matches now.", "check": f"Check line {i + 1}."}
-                           .get(status, f"I can't verify line {i + 1}."))
+                self.tell({"ok": "matches_now", "check": "check"}.get(status, "cannot_verify_line"), n=i + 1)
 
     def accept(self, meanings: list[dict], heard: str, replace_id: int | None) -> str:
         """Add or replace a line. With two meanings, let meaning.py choose or ask the student."""
@@ -222,7 +225,7 @@ class _Turn:
         if replace_id is None:
             if len(lines) >= MAX_LINES:
                 self.book["pending"] = None
-                self.speak(f"Your notebook is full. It holds {MAX_LINES} lines.")
+                self.tell("full", n=MAX_LINES)
                 return "full"
             self.change([*lines, _line(len(lines) + 1, heard, meanings[0])])
             return "add"
@@ -234,9 +237,9 @@ class _Turn:
 
     def undo(self) -> str:
         if not self.book["history"]:
-            self.speak("There is nothing to undo.")
+            self.tell("nothing_to_undo")
             return "undo"
-        self.speak("Undone.")
+        self.tell("undone")
         self.change(self.book["history"].pop(), remember=False)
         return "undo"
 
@@ -244,7 +247,7 @@ class _Turn:
         """Take back what was just read out: an edit goes back, otherwise the last line is removed."""
         lines, history = self.book["lines"], self.book["history"]
         if not lines:
-            self.speak("Your notebook is empty.")
+            self.tell("empty")
         elif history and len(history[-1]) == len(lines):
             self.undo()
         else:
@@ -257,7 +260,7 @@ class _Turn:
         pending = self.book["pending"]
         if self.words and self.words <= CANCEL:
             self.book["pending"] = None
-            self.speak("Cancelled. Nothing was added." if pending["replace_id"] is None else "Cancelled. Nothing changed.")
+            self.tell("not_added" if pending["replace_id"] is None else "not_changed")
             return "cancel"
         if not pending["options"] and self.words & EDIT:
             return self.edit()
@@ -267,7 +270,7 @@ class _Turn:
                 return self.accept([pending["options"][picked.pop()]], pending["heard"], pending["replace_id"])
         if meanings := parse(self.text):
             return self.accept(meanings, self.text, pending["replace_id"])
-        return self.unclear("I didn't get that.")
+        return self.unclear("unclear_short")
 
     # ---- commands
 
@@ -299,14 +302,14 @@ class _Turn:
     def line_exists(self, number: int) -> bool:
         if 1 <= number <= len(self.book["lines"]):
             return True
-        self.speak(f"There is no line {number}." if self.book["lines"] else "Your notebook is empty.")
+        self.tell("no_such_line" if self.book["lines"] else "empty", n=number)
         return False
 
     def edit(self) -> str:
         """"Edit line 2" asks for the new line. "Edit line 2. Three x equals 21" replaces it at once."""
         number, used = self.line_number()
         if number is None:
-            return self.unclear("Say edit line, then the line number.")
+            return self.unclear("say_line_number")
         if not self.line_exists(number):
             return "unclear"
         used |= {i for i, token in enumerate(self.tokens) if token[0] in EDIT}
@@ -324,13 +327,13 @@ class _Turn:
             return self.accept(meanings, rest, number)
         self.book["pending"] = {"heard": self.text, "options": [], "replace_id": number}
         if kept:
-            return self.unclear("I didn't get that.")
+            return self.unclear("unclear_short")
         self.ask()
         return "ask"
 
     def command(self, read_command) -> str:
         if self.words & ASKS_FOR_ANSWER:
-            self.speak(NO_ANSWERS)
+            self.tell("no_answers")
             return "refuse"
         action, number = self.match_command()
         if action is None and read_command:
@@ -386,7 +389,7 @@ class _Turn:
         if action == "no":
             return self.no()
         if not lines:
-            self.speak("Your notebook is empty.")
+            self.tell("empty")
         elif action == "edit":
             self.book["pending"] = {"heard": self.text, "options": [], "replace_id": number}
             self.ask()
@@ -403,14 +406,15 @@ class _Turn:
     def say_check(self, lines: list[dict], one: bool) -> None:
         if not one:
             if len(lines) == 1:
-                return self.speak("There is no step to check yet.")
+                return self.tell("no_steps")
             if all(line["status"] in ("start", "ok") for line in lines):
-                return self.speak("Every line matches.")
+                return self.tell("all_match")
         for line in lines:
             if line["status"] == "check":
-                self.speak(f"Check line {line['id']}.")
+                self.tell("check", n=line["id"])
             elif line["status"] == "unverified":
-                self.speak(f"I can't verify line {line['id']}.")
+                self.tell("cannot_verify_line", n=line["id"])
+            elif line["status"] == "start" and one:
+                self.tell("is_question")
             elif one:
-                self.speak("Line 1 is the question." if line["status"] == "start"
-                           else f"Line {line['id']} matches line {self.compared_with(line)}.")
+                self.tell("line_matches", n=line["id"], other=self.compared_with(line))

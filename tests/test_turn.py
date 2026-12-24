@@ -50,7 +50,8 @@ def test_a_sarvam_problem_is_spoken_and_sends_no_notebook(monkeypatch):
         raise SarvamError("Sarvam is busy. Please try again.")
 
     monkeypatch.setattr(web, "sarvam", SimpleNamespace(transcribe=broken, read_command=broken, SarvamError=SarvamError))
-    reply = post(audio=clip())
+    assert "இப்போ சர்வீஸ் வேலை செய்யல" in post(audio=clip(), language="ta-IN").get_json()["error"]
+    reply = post(audio=clip(), language="en-IN")
     body = reply.get_json()
     assert reply.status_code == 502
     assert body["error"] == body["say"][0]["text"] == "Sarvam is busy. Please try again."

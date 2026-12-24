@@ -37,6 +37,8 @@ kannakku/parser.py     words to equation meanings
 kannakku/checker.py    checks a step
 kannakku/notebook.py   lines, edits, undo, commands
 kannakku/speech.py     equation to spoken words
+kannakku/replies.py    every sentence we say, in English and Tamil
+kannakku/limits.py     use limit, so nobody can finish our credits
 kannakku/meaning.py    chooses between two meanings, or asks
 static/                index.html, app.js, sound.js, style.css
 tests/                 pytest files
@@ -52,6 +54,7 @@ Notebook: {"lines": [Line], "pending": null or {"heard": "...", "options": [Mean
 POST /api/turn   form fields: audio (file) or text, notebook (JSON), language ("ta-IN" or "en-IN")
   returns {"heard", "action", "notebook", "say": [{"text", "language", "side": "left|right|centre"}], "error": null or a short message}
 POST /api/speak  JSON {"text", "language"}   returns audio/wav
+  Both return status 429 when the use limit is reached. Count the cost before every new kind of Sarvam call in app.py.
 GET /health      returns {"ok": true}
 
 The notebook lives in the browser and is sent with each turn. The server saves no audio, no transcripts and no notebooks. Treat the notebook from the browser as untrusted: check its shape and size, and read each stored meaning again with our own strict function. It follows normal maths order and gives exactly one meaning, so a stored x+1/2 is never unclear. parse() is only for new speech.
