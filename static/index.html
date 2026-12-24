@@ -1,14 +1,56 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kannakku</title>
+  <title>Kannakku · Voice maths notebook</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
 </head>
 <body>
-  <main>
-    <h1>Kannakku</h1>
-    <p>A voice maths notebook for blind students. The app is not built yet.</p>
-  </main>
+<header>
+  <h1><span aria-hidden="true">∑</span> Kannakku</h1>
+  <div class="settings">
+    <label>Language
+      <select id="language"><option value="en-IN">English</option><option value="ta-IN">தமிழ் / Tanglish</option></select>
+    </label>
+    <label>Playback
+      <select id="output"><option value="voice">Kannakku speaks</option><option value="reader">My screen reader speaks</option></select>
+    </label>
+  </div>
+</header>
+<main>
+  <section aria-labelledby="title">
+    <h2 id="title">Say an equation</h2>
+    <p id="guide">Speak one line at a time. Listen to the read-back and say “no” to remove it.</p>
+    <button id="mic" aria-describedby="tip">
+      <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>
+      </svg><span>Start talking</span>
+    </button>
+    <p id="tip">Press Space to start or stop outside a control. Up to 28 seconds.</p>
+    <form id="entry">
+      <label for="text">Or type a line or command</label>
+      <div class="row"><input id="text" required maxlength="200" autocomplete="off" placeholder="2x + 5 = 15"><button id="send">Send</button></div>
+    </form>
+    <p id="state" role="status">Ready</p>
+    <p id="error" role="alert"></p>
+    <div id="response">
+      <h3>Last reply</h3>
+      <div id="reply">Your reply will appear here.</div>
+      <button id="stop" hidden>Stop speech</button>
+    </div>
+    <details><summary>Voice commands and privacy</summary>
+      <p>Try “read line 1”, “check”, “edit line 2”, “undo” or “read all”. If asked which meaning you intended, say “first”, “second” or “no”.</p>
+      <p>Audio, replies and some commands go to Sarvam. Your notebook travels to the server with each turn. Refreshing clears it. Avoid personal details.</p>
+    </details>
+  </section>
+  <section class="paper" aria-labelledby="notes">
+    <h2 id="notes">My notebook</h2>
+    <p id="empty">Your first equation will go here.</p>
+    <ol id="lines"></ol>
+    <div class="row"><button id="read">Read all</button><button id="undo">Undo</button></div>
+  </section>
+</main>
 </body>
 </html>
