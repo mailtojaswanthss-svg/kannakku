@@ -3,12 +3,149 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kannakku</title>
+  <title>Kannakku: say your algebra, hear it back</title>
+  <meta name="description" content="A maths notebook you talk to, made for blind students, in Tamil and English. It reads every line back and says which line to check. It never gives the answer.">
+  <meta name="theme-color" content="#070516">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/anek-tamil-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/words.js" defer></script>
+  <script src="/static/recorded.js" defer></script>
+  <script src="/static/maths.js" defer></script>
+  <script src="/static/sound.js" defer></script>
+  <script src="/static/field.js" defer></script>
+  <script src="/static/stage.js" defer></script>
+  <script src="/static/app.js" defer></script>
+  <script src="/static/story.js" defer></script>
 </head>
-<body>
+<body data-mode="story">
+  <a class="skip" href="#talk" data-words="skip">Go to the Talk button</a>
+  <div class="backdrop" aria-hidden="true"><canvas id="field"></canvas><canvas id="shine"></canvas></div>
+
+  <header>
+    <h1><img src="/static/icon.svg" alt="" width="40" height="40">Kannakku <span lang="ta" aria-hidden="true">கணக்கு</span></h1>
+    <fieldset class="choice" id="language">
+      <legend class="hidden" data-words="language">Language</legend>
+      <label><input type="radio" name="language" value="ta-IN"><span lang="ta">தமிழ்</span></label>
+      <label><input type="radio" name="language" value="en-IN"><span lang="en">English</span></label>
+    </fieldset>
+    <button type="button" id="contrast" aria-pressed="false" data-name="contrast" aria-label="High contrast">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5a9.5 9.5 0 0 1 0 19z"/></svg>
+    </button>
+  </header>
+
   <main>
-    <h1>Kannakku</h1>
-    <p>A voice maths notebook for blind students. The app is not built yet.</p>
+    <!-- The story: only while the notebook is empty. data-scene moves the 3D camera (stage.js). -->
+    <div id="story">
+      <section class="part" id="hero" data-scene="hero">
+        <h2 class="huge"><span class="rise"><span data-words="headline1">Say your algebra.</span></span> <span class="rise"><span data-words="headline2">Hear it back.</span></span></h2>
+        <p data-words="pitch">A maths notebook you talk to, made for blind students. In Tamil and English.</p>
+        <div class="starts">
+          <button type="button" id="example" data-words="playExample">Play an example</button>
+          <button type="button" id="lights-off" class="strong" data-words="tryDark">Try it in the dark</button>
+        </div>
+      </section>
+      <section class="part" data-scene="lines">
+        <div class="text">
+          <h2 data-words="linesTitle">It remembers every line.</h2>
+          <p data-words="linesText">On paper, you can look back. Without paper or braille, you hold every line in your head. Kannakku holds them for you. Say “read line 2” at any time.</p>
+        </div>
+      </section>
+      <section class="part" data-scene="ears">
+        <div class="text">
+          <h2><span data-words="earsLeft">Left side on your left.</span> <span data-words="earsRight">Right side on your right.</span></h2>
+          <p data-words="earsText">The “=” stays in the middle, so you always know where you are. Put on earphones and listen.</p>
+          <button type="button" id="play-line" class="strong" data-words="playLine">Play this line</button>
+        </div>
+      </section>
+      <section class="part" data-scene="check">
+        <div class="text">
+          <h2 data-words="checkTitle">It points to the line. You find the mistake.</h2>
+          <p data-words="checkText">If a line does not fit your earlier work, Kannakku says which line to check. It never gives the answer.</p>
+        </div>
+      </section>
+    </div>
+
+    <section id="stage" aria-labelledby="reply-title" hidden>
+      <h2 class="hidden" id="reply-title" data-words="reply">Last reply</h2>
+      <p id="reply"></p>
+      <div class="buttons" id="options" hidden></div>
+    </section>
+
+    <div id="desk">
+      <section id="notebook" aria-labelledby="lines-title" hidden>
+        <h2 id="lines-title" data-words="lines">Your lines</h2>
+        <ol id="lines"></ol>
+        <div class="buttons">
+          <button type="button" data-say="read all" data-words="readAll">Read all</button>
+          <button type="button" data-say="check" data-words="check">Check</button>
+          <button type="button" id="new" data-words="newQuestion">New question</button>
+        </div>
+      </section>
+
+      <section id="more" data-scene="start" aria-labelledby="more-title">
+        <h2 id="more-title" data-words="yourTurn">Your turn.</h2>
+        <form id="typing">
+          <label for="typed" data-words="type">Press Talk and say a line. You can also type it here.</label>
+          <div class="row">
+            <input id="typed" type="text" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="2x + 5 = 15">
+            <button data-words="send">Send</button>
+          </div>
+        </form>
+        <details>
+          <summary data-words="settings">Help and settings</summary>
+          <h3 data-words="canSay">Things you can say</h3>
+          <ul id="help"></ul>
+          <p data-words="keys">On a keyboard, press Space to talk and Space again to stop. Escape stops the voice.</p>
+          <fieldset class="choice" id="voice">
+            <legend data-words="whoReads">Who reads the replies?</legend>
+            <label><input type="radio" name="voice" value="kannakku"><span data-words="ourVoice">Kannakku's voice</span></label>
+            <label><input type="radio" name="voice" value="reader"><span data-words="theirVoice">My screen reader</span></label>
+          </fieldset>
+          <p data-words="privacy">Your lines are saved only in this browser. Your voice goes to Sarvam AI to be turned into text. Kannakku does not keep it.</p>
+        </details>
+        <p class="credits"><span data-words="credits">Made by a team of two for the Sarvam Year-End Hackathon. Voices by Sarvam AI.</span> <a href="https://github.com/mailtojaswanthss-svg/kannakku" data-words="code">See the code</a></p>
+      </section>
+    </div>
+
+    <!-- Always in the same place. If "15" was heard as "50", Undo is one step from Talk. On a phone it is in the corner. -->
+    <div class="bar">
+      <button type="button" class="helper" data-say="repeat" data-name="againName" aria-label="Repeat the last line">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16 9a4.5 4.5 0 0 1 0 6M18.8 6.2a8.5 8.5 0 0 1 0 11.6"/></svg>
+        <span data-words="again">Repeat</span>
+      </button>
+      <!-- The name never changes. If it did, a screen reader would speak into the open microphone. -->
+      <button type="button" id="talk" data-name="talkName" aria-label="Talk. Press again to stop.">
+        <span class="cap">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <g class="when-ready"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></g>
+            <rect class="when-listening" x="5" y="5" width="14" height="14" rx="3"/>
+            <g class="when-waiting"><circle cx="4.5" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="19.5" cy="12" r="2.5"/></g>
+          </svg>
+          <span class="talk-text">Talk</span>
+          <span class="key" data-words="space" aria-hidden="true">or press Space</span>
+        </span>
+      </button>
+      <button type="button" class="helper" data-say="undo" data-name="undoName" aria-label="Undo the last change">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14 4 9.5 8.5 5M4 9.5h10a5 5 0 0 1 0 10h-3"/></svg>
+        <span data-words="undo">Undo</span>
+      </button>
+    </div>
   </main>
+
+  <div class="dots" id="dots" aria-hidden="true"></div>
+
+  <!-- Lights off: the page goes black, and everything works by ear. -->
+  <dialog id="dark" aria-label="Lights off" data-name="darkName">
+    <button type="button" id="dark-talk" data-name="talkName" aria-label="Talk. Press again to stop.">
+      <span class="talk-text">Talk</span>
+      <span data-words="darkHint">Close your eyes. Tap anywhere, or press Space, to talk and to stop.</span>
+    </button>
+    <button type="button" id="lights-on" data-words="lightsOn">Lights on</button>
+  </dialog>
+
+  <!-- Read out by the screen reader, only when Kannakku's own voice is off or fails. -->
+  <p class="hidden" id="announcer" role="status"></p>
+  <noscript><p>Kannakku needs JavaScript. Please turn it on in your browser.</p></noscript>
 </body>
 </html>
