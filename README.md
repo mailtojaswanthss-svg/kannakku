@@ -92,7 +92,7 @@ Update this table whenever you push.
 | Use limit | `kannakku/limits.py`, set in `app.py` | Works in tests and on the running app. One visitor can use about 20 rupees an hour, everyone together 200 a day. After that the app asks them to wait |
 | Voice test | `experiments/saaras_test.py` | Done with 2 real people (the team): 19 of 20 lines right in codemix mode. The other one had the last number twice, so the app would ask again. These are the same 10 lines we built the parser with, so new equations may score lower |
 | Results | `experiments/measure.py`, `experiments/RESULTS.md` | The script works. Steps and speed are measured. The main score, new equations from new people, is not measured yet |
-| Sarvam calls | `kannakku/sarvam.py` | All four APIs verified live. See the integration notes below. |
+| Sarvam calls | `kannakku/sarvam.py` | All four APIs and three synthetic voice round trips verified live. See verification below. |
 | Parser | `kannakku/parser.py` | Works in tests. Knows everyday Tamil such as "x-ஐ 2-ஆல் வகுத்தா 5". No score yet on new equations from new people |
 | Checker | `kannakku/checker.py` | Works in tests. 50 right steps all "ok", 50 wrong steps all "check" |
 | Notebook and commands | `kannakku/notebook.py`, `kannakku/speech.py` | Works in tests, and with real voices. We also tried 47 new Tamil phrases in 3 computer voices: 119 of 141 were understood the first time, none wrongly. We added missing words after that |
@@ -136,7 +136,14 @@ The meaning module still asks for clarification until selection is wired in.
 
 ### Verification
 
-The current branch passed 498 tests across two runs. The offline suite passed
+Run `python -m pytest tests/test_voice_flow.py` for typed English, Tamil and
+Tanglish turns, wrong steps, editing, undo, reading and clarification. The
+three additional opt-in voice cases use Bulbul prompts, Saaras, the Flask
+notebook and WAV replies. All three passed against the live service. These
+checks verify returned audio data, not human pronunciation or accuracy.
+Use the same opt-in command below with both live test file paths.
+
+An earlier revision passed 498 tests across two runs. The offline suite passed
 495 tests, including a Flask audio turn with mocked HTTP and checks for the
 notebook command interface. All three live tests passed separately.
 
