@@ -86,6 +86,8 @@ Then open http://127.0.0.1:5000.
 
 Update this table whenever you push.
 
+Deployment status is in the [Render runbook](DEPLOY.md). Docker and a local TLS proxy passed smoke checks. Public release awaits team review. Production restricts speech to the current reply and rate-limits requests.
+
 | Part | Where | Status |
 |---|---|---|
 | App skeleton | `app.py`, `static/index.html` | Backend works: `/api/turn` takes voice or typed text, `/api/speak` returns sound. Tried with clips from two real people. The page itself is not built yet |
