@@ -40,12 +40,14 @@ Update this table whenever you push.
 
 | Part | Where | Status |
 |---|---|---|
-| App skeleton | `app.py`, `static/index.html` | Backend works: `/api/turn` takes voice or typed text, `/api/speak` returns sound. Tried with computer-made voices only. The page itself is not built yet |
+| App skeleton | `app.py`, `static/index.html` | Backend works: `/api/turn` takes voice or typed text, `/api/speak` returns sound. Tried with clips from two real people. The page itself is not built yet |
+| Use limit | `kannakku/limits.py`, set in `app.py` | Works in tests and on the running app. One visitor can use about 20 rupees an hour, everyone together 200 a day. After that the app asks them to wait |
 | Voice test | `experiments/saaras_test.py` | Done with 2 real people (the team): 19 of 20 lines right in codemix mode. The other one had the last number twice, so the app would ask again. These are the same 10 lines we built the parser with, so new equations may score lower |
 | Sarvam calls | `kannakku/sarvam.py` | All four APIs verified live. See the integration notes below. |
 | Parser | `kannakku/parser.py` | Works in tests. We added wording from Saaras text of real maths lessons. We have no accuracy score on real people yet. A Tamil speaker still needs to check the word lists |
 | Checker | `kannakku/checker.py` | Works in tests. 50 right steps all "ok", 50 wrong steps all "check" |
-| Notebook and commands | `kannakku/notebook.py`, `kannakku/speech.py` | Works in tests, and with computer-made voices. A Tamil speaker still needs to check the command words. Replies are in English for now |
+| Notebook and commands | `kannakku/notebook.py`, `kannakku/speech.py` | Works in tests, and with real voices. A Tamil speaker still needs to check the command words |
+| Replies in English and Tamil | `kannakku/replies.py` | Works. Everything we say is in this one file. A Tamil speaker still needs to correct the Tamil. Equations are read with English maths words |
 | Pause model | `kannakku/meaning.py`, `experiments/meaning_model.py` | Not started. For now `meaning.py` always asks the student |
 | App screen and sound | `static/` | Not started. Comes last |
 
@@ -62,11 +64,24 @@ The client reads `SARVAM_API_KEY` on the server. Keep it in the ignored
   local command rules fail. Validate the returned line against the notebook.
 
 `/api/turn` calls the client for audio and command fallback. `/api/speak` returns
-Bulbul WAV bytes, or a short JSON error with status 400 or 502.
+Bulbul WAV bytes, or a short JSON error with status 400, 429 or 502. 429 means the
+use limit was reached. Typed lines still work then.
+
+When putting the app online:
+
+- In the host's settings (not `.env`), set `TRUSTED_PROXIES` to the number of proxies the host puts in front of the app, often 1.
+  If it is too low, all visitors share one limit. If it is too high, a visitor can fake a new address.
+- Run one server process (threads are fine), because the limit is counted in memory.
 
 For the frontend: a reply has about 5 short parts. Request them all at the same
 time and play them in order. In one try that took 0.7 seconds, against 3.8 one by
 one. If `/api/speak` fails, show the text and do not try to speak the error.
+
+Keep the browser's own `noiseSuppression` on when recording, and ask students to hold the
+phone close. We added noise to our 20 clips. With a loud fan, 46 of 60 were right, and 52 of
+60 after cleaning the sound, but one cleaned clip gave a wrong equation. With people talking,
+11 of 20 were right, and cleaning made it worse (8 of 20). The noise was added by computer, so
+real rooms may differ.
 
 The meaning module still asks for clarification until selection is wired in.
 
