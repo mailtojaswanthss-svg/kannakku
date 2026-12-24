@@ -2,17 +2,14 @@
 
 import json
 
-from flask import Flask, jsonify, request
+from flask import Flask, Response, jsonify, request
 
+from kannakku import sarvam
 from kannakku.notebook import load, take_turn
-
-try:
-    from kannakku import sarvam
-except ImportError:  # shortcut: sarvam.py is not built yet, remove this check once it is merged
-    sarvam = None
 
 LANGUAGES = ("ta-IN", "en-IN")
 SPEECH_MODE = "codemix"  # writes "2x plus 5 equals 15", which our parser reads best
+MAX_SPOKEN_TEXT = 2500  # characters, the most Bulbul accepts
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
@@ -40,8 +37,6 @@ def turn():
 
     audio, heard = None, request.form.get("text")
     if "audio" in request.files:
-        if sarvam is None:
-            return _problem("Voice is not connected yet.", 501)
         clip = request.files["audio"]
         audio = clip.read()
         try:
@@ -55,7 +50,17 @@ def turn():
 
 @app.post("/api/speak")
 def speak():
-    return jsonify(error="/api/speak is not built yet"), 501
+    """Turn one of our replies into sound. shortcut: no limit per visitor yet, add one before sharing the link widely."""
+    body = request.get_json(silent=True)
+    text, language = (body.get("text"), body.get("language")) if isinstance(body, dict) else (None, None)
+    if language not in LANGUAGES:
+        return _problem("Please choose Tamil or English.", 400)
+    if not isinstance(text, str) or not text.strip() or len(text) > MAX_SPOKEN_TEXT:
+        return _problem("There is nothing to say, or it is too long.", 400)
+    try:
+        return Response(sarvam.speak(text, language), mimetype="audio/wav")
+    except sarvam.SarvamError as error:
+        return _problem(str(error), 502)
 
 
 @app.errorhandler(413)
@@ -65,8 +70,6 @@ def too_big(_):
 
 def _read_command(heard: str, line_count: int) -> dict | None:
     """Ask the AI what an unusual command means. If that fails, we just say we didn't get it."""
-    if sarvam is None:
-        return None
     try:
         return sarvam.read_command(heard, line_count)
     except sarvam.SarvamError:
