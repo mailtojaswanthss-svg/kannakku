@@ -1,6 +1,54 @@
 # Kannakku
 
-A voice maths notebook for blind students, in Tamil, English and Tanglish. It is being built now for the Sarvam Year-End Hackathon. The features are not ready yet.
+A voice maths notebook for blind students, in Tamil, English and Tanglish. The student says each line of their own algebra. Kannakku reads it back, remembers it, and says which line to check.
+
+It never gives the answer or the next step. We are building it for the Sarvam Year-End Hackathon. The backend works. The page that students will use is not built yet.
+
+## The problem
+
+In algebra you look back at your earlier lines all the time. A sighted student just looks up the page. A blind student has to remember every line, or ask someone to read it.
+
+Speaking maths is also unclear. "x plus one by two" can mean (x + 1)/2 or x + 1/2. If an app guesses, the student gets a wrong line without knowing it.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Student speaks] --> B[Saaras turns speech into text]
+    B --> C{Is it an equation?}
+    C -->|One meaning| D[Save the line and check it]
+    C -->|Two meanings| E["Ask: did you mean...?"]
+    E --> D
+    C -->|No| F[Command: read, repeat, edit, undo, check]
+    D --> G[Bulbul reads the line back]
+    F --> G
+```
+
+- **No guessing:** if a line has two meanings, it asks. If a word is unknown, it asks the student to say it again.
+- **Read back:** it speaks the equation it saved, not the words it heard, so the student can catch a mistake.
+- **Honest checking:** a step is checked with exact maths, not AI. It says "matches", "check line 3" or "I can't verify that step".
+- **Private:** the notebook stays in the browser. The server saves no audio, no text and no notebooks. Sarvam's service processes the speech.
+
+Example, in English:
+
+| Student says | Kannakku says |
+|---|---|
+| "Two x plus five equals fifteen" | "Line 1. 2 x plus 5 equals 15." |
+| "Two x equals twenty" | "Line 2. 2 x equals 20. Check line 2." |
+| "Edit line 2. Two x equals ten" | "Line 2. 2 x equals 10. Matches line 1." |
+
+## Sarvam models we use
+
+Every call is in `kannakku/sarvam.py`.
+
+| Model | What it does here |
+|---|---|
+| Saaras (`saaras:v4`) | Turns the student's speech into text, in Tamil, English or both mixed |
+| Bulbul (`bulbul:v4-flash`) | Speaks every reply, with a Tamil voice |
+| Sarvam 105B (`sarvam-105b-conversations`) | Understands an unusual command when our own rules can't. It can never remove a line or give an answer |
+| Prism (`sarvam-prism`) | Ready in the code, not used in the app yet |
+
+The latest numbers are in [experiments/RESULTS.md](experiments/RESULTS.md).
 
 ## Set up on Windows
 
@@ -45,10 +93,10 @@ Update this table whenever you push.
 | Voice test | `experiments/saaras_test.py` | Done with 2 real people (the team): 19 of 20 lines right in codemix mode. The other one had the last number twice, so the app would ask again. These are the same 10 lines we built the parser with, so new equations may score lower |
 | Results | `experiments/measure.py`, `experiments/RESULTS.md` | The script works. Steps and speed are measured. The main score, new equations from new people, is not measured yet |
 | Sarvam calls | `kannakku/sarvam.py` | All four APIs and three synthetic voice round trips verified live. See verification below. |
-| Parser | `kannakku/parser.py` | Works in tests. We added wording from Saaras text of real maths lessons. We have no accuracy score on real people yet. A Tamil speaker still needs to check the word lists |
+| Parser | `kannakku/parser.py` | Works in tests. Knows everyday Tamil such as "x-ஐ 2-ஆல் வகுத்தா 5". No score yet on new equations from new people |
 | Checker | `kannakku/checker.py` | Works in tests. 50 right steps all "ok", 50 wrong steps all "check" |
-| Notebook and commands | `kannakku/notebook.py`, `kannakku/speech.py` | Works in tests, and with real voices. A Tamil speaker still needs to check the command words |
-| Replies in English and Tamil | `kannakku/replies.py` | Works. Everything we say is in this one file. The Tamil was reviewed by AI and every sentence was heard back correctly by Saaras. A Tamil speaker still needs to approve it. Equations are read with English maths words |
+| Notebook and commands | `kannakku/notebook.py`, `kannakku/speech.py` | Works in tests, and with real voices. We also tried 47 new Tamil phrases in 3 computer voices: 119 of 141 were understood the first time, none wrongly. We added missing words after that |
+| Replies in English and Tamil | `kannakku/replies.py` | Works. Everything we say is in this one file. A Tamil speaker on the team says the Tamil is fine, with one last look planned before we submit. Equations are read with English maths words |
 | Pause model | `kannakku/meaning.py`, `experiments/meaning_model.py` | Not started. For now `meaning.py` always asks the student |
 | App screen and sound | `static/` | Not started. Comes last |
 
