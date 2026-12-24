@@ -43,6 +43,7 @@ Update this table whenever you push.
 | App skeleton | `app.py`, `static/index.html` | Backend works: `/api/turn` takes voice or typed text, `/api/speak` returns sound. Tried with clips from two real people. The page itself is not built yet |
 | Use limit | `kannakku/limits.py`, set in `app.py` | Works in tests and on the running app. One visitor can use about 20 rupees an hour, everyone together 200 a day. After that the app asks them to wait |
 | Voice test | `experiments/saaras_test.py` | Done with 2 real people (the team): 19 of 20 lines right in codemix mode. The other one had the last number twice, so the app would ask again. These are the same 10 lines we built the parser with, so new equations may score lower |
+| Results | `experiments/measure.py`, `experiments/RESULTS.md` | The script works. Steps and speed are measured. The main score, new equations from new people, is not measured yet |
 | Sarvam calls | `kannakku/sarvam.py` | All four APIs verified live. See the integration notes below. |
 | Parser | `kannakku/parser.py` | Works in tests. We added wording from Saaras text of real maths lessons. We have no accuracy score on real people yet. A Tamil speaker still needs to check the word lists |
 | Checker | `kannakku/checker.py` | Works in tests. 50 right steps all "ok", 50 wrong steps all "check" |
@@ -120,6 +121,25 @@ Say the 10 test lines in `experiments/saaras_test.py`, one clip per line. Name t
 ```
 
 It sends each clip to Sarvam, shows what Saaras heard, and asks you to mark it `y` or `n`. Clips and results stay out of GitHub.
+
+## Measure the app
+
+This gives the numbers we can show the judges. For each person, make the folder `voices/measure/their-name/`,
+put one clip per equation in it, and add `said.txt` with the equations they really said:
+
+```text
+01: 4x + 1 = 9
+02: (x + 5)/2 = 7
+```
+
+Use brackets when they meant the whole of something. Then run:
+
+```powershell
+.\.venv\Scripts\python.exe experiments\measure.py
+```
+
+It takes about 2 seconds per clip and writes `experiments/RESULTS.md`, without names or equations. The clips that
+failed are listed in `voices/measure/details.csv`, which stays out of GitHub. Do not remove a clip because it failed.
 
 ## Work on your part
 
