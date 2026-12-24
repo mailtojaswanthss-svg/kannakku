@@ -1,0 +1,140 @@
+"""The teammate's browser test, made to fit the page in static/.
+
+It opens real Chrome with a made-up microphone and a made-up Sarvam, so it costs nothing. The app
+runs only on this computer, and only while the test runs. How to run it:
+    pip install -r requirements-browser.txt
+    python -m experiments.browser_smoke
+"""
+import io
+import os
+import threading
+import wave
+from unittest.mock import patch
+
+from playwright.sync_api import sync_playwright
+from werkzeug.serving import make_server
+
+from app import app
+from kannakku.sarvam import SarvamError
+
+
+def short_silence(*args):
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as f:
+        f.setparams((1, 2, 16000, 0, "NONE", ""))
+        f.writeframes(bytes(3200))
+    return buffer.getvalue()
+
+
+def main():
+    with patch("app.sarvam.transcribe", return_value="2x + 5 = 15") as stt, \
+            patch("app.sarvam.speak", side_effect=short_silence) as tts, \
+            patch("app.sarvam.read_command", return_value=None), \
+            make_server("127.0.0.1", 0, app, threaded=True) as server, sync_playwright() as pw:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        browser = pw.chromium.launch(channel="chrome", args=["--use-fake-device-for-media-stream"])
+        page = browser.new_page(permissions=["microphone"], viewport={"width": 320, "height": 700}, locale="en-IN")
+        page.set_default_timeout(15000)
+        failures = []
+        page.on("pageerror", lambda error: failures.append(str(error)))
+
+        def scan():  # optional: AXE_JS is the path of axe.min.js, which looks for accessibility mistakes
+            if os.getenv("AXE_JS"):
+                violations = page.evaluate("async () => (await axe.run()).violations.map(v => v.id)")
+                print("axe violations", violations)
+                assert not violations
+
+        def fits():
+            return page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+        def wait_until(state):
+            page.wait_for_function(f"state === '{state}'")
+
+        def enter(line):
+            page.fill("#typed", line)
+            page.press("#typed", "Enter")
+            wait_until("ready")
+
+        def choose(name, value):
+            page.click(f"#{name} label:has([value={value}])")
+
+        def text(place):
+            return page.locator(place).inner_text()
+
+        page.goto(f"http://127.0.0.1:{server.server_port}")
+        if os.getenv("AXE_JS"):
+            page.add_script_tag(path=os.environ["AXE_JS"])
+        scan()
+        assert fits()
+
+        # Only the keyboard: the first Tab is a link that jumps to Talk, then Space starts and stops
+        page.keyboard.press("Tab")
+        assert page.locator(".skip").evaluate("el => el === document.activeElement")
+        page.keyboard.press("Enter")
+        assert page.locator("#talk").evaluate("el => el === document.activeElement")
+        page.keyboard.press("Space")
+        wait_until("listening")
+        page.wait_for_timeout(600)
+        page.keyboard.press("Space")
+        page.locator("#lines li").first.wait_for()
+        wait_until("ready")
+        assert stt.call_count == 1 and stt.call_args.args[0] and tts.call_count > 0
+        assert page.evaluate("recorder.stream.getTracks().every(track => track.readyState === 'ended')")
+        assert not text("#announcer")  # our voice said it, so the screen reader stays quiet
+
+        # The other setting: the screen reader says everything, and our voice is never made
+        calls = tts.call_count
+        page.click("summary")
+        choose("voice", "reader")
+        enter("2x = 20")
+        assert "Check" in text("#lines") and "Line 2" in text("#announcer")
+        enter("edit line 2. 2x = 10")
+        assert "Matches" in text("#lines")
+        page.click("[data-say=undo]")
+        wait_until("ready")
+        assert "Check" in text("#lines")
+        page.locator("#lines button").first.click()
+        wait_until("ready")
+        assert "15" in text("#reply")
+        choose("language", "ta-IN")
+        enter("x plus one by two equals three")
+        assert page.evaluate("notebook.pending.options.length") == 2
+        enter("முதல்")
+        assert page.locator("#lines li").count() == 3 and tts.call_count == calls
+        assert fits()
+        scan()
+        page.set_viewport_size({"width": 360, "height": 410})  # what a 720 x 820 window shows at 200% zoom
+        assert fits()
+
+        # When things go wrong, the words are always there
+        choose("voice", "kannakku")
+        tts.side_effect = SarvamError("Speech unavailable.")
+        enter("repeat")
+        assert text("#announcer") == text("#reply")
+        choose("language", "en-IN")
+        stt.side_effect = SarvamError("I didn't hear anything. Please say it again.")
+        page.click("#talk")
+        wait_until("listening")
+        page.wait_for_timeout(450)
+        page.click("#talk")
+        wait_until("ready")
+        assert "hear anything" in text("#reply")
+        page.context.set_offline(True)
+        enter("x = 2")
+        assert "can't connect" in text("#reply")
+        assert page.input_value("#typed") == "x = 2"
+        page.context.set_offline(False)
+        page.evaluate("""() => { navigator.mediaDevices.getUserMedia = async () => {
+            throw new DOMException('Denied', 'NotAllowedError')
+        } }""")
+        page.click("#talk")
+        wait_until("ready")
+        assert "can't use the microphone" in text("#reply")
+        assert not failures, failures
+        browser.close()
+        server.shutdown()
+        print("Chrome smoke passed")
+
+
+if __name__ == "__main__":
+    main()
