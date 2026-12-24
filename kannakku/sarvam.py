@@ -53,7 +53,7 @@ def _post(path, *, bearer=False, **kwargs):
         raise SarvamError("The service is unavailable. Please try again later.")
     try:
         body = response.json()
-    except ValueError:
+    except (ValueError, RecursionError):
         raise SarvamError(INVALID) from None
     if not isinstance(body, dict):
         raise SarvamError(INVALID)
@@ -175,9 +175,12 @@ def interpret_command(heard: str) -> dict:
     })
     try:
         choice = body["choices"][0]
-        if choice.get("finish_reason") != "stop":
+        if not isinstance(choice, dict) or choice.get("finish_reason") != "stop":
             raise SarvamError(INVALID)
-        result = json.loads(choice["message"]["content"])
+        message = choice["message"]
+        if message.get("refusal") or not isinstance(message["content"], str):
+            raise SarvamError(INVALID)
+        result = json.loads(message["content"])
     except (AttributeError, KeyError, IndexError, TypeError, ValueError, RecursionError):
         raise SarvamError(INVALID) from None
     if not isinstance(result, dict) or result.keys() != {"action", "line"}:
