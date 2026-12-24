@@ -41,7 +41,7 @@ Update this table whenever you push.
 | Part | Where | Status |
 |---|---|---|
 | App skeleton | `app.py`, `static/index.html` | Backend works: `/api/turn` takes voice or typed text, `/api/speak` returns sound. Tried with computer-made voices only. The page itself is not built yet |
-| Voice test | `experiments/saaras_test.py` | First real person: 9 of 10 lines right in codemix mode. The 10th had the last number twice, so the app would ask again. Waiting for the second person |
+| Voice test | `experiments/saaras_test.py` | Done with 2 real people (the team): 19 of 20 lines right in codemix mode. The other one had the last number twice, so the app would ask again. These are the same 10 lines we built the parser with, so new equations may score lower |
 | Sarvam calls | `kannakku/sarvam.py` | All four APIs verified live. See the integration notes below. |
 | Parser | `kannakku/parser.py` | Works in tests. We added wording from Saaras text of real maths lessons. We have no accuracy score on real people yet. A Tamil speaker still needs to check the word lists |
 | Checker | `kannakku/checker.py` | Works in tests. 50 right steps all "ok", 50 wrong steps all "check" |
