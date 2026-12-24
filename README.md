@@ -2,7 +2,9 @@
 
 A voice maths notebook for blind students, in Tamil, English and Tanglish. The student says each line of their own algebra. Kannakku reads it back, remembers it, and says which line to check.
 
-It never gives the answer or the next step. We are building it for the Sarvam Year-End Hackathon. The backend works. The page that students will use is not built yet.
+It never gives the answer or the next step. We are building it for the Sarvam Year-End Hackathon. The app and its page work on a laptop. It is not online yet.
+
+![The first screen says "Say your algebra. Hear it back." Below it, 2x + 5 = 15 stands up in gold light from a dark floor made of thousands of small round pins. At the bottom are a big yellow Talk button, "Play an example" and "Try it in the dark".](docs/page.jpg)
 
 ## The problem
 
@@ -36,6 +38,17 @@ Example, in English:
 | "Two x plus five equals fifteen" | "Line 1. 2 x plus 5 equals 15." |
 | "Two x equals twenty" | "Line 2. 2 x equals 20. Check line 2." |
 | "Edit line 2. Two x equals ten" | "Line 2. 2 x equals 10. Matches line 1." |
+
+## The page
+
+Everything on it works by ear. The 3D floor is only for the eyes.
+
+- **Talk:** one big button. On a keyboard, Space starts and stops, Escape stops the voice, and Ctrl+Z takes back the last change.
+- **Left is left:** with earphones, the left side of an equation comes from the left and the right side from the right. "Equals" is in the middle.
+- **Try it in the dark:** the screen goes black, and you use the notebook only by ear.
+- **Two voices, never at once:** Kannakku speaks, or the student's own screen reader does.
+- **When something fails:** the words are always shown. The "no internet" message is recorded, so you hear it even without internet.
+- **The floor:** thousands of pins, like the raised dots on a station platform. Equations rise out of them, and voices send waves through them. The graphics card draws it (WebGL 2), without a library. With "reduce motion" on, nothing moves. In high contrast the floor is gone.
 
 ## Sarvam models we use
 
@@ -90,7 +103,7 @@ Deployment status is in the [Render runbook](DEPLOY.md). Docker and a local TLS 
 
 | Part | Where | Status |
 |---|---|---|
-| App skeleton | `app.py`, `static/index.html` | Backend works: `/api/turn` takes voice or typed text, `/api/speak` returns sound. Tried with clips from two real people. The page itself is not built yet |
+| App | `app.py` | Works: `/api/turn` takes voice or typed text, `/api/speak` returns sound. Tried with clips from two real people |
 | Use limit | `kannakku/limits.py`, set in `app.py` | Works in tests and on the running app. One visitor can use about 20 rupees an hour, everyone together 200 a day. After that the app asks them to wait |
 | Voice test | `experiments/saaras_test.py` | Done with 2 real people (the team): 19 of 20 lines right in codemix mode. The other one had the last number twice, so the app would ask again. These are the same 10 lines we built the parser with, so new equations may score lower |
 | Results | `experiments/measure.py`, `experiments/RESULTS.md` | The script works. Steps and speed are measured. The main score, new equations from new people, is not measured yet |
@@ -100,7 +113,9 @@ Deployment status is in the [Render runbook](DEPLOY.md). Docker and a local TLS 
 | Notebook and commands | `kannakku/notebook.py`, `kannakku/speech.py` | Works in tests, and with real voices. We also tried 47 new Tamil phrases in 3 computer voices: 119 of 141 were understood the first time, none wrongly. We added missing words after that |
 | Replies in English and Tamil | `kannakku/replies.py` | Works. Everything we say is in this one file. A Tamil speaker on the team says the Tamil is fine, with one last look planned before we submit. Equations are read with English maths words |
 | Pause model | `kannakku/meaning.py`, `experiments/meaning_model.py` | Not started. For now `meaning.py` always asks the student |
-| App screen and sound | `static/` | Not started. Comes last |
+| App screen and sound | `static/` | Works in Chrome on a laptop, in both languages: with a voice, with only the keyboard, on phone-size screens, at 200% zoom and in high contrast. Not tried yet with TalkBack on a real phone |
+| Recorded sentences | `experiments/page_voice.py`, `static/voice/` | 148 fixed sentences in Kannakku's voice. They start at once and cost nothing to play. Never a student's equation. Run the script again after you change a sentence |
+| Browser test | `experiments/browser_smoke.py` | The teammate's test, made to fit this page. Real Chrome with a made-up microphone and a made-up Sarvam, so it is free. How to run it is at the top of the file |
 
 ## Sarvam integration
 
@@ -124,9 +139,9 @@ When putting the app online:
   If it is too low, all visitors share one limit. If it is too high, a visitor can fake a new address.
 - Run one server process (threads are fine), because the limit is counted in memory.
 
-For the frontend: a reply has about 5 short parts. Request them all at the same
-time and play them in order. In one try that took 0.7 seconds, against 3.8 one by
-one. If `/api/speak` fails, show the text and do not try to speak the error.
+A reply has about 5 short parts. The page requests them at the same time and plays
+them in order. In one try that took 0.7 seconds, against 3.8 one by one. If
+`/api/speak` fails, the page shows the text and lets the screen reader read it.
 
 Keep the browser's own `noiseSuppression` on when recording, and ask students to hold the
 phone close. We added noise to our 20 clips. With a loud fan, 46 of 60 were right, and 52 of

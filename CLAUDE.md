@@ -40,9 +40,11 @@ kannakku/speech.py     equation to spoken words
 kannakku/replies.py    every sentence we say, in English and Tamil
 kannakku/limits.py     use limit, so nobody can finish our credits
 kannakku/meaning.py    chooses between two meanings, or asks
-static/                index.html, app.js, sound.js, style.css
+static/                index.html, style.css, app.js (each turn), sound.js (tones and voice), words.js (every word on the page), maths.js (draws equations)
+                       field.js and stage.js (the 3D floor), story.js (the first screen), recorded.js and voice/ (made by page_voice.py, never edit them)
 tests/                 pytest files
 experiments/           saaras_test.py, meaning_model.py, measure.py (writes RESULTS.md, never edit its numbers by hand)
+                       page_voice.py (records our fixed sentences), browser_smoke.py (tests the page in Chrome)
 voices/, recordings/   private, never committed
 
 ## Shared shapes (do not change without telling the team)

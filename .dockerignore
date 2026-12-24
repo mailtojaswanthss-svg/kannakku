@@ -9,6 +9,11 @@
 !static/*.html
 !static/*.css
 !static/*.js
+!static/*.svg
+!static/fonts/
+!static/fonts/*
+!static/voice/
+!static/voice/*.mp3
 **/.env*
 **/__pycache__/
 **/*.pyc
