@@ -39,7 +39,7 @@ def request(post, path, bearer=False):
 def test_saaras(post):
     body = {"transcript": "two x", "language_code": "en-IN", "language_probability": 0.9}
     post.return_value = reply(dict(body, request_id="ignored"))
-    assert api.transcribe(b"clip", "en-IN", "verbatim") == body
+    assert api.transcribe_clip(b"clip", "en-IN", "verbatim") == body
     sent = request(post, "/speech-to-text")
     assert sent["files"]["file"] == ("clip", b"clip", "application/octet-stream")
     data = sent["data"]
@@ -121,14 +121,14 @@ def test_reject_untrusted_commands(post, content):
 def test_retry_limit(post, status):
     post.return_value = reply({}, status)
     with pytest.raises(api.SarvamError):
-        api.transcribe(b"clip")
+        api.transcribe_clip(b"clip")
     assert post.call_count == 3
     assert [call.args for call in api.time.sleep.call_args_list] == [(1,), (3,)]
 
 
 def test_retry_reuses_audio(post):
     post.side_effect = [reply({}, 503), reply({"transcript": "read"})]
-    assert api.transcribe(b"clip")["transcript"] == "read"
+    assert api.transcribe_clip(b"clip")["transcript"] == "read"
     assert post.call_args_list[0] == post.call_args_list[1]
 
 
@@ -136,7 +136,7 @@ def test_retry_reuses_audio(post):
 def test_no_retry_or_provider_details(post, status):
     post.return_value = reply({"error": "private"}, status)
     with pytest.raises(api.SarvamError) as exc:
-        api.transcribe(b"clip")
+        api.transcribe_clip(b"clip")
     assert "private" not in str(exc.value)
     post.assert_called_once()
 
@@ -156,7 +156,7 @@ def test_network_failure(post, error, caplog):
 def test_bad_transcript(post, body):
     post.return_value = reply(body)
     with pytest.raises(api.SarvamError):
-        api.transcribe(b"clip")
+        api.transcribe_clip(b"clip")
 
 
 @pytest.mark.parametrize("items", [[], ["!"], ["YWJj"], ["one", "two"], None])
@@ -167,8 +167,8 @@ def test_bad_audio(post, items):
 
 
 def test_no_key_or_invalid_input_never_sent(post, monkeypatch):
-    for call in (lambda: api.speak("x" * 2501, "en-IN"), lambda: api.transcribe(b""),
-                 lambda: api.transcribe(b"clip", "invalid"), lambda: api.interpret_command(" ")):
+    for call in (lambda: api.speak("x" * 2501, "en-IN"), lambda: api.transcribe_clip(b""),
+                 lambda: api.transcribe_clip(b"clip", "invalid"), lambda: api.interpret_command(" ")):
         with pytest.raises(api.SarvamError):
             call()
     monkeypatch.setenv("SARVAM_API_KEY", "")
@@ -181,7 +181,7 @@ def test_invalid_json(post):
     post.return_value = reply(None)
     post.return_value.json.side_effect = ValueError("private")
     with pytest.raises(api.SarvamError):
-        api.transcribe(b"clip")
+        api.transcribe_clip(b"clip")
 
 
 def test_truncated_command_is_never_acted_on(post):
@@ -195,3 +195,26 @@ def test_reject_corrupt_wav_with_valid_magic_bytes(post):
     post.return_value = reply({"audios": [base64.b64encode(corrupt).decode()]})
     with pytest.raises(api.SarvamError):
         api.speak("hello", "en-IN")
+
+
+@pytest.mark.parametrize("action,line,expected", [
+    ("read", 2, "read_line"), ("read", None, "read_all"), ("edit", 3, None),
+    ("unknown", None, None), ("undo", None, None), ("no", None, None),
+    ("repeat", None, "repeat"), ("check", 1, "check"), ("edit", 2, "edit"),
+])
+def test_notebook_contract(post, action, line, expected):
+    post.return_value = chat(json.dumps({"action": action, "line": line}))
+    result = api.read_command("command", 2)
+    assert result == ({"action": expected, "line": line} if expected else None)
+
+
+def test_flask_turn_uses_real_client_with_mocked_http(post):
+    from app import app
+
+    post.return_value = reply({"transcript": "2x + 5 = 15"})
+    form = {"audio": (io.BytesIO(b"clip"), "private.webm"), "language": "ta-IN",
+            "notebook": json.dumps({"lines": [], "pending": None, "history": []})}
+    response = app.test_client().post("/api/turn", data=form)
+    assert response.get_json()["action"] == "add"
+    post.assert_called_once()
+    assert post.call_args.kwargs["files"]["file"][0] == "clip"

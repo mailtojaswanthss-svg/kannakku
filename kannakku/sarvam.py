@@ -1,6 +1,6 @@
 """Server-only Sarvam calls. No notebook state, recordings or speech are persisted.
 
-The caller owns turn order. Only use interpret_command after parsing and local
+The caller owns turn order. Only use read_command after parsing and local
 commands fail. A Prism score is evidence for meaning.py, never a maths verdict.
 """
 import base64
@@ -70,7 +70,12 @@ def _text(value):
     return value.strip()
 
 
-def transcribe(audio: bytes, language: str = "ta-IN", mode: str = "codemix") -> dict:
+def transcribe(audio: bytes, filename: str, language: str, mode: str) -> str:
+    """Flask adapter. Never send a student's original filename to the service."""
+    return transcribe_clip(audio, language, mode)["transcript"]
+
+
+def transcribe_clip(audio: bytes, language: str = "ta-IN", mode: str = "codemix") -> dict:
     """Send one clip (30 seconds maximum, enforced by Saaras)."""
     if not isinstance(audio, bytes) or not audio:
         raise SarvamError("No audio received. Please record again.")
@@ -183,3 +188,16 @@ def interpret_command(heard: str) -> dict:
     if line is not None and (type(line) is not int or line < 1 or action not in ("read", "edit", "check")):
         raise SarvamError(INVALID)
     return result
+
+
+def read_command(heard: str, line_count: int) -> dict | None:
+    """Map the model output to the notebook's allowed fallback actions."""
+    command = interpret_command(heard)
+    action, line = command["action"], command["line"]
+    if line is not None and line > line_count:
+        return None
+    if action == "read":
+        action = "read_all" if line is None else "read_line"
+    elif action not in ("repeat", "check", "edit"):
+        return None
+    return {"action": action, "line": line}
