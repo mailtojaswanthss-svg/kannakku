@@ -177,3 +177,23 @@ def test_a_broken_stored_meaning_is_refused(text):
 @pytest.mark.parametrize("heard", ["3x-இல் இருந்து 4 கழிச்சா 11.", "3x-ல இருந்து 4 கழிச்சா 11.", "3x-இலிருந்து 4 கழிச்சா 11."])
 def test_other_ways_saaras_writes_from(heard):
     assert parse(heard) == [{"left": "3x-4", "right": "11"}]
+
+
+@pytest.mark.parametrize("heard, left, right", [  # written by Saaras from Tamil speech
+    ("x-ஐ 2-ஆல் வகுத்தா 5.", "x/2", "5"), ("x-ஐ 3-ஆல் பெருக்கினா 12.", "x*3", "12"), ("x-ஓட 5-ஐ கூட்டினா 9.", "x+5", "9"),
+    ("x கூட 5 சேர்த்தா 9.", "x+5", "9"), ("4x-ல இருந்து 1 எடுத்தா 7.", "4x-1", "7"), ("அடுத்து 6x equals 18.", "6x", "18"),
+])
+def test_everyday_tamil_wording(heard, left, right):
+    assert parse(heard) == [{"left": left, "right": right}]
+
+
+def test_a_sum_divided_in_tamil_still_has_two_meanings():
+    assert [m["left"] for m in parse("x plus 1-ஐ 2-ஆல் வகுத்தா 3")] == ["(x+1)/2", "x+1/2"]
+
+
+@pytest.mark.parametrize("heard", [
+    "x-ஐ 2 வகுத்தா 5", "3x-ஐ வகுத்தா 5", "x-ஓட 5-ஐ கழிச்சா 9", "x-ஐ 5", "x-ஐ 2-ஆல் வகுத்தா 5-ஐ", "2-ஆல் வகுத்தா 5",
+    "x-ஐ 2-ஆல் கூட்டினா 5", "x-ஐ x-ஐ 2-ஆல் வகுத்தா 5",
+])
+def test_half_finished_tamil_is_never_guessed(heard):
+    assert parse(heard) == []
