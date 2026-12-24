@@ -92,6 +92,7 @@ Base URL https://api.sarvam.ai. Docs: https://docs.sarvam.ai. Read the relevant 
 Speech to text: POST /speech-to-text, header api-subscription-key, multipart form
   file, model=saaras:v4, mode=verbatim or codemix, language_code=ta-IN, en-IN or unknown, keyterms=JSON list in one field (50 at most)
   Send the file with a type, such as application/octet-stream. Without one, Saaras answers 400.
+  On our computer-voice clips, ta-IN with codemix gave the cleanest text (2x plus 5 equals 15). unknown once returned Telugu script.
   Clips up to 30 seconds. Returns transcript, language_code, language_probability.
 Text to speech: POST /text-to-speech, header api-subscription-key, JSON
   text (2,500 characters at most), language_code, model=bulbul:v4-flash, speaker, pace

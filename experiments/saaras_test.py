@@ -25,7 +25,7 @@ RESULTS = ROOT / "experiments" / "results.csv"
 URL = "https://api.sarvam.ai/speech-to-text"
 MODEL = "saaras:v4"
 MODES = ("verbatim", "codemix")
-LANGUAGE = "unknown"  # Saaras works out the language itself
+LANGUAGE = "ta-IN"  # with "unknown", Saaras once wrote a Tamil clip in Telugu script
 KEYTERMS = ["x", "plus", "minus", "equals", "into", "by", "whole by",
             "கூட", "கூட்டினா", "இருந்து", "கழிச்சா"]
 FILE_TYPE = "application/octet-stream"  # required; Saaras then works out the audio format itself
