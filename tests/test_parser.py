@@ -81,7 +81,6 @@ def test_equations(text, expected):
     "x kooda anju equals ten",                      # "kooda" without "koottina"
     "moonu x la irundhu x plus two kazhicha ten",   # take away x, or x plus two?
     "two into x plus three by four equals ten",     # more than two meanings
-    "x plus one by two equals x plus three by four",
 ])
 def test_not_a_clear_equation(text):
     assert parse(text) == []
@@ -98,6 +97,33 @@ def test_real_saaras_text(line, text):
     assert equations(text) == ([] if misheard else THE_TEN_LINES[line - 1][1])
 
 
+# How real teachers say equations in maths lessons. We heard these ways of speaking in Saaras text of their speech.
+@pytest.mark.parametrize("text, expected", [
+    ("x upon 2 minus 1 upon 5 is equals to x upon 3 plus 1 upon 4", ["x/2-1/5=x/3+1/4"]),
+    ("x upon 2 minus 3x upon 4 plus 5x upon 6 is equals to 21", ["x/2-3x/4+5x/6=21"]),
+    ("x plus 7 minus 8x upon 3 is equals to 17 upon 6 minus 5x upon 2", ["(x+7-8x)/3=17/6-5x/2", "x+7-8x/3=17/6-5x/2"]),
+    ("x minus five upon three is equals to x minus three upon five", ["(x-5)/3=(x-3)/5", "x-5/3=x-3/5"]),
+    ("So x is equals to minus 21 upon 5", ["x=-21/5"]),
+    ("So x equal to 63 divide by 9", ["x=63/9"]),
+    ("And now x equal 25 by 5", ["x=25/5"]),
+    ("so we get 9x equal to 63", ["9x=63"]),
+    ("இப்போ 9x equal to 74 minus 11", ["9x=74-11"]),
+    ("4 multiple x equal to 74", ["4x=74"]),
+    ("x plus 1 whole upon 2 plus 3 upon 5 equals 4", ["(x+1)/2+3/5=4"]),
+])
+def test_how_teachers_say_it(text, expected):
+    assert equations(text) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "x by 2 plus x plus 1 by 5 equals 3",                              # the last fraction could still be a group
+    "3x minus 2 upon 4 minus 2x plus 3 upon 3 equals 2",               # too many meanings: never guess
+    "x so equals 5", "so", "so we get", "4 fives are 20 equal to 20",
+])
+def test_unclear_teacher_lines_are_never_guessed(text):
+    assert len(equations(text)) != 1
+
+
 def test_no_spelling_is_listed_twice():
     lists = [UNKNOWN, *SIGNS.values(), *NUMBERS.values(), *TENS_BEFORE_A_UNIT.values()]
     spellings = " ".join(lists).split()
@@ -112,7 +138,8 @@ def test_untrusted_or_silly_input_is_safe():
     assert parse("__import__('os').system('dir') = x") == []
     assert parse("(" * 5000 + "x=1") == []
     assert parse("x plus " * 5000 + "one equals two") == []
-    assert parse("x" + "+1/2" * 40 + "=3") == []
+    assert parse("x" + "+x+1/2" * 30 + "=3") == []      # far too many meanings
+    assert len(parse("x" + "+1/2" * 40 + "=3")) == 2     # long, but only the first half is unclear
 
 
 def test_every_number_word_up_to_99_is_one_value():

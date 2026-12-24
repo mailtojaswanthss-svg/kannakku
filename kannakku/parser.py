@@ -20,7 +20,7 @@ UNKNOWN = "x ex eggs எக்ஸ்"
 SIGNS = {
     "+": "plus பிளஸ் ப்ளஸ் கூட்டல் koottal",
     "-": "minus மைனஸ் கழித்தல் kazhithal",
-    "*": "into times இன்டு இன்ட்டு பெருக்கல் perukkal",
+    "*": "into times multiply multiple இன்டு இன்ட்டு பெருக்கல் perukkal",
     "/": "by over upon பை வகுத்தல் vaguthal",
     "=": "equals equal is ஈக்வல்ஸ் ஈக்வல் ஈக்குவல்ஸ் ஈக்குவல் சமம் samam",
     "whole": "whole ஹோல்",
@@ -32,10 +32,13 @@ SIGNS = {
     "at": "la ல ல்",
 }
 
+# Words people say before a line, which carry no maths.
+STARTERS = set("so now okay ok and then therefore we get இப்போ இப்ப அப்போ அப்ப ippo ippa appo appa".split())
+
 PHRASES = {  # longer phrases first
-    "is equal to": "=", "equals to": "=", "equal to": "=", "ஈக்வல் டு": "=", "ஈக்குவல் டு": "=",
+    "is equal to": "=", "is equals to": "=", "equals to": "=", "equal to": "=", "ஈக்வல் டு": "=", "ஈக்குவல் டு": "=",
     "ஈக்வல் டூ": "unclear", "ஈக்குவல் டூ": "unclear",  # "equal to" or "equals two"?
-    "multiplied by": "*", "divided by": "/",
+    "multiplied by": "*", "multiply by": "*", "divided by": "/", "divide by": "/",
     "open bracket": "(", "close bracket": ")",
     "எக்ஸ்லிருந்து": "x from", "எக்ஸிலிருந்து": "x from", "எக்ஸ்ல": "x at", "எக்ஸில்": "x at",
 }
@@ -131,7 +134,11 @@ def parse(text: str) -> list[dict[str, str]]:
             return []
         middle = items.index("=")
         lefts, rights = _readings(items[:middle]), _readings(items[middle + 1:])
-        meanings = [{"left": left, "right": right} for left in lefts for right in rights]
+        if len(lefts) == len(rights) == MAX_MEANINGS:
+            pairs = list(zip(lefts, rights))  # ask about both sides together: all grouped, or not grouped
+        else:
+            pairs = [(left, right) for left in lefts for right in rights]
+        meanings = [{"left": left, "right": right} for left, right in pairs]
         if len(meanings) > MAX_MEANINGS:
             return []
         for meaning in meanings:  # our own strict reader must accept everything we return
@@ -153,8 +160,12 @@ def _to_items(text: str) -> list[str | int]:
     for phrase, sign in PHRASES.items():
         line = line.replace(f" {phrase} ", f" {sign} ")
 
+    pieces = line.split()
+    while pieces and pieces[0] in STARTERS:
+        pieces.pop(0)
+
     items: list[str | int] = []
-    for piece in line.split():
+    for piece in pieces:
         if piece.isdecimal():
             items.append(f"#{piece}")  # digits are already a finished number
         elif piece in WORDS:
@@ -301,7 +312,7 @@ def _group(items: list[str]) -> list[str]:
         for i, item in enumerate(items):
             if item not in ("*", "/"):
                 continue
-            if _has_plus_or_minus(items[:i]):
+            if _has_plus_or_minus(items[:i]) and not (item == "/" and _follows_a_fraction(items[:i])):
                 for left in _group(items[:i]):
                     yield _group([f"({left})", *items[i:]])
             if item == "*" and _has_plus_or_minus(items[i + 1:]):
@@ -314,6 +325,13 @@ def _group(items: list[str]) -> list[str]:
 
 def _has_plus_or_minus(items: list[str]) -> bool:
     return any(item in ("+", "-") for item in items[1:])  # a minus at the start is just a sign
+
+
+def _follows_a_fraction(before: list[str]) -> bool:
+    """In "x by 2 minus 1 by 5", the 1 comes after a finished fraction, so it starts a new one."""
+    signs = [i for i, item in enumerate(before) if i and item in ("+", "-")]
+    start = signs[-2] + 1 if len(signs) > 1 else 0
+    return "/" in before[start:signs[-1]]
 
 
 def _all(groups) -> list[str]:

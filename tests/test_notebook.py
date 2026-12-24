@@ -120,6 +120,15 @@ def test_a_meaning_is_never_chosen_because_it_makes_the_step_correct():
     assert len(s.lines) == 1
 
 
+def test_when_both_sides_are_unclear_the_whole_equation_is_asked():
+    s = Session()
+    assert s.hear("x minus five by three equals x minus three by five") == (
+        "Did you mean the whole of x minus 5, by 3 equals the whole of x minus 3, by 5? "
+        "Or x, minus 5 by 3 equals x, minus 3 by 5? Say first, second, or no.")
+    s.hear("first")
+    assert s.lines == ["(x-5)/3=(x-3)/5"]
+
+
 def test_the_pause_model_can_choose_later(monkeypatch):
     monkeypatch.setattr(meaning, "choose", lambda heard, options, audio: 1 if audio == b"voice" else None)
     s = Session()
