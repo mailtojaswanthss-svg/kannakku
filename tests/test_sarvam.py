@@ -218,3 +218,17 @@ def test_flask_turn_uses_real_client_with_mocked_http(post):
     assert response.get_json()["action"] == "add"
     post.assert_called_once()
     assert post.call_args.kwargs["files"]["file"][0] == "clip"
+
+
+def test_ignore_command_if_provider_refused(post):
+    post.return_value = reply({"choices": [{"finish_reason": "stop", "message": {
+        "refusal": "declined", "content": '{"action":"edit","line":1}'}}]})
+    with pytest.raises(api.SarvamError):
+        api.read_command("request", 1)
+
+
+def test_nested_response_failure(post):
+    post.return_value = reply(None)
+    post.return_value.json.side_effect = RecursionError()
+    with pytest.raises(api.SarvamError):
+        api.transcribe_clip(b"clip")
