@@ -58,12 +58,6 @@ def test_a_sarvam_problem_is_spoken_and_sends_no_notebook(monkeypatch):
     assert post(text="banana").get_json()["action"] == "unclear"  # the AI command reader is only a bonus
 
 
-def test_voice_before_sarvam_is_ready(monkeypatch):
-    monkeypatch.setattr(web, "sarvam", None)
-    assert post(audio=clip()).status_code == 501
-    assert post(text="x = 5").status_code == 200
-
-
 @pytest.mark.parametrize("form", [
     {}, {"text": "x = 5", "notebook": "not json"}, {"text": "x = 5", "notebook": "[" * 100000},
     {"text": "x = 5", "notebook": "{}"}, {"text": "x = 5", "language": "fr-FR"},

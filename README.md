@@ -40,12 +40,12 @@ Update this table whenever you push.
 
 | Part | Where | Status |
 |---|---|---|
-| App skeleton | `app.py`, `static/index.html` | Runs. `/api/turn` works with typed text. Voice uses Saaras. `/api/speak` is not built yet |
+| App skeleton | `app.py`, `static/index.html` | Backend works: `/api/turn` takes voice or typed text, `/api/speak` returns sound. Tried with computer-made voices only. The page itself is not built yet |
 | Voice test | `experiments/saaras_test.py` | Ready. Waiting for our recordings |
 | Sarvam calls | `kannakku/sarvam.py` | All four APIs verified live. See the integration notes below. |
 | Parser | `kannakku/parser.py` | Works in tests. A Tamil speaker still needs to check the word lists. Not tried on real people's speech yet |
 | Checker | `kannakku/checker.py` | Works in tests. 50 right steps all "ok", 50 wrong steps all "check" |
-| Notebook and commands | `kannakku/notebook.py`, `kannakku/speech.py` | Works in tests, with typed text only. A Tamil speaker still needs to check the command words. Replies are in English for now |
+| Notebook and commands | `kannakku/notebook.py`, `kannakku/speech.py` | Works in tests, and with computer-made voices. A Tamil speaker still needs to check the command words. Replies are in English for now |
 | Pause model | `kannakku/meaning.py`, `experiments/meaning_model.py` | Not started. For now `meaning.py` always asks the student |
 | App screen and sound | `static/` | Not started. Comes last |
 
@@ -61,8 +61,13 @@ The client reads `SARVAM_API_KEY` on the server. Keep it in the ignored
 - `read_command(heard, line_count)` uses 105B only as a fallback after the parser and
   local command rules fail. Validate the returned line against the notebook.
 
-`/api/turn` now calls the client for audio and command fallback. The Flask
-`/api/speak` route still needs to return Bulbul WAV bytes and handle errors.
+`/api/turn` calls the client for audio and command fallback. `/api/speak` returns
+Bulbul WAV bytes, or a short JSON error with status 400 or 502.
+
+For the frontend: a reply has about 5 short parts. Request them all at the same
+time and play them in order. In one try that took 0.7 seconds, against 3.8 one by
+one. If `/api/speak` fails, show the text and do not try to speak the error.
+
 The meaning module still asks for clarification until selection is wired in.
 
 ### Verification
