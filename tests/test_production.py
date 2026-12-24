@@ -1,0 +1,65 @@
+"""Exercise the production guard with a local HTTPS test client and no provider."""
+import pytest
+from flask import Flask, jsonify
+
+from production import protect
+
+BASE = "https://example.test"
+HEADERS = {"Origin": BASE, "Sec-Fetch-Site": "same-origin"}
+PART = {"text": "Line one.", "language": "en-IN"}
+
+
+@pytest.fixture
+def site():
+    calls, now = [], [0]
+    app = Flask(__name__)
+
+    @app.post("/api/turn")
+    def turn():
+        calls.append("turn")
+        return jsonify(say=[PART, PART])
+
+    @app.post("/api/speak")
+    def speak():
+        calls.append("speak")
+        return b"test"
+
+    return protect(app, lambda: now[0]).test_client(), calls, now
+
+
+def send(client, path="turn", body=PART, headers=HEADERS):
+    return client.post("/api/" + path, base_url=BASE, headers=headers, json=body)
+
+
+@pytest.mark.parametrize("headers", [{}, {**HEADERS, "Origin": "https://other.test"},
+                                     {**HEADERS, "Sec-Fetch-Site": "cross-site"}])
+def test_cross_origin_blocked(site, headers):
+    client, calls, _ = site
+    assert send(client, headers=headers).status_code == 403
+    assert not calls
+
+
+def test_speech_is_bound_to_reply_and_count(site):
+    client, calls, _ = site
+    assert send(client, "speak").status_code == 403
+    reply = send(client)
+    cookie = reply.headers["Set-Cookie"]
+    assert all(flag in cookie for flag in ["Secure", "HttpOnly", "SameSite=Strict", "Path=/"])
+    assert reply.headers["Cache-Control"] == "no-store"
+    assert send(client, "speak", dict(PART, text="different")).status_code == 403
+    assert send(client, "speak", dict(PART, language="ta-IN")).status_code == 403
+    for _ in range(2):
+        assert send(client, "speak").status_code == 200
+    assert send(client, "speak").status_code == 403
+    assert calls == ["turn", "speak", "speak"]
+
+
+def test_expiry_and_limit(site):
+    client, calls, now = site
+    for _ in range(24):
+        assert send(client).status_code == 200
+    assert send(client).status_code == 429
+    now[0] = 300
+    assert send(client, "speak").status_code == 403
+    assert send(client).status_code == 200
+    assert calls == ["turn"] * 25

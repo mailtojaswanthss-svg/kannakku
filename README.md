@@ -86,7 +86,7 @@ Then open http://127.0.0.1:5000.
 
 Update this table whenever you push.
 
-Deployment status is in the [Render runbook](DEPLOY.md). Docker and a local TLS proxy passed smoke checks. Public deployment awaits approval.
+Deployment status is in the [Render runbook](DEPLOY.md). Docker and a local TLS proxy passed smoke checks. Public release awaits team review. Production restricts speech to the current reply and rate-limits requests.
 
 | Part | Where | Status |
 |---|---|---|
