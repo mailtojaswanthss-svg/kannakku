@@ -13,9 +13,9 @@ def say_side(tree) -> str:
 
 
 def ask_which(options: list[dict]) -> str:
-    """Ask about the side where the two meanings differ."""
-    side = "left" if options[0]["left"] != options[1]["left"] else "right"
-    first, second = (say_side(read_side(option[side])) for option in options)
+    """Ask about the side where the two meanings differ, or the whole equation if both sides do."""
+    sides = [side for side in ("left", "right") if options[0][side] != options[1][side]]
+    first, second = (" equals ".join(say_side(read_side(option[side])) for side in sides) for option in options)
     return f"Did you mean {first}? Or {second}? Say first, second, or no."
 
 

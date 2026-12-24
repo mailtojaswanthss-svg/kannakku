@@ -43,7 +43,7 @@ Update this table whenever you push.
 | App skeleton | `app.py`, `static/index.html` | Backend works: `/api/turn` takes voice or typed text, `/api/speak` returns sound. Tried with computer-made voices only. The page itself is not built yet |
 | Voice test | `experiments/saaras_test.py` | Ready. Waiting for our recordings |
 | Sarvam calls | `kannakku/sarvam.py` | All four APIs verified live. See the integration notes below. |
-| Parser | `kannakku/parser.py` | Works in tests. A Tamil speaker still needs to check the word lists. Not tried on real people's speech yet |
+| Parser | `kannakku/parser.py` | Works in tests. We added wording from Saaras text of real maths lessons. We have no accuracy score on real people yet. A Tamil speaker still needs to check the word lists |
 | Checker | `kannakku/checker.py` | Works in tests. 50 right steps all "ok", 50 wrong steps all "check" |
 | Notebook and commands | `kannakku/notebook.py`, `kannakku/speech.py` | Works in tests, and with computer-made voices. A Tamil speaker still needs to check the command words. Replies are in English for now |
 | Pause model | `kannakku/meaning.py`, `experiments/meaning_model.py` | Not started. For now `meaning.py` always asks the student |

@@ -65,6 +65,8 @@ The notebook lives in the browser and is sent with each turn. The server saves n
 - "whole by" always groups. "x plus one by two" has two meanings. "two into x plus three" has two meanings.
 - Accept maths symbols too, because speech to text may return "2x + 5 = 15".
 - Build numbers with Fraction. Never pass raw text to eval, sympify or parse_expr.
+- "x by two minus one by five" is two fractions, so it has one meaning. Teachers say it this way. The app still reads it back.
+- If both sides are unclear, ask about the whole equation: both sides grouped, or neither.
 
 ## Checker
 - check(previous, current) returns "ok", "check" or "unverified".
