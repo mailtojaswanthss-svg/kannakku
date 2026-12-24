@@ -48,7 +48,7 @@ Update this table whenever you push.
 | Parser | `kannakku/parser.py` | Works in tests. We added wording from Saaras text of real maths lessons. We have no accuracy score on real people yet. A Tamil speaker still needs to check the word lists |
 | Checker | `kannakku/checker.py` | Works in tests. 50 right steps all "ok", 50 wrong steps all "check" |
 | Notebook and commands | `kannakku/notebook.py`, `kannakku/speech.py` | Works in tests, and with real voices. A Tamil speaker still needs to check the command words |
-| Replies in English and Tamil | `kannakku/replies.py` | Works. Everything we say is in this one file. A Tamil speaker still needs to correct the Tamil. Equations are read with English maths words |
+| Replies in English and Tamil | `kannakku/replies.py` | Works. Everything we say is in this one file. The Tamil was reviewed by AI and every sentence was heard back correctly by Saaras. A Tamil speaker still needs to approve it. Equations are read with English maths words |
 | Pause model | `kannakku/meaning.py`, `experiments/meaning_model.py` | Not started. For now `meaning.py` always asks the student |
 | App screen and sound | `static/` | Not started. Comes last |
 
