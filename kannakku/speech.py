@@ -1,0 +1,79 @@
+"""Turns a stored equation into words, so the student can hear how it is grouped."""
+
+from fractions import Fraction
+
+from kannakku.parser import read_side
+
+SIGN_WORDS = {"+": "plus", "-": "minus", "*": "into", "/": "by"}
+
+
+def say_side(tree) -> str:
+    """"(x+1)/2" becomes "the whole of x plus 1, by 2", and "x+1/2" becomes "x, plus 1 by 2"."""
+    return _words(tree, alone=True)
+
+
+def ask_which(options: list[dict]) -> str:
+    """Ask about the side where the two meanings differ."""
+    side = "left" if options[0]["left"] != options[1]["left"] else "right"
+    first, second = (say_side(read_side(option[side])) for option in options)
+    return f"Did you mean {first}? Or {second}? Say first, second, or no."
+
+
+def _words(tree, alone: bool = False) -> str:
+    """alone means nothing is said after this part, so "the whole of" cannot be misheard."""
+    if isinstance(tree, Fraction):
+        return str(tree)
+    if tree == "x":
+        return "x"
+    sign, *parts = tree
+    if len(parts) == 1:
+        return f"minus {_part(parts[0], alone)}"
+    left, right = parts
+    if sign in "+-":
+        comma = "," if _has_by_or_into(left) or _has_by_or_into(right) else ""
+        return f"{_words(left)}{comma} {SIGN_WORDS[sign]} {_part(right, False)}"
+    if _is_number_of_x(tree):
+        return f"{left} x"
+    comma = "," if _is_sum(left) or _has_by_or_into(left) else ""
+    spoken_right = _bracket(right) if sign == "/" and _is_long(right) else _part(right, alone)
+    return f"{_part(left, True)}{comma} {SIGN_WORDS[sign]} {spoken_right}"
+
+
+def _part(tree, can_say_whole: bool) -> str:
+    """Say a part of a bigger expression. A sum inside it must be marked as a group."""
+    if not _is_sum(tree):
+        return _words(tree)
+    inside = _words(tree)
+    if can_say_whole and "," not in inside and "bracket" not in inside:
+        return f"the whole of {inside}"
+    return _bracket(tree)
+
+
+def _bracket(tree) -> str:
+    return f"open bracket {_words(tree)} close bracket"
+
+
+def _is_long(tree) -> bool:
+    """More than a number, x, or minus one of those."""
+    return _has_two_parts(tree) or (isinstance(tree, tuple) and isinstance(tree[1], tuple))
+
+
+def _has_two_parts(tree) -> bool:
+    return isinstance(tree, tuple) and len(tree) == 3
+
+
+def _is_sum(tree) -> bool:
+    return _has_two_parts(tree) and tree[0] in "+-"
+
+
+def _is_number_of_x(tree) -> bool:
+    return tree[0] == "*" and isinstance(tree[1], Fraction) and tree[2] == "x"
+
+
+def _has_by_or_into(tree) -> bool:
+    """Is "by" or "into" said in the last part? Then a comma must separate what comes next."""
+    if not isinstance(tree, tuple):
+        return False
+    if len(tree) == 2 or _is_sum(tree):
+        return _has_by_or_into(tree[-1])
+    return not _is_number_of_x(tree)

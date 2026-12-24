@@ -40,14 +40,20 @@ Update this table whenever you push.
 
 | Part | Where | Status |
 |---|---|---|
-| App skeleton | `app.py`, `static/index.html` | Runs. `/health` works, the rest says "not built yet" |
+| App skeleton | `app.py`, `static/index.html` | Runs. `/api/turn` works with typed text. Voice needs `sarvam.py`. `/api/speak` is not built yet |
 | Voice test | `experiments/saaras_test.py` | Ready. Waiting for our recordings |
-| Sarvam calls | `kannakku/sarvam.py` | Not started |
+| Sarvam calls | `kannakku/sarvam.py` | Not started. This is next. `app.py` expects the functions listed below |
 | Parser | `kannakku/parser.py` | Works in tests. A Tamil speaker still needs to check the word lists. Not tried on real people's speech yet |
 | Checker | `kannakku/checker.py` | Works in tests. 50 right steps all "ok", 50 wrong steps all "check" |
-| Notebook and commands | `kannakku/notebook.py` | Not started |
-| Pause model | `kannakku/meaning.py`, `experiments/meaning_model.py` | Not started. Comes after the backend |
+| Notebook and commands | `kannakku/notebook.py`, `kannakku/speech.py` | Works in tests, with typed text only. A Tamil speaker still needs to check the command words. Replies are in English for now |
+| Pause model | `kannakku/meaning.py`, `experiments/meaning_model.py` | Not started. For now `meaning.py` always asks the student |
 | App screen and sound | `static/` | Not started. Comes last |
+
+### What `app.py` expects from `sarvam.py`
+
+- `transcribe(audio: bytes, filename: str, language: str, mode: str) -> str` returns the text Saaras heard.
+- `read_command(heard: str, line_count: int) -> dict | None` returns `{"action": ..., "line": ...}` from the chat model. The action is `read_all`, `read_line`, `repeat`, `check` or `edit`. The line is a number or `None`. Return `None` if it is not sure.
+- `SarvamError` is raised when a call fails. Its message is shown and spoken to the student, so keep it short and simple.
 
 ## Voice test
 
