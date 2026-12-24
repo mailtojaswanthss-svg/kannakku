@@ -91,6 +91,7 @@ Base URL https://api.sarvam.ai. Docs: https://docs.sarvam.ai. Read the relevant 
 
 Speech to text: POST /speech-to-text, header api-subscription-key, multipart form
   file, model=saaras:v4, mode=verbatim or codemix, language_code=ta-IN, en-IN or unknown, keyterms=JSON list in one field (50 at most)
+  Send the file with a type, such as application/octet-stream. Without one, Saaras answers 400.
   Clips up to 30 seconds. Returns transcript, language_code, language_probability.
 Text to speech: POST /text-to-speech, header api-subscription-key, JSON
   text (2,500 characters at most), language_code, model=bulbul:v4-flash, speaker, pace
@@ -120,5 +121,6 @@ Every call: 20 second timeout, at most 2 retries on 429, 500 and 503 only, and a
 - Write the tests first for the parser and checker.
 - Run pytest before saying something works. Show me the real output.
 - Do not invent test results, users or numbers.
-- Do not commit or push unless I ask. When I ask, use a short, honest message.
+- When a piece of work is finished and pytest passes, commit and push it so the other person can see it. Use a short, honest message.
+- Before each push, check the changes for keys, voice clips and private names, and update "Where things are" in README.md.
 - Explain new code to me in simple words. I am a second-year student and must be able to explain it to a judge.

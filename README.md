@@ -34,6 +34,31 @@ In Notepad, paste your own Sarvam API key straight after `SARVAM_API_KEY=` and s
 
 Then open http://127.0.0.1:5000.
 
+## Where things are
+
+Update this table whenever you push.
+
+| Part | Where | Status |
+|---|---|---|
+| App skeleton | `app.py`, `static/index.html` | Runs. `/health` works, the rest says "not built yet" |
+| Voice test | `experiments/saaras_test.py` | Ready. Waiting for our recordings |
+| Sarvam calls | `kannakku/sarvam.py` | Not started |
+| Parser | `kannakku/parser.py` | Not started |
+| Checker | `kannakku/checker.py` | Not started |
+| Notebook and commands | `kannakku/notebook.py` | Not started |
+| Pause model | `kannakku/meaning.py`, `experiments/meaning_model.py` | Not started. Comes after the backend |
+| App screen and sound | `static/` | Not started. Comes last |
+
+## Voice test
+
+Say the 10 test lines in `experiments/saaras_test.py`, one clip per line. Name the clips `01` to `10` and put them in `recordings/your-name/`. Then run:
+
+```powershell
+.\.venv\Scripts\python.exe experiments\saaras_test.py
+```
+
+It sends each clip to Sarvam, shows what Saaras heard, and asks you to mark it `y` or `n`. Clips and results stay out of GitHub.
+
 ## Work on your part
 
 Read `CLAUDE.md` first. It has the rules, who owns what, and the build order. Use your own branch and open a pull request:
