@@ -32,10 +32,11 @@ Each person works on their own branch. main always works.
 
 ## Folders
 app.py                 Flask routes only
-kannakku/sarvam.py     all Sarvam calls, nowhere else
+kannakku/sarvam.py     all Sarvam calls, nowhere else (README lists the functions app.py expects)
 kannakku/parser.py     words to equation meanings
 kannakku/checker.py    checks a step
 kannakku/notebook.py   lines, edits, undo, commands
+kannakku/speech.py     equation to spoken words
 kannakku/meaning.py    chooses between two meanings, or asks
 static/                index.html, app.js, sound.js, style.css
 tests/                 pytest files
