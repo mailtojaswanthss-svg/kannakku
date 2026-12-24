@@ -333,3 +333,44 @@ def test_a_broken_notebook_is_refused(bad):
 ])
 def test_grouping_can_be_heard(side, words):
     assert say_side(read_side(side)) == words
+
+
+def three_lines():
+    book = empty()
+    for line in ("2x+5=15", "2x=10", "x=5"):
+        book = take_turn(line, load(book))["notebook"]
+    return load(book)
+
+
+@pytest.mark.parametrize("heard, action, first_words", [  # written by Saaras from Tamil speech
+    ("எல்லாத்தையும் படி.", "read_all", "Line 1."), ("எல்லா line-உம் படிங்க.", "read_all", "Line 1."),
+    ("full-ஆ படிச்சு காட்டு.", "read_all", "Line 1."), ("எல்லா வரியும் சொல்லு.", "read_all", "Line 1."), ("முதல்ல இருந்து படி.", "read_all", "Line 1."),
+    ("2-வது line படி.", "read_line", "Line 2."), ("line 2 சொல்லுங்க.", "read_line", "Line 2."),
+    ("மறுபடி சொல்லுங்க.", "repeat", "Line 3."), ("இன்னொரு தடவை சொல்லு.", "repeat", "Line 3."), ("என்ன சொன்ன?", "repeat", "Line 3."),
+    ("பழையபடி மாத்து.", "undo", "Undone."), ("கடைசி line-ஐ நீக்கு.", "no", "Removed line 3."), ("வேணாம்", "no", "Removed line 3."),
+    ("சரியா இருக்கா?", "check", "Every line matches."), ("தப்பு எங்கே இருக்கு?", "check", "Every line matches."),
+    ("2-வது line-ஐ மாற்றணும்.", "ask", "Say the new line 2."), ("line 2-ஐ மாத்துங்க.", "ask", "Say the new line 2."),
+    ("அடுத்து என்ன பண்ணணும்?", "refuse", "I can't give"), ("x எவ்வளவு?", "refuse", "I can't give"),
+])
+def test_everyday_tamil_commands(heard, action, first_words):
+    turn = take_turn(heard, three_lines())
+    assert turn["action"] == action and turn["say"][0]["text"].startswith(first_words)
+
+
+@pytest.mark.parametrize("heard", ["எல்லாத்தையும் அழிச்சிடு", "இது சரியா இல்ல", "line 1-ஐ அழிச்சிடு", "இருக்கா இல்ல", "அது தப்பு"])
+def test_unsure_tamil_never_removes_a_line(heard):
+    turn = take_turn(heard, three_lines())
+    assert turn["action"] == "unclear" and len(turn["notebook"]["lines"]) == 3
+
+
+@pytest.mark.parametrize("heard", ["2-வது.", "2-வது தான்.", "ரெண்டாவது"])
+def test_second_as_saaras_writes_it(heard):
+    asked = take_turn("x plus 1 by 2 equals 3", empty())["notebook"]
+    assert take_turn(heard, load(asked))["notebook"]["lines"][0]["meaning"]["left"] == "x+1/2"
+
+
+def test_a_student_can_hear_the_question_again_or_say_venam():
+    asked = take_turn("x plus 1 by 2 equals 3", empty())
+    again = take_turn("திரும்ப சொல்லுங்க", load(asked["notebook"]))
+    assert again["action"] == "ask" and again["say"] == asked["say"] and again["notebook"] == asked["notebook"]
+    assert take_turn("வேணாம்", load(asked["notebook"]))["action"] == "cancel"

@@ -25,15 +25,20 @@ SIGNS = {
     "=": "equals equal is ஈக்வல்ஸ் ஈக்வல் ஈக்குவல்ஸ் ஈக்குவல் சமம் samam",
     "whole": "whole ஹோல்",
     # "A kooda B koottina C" is A + B = C.   "A la irundhu B kazhicha C" is A - B = C.
-    "with": "kooda kuda கூட",
-    "added": "koottina kootina koottinaa கூட்டினா கூட்டுனா கூட்டினால்",
+    "with": "kooda kuda கூட ஓட உடன்",
+    "added": "koottina kootina koottinaa கூட்டினா கூட்டுனா கூட்டினால் sertha serthaa சேர்த்தா சேத்தா சேர்த்தால்",
     "from": "irundhu irunthu irundu இருந்து லிருந்து இலிருந்து",
-    "taken": "kazhicha kalicha kazhichaa கழிச்சா கழித்தா கழித்தால்",
+    "taken": "kazhicha kalicha kazhichaa கழிச்சா கழித்தா கழித்தால் edutha eduthaa எடுத்தா எடுத்தால்",
     "at": "la ல ல் இல்",
+    # "A-ஐ B-ஆல் வகுத்தா C" is A / B = C.   "A-ஐ B-ஆல் பெருக்கினா C" is A * B = C.
+    "object": "ஐ",
+    "using": "ஆல் ஆல",
+    "divided": "வகுத்தா வகுத்தால்",
+    "multiplied": "பெருக்கினா பெருக்குனா பெருக்கினால்",
 }
 
 # Words people say before a line, which carry no maths.
-STARTERS = set("so now okay ok and then therefore we get இப்போ இப்ப அப்போ அப்ப ippo ippa appo appa".split())
+STARTERS = set("so now okay ok and then therefore we get இப்போ இப்ப அப்போ அப்ப அடுத்து ippo ippa appo appa".split())
 
 PHRASES = {  # longer phrases first
     "is equal to": "=", "is equals to": "=", "equals to": "=", "equal to": "=", "ஈக்வல் டு": "=", "ஈக்குவல் டு": "=",
@@ -153,6 +158,7 @@ def _to_items(text: str) -> list[str | int]:
     """Turn text into signs, "x" and whole numbers. An unknown word means we are not sure."""
     text = unicodedata.normalize("NFC", text).lower().translate(_SAME_SIGN)
     text = re.sub(r"(?<=[a-z\u0B80-\u0BFF])-(?=[a-z\u0B80-\u0BFF]{2}|[\u0B80-\u0BFF])", " ", text)  # twenty-four, x-la
+    text = re.sub(r"(?<=\d)-(?=(?:ஐ|ஆல்?|ஓட|உடன்|ல|இல்|லிருந்து|இலிருந்து)(?![\u0B80-\u0BFF]))", " ", text)  # 5-ஐ is not a minus
     if re.search(r"\d[.,]\d", text):
         raise _Unclear  # 2.5 or 1,000: not in our scope
     pieces = [p for p in _PIECES.findall(text) if p not in _IGNORED]
@@ -214,7 +220,7 @@ def _number_value(words: list[int]) -> int:
 
 
 def _tamil_order(items: list[str]) -> list[str]:
-    """Rewrite "A kooda B koottina C" as A + B = C, and "A la irundhu B kazhicha C" as A - B = C."""
+    """Rewrite Tamil word order as maths: "A kooda B koottina C" becomes A + B = C, and so on for - * and /."""
     result: list[str] = []
     waiting = None  # the word that must finish the pair
     amount: list[str] = []  # what is being added or taken away
@@ -223,12 +229,26 @@ def _tamil_order(items: list[str]) -> list[str]:
         if item == "at":
             if items[i + 1:i + 2] != ["from"]:
                 raise _Unclear
+        elif item == "object":
+            if waiting in ("added", "taken"):
+                continue  # "x-ஓட 5-ஐ கூட்டினா": the 5 is what we add
+            if waiting:
+                raise _Unclear
+            waiting, amount = next((word for word in items[i:] if word in ("divided", "multiplied")), None), []
+            if not waiting:
+                raise _Unclear
+            result.append("/" if waiting == "divided" else "*")
+        elif item == "using":
+            if items[i + 1:i + 2] != [waiting] or waiting not in ("divided", "multiplied"):
+                raise _Unclear
         elif item in ("with", "from"):
             if waiting:
                 raise _Unclear
             waiting, amount = ("added" if item == "with" else "taken"), []
             result.append("+" if item == "with" else "-")
-        elif item in ("added", "taken"):
+        elif item in ("added", "taken", "divided", "multiplied"):
+            if item in ("divided", "multiplied") and items[i - 1] != "using":
+                raise _Unclear
             if item != waiting or any(sign in amount for sign in ("+", "-", "=")):
                 raise _Unclear
             waiting = None
