@@ -5,7 +5,7 @@ A voice maths notebook for blind students. The student says each line of their o
 Built for the Sarvam Year-End Hackathon, track "Learn a New Skill". Everything closes at 12 am IST as 29 December 2026 ends. A small app that works beats a big one that does not.
 
 ## Rules that must never break
-1. Read back every line. The student carries on if it is right, or says "no" to remove it.
+1. Read back every line. The student carries on if it is right, or says "no" to remove it. Read back the meaning, never the heard words, and say the grouping, such as "the whole of x plus one, by two".
 2. If a line has two meanings, ask. Never guess silently.
 3. Code checks the maths. An AI model never decides whether a step is right.
 4. If the checker is not sure, it says "I can't verify that step". It never says "correct" when unsure.
@@ -18,7 +18,17 @@ In: linear equations with one unknown, x. Whole numbers, fractions, brackets, x 
 Out: powers, two unknowns, geometry, graphs, logins, databases, other languages. Do not add these.
 
 ## Stack
-Python 3.11 or newer, Flask, SymPy, pytest, requests, python-dotenv. Plain HTML, CSS and JavaScript in static/. No frontend framework and no build step. Pin versions in requirements.txt.
+Python 3.12 for everyone, so a trained model loads the same on both laptops. Flask, SymPy, pytest, requests, python-dotenv. NumPy and scikit-learn for the pause model, in requirements-ml.txt. Plain HTML, CSS and JavaScript in static/. No frontend framework and no build step. Pin versions in the requirements files.
+
+## Team and build order
+Two people. Finish each stage before starting the next.
+1. Backend: sarvam.py, parser.py, checker.py, notebook.py, app.py. Test with text and saved clips.
+2. ML: collect voice clips, train and score the pause model.
+3. Frontend: static/, sound, TalkBack and keyboard.
+Jaswanth owns parser.py, checker.py, meaning.py, the pause model, merging and submission.
+The teammate owns sarvam.py, notebook.py, app.py and putting the app online.
+Both share the frontend, testers, results, README, posts and video.
+Each person works on their own branch. main always works.
 
 ## Folders
 app.py                 Flask routes only
@@ -36,13 +46,14 @@ voices/, recordings/   private, never committed
 Meaning: {"left": "(x+1)/2", "right": "3"}   plain maths text made by our parser only
 Line: {"id": 2, "heard": "x plus one whole by two equals three", "meaning": Meaning, "status": "start|ok|check|unverified"}
 Notebook: {"lines": [Line], "pending": null or {"heard": "...", "options": [Meaning, Meaning], "replace_id": null or 2}, "history": [older copies of lines, at most 20]}
+  pending.options is [] when waiting for the new text of line replace_id.
 
 POST /api/turn   form fields: audio (file) or text, notebook (JSON), language ("ta-IN" or "en-IN")
   returns {"heard", "action", "notebook", "say": [{"text", "language", "side": "left|right|centre"}], "error": null or a short message}
 POST /api/speak  JSON {"text", "language"}   returns audio/wav
 GET /health      returns {"ok": true}
 
-The notebook lives in the browser and is sent with each turn. The server saves no audio, no transcripts and no notebooks. Treat the notebook from the browser as untrusted: check its shape and size, and re-parse each meaning with our own parser.
+The notebook lives in the browser and is sent with each turn. The server saves no audio, no transcripts and no notebooks. Treat the notebook from the browser as untrusted: check its shape and size, and read each stored meaning again with our own strict function. It follows normal maths order and gives exactly one meaning, so a stored x+1/2 is never unclear. parse() is only for new speech.
 
 ## Parser
 - Rules only. No AI model here.
@@ -66,8 +77,8 @@ The notebook lives in the browser and is sent with each turn. The server saves n
 
 ## Turn order
 1. Saaras turns speech into text.
-2. If something is pending, use this turn as the reply to it.
-3. If the turn starts with an "edit line N" command, match it by rules before trying an equation. "Edit line 2. Three x equals twenty-one" replaces line 2. It must never add a new line.
+2. If something is pending, use this turn as the reply to it. "No" or "undo" cancels the question and adds nothing.
+3. If the turn contains an edit word and a line number, in any order, treat it as an edit before trying an equation. "Edit line 2. Three x equals twenty-one" and "Line 2 edit pannu, three x equals twenty-one" both replace line 2. It must never add a new line.
 4. The parser tries it as an equation. This is the fast path. It must not call Sarvam 105B.
 5. One meaning: add the line, read it back, say its status.
 6. Two meanings: kannakku/meaning.py chooses, or the app asks "Did you mean the whole of x plus one, by two? Or x, plus one by two?"
@@ -90,11 +101,11 @@ Meaning choice: POST /v2/systemone, header api-subscription-key, JSON
 Commands: POST /v2/chat/completions, header Authorization: Bearer KEY, JSON
   model=sarvam-105b-conversations, messages, temperature, max_tokens, response_format (JSON schema)
 
-Every call: 20 second timeout, at most 2 retries on 429, 500 and 503 only, and a clear spoken error. Never log audio, transcripts or keys. Reuse saved speech for repeated phrases, because we have limited credits.
+Every call: 20 second timeout, at most 2 retries on 429, 500 and 503 only, and a clear spoken error. Never log audio, transcripts or keys. Reuse saved speech only for a fixed list of our own phrases, such as "Matches line 1", because we have limited credits. Never save speech that contains a student's equation.
 
 ## Secrets and privacy
 - The key is SARVAM_API_KEY in .env. It is used on the server only. Never send it to the browser, print it or commit it.
-- .gitignore must include .env, voices/, recordings/, *.joblib, results.csv, __pycache__/ and .venv/.
+- .gitignore must include .env* (but not .env.example), voices/, recordings/, *.joblib, results.csv, __pycache__/ and .venv/.
 - Do not open, print or edit .env.
 
 ## Accessibility
