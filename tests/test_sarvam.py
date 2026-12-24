@@ -59,7 +59,7 @@ def test_bulbul(post):
     data = request(post, "/text-to-speech")["json"]
     assert data == {"text": "வணக்கம்", "language_code": "ta-IN", "pace": 1.0,
                     "model": "bulbul:v4-flash", "output_audio_codec": "wav",
-                    "speaker": "shubh_enhi_ads"}
+                    "speaker": "meenakshi_ta_narration"}
 
 
 HEARD = "x plus one by two equals three"
