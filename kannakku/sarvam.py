@@ -102,7 +102,7 @@ def speak(text: str, language: str) -> bytes:
         raise SarvamError("Please check the language and use a shorter phrase.")
     body = _post("/text-to-speech", json={
         "text": text, "language_code": language, "model": "bulbul:v4-flash",
-        "speaker": "shubh_enhi_ads", "pace": 1.0, "output_audio_codec": "wav",
+        "speaker": "meenakshi_ta_narration", "pace": 1.0, "output_audio_codec": "wav",
     })
     items = body.get("audios")
     if not isinstance(items, list) or len(items) != 1 or not isinstance(items[0], str):
