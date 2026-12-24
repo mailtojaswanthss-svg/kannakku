@@ -25,8 +25,8 @@ Two people. Finish each stage before starting the next.
 1. Backend: sarvam.py, parser.py, checker.py, notebook.py, app.py. Test with text and saved clips.
 2. ML: collect voice clips, train and score the pause model.
 3. Frontend: static/, sound, TalkBack and keyboard.
-Jaswanth owns parser.py, checker.py, meaning.py, the pause model, merging and submission.
-The teammate owns sarvam.py, notebook.py, app.py and putting the app online.
+Jaswanth owns parser.py, checker.py, meaning.py, notebook.py, app.py, merging and submission.
+The teammate owns sarvam.py, voice clips, the pause model and putting the app online. sarvam.py comes first, because voice needs it.
 Both share the frontend, testers, results, README, posts and video.
 Each person works on their own branch. main always works.
 
