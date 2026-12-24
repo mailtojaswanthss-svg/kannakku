@@ -1,0 +1,113 @@
+# Kannakku
+
+A voice maths notebook for blind students. The student says each line of their own algebra in Tamil, English or Tanglish. Kannakku reads it back, remembers it, and says which line to check. It never gives the next step or the answer.
+
+Built for the Sarvam Year-End Hackathon, track "Learn a New Skill". Everything closes at 12 am IST as 29 December 2026 ends. A small app that works beats a big one that does not.
+
+## Rules that must never break
+1. Read back every line. The student carries on if it is right, or says "no" to remove it.
+2. If a line has two meanings, ask. Never guess silently.
+3. Code checks the maths. An AI model never decides whether a step is right.
+4. If the checker is not sure, it says "I can't verify that step". It never says "correct" when unsure.
+5. Never say the next step, the answer, or the corrected line, even if the student asks.
+6. Never choose a meaning because it makes the student's step correct. That would hide their mistake.
+7. Everything works without seeing the screen, by TalkBack and by keyboard.
+
+## Scope
+In: linear equations with one unknown, x. Whole numbers, fractions, brackets, x on both sides. Add, read, repeat, edit, undo and check lines.
+Out: powers, two unknowns, geometry, graphs, logins, databases, other languages. Do not add these.
+
+## Stack
+Python 3.11 or newer, Flask, SymPy, pytest, requests, python-dotenv. Plain HTML, CSS and JavaScript in static/. No frontend framework and no build step. Pin versions in requirements.txt.
+
+## Folders
+app.py                 Flask routes only
+kannakku/sarvam.py     all Sarvam calls, nowhere else
+kannakku/parser.py     words to equation meanings
+kannakku/checker.py    checks a step
+kannakku/notebook.py   lines, edits, undo, commands
+kannakku/meaning.py    chooses between two meanings, or asks
+static/                index.html, app.js, sound.js, style.css
+tests/                 pytest files
+experiments/           saaras_test.py, meaning_model.py, results
+voices/, recordings/   private, never committed
+
+## Shared shapes (do not change without telling the team)
+Meaning: {"left": "(x+1)/2", "right": "3"}   plain maths text made by our parser only
+Line: {"id": 2, "heard": "x plus one whole by two equals three", "meaning": Meaning, "status": "start|ok|check|unverified"}
+Notebook: {"lines": [Line], "pending": null or {"heard": "...", "options": [Meaning, Meaning], "replace_id": null or 2}, "history": [older copies of lines, at most 20]}
+
+POST /api/turn   form fields: audio (file) or text, notebook (JSON), language ("ta-IN" or "en-IN")
+  returns {"heard", "action", "notebook", "say": [{"text", "language", "side": "left|right|centre"}], "error": null or a short message}
+POST /api/speak  JSON {"text", "language"}   returns audio/wav
+GET /health      returns {"ok": true}
+
+The notebook lives in the browser and is sent with each turn. The server saves no audio, no transcripts and no notebooks. Treat the notebook from the browser as untrusted: check its shape and size, and re-parse each meaning with our own parser.
+
+## Parser
+- Rules only. No AI model here.
+- parse(text) returns a list of Meanings: none (not an equation), one, or two.
+- Handles digits, English number words, Tamil number words in Tamil script and in English letters, and mixed sentences.
+- Treat x, X, ex, eggs, எக்ஸ் as the unknown only where a variable makes sense.
+- Operators: plus, minus, equals, into, by, whole by, and Tamil words such as kooda, koottina, irundhu, kazhicha. Keep every word list in one place so a Tamil speaker can correct it.
+- "whole by" always groups. "x plus one by two" has two meanings. "two into x plus three" has two meanings.
+- Accept maths symbols too, because speech to text may return "2x + 5 = 15".
+- Build numbers with Fraction. Never pass raw text to eval, sympify or parse_expr.
+
+## Checker
+- check(previous, current) returns "ok", "check" or "unverified".
+- "ok" only if both are linear in x, each has exactly one solution, and the solutions are equal.
+- "check" only if both have exactly one solution and they differ.
+- Everything else is "unverified", including 3 = 3, x = x, no solution, powers and two unknowns.
+- The first line is the question. Its status is "start" and it is not checked.
+- Compare each new line with the last line whose status is "start" or "ok".
+- After an edit or undo, check every later line again.
+- A student may jump several steps. If the solution matches, that is "ok".
+
+## Turn order
+1. Saaras turns speech into text.
+2. If something is pending, use this turn as the reply to it.
+3. If the turn starts with an "edit line N" command, match it by rules before trying an equation. "Edit line 2. Three x equals twenty-one" replaces line 2. It must never add a new line.
+4. The parser tries it as an equation. This is the fast path. It must not call Sarvam 105B.
+5. One meaning: add the line, read it back, say its status.
+6. Two meanings: kannakku/meaning.py chooses, or the app asks "Did you mean the whole of x plus one, by two? Or x, plus one by two?"
+7. No equation: match simple commands with rules (read, repeat, undo, no, edit line 2, check).
+8. Only if the rules fail, ask sarvam-105b-conversations. It returns JSON with an action and a line number only. The app writes the spoken reply. Never speak text written by the model.
+9. If it is still unclear, say "I didn't get that. Please say it again."
+
+## Sarvam API
+Base URL https://api.sarvam.ai. Docs: https://docs.sarvam.ai. Read the relevant docs page before writing each call. If the docs differ from this file, follow the docs and tell me.
+
+Speech to text: POST /speech-to-text, header api-subscription-key, multipart form
+  file, model=saaras:v4, mode=verbatim or codemix, language_code=ta-IN, en-IN or unknown, keyterms=JSON list in one field (50 at most)
+  Clips up to 30 seconds. Returns transcript, language_code, language_probability.
+Text to speech: POST /text-to-speech, header api-subscription-key, JSON
+  text (2,500 characters at most), language_code, model=bulbul:v4-flash, speaker, pace
+  Returns audios, a list of base64 strings, WAV by default. Write Tamil words in Tamil script.
+Meaning choice: POST /v2/systemone, header api-subscription-key, JSON
+  {"model": "sarvam-prism", "state": "...", "questions": {"meaning": {"type": "choice", "instructions": "...", "criteria": {"a": "...", "b": "..."}}}}
+  Returns answers.meaning.choice, confidence and probabilities. For "how sure is it", use probabilities[choice]. confidence is a rescaled number, not the probability.
+Commands: POST /v2/chat/completions, header Authorization: Bearer KEY, JSON
+  model=sarvam-105b-conversations, messages, temperature, max_tokens, response_format (JSON schema)
+
+Every call: 20 second timeout, at most 2 retries on 429, 500 and 503 only, and a clear spoken error. Never log audio, transcripts or keys. Reuse saved speech for repeated phrases, because we have limited credits.
+
+## Secrets and privacy
+- The key is SARVAM_API_KEY in .env. It is used on the server only. Never send it to the browser, print it or commit it.
+- .gitignore must include .env, voices/, recordings/, *.joblib, results.csv, __pycache__/ and .venv/.
+- Do not open, print or edit .env.
+
+## Accessibility
+- One large button to start and stop talking. Space does the same when no control has focus.
+- Real buttons and labels, visible focus, strong contrast, large text, layout works at 200% zoom.
+- Show every spoken reply as text too. Do not put it in a live region while our own voice plays, or TalkBack will talk over it. Give a setting: "Kannakku speaks" or "my screen reader speaks".
+- Play a short sound when listening starts and stops. Never start audio before the first tap.
+- Give messages for no microphone permission, no internet and no speech heard.
+
+## Working style
+- Work on one prompt at a time. Show a short plan first, then build.
+- Write the tests first for the parser and checker.
+- Run pytest before saying something works. Show me the real output.
+- Do not invent test results, users or numbers.
+- Do not commit or push unless I ask. When I ask, use a short, honest message.
+- Explain new code to me in simple words. I am a second-year student and must be able to explain it to a judge.
