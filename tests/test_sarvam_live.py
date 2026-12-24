@@ -19,7 +19,7 @@ pytestmark = pytest.mark.skipif(
 def test_live_bulbul_and_saaras():
     audio = sarvam.speak("Repeat the last line.", "en-IN")
     assert audio.startswith(b"RIFF")
-    assert sarvam.transcribe(audio, "en-IN")["transcript"]
+    assert sarvam.transcribe(audio, "test.wav", "en-IN", "codemix")
 
 
 def test_live_prism():
@@ -30,4 +30,4 @@ def test_live_prism():
 
 
 def test_live_command():
-    assert sarvam.interpret_command("Please read line three") == {"action": "read", "line": 3}
+    assert sarvam.read_command("Please read line three", 3) == {"action": "read_line", "line": 3}
