@@ -49,6 +49,8 @@ def test_what_is_said(monkeypatch):
         "Now try one like it. Say, give me a question.")
     assert load(s.reply["notebook"]) == before
     assert [part["side"] for part in s.reply["say"][:5]] == ["centre", "left", "centre", "right", "centre"]
+    # the page draws each step of the example while we read it
+    assert [part["maths"] for part in s.reply["say"] if part["side"] != "centre"] == ["3x+4", "22", "3x", "18", "x", "6"]
 
 
 @pytest.mark.parametrize("wrong,kind", [("2x=20", "move"), ("x=15", None)])

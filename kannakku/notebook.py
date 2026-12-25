@@ -311,8 +311,10 @@ class _Turn:
 
     def equation(self, sides: dict) -> None:
         self.maths(say_side(read_side(sides["left"])), "left")
+        self.say[-1]["maths"] = sides["left"]  # for the eyes: the page draws it while we read it
         self.maths("equals", "centre")
         self.maths(say_side(read_side(sides["right"])) + ".", "right")
+        self.say[-1]["maths"] = sides["right"]
 
     def unclear(self, name: str = "unclear") -> str:
         """Nothing changes. If we were waiting for a reply, ask again."""

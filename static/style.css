@@ -322,6 +322,9 @@ main button:active { transform: scale(0.97); }
 }
 #reply span { transition: color 200ms; }
 #reply .now { color: var(--bright); }
+/* The side being read is a solid block, like the "=" sign. A new colour alone is easy to miss with low vision. */
+#reply .lit, [data-mode="story"] #reply .lit, .line .now .maths { border-radius: 0.3em; background: var(--gold); box-shadow: 0 0 0 0.14em var(--gold); color: var(--gold-ink); }
+#reply .lit { text-shadow: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 #options { justify-content: center; }
 #view { display: block; max-width: 100%; max-height: 30svh; margin: 0 auto 1rem; border-radius: 1.25rem; } /* for a helper who can see */
 .equation { display: inline-flex; align-items: center; margin-left: 0.5rem; white-space: pre; font-size: 1.4em; }
@@ -350,7 +353,7 @@ main .line {
 .status { grid-area: status; justify-self: end; color: var(--soft); font-size: 1.0625rem; white-space: nowrap; }
 .line .left, .line .right { container-type: inline-size; padding-inline: 0.9rem; font-weight: 600; line-height: 1.2; transition: color 200ms; }
 /* As big as the space allows, and smaller only when a long equation would not fit. */
-.line .maths { font-size: max(1.125rem, min(2.25rem, 100cqi / (var(--letters) * 0.56))); }
+.line .maths { width: fit-content; font-size: max(1.125rem, min(2.25rem, 100cqi / (var(--letters) * 0.56))); }
 .equals {
   grid-area: equals;
   height: 2.6rem;
@@ -362,15 +365,14 @@ main .line {
     var(--gold);
   transition: scale 250ms var(--ease);
 }
-.line .now { color: var(--bright); }
-.line .equals.now { color: transparent; scale: 1.16; }
+.line .equals.now { scale: 1.16; outline: 0.25rem solid var(--ink); }
 
 .ok .status { color: var(--mint); font-weight: 600; }
 main .check .line { border-color: var(--coral); background: #ff5a361f; }
 .check .status { padding: 0.15rem 0.9rem; border-radius: 99rem; background: var(--coral); color: var(--gold-ink); font-weight: 700; }
 
 .maths { display: flex; flex-wrap: wrap; align-items: center; white-space: pre; }
-.left .maths { justify-content: flex-end; }
+.left .maths { justify-content: flex-end; margin-left: auto; }
 .fraction { display: inline-flex; flex-direction: column; align-items: center; margin: 0 0.12em; font-size: 0.82em; line-height: 1.15; }
 .top, .bottom { display: inline-flex; align-items: center; padding: 0 0.2em; }
 .top { border-bottom: 0.07em solid; }
@@ -671,5 +673,6 @@ a { color: inherit; text-underline-offset: 0.2em; }
   .backdrop, .dots { display: none; }
   #talk, .cap, .equals, .status { border: 2px solid; }
   .equals { color: CanvasText; text-align: center; }
+  #reply .now, .line .now .maths, .line .equals.now { forced-color-adjust: none; box-shadow: none; background: Highlight; color: HighlightText; }
   .choice label:has(:checked) { outline: 3px solid Highlight; }
 }

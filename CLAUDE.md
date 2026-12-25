@@ -66,6 +66,7 @@ Notebook: {"lines": [Line], "pending": null or {"heard": "...", "options": [Mean
 POST /api/turn   form fields: audio (file) or text, notebook (JSON), language ("ta-IN", "en-IN", "hi-IN", "te-IN", "ml-IN", "kn-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN" or "od-IN"), choices (JSON list of questions from a photo or a teacher, may be left out)
              progress (JSON list, one item for each question, oldest first: the kinds of slip in it, such as [["sign"], []], may be left out)
   returns {"heard", "action", "notebook", "say": [{"text", "language", "side": "left|right|centre"}], "slip", "error": null or a short message}
+  a left or right part also has "maths", such as "2x+5". The page draws it and lights it up while we read it.
   slip is null, or the kind of slip in the line just added or changed. It is only for the browser's progress list. Never show it or say it (rule 5).
 POST /api/speak  JSON {"text", "language", "slow"}   returns audio/wav
 POST /api/photo  form fields: photo (JPG or PNG), language   returns {"questions": ["2x + 5 = 15"], "say", "error"}

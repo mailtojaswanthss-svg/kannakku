@@ -173,9 +173,9 @@ function showReply(parts) {
 
 function replyWords(parts) {
   return parts.flatMap((part) => {
-    const span = element("span", part.side, `${part.text} `);
+    const span = element("span", part.side, part.text);
     span.lang = webName(part.language);
-    return [span];
+    return [span, " "];
   });
 }
 
