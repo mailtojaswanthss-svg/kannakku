@@ -120,7 +120,10 @@ flowchart TD
     F --> H
 ```
 
-Only when our own rules can't understand a sentence, Prism picks which command it was, and Sarvam 105B finds the line number.
+After local commands and equation parsing, you can ask “Why does line two match line one?” or “What should I consider next?”
+For unresolved multiword requests outside guided modes, Sarvam 105B receives the question, language, first equation and up to five recent equations with their checked statuses. It selects a topic and line references. SymPy checks comparisons and the app supplies the words. The model cannot write a line or supply an answer.
+Supported topics include comparisons, mistakes, hints, coefficients, inverse operations and balance. This is not general chat. A shared IP budget limits calls.
+Other unrecognized requests still go to Prism for command selection and Sarvam 105B for line numbers.
 If Prism isn't sure, the app says "I didn't get that". After "let me explain", Prism also picks which move you described. It never says if the move is right.
 
 **AI listens and speaks. Plain code does the maths.** Our own rules turn the words into an equation. The checker solves the last
@@ -142,7 +145,7 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 |---|---|
 | **Saaras** `saaras:v4` | Turns speech in 11 languages, alone or mixed with English, into text |
 | **Bulbul** `bulbul:v4-flash` | Speaks the replies, with a native voice for each Indian language |
-| **Sarvam 105B** `sarvam-105b-conversations` | Finds which line an unusual command is about |
+| **Sarvam 105B** `sarvam-105b-conversations` | Routes follow-up questions and identifies line references |
 | **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code then picks the equations |
 | **Prism** `sarvam-prism` | Picks what an unusual command means, such as "I'm stuck", and how sure it is. Also hears which step you describe after "let me explain". It can't add a line, remove a line or give an answer |
 
@@ -201,7 +204,7 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
 
 ## Privacy
 
-- **Sent to Sarvam:** the clip you record, a photo you take or choose, the replies it speaks (they include your equations), and the text of a command our own rules don't know.
+- **Sent to Sarvam:** the clip you record, a photo you take or choose, the replies it speaks (they include your equations), and requests our rules cannot interpret. For follow-ups this includes your selected language, first equation and up to five recent equations with their check results.
 - **On our server:** no audio, no photos, no text and no notebooks are saved. In memory only, it counts use for each internet address. Online, it also
   remembers a random visitor code and a scrambled form of the last reply for 5 minutes, so nobody can use our voice for other text.
 - **In your browser:** your lines and your progress are saved only here. They go to our server with each turn, and it forgets them.
@@ -259,6 +262,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 
 | Part | Where | Status |
 |---|---|---|
+| Follow-ups | [Conversation](kannakku/conversation.py) | Read-only. Eleven language templates need native-speaker review |
 | App | [`app.py`](app.py) | ✅ Works with voice and typed lines |
 | Parser | [`kannakku/parser.py`](kannakku/parser.py) | ✅ 11 languages. No score yet on new people |
 | Checker | [`kannakku/checker.py`](kannakku/checker.py) | ✅ 100 of 100 made-up steps and 2,400 of 2,400 made-up sums judged right |
