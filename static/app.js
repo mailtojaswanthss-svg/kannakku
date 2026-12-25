@@ -16,6 +16,7 @@ const MISSES = 3; // after this many turns that we can't understand, it stops. I
 const MOST_REMEMBERED = 50; // questions, and slips in one question. The same as in progress.py
 const TAMIL = "ta-IN";
 const ENGLISH = "en-IN";
+const webName = (name) => name.replace("od-", "or-"); // Sarvam and browsers have different names for Odia
 const LANGUAGES = [TAMIL, ENGLISH, ...Object.keys(MORE_WORDS)];
 
 const $ = (id) => document.getElementById(id);
@@ -48,7 +49,7 @@ function readSaved() {
     spoken: {},
     reply: [],
     // the first Indian language that we have, even when the phone is set to English first
-    language: navigator.languages.map((name) => `${name.slice(0, 2)}-IN`).find((name) => name !== ENGLISH && LANGUAGES.includes(name)) ?? ENGLISH,
+    language: navigator.languages.map((name) => `${name.slice(0, 2).replace("or", "od")}-IN`).find((name) => name !== ENGLISH && LANGUAGES.includes(name)) ?? ENGLISH,
     voice: "kannakku",
     look: matchMedia("(prefers-contrast: more)").matches ? "plain" : "3d",
     handsFree: false,
@@ -84,7 +85,7 @@ function element(tag, className, ...children) {
 }
 
 function showPage() {
-  document.documentElement.lang = language;
+  document.documentElement.lang = webName(language);
   document.documentElement.dataset.look = look;
   $("contrast").setAttribute("aria-pressed", look === "plain");
   for (const item of document.querySelectorAll("[data-words]")) item.textContent = words(item.dataset.words);
@@ -161,7 +162,7 @@ function showReply(parts) {
 function replyWords(parts) {
   return parts.flatMap((part) => {
     const span = element("span", part.side, `${part.text} `);
-    span.lang = part.language;
+    span.lang = webName(part.language);
     return [span];
   });
 }

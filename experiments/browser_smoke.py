@@ -143,7 +143,8 @@ def main():
         assert page.evaluate("notebook.pending.options.length") == 2
         enter("முதல்")
         assert page.locator("#lines li").count() == 3 and tts.call_count == calls
-        for value, line in {"hi-IN": "लाइन", "te-IN": "లైన్", "ml-IN": "ലൈൻ", "kn-IN": "ಲೈನ್"}.items():
+        for value, line in {"hi-IN": "लाइन", "te-IN": "లైన్", "ml-IN": "ലൈൻ", "kn-IN": "ಲೈನ್", "bn-IN": "লাইন",
+                            "mr-IN": "ओळ", "gu-IN": "લાઇન", "pa-IN": "ਲਾਈਨ", "od-IN": "ଲାଇନ"}.items():
             choose("language", value)
             enter(f"read {line} 1")
             assert line in text("#reply") and line in text("#lines") and fits(), value

@@ -99,9 +99,13 @@ TENS_BEFORE_A_UNIT = {
 JOINED_VOWELS = {"அ": "", "ஆ": "ா", "இ": "ி", "எ": "ெ", "ஏ": "ே", "ஐ": "ை", "ஒ": "ொ"}
 
 
-LETTERS = "\u0900-\u0963\u0971-\u097F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F"  # Hindi, Tamil, Telugu, Kannada, Malayalam
-# Two ways to type the same Malayalam letters. The first ones use a mark that joins letters
-_SAME_LETTERS = {"ണ്\u200D": "ൺ", "ന്\u200D": "ൻ", "ര്\u200D": "ർ", "ല്\u200D": "ൽ", "ള്\u200D": "ൾ", "ൻ്റ": "ന്റ"}
+LETTERS = ("\u0900-\u0963\u0971-\u097F"  # Hindi and Marathi. Their digits are left out, here and below
+           "\u0980-\u09E3\u09F0-\u09FF\u0A00-\u0A65\u0A70-\u0A7F"  # Bengali, Punjabi
+           "\u0A80-\u0AE3\u0AF9-\u0AFF\u0B00-\u0B63\u0B70-\u0B77"  # Gujarati, Odia
+           "\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F")  # Tamil, Telugu, Kannada, Malayalam
+# Two ways to type the same thing. The first Malayalam ones use a mark that joins letters
+_SAME_LETTERS = {"ണ്\u200D": "ൺ", "ന്\u200D": "ൻ", "ര്\u200D": "ർ", "ല്\u200D": "ൽ", "ള്\u200D": "ൾ", "ൻ്റ": "ന്റ",
+                 "'ਤੇ": "ਤੇ", "’ਤੇ": "ਤੇ", "‘ਤੇ": "ਤੇ", "ଵ": "ୱ"}
 
 
 def tidy(text: str) -> str:
@@ -261,8 +265,8 @@ def _spoken_order(items: list[str]) -> list[str]:
     amount: list[str] = []  # what is being added or taken away
     implied_equals = "=" not in items
     for i, item in enumerate(items):
-        if item == "from" and waiting in ("divided", "multiplied"):
-            item = "using"  # Hindi and Kannada say "by 2" and "from 2" with the same word
+        if item in ("from", "with") and waiting in ("divided", "multiplied"):
+            item = "using"  # "by 2" is the same word as "from 2" in Hindi and Kannada, and as "with 2" in Odia
         if item == "at":
             if items[i + 1:i + 2] != ["from"]:
                 raise _Unclear
@@ -284,7 +288,7 @@ def _spoken_order(items: list[str]) -> list[str]:
             waiting, amount = ("added" if item == "with" else "taken"), []
             result.append("+" if item == "with" else "-")
         elif item in VERBS:
-            if item in ("divided", "multiplied") and items[i - 1] not in ("using", "from"):
+            if item in ("divided", "multiplied") and items[i - 1] not in ("using", "from", "with"):
                 raise _Unclear
             if item != waiting or any(sign in amount for sign in ("+", "-", "=")):
                 raise _Unclear
