@@ -45,6 +45,8 @@ static/                index.html, style.css, app.js (each turn), sound.js (tone
 tests/                 pytest files
 experiments/           saaras_test.py, meaning_model.py, measure.py (writes RESULTS.md, never edit its numbers by hand)
                        page_voice.py (records our fixed sentences), browser_smoke.py (tests the page in Chrome)
+                       card.txt (the right equation for each line of the recording card)
+docs/                  recording-card.pdf (made from the .html beside it), phone-test.md, page.jpg
 voices/, recordings/   private, never committed
 
 ## Shared shapes (do not change without telling the team)

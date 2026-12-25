@@ -61,7 +61,41 @@ Every call is in `kannakku/sarvam.py`.
 | Sarvam 105B (`sarvam-105b-conversations`) | Understands an unusual command when our own rules can't. It can never remove a line or give an answer |
 | Prism (`sarvam-prism`) | Ready in the code, not used in the app yet |
 
-The latest numbers are in [experiments/RESULTS.md](experiments/RESULTS.md).
+## Results so far
+
+| What we measured | Result |
+|---|---|
+| Our 10 test lines, said by the 2 of us | 19 of 20 right |
+| Wrong steps called "matches" | 0 of 50 |
+| Right steps called wrong | 0 of 50 |
+| Time from sending a clip to the first sound, on our laptop | middle 1.7 s, slowest 2.9 s |
+| New equations from new people | Not measured yet |
+
+We built the parser with those 10 lines, so 19 of 20 is not our accuracy. The 100 steps are made up and typed in.
+All details are in [experiments/RESULTS.md](experiments/RESULTS.md).
+
+## What it can't do
+
+- Only equations with one unknown, x. No powers, no second unknown, no geometry and no graphs.
+- It can mishear. "Fifteen" was once heard as "fifty". That is why every line is read back, and "no" removes it.
+- It says which line to check, not what is wrong in it.
+- Noise hurts. With people talking nearby, only 11 of our 20 test clips were right.
+- It needs the internet, because the speech models run at Sarvam.
+- No blind student has tried it yet, and it has not been tried with TalkBack on a real phone.
+
+## Privacy
+
+- **Sent to Sarvam:** the clip you record, the replies it speaks (they include your equations), and the text of a command our own rules don't know.
+- **Kept on our server:** no audio, no text and no notebooks. In memory only, it counts use for each internet address. Online, it also
+  remembers a random visitor code and a scrambled form of the last reply for 5 minutes, so nobody can use our voice for other text.
+- **Kept in your browser:** your lines.
+
+## Similar projects
+
+We are not the first to work on spoken maths. [TalkMaths](https://researchinnovation.kingston.ac.uk/en/publications/talkmaths-developing-a-speech-user-interface-for-spoken-mathemati-2/)
+lets people dictate and edit maths by voice, and [Phoenix](https://arxiv.org/abs/2508.07576) is a research editor that uses
+language models for it. Kannakku is for something smaller: a student's own algebra homework, in Tamil, English or both mixed.
+It asks when a line has two meanings, and it checks each step without giving the answer.
 
 ## Set up on Windows
 
@@ -95,6 +129,9 @@ In Notepad, paste your own Sarvam API key straight after `SARVAM_API_KEY=` and s
 
 Then open http://127.0.0.1:5000.
 
+**Mac or Linux:** install Git, Python 3.12 and ffmpeg, then use the same steps with `python3.12 -m venv .venv`,
+`cp .env.example .env`, and `.venv/bin/python` in place of `.\.venv\Scripts\python.exe`. We have only tried Windows.
+
 ## Where things are
 
 Update this table whenever you push.
@@ -112,6 +149,8 @@ Deployment status is in the [Render runbook](DEPLOY.md). Docker and a local TLS 
 | Checker | `kannakku/checker.py` | Works in tests. 50 right steps all "ok", 50 wrong steps all "check" |
 | Notebook and commands | `kannakku/notebook.py`, `kannakku/speech.py` | Works in tests, and with real voices. We also tried 47 new Tamil phrases in 3 computer voices: 119 of 141 were understood the first time, none wrongly. We added missing words after that |
 | Replies in English and Tamil | `kannakku/replies.py` | Works. Everything we say is in this one file. A Tamil speaker on the team says the Tamil is fine, with one last look planned before we submit. Equations are read with English maths words |
+| Recording card | `docs/recording-card.pdf`, `experiments/card.txt` | Ready to send. 20 lines for the pause model and 5 of the speaker's own. Tests check every label. The `.html` file beside it is the source |
+| Phone and tester sheet | `docs/phone-test.md` | Ready. Nobody has done it yet |
 | Pause model | `kannakku/meaning.py`, `experiments/meaning_model.py` | Not started. For now `meaning.py` always asks the student |
 | App screen and sound | `static/` | Works in Chrome on a laptop, in both languages: with a voice, with only the keyboard, on phone-size screens, at 200% zoom and in high contrast. Not tried yet with TalkBack on a real phone |
 | Recorded sentences | `experiments/page_voice.py`, `static/voice/` | 148 fixed sentences in Kannakku's voice. They start at once and cost nothing to play. Never a student's equation. Run the script again after you change a sentence |
@@ -160,16 +199,6 @@ notebook and WAV replies. All three passed against the live service. These
 checks verify returned audio data, not human pronunciation or accuracy.
 Use the same opt-in command below with both live test file paths.
 
-An earlier revision passed 498 tests across two runs. The offline suite passed
-495 tests, including a Flask audio turn with mocked HTTP and checks for the
-notebook command interface. All three live tests passed separately.
-
-Before the notebook update, 344 tests passed across two runs. The offline run passed 293 existing tests
-and 48 mocked client tests, skipping the three live tests. The separate live
-run passed all three. Bulbul audio went directly to Saaras in memory, and
-Prism and 105B each handled a fixed example. All four endpoints returned HTTP 200.
-Real student recordings and Tamil recognition accuracy still need evaluation.
-
 Run the normal pytest command above for offline checks. To repeat the live
 checks in PowerShell, run the following from the repository root. This uses
 API credits and loads the key from the environment or local `.env` for that process.
@@ -204,7 +233,9 @@ put one clip per equation in it, and add `said.txt` with the equations they real
 02: (x + 5)/2 = 7
 ```
 
-Use brackets when they meant the whole of something. Then run:
+Use brackets when they meant the whole of something. If they read the [recording card](docs/recording-card.pdf), name their
+clips `01` to `20`, copy `experiments/card.txt` into their folder as `said.txt`, and add their own equations as rows 21 to 25.
+Use a code such as `p01` as the folder name, not their real name. Then run:
 
 ```powershell
 .\.venv\Scripts\python.exe experiments\measure.py
@@ -212,6 +243,14 @@ Use brackets when they meant the whole of something. Then run:
 
 It takes about 2 seconds per clip and writes `experiments/RESULTS.md`, without names or equations. The clips that
 failed are listed in `voices/measure/details.csv`, which stays out of GitHub. Do not remove a clip because it failed.
+
+## Team
+
+- [Jaswanth](https://github.com/mailtojaswanthss-svg): parser, checker, notebook, app and submission.
+- [Monith](https://github.com/monithcodes-creator): Sarvam calls, hosting setup, voice clips and the pause model.
+- Both of us: the page, testing, the README and the video.
+
+We used Claude Code, an AI coding tool, to help write this project. The licence is [MIT](LICENSE).
 
 ## Work on your part
 
