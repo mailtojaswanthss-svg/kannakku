@@ -245,9 +245,9 @@ def test_check_everything(command):
 
 
 def test_check_one_line():
-    s = Session("2x + 5 = 15", "2x = 20", "2x = 10")
-    assert s.hear("check line 2") == "Check line 2."
-    assert s.hear("line 3 sariya") == "Line 3 matches line 1."
+    s = Session("2x + 5 = 15", "2x = 10", "2x = 20")
+    assert s.hear("check line 3") == "Check line 3."
+    assert s.hear("line 2 sariya") == "Line 2 matches line 1."
     assert s.hear("check line 1") == "Line 1 is the question."
 
 
@@ -281,7 +281,7 @@ def test_ai_is_used_only_when_the_rules_fail_and_never_changes_lines():
     assert asked == []
 
     assert "x equals 5" in s.hear("mela irukkara line", read_command=ai({"action": "read_line", "line": 1}))
-    assert asked == [("mela irukkara line", 3)]
+    assert asked == [("mela irukkara line", 2)]
     before = copy.deepcopy(s.notebook)
     for bad in (None, {}, {"action": "undo", "line": None}, {"action": "no"}, {"action": "read_line", "line": 99},
                 {"action": "read_line", "line": "1"}, {"action": "add", "line": 1}, "read", {"action": ["edit"], "line": 1}):

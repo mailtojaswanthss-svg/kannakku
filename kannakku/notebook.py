@@ -272,11 +272,13 @@ def _is_answer(line_meaning: dict) -> bool:
 
 def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_command=None,
               language: str = ENGLISH, choices: list[str] = (), progress: list[list[str]] = (), read_move=None,
-              ask_question=None) -> dict:
+              ask_question=None, mends: bool = True) -> dict:
     """Handle one spoken line. notebook must come from load() or empty(). choices are questions from a photo or a teacher.
+    mends: a right line may take the place of the wrong one above it. Not in the middle of a working said in one go.
     slip in the answer is for the browser's progress list. We only say it when the student asks why."""
     text = heard.strip()
     turn = _Turn(text, notebook, audio, language, progress)
+    turn.mends = mends
     if not text or (not turn.tokens and FILLERS & set(_TOKEN.findall(tidy(text[:MAX_TEXT])))):  # only "um"
         action = turn.unclear("heard_nothing")
     elif len(text) > MAX_TEXT:
@@ -323,6 +325,7 @@ class _Turn:
 
     def __init__(self, text: str, notebook: dict, audio: bytes | None, language: str, progress: list[list[str]]):
         self.text, self.book, self.audio, self.language, self.progress = text, notebook, audio, language, progress
+        self.mends = True
         self.slip: str | None = None  # the kind of slip in the line just added or changed
         self.say: list[dict] = []
         self.tokens = [token for token in _TOKEN.finditer(tidy(text)) if token[0] not in FILLERS] if len(text) <= MAX_TEXT else []
@@ -425,6 +428,8 @@ class _Turn:
             if self.is_next_question(meanings[0]):
                 self.tell("new_question")
                 return self.start(heard, meanings)
+            if self.mends and (kept := self.lines_to_keep(meanings[0])) is not None:
+                return self.mend(kept, heard, meanings[0])
             if len(lines) >= MAX_LINES:
                 self.book["pending"] = None
                 self.tell("full", n=MAX_LINES)
@@ -439,6 +444,31 @@ class _Turn:
             self.read(self.book["lines"][replace_id - 1])
         else:
             self.note_slip(replace_id)
+        self.say_if_finished()
+        return "edit"
+
+    def lines_to_keep(self, new: dict) -> list[dict] | None:
+        """The last lines are wrong, and the new one is right: they mended it. Returns the lines before the wrong ones, or None."""
+        lines = self.book["lines"]
+        good = len(lines)
+        while good and lines[good - 1]["status"] == "check":
+            good -= 1
+        if good == len(lines):
+            return None
+        if has_x(new):
+            above = _above(lines[:good], good + 1)
+            mended = above and check(above["meaning"], new) == "ok" and all(has_x(line["meaning"]) for line in lines[good:])
+            return lines[:good] if mended else None  # a wrong sum on the side is not what they mended
+        wrong = lines[-1]["meaning"]  # a sum is the same one again only if a side is the same
+        same_sum = not has_x(wrong) and (new["left"] == wrong["left"] or new["right"] == wrong["right"])
+        return lines[:-1] if same_sum and is_equal(new) else None
+
+    def mend(self, kept: list[dict], heard: str, new: dict) -> str:
+        """Put the right line in place of the wrong ones. Undo brings them back."""
+        self.put_away()
+        self.book["lines"] = _with_statuses([*kept, _line(len(kept) + 1, heard, new)])
+        self.read(self.book["lines"][-1])
+        self.tell("old_lines_kept")
         self.say_if_finished()
         return "edit"
 
@@ -763,8 +793,9 @@ class _Turn:
         lines, history = self.book["lines"], self.book["history"]
         if not lines:
             self.tell("empty")
-        elif history and len(history[-1]) == len(lines):
-            self.undo()
+        elif history and (len(history[-1]) == len(lines) or
+                          len(history[-1]) > len(lines) and history[-1][len(lines) - 1]["meaning"] != lines[-1]["meaning"]):
+            self.undo()  # the second case: the last line took the place of two or more wrong ones
         else:
             self.change(lines[:-1])
         return "no"

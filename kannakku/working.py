@@ -20,7 +20,7 @@ def has_steps(heard: str, notebook: dict) -> bool:
     if sum(item == "=" or item in VERBS for item in maths) < 2 or "x" not in maths or len(_values(heard)) < 4 or \
             notebook["pending"] or notebook.get("example") or notebook.get("explain"):
         return False
-    return take_turn(heard, deepcopy(notebook))["action"] not in ("add", "ask")  # "my question is 2x = 10" is one
+    return take_turn(heard, deepcopy(notebook))["action"] not in ("add", "edit", "ask")  # "my question is 2x = 10" is one
 
 
 def split(heard: str, dictated: str) -> list[str]:
@@ -45,8 +45,8 @@ def take_steps(heard: str, dictated: str, notebook: dict, language: str) -> dict
     """Add every step as its own line, or none of them. The answer looks like the one from take_turn()."""
     book, say, slip = deepcopy(notebook), [], None  # take_turn() changes it, and a later step may fail
     for step in split(heard, dictated):
-        turn = take_turn(step, book, language=language)
-        if turn["action"] != "add":
+        turn = take_turn(step, book, language=language, mends=not say)  # a wrong step in what they just said must stay
+        if turn["action"] not in ("add", "edit"):
             say = []
             break
         book, slip = turn["notebook"], slip or turn["slip"]  # shortcut: "my progress" counts the first slip only

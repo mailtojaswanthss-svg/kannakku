@@ -75,7 +75,7 @@ def test_concepts_without_lines(router, lang, text, expected):
 def test_previous_pair_and_privacy(router):
     route, calls = router
     route.update(line=2, other=1)
-    state = book("2x+5=15", "2x=20", "x=5")
+    state = book("2x+5=15", "2x=20")
     state["lines"][1].update(status="ok", heard="private transcript")
     result = ask("Can you compare my first two lines?", state)
     assert "different solutions" in result["say"][-1]["text"]
