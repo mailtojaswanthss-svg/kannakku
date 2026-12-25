@@ -12,6 +12,7 @@ const SCENES = { // the equations for each part of the story
 
 let scene = "hero"; // the part of the story in the middle of the screen
 let spokenLine; // the line Kannakku is reading out now
+let ring = 0; // how wide the light around Talk is, from 0 to 1
 
 const edges = (item) => item.getBoundingClientRect();
 const between = (top, bottom) => ({ y: 1 - (top + bottom) / innerHeight, high: bottom - top });
@@ -92,7 +93,8 @@ function startStage() {
   field.listen((now) => {
     const heard = state === "listening" || state === "speaking" ? sound.level() : 0;
     const beat = state === "thinking" && now % 1100 < 90 ? 0.8 : 0;
-    $("talk").style.setProperty("--level", state === "listening" ? heard.toFixed(2) : 0);
+    ring = state === "listening" ? Math.max(heard, ring - 0.02) : 0; // grows at once but shrinks slowly, so it never flashes
+    $("talk").style.setProperty("--level", ring.toFixed(2));
     return { level: Math.max(heard, beat), from: sound.side(), busy: state !== "ready" };
   });
 
