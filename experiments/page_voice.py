@@ -16,8 +16,9 @@ from hashlib import sha1
 from pathlib import Path
 
 from kannakku import sarvam
+from kannakku.languages import MORE
 from kannakku.limits import RUPEES_PER_LETTER
-from kannakku.replies import ENGLISH, REPLIES, TAMIL
+from kannakku.replies import ENGLISH, LANGUAGES, REPLIES, TAMIL
 
 STATIC = Path(__file__).resolve().parents[1] / "static"
 VOICE = STATIC / "voice"
@@ -34,6 +35,12 @@ ENGLISH_ONLY = (
 )
 
 
+def more_words() -> dict[str, dict]:
+    """The words in static/more-words.js, which are written as JSON."""
+    page = (STATIC / "more-words.js").read_text(encoding="utf-8")
+    return json.loads(page[page.index("= {") + 2:page.rindex(";")])
+
+
 def sentences() -> dict[tuple[str, str], str]:
     """Every sentence to record: {(language, text): file name}. A new text gets a new file name."""
     page = (STATIC / "words.js").read_text(encoding="utf-8")
@@ -42,6 +49,11 @@ def sentences() -> dict[tuple[str, str], str]:
         count = LINES if name in WITH_A_NUMBER else 0 if "{" in pair[0] else 1
         pairs += [tuple(text.format(n=number, other=number) for text in pair) for number in range(1, count + 1)]
     spoken = [key for pair in pairs for key in zip((ENGLISH, TAMIL), pair)] + [(ENGLISH, text) for text in ENGLISH_ONLY]
+    for language, words in more_words().items():
+        spoken += [(language, words[name]) for name in FROM_THE_PAGE]
+        for name, text in MORE[language].REPLIES.items():
+            count = LINES if name in WITH_A_NUMBER else 0 if "{" in text else 1
+            spoken += [(language, text.format(n=number, other=number)) for number in range(1, count + 1)]
     return {key: sha1(" ".join(key).encode()).hexdigest()[:12] + ".mp3" for key in spoken}
 
 
@@ -59,7 +71,7 @@ def main() -> None:
     for path in set(VOICE.glob("*.mp3")) - {VOICE / name for name in wanted.values()}:
         path.unlink()  # the sentence was changed or removed
     table = {language: {text: name for (spoken_in, text), name in wanted.items() if spoken_in == language}
-             for language in (ENGLISH, TAMIL)}
+             for language in LANGUAGES}
     (STATIC / "recorded.js").write_text(
         "// Made by experiments/page_voice.py, so do not edit it. These sentences have a recording in static/voice.\n"
         f"const RECORDED = {json.dumps(table, ensure_ascii=False, indent=2)};\n", encoding="utf-8", newline="\n")

@@ -6,7 +6,7 @@ The list has one item for each question, oldest first: the kinds of slip made in
 from collections import Counter
 
 from kannakku.practice import FOR_SLIP
-from kannakku.replies import MISTAKES, TAMIL, reply
+from kannakku.replies import mistake, reply
 
 OTHER = "other"  # a wrong step that slips.py could not name
 KINDS = {**dict.fromkeys(FOR_SLIP, OTHER), OTHER: OTHER, "sign": "sign", "minus": "sign", "bracket": "bracket",
@@ -36,6 +36,6 @@ def summary(progress: list[list[str]], language: str) -> list[str]:
     earlier, recent = len(progress[:-RECENT]), len(progress[-RECENT:])
     if not before + now:
         return [reply("progress_none", language, n=len(progress))]
-    return [reply("progress_change" if earlier else "progress_recent", language, what=MISTAKES[kind][language == TAMIL],
+    return [reply("progress_change" if earlier else "progress_recent", language, what=mistake(kind, language),
                   now=now[kind], n=recent, before=before[kind], m=earlier)
             for kind, _ in (before + now).most_common(2)]

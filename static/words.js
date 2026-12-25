@@ -1,4 +1,4 @@
-// Every word on the page, in English and Tamil. What Kannakku says back comes from kannakku/replies.py.
+// Every word on the page, in English and Tamil. The other languages are in more-words.js. What Kannakku says back comes from kannakku/replies.py.
 // Tamil speakers: correct the second one of each pair.
 
 const WORDS = {
@@ -9,7 +9,7 @@ const WORDS = {
   // the story
   headline1: ["Say your algebra.", "கணக்கை சொல்லுங்க."],
   headline2: ["Hear it back.", "திரும்ப கேளுங்க."],
-  pitch: ["A maths notebook you talk to, made for blind students. In Tamil and English.",
+  pitch: ["A maths notebook you talk to, made for blind students. In Tamil, Hindi, Telugu, Malayalam, Kannada and English.",
           "பார்வை இல்லாத மாணவர்களுக்காக, பேசி எழுதுற கணக்கு நோட்டு."],
   playExample: ["Play an example", "உதாரணம் கேளுங்க"],
   tryDark: ["Try it in the dark", "இருட்டுல கேளுங்க"],

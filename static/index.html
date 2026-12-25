@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kannakku: say your algebra, hear it back</title>
-  <meta name="description" content="A maths notebook you talk to, made for blind students, in Tamil and English. It reads every line back and says which line to check. It never gives the answer.">
+  <meta name="description" content="A maths notebook you talk to, made for blind students, in Tamil, Hindi, Telugu, Malayalam, Kannada and English. It reads every line back and says which line to check. It never gives the answer.">
   <meta name="theme-color" content="#070516">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="preload" href="/static/fonts/anek-tamil-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/words.js" defer></script>
+  <script src="/static/more-words.js" defer></script>
   <script src="/static/recorded.js" defer></script>
   <script src="/static/maths.js" defer></script>
   <script src="/static/sound.js" defer></script>
@@ -26,11 +27,14 @@
 
   <header>
     <h1><img src="/static/icon.svg" alt="" width="40" height="40">Kannakku <span lang="ta" aria-hidden="true">கணக்கு</span></h1>
-    <fieldset class="choice" id="language">
-      <legend class="hidden" data-words="language">Language</legend>
-      <label><input type="radio" name="language" value="ta-IN"><span lang="ta">தமிழ்</span></label>
-      <label><input type="radio" name="language" value="en-IN"><span lang="en">English</span></label>
-    </fieldset>
+    <select id="language" name="language" data-name="language" aria-label="Language">
+      <option value="ta-IN" lang="ta">தமிழ்</option>
+      <option value="hi-IN" lang="hi">हिन्दी</option>
+      <option value="te-IN" lang="te">తెలుగు</option>
+      <option value="ml-IN" lang="ml">മലയാളം</option>
+      <option value="kn-IN" lang="kn">ಕನ್ನಡ</option>
+      <option value="en-IN" lang="en">English</option>
+    </select>
     <button type="button" id="contrast" aria-pressed="false" data-name="contrast" aria-label="High contrast">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5a9.5 9.5 0 0 1 0 19z"/></svg>
     </button>
@@ -41,7 +45,7 @@
     <div id="story">
       <section class="part" id="hero" data-scene="hero">
         <h2 class="huge"><span class="rise"><span data-words="headline1">Say your algebra.</span></span> <span class="rise"><span data-words="headline2">Hear it back.</span></span></h2>
-        <p data-words="pitch">A maths notebook you talk to, made for blind students. In Tamil and English.</p>
+        <p data-words="pitch">A maths notebook you talk to, made for blind students. In Tamil, Hindi, Telugu, Malayalam, Kannada and English.</p>
         <div class="starts">
           <button type="button" id="example" data-words="playExample">Play an example</button>
           <button type="button" id="lights-off" class="strong" data-words="tryDark">Try it in the dark</button>

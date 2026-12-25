@@ -11,9 +11,8 @@ from kannakku.limits import RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_LETT
 from kannakku.notebook import MAX_TEXT, load, take_turn
 from kannakku.photo import MAX_QUESTIONS, questions_in, say_question
 from kannakku.progress import load_progress
-from kannakku.replies import ENGLISH, TAMIL, reply, service_error
+from kannakku.replies import ENGLISH, LANGUAGES, reply, service_error
 
-LANGUAGES = (TAMIL, ENGLISH)
 SPEECH_MODE = "codemix"  # writes "2x plus 5 equals 15", which our parser reads best
 MAX_TYPED_QUESTIONS = 2000  # characters, from a teacher
 MAX_SPOKEN_TEXT = 2500  # characters, the most Bulbul accepts
@@ -41,7 +40,7 @@ def health():
 def turn():
     language = request.form.get("language")
     if language not in LANGUAGES:
-        return _problem("Please choose Tamil or English.", 400)
+        return _problem("Please choose a language.", 400)
     try:
         notebook = load(json.loads(request.form.get("notebook", "")))
         choices = _load_choices(json.loads(request.form.get("choices", "[]")))
@@ -107,7 +106,7 @@ def speak():
     body = request.get_json(silent=True)
     text, language = (body.get("text"), body.get("language")) if isinstance(body, dict) else (None, None)
     if language not in LANGUAGES:
-        return _problem("Please choose Tamil or English.", 400)
+        return _problem("Please choose a language.", 400)
     if not isinstance(text, str) or not text.strip() or len(text) > MAX_SPOKEN_TEXT:
         return _problem("There is nothing to say, or it is too long.", 400)
     if limit := _spend(len(text) * RUPEES_PER_LETTER):

@@ -6,7 +6,7 @@ import re
 import pytest
 
 from app import app
-from experiments.page_voice import sentences
+from experiments.page_voice import more_words, sentences
 from kannakku.notebook import take_turn
 from kannakku.replies import ENGLISH, TAMIL
 
@@ -19,7 +19,7 @@ def read(path):
 
 PAGE = read("/")
 WORDS = read("/static/words.js")
-SCRIPTS = "".join(read(path) for path in re.findall(r'src="(/static/\w+\.js)"', PAGE))
+SCRIPTS = "".join(read(path) for path in re.findall(r'src="(/static/[\w-]+\.js)"', PAGE))
 NOTEBOOK = {
     "lines": [
         {"id": 1, "heard": "", "meaning": {"left": "2x+5", "right": "15"}, "status": "start"},
@@ -40,6 +40,10 @@ def test_every_word_on_the_page_exists_in_both_languages():
     used = set(re.findall(r'data-(?:words|name)="(\w+)"', PAGE)) | set(re.findall(r'\bwords\("(\w+)"\)', SCRIPTS))
     assert used <= known
     assert len(known) == len(re.findall(r'^  \w+: \[".+",\s+".*[஀-௿].*"\],$', WORDS, re.MULTILINE))
+
+    for language, words in more_words().items():
+        assert words.keys() == known | {"help"} and all(words.values()), language
+        assert f'value="{language}"' in PAGE
 
 
 def test_the_app_understands_every_command_in_the_help():
@@ -62,3 +66,4 @@ def test_every_sentence_the_page_says_itself_has_a_recording():
     assert {"noMic", "noInternet", "service", "heardNothing"} <= said
     for name in said:
         assert (ENGLISH, texts[name][0]) in recorded and (TAMIL, texts[name][1]) in recorded, name
+        assert all((language, words[name]) in recorded for language, words in more_words().items()), name

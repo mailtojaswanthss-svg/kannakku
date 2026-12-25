@@ -57,7 +57,10 @@ def main():
             wait_until("ready")
 
         def choose(name, value):
-            page.click(f"#{name} label:has([value={value}])")
+            if name == "language":
+                page.select_option("#language", value)
+            else:
+                page.click(f"#{name} label:has([value={value}])")
 
         def text(place):
             return page.locator(place).inner_text()
@@ -140,6 +143,10 @@ def main():
         assert page.evaluate("notebook.pending.options.length") == 2
         enter("முதல்")
         assert page.locator("#lines li").count() == 3 and tts.call_count == calls
+        for value, line in {"hi-IN": "लाइन", "te-IN": "లైన్", "ml-IN": "ലൈൻ", "kn-IN": "ಲೈನ್"}.items():
+            choose("language", value)
+            enter(f"read {line} 1")
+            assert line in text("#reply") and line in text("#lines") and fits(), value
         assert fits()
         scan()
         page.set_viewport_size({"width": 360, "height": 410})  # what a 720 x 820 window shows at 200% zoom

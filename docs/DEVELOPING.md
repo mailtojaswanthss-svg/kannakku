@@ -59,6 +59,10 @@ The meaning module still asks for clarification until selection is wired in.
 
 ### Verification
 
+To correct a word in Hindi, Telugu, Malayalam or Kannada, edit its file in `kannakku/languages`
+(what we understand and say) or `static/more-words.js` (the page). Then run
+`python -m experiments.page_voice` to record what changed, and the tests.
+
 Run `python -m pytest tests/test_voice_flow.py` for typed English, Tamil and
 Tanglish turns, wrong steps, editing, undo, reading and clarification. The
 three additional opt-in voice cases use Bulbul prompts, Saaras, the Flask
