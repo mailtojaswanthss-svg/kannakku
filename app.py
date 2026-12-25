@@ -10,10 +10,12 @@ from kannakku import sarvam
 from kannakku.limits import RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_LETTER, RUPEES_PER_PHOTO, Budget
 from kannakku.notebook import MAX_TEXT, load, take_turn
 from kannakku.photo import MAX_QUESTIONS, questions_in, say_question
+from kannakku.progress import load_progress
 from kannakku.replies import ENGLISH, TAMIL, reply, service_error
 
 LANGUAGES = (TAMIL, ENGLISH)
 SPEECH_MODE = "codemix"  # writes "2x plus 5 equals 15", which our parser reads best
+MAX_TYPED_QUESTIONS = 2000  # characters, from a teacher
 MAX_SPOKEN_TEXT = 2500  # characters, the most Bulbul accepts
 VISITOR_RUPEES_PER_HOUR = 20  # about 50 spoken lines. A whole class on one Wi-Fi counts as one visitor
 EVERYONE_RUPEES_PER_DAY = 200
@@ -43,6 +45,7 @@ def turn():
     try:
         notebook = load(json.loads(request.form.get("notebook", "")))
         choices = _load_choices(json.loads(request.form.get("choices", "[]")))
+        progress = load_progress(json.loads(request.form.get("progress", "[]")))
     except (ValueError, RecursionError):
         return _problem(reply("bad_notebook", language), 400, language)
 
@@ -55,10 +58,12 @@ def turn():
         try:
             heard = sarvam.transcribe(audio, clip.filename, language, SPEECH_MODE)
         except sarvam.SarvamError as error:
-            return _problem(service_error(str(error), language), 502, language)
+            if str(error) != reply("heard_nothing", ENGLISH):
+                return _problem(service_error(str(error), language), 502, language)
+            heard = ""  # nothing is broken. take_turn() asks again
     if heard is None:
         return _problem(reply("heard_nothing", language), 400, language)
-    return jsonify(**take_turn(heard, notebook, audio, _read_command, language, choices), error=None)
+    return jsonify(**take_turn(heard, notebook, audio, _read_command, language, choices, progress), error=None)
 
 
 @app.post("/api/photo")
@@ -84,6 +89,16 @@ def photo():
         spoken += [say("photo_question", n=number),
                    {"text": say_question(question) + ".", "language": ENGLISH, "side": "centre"}]
     return jsonify(questions=questions, say=spoken, error=None)
+
+
+@app.post("/api/questions")
+def questions():
+    """Which of a teacher's typed lines can we use? The page puts them in a link. This needs no Sarvam call."""
+    body = request.get_json(silent=True)
+    text = body.get("text") if isinstance(body, dict) else None
+    if not isinstance(text, str) or len(text) > MAX_TYPED_QUESTIONS:
+        return _problem("Please type fewer questions.", 400)
+    return jsonify(questions=questions_in(text), say=[], error=None)
 
 
 @app.post("/api/speak")

@@ -2,7 +2,8 @@
 import pytest
 from flask import Flask, jsonify
 
-from production import protect
+from app import app as real_app
+from production import TURNS, protect
 
 BASE = "https://example.test"
 HEADERS = {"Origin": BASE, "Sec-Fetch-Site": "same-origin"}
@@ -68,6 +69,15 @@ def test_expiry_and_limit(site):
     assert send(client, "speak").status_code == 403
     assert send(client).status_code == 200
     assert calls == ["turn"] * 25
+
+
+def test_every_route_that_takes_data_is_protected():
+    assert {rule.rule for rule in real_app.url_map.iter_rules() if "POST" in rule.methods} == {*TURNS, "/api/speak"}
+
+
+def test_the_page_may_open_the_microphone_and_the_camera(site):
+    policy = send(site[0]).headers["Permissions-Policy"]
+    assert "microphone=(self)" in policy and "camera=(self)" in policy
 
 
 def test_a_photo_is_protected_and_its_reply_can_be_spoken(site):

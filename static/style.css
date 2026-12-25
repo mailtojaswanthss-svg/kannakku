@@ -268,13 +268,15 @@ main button:active { transform: scale(0.97); }
   z-index: 3;
   width: fit-content;
   max-width: 44rem;
+  max-height: calc(100svh - var(--top) - var(--talk) - 3.5rem); /* 8 questions scroll. They never cover the header */
+  overflow-y: auto;
   margin-inline: auto;
   padding: 1rem 1.75rem;
   border-radius: 1.5rem;
   background: var(--ink);
   color: var(--gold-ink);
 }
-[data-mode="story"] #reply { color: inherit; font-size: 1.25rem; }
+[data-mode="story"] #reply { margin-inline: auto; color: inherit; font-size: 1.25rem; }
 [data-mode="story"] #reply .now { color: inherit; }
 
 [data-mode="notebook"] main { display: grid; grid-template-columns: 1fr var(--desk); }
@@ -305,6 +307,7 @@ main button:active { transform: scale(0.97); }
 #reply span { transition: color 200ms; }
 #reply .now { color: var(--bright); }
 #options { justify-content: center; }
+#view { display: block; max-width: 100%; max-height: 30svh; margin: 0 auto 1rem; border-radius: 1.25rem; } /* for a helper who can see */
 .equation { display: inline-flex; align-items: center; margin-left: 0.5rem; white-space: pre; font-size: 1.4em; }
 
 #lines-title { margin-bottom: 1rem; font-size: 1.625rem; letter-spacing: -0.02em; }
@@ -357,20 +360,21 @@ main .check .line { border-color: var(--coral); background: #ff5a361f; }
 .top { border-bottom: 0.07em solid; }
 
 #more label[for] { display: block; margin: 0.75rem 0 0.6rem; color: var(--soft); }
-[data-mode="notebook"] #more label[for] { margin-top: 0; }
+[data-mode="notebook"] #typing label { margin-top: 0; }
 .row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-#typed {
-  flex: 1 1 9.5rem;
+#typed { flex: 1 1 9.5rem; border-radius: 99rem; }
+#questions { display: block; width: 100%; margin-bottom: 0.6rem; border-radius: 1.5rem; resize: vertical; }
+#typed, #questions {
   min-width: 0;
   min-height: 3.5rem;
   padding: 0.5rem 1.4rem;
   border: 2px solid #ffffff80;
-  border-radius: 99rem;
   background: #00000059;
   color: var(--ink);
   font: inherit;
 }
-#typed::placeholder { color: var(--soft); opacity: 0.75; }
+:is(#typed, #questions)::placeholder { color: var(--soft); opacity: 0.75; }
+#link-questions { margin: 0 0 1rem; }
 
 details { margin-top: 0.75rem; }
 summary { display: flex; align-items: center; justify-content: space-between; list-style: none; }
@@ -566,6 +570,9 @@ a { color: inherit; text-underline-offset: 0.2em; }
   [data-look="plain"][data-look] #stage { min-height: 0; padding-block: 1.5rem 2.5rem; }
 }
 
+@media (max-width: 60rem) and (min-height: 30.1rem) { /* a message lies on top of these two. Screen readers still find them */
+  [data-mode="story"]:has(#stage:not([hidden])) .starts:not(:focus-within) { opacity: 0; }
+}
 @media (min-width: 40rem) and (max-width: 60rem) {
   #hero .huge { font-size: min(12.5vw, 20svh); }
 }
@@ -612,7 +619,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   --line: #fff;
 }
 [data-look="plain"] :is(.backdrop, .dots), [data-look="plain"] .text::before { display: none; }
-[data-look="plain"] :is(main button:not(.strong), summary, #typed, #contrast) { border-color: var(--line); background: var(--night); }
+[data-look="plain"] :is(main button:not(.strong), summary, #typed, #questions, #contrast) { border-color: var(--line); background: var(--night); }
 [data-look="plain"] .check .line { border-width: 5px; }
 [data-look="plain"] :is(#desk, #more, #talk) { box-shadow: none; }
 [data-look="plain"] #hero { min-height: 0; }

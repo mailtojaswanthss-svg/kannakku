@@ -1,7 +1,7 @@
 # Phone and tester sheet
 
 Use this after the app is online. Write what really happened, even if it is bad. Do not say the app is accessible until
-parts 1 and 2 are done.
+parts 1, 2 and 3 are done.
 
 ## 1. TalkBack on an Android phone
 
@@ -23,7 +23,24 @@ to zero, or close your eyes.
 | Turn on flight mode and say a line | Say there is no internet, and keep your lines | |
 | Say no to the microphone, in a private tab | Say how to fix it, and typing still works | |
 
-## 2. Only a keyboard, on a laptop
+## 2. Hands-free and the camera, on the same phone
+
+Keep TalkBack and the earphones on.
+
+| Do this | It should | Pass? |
+|---|---|---|
+| Double tap Hands-free | Say that hands-free is on. You can understand it, even if TalkBack says the button's name at the same time | |
+| After the tone, say "Two x plus five equals fifteen", then wait | Read the line back about 5 seconds after your last word, then play the tone again | |
+| After the next tone, think for 15 seconds, then say "Two x equals ten" | Take the whole line | |
+| Say "Stop" | Say it has stopped, and play no more tones | |
+| Start again, and say nothing for 30 seconds | Say it has stopped | |
+| Do it with a fan on, then with somebody talking near you | Write what happened | |
+| Press "Photo with voice help", and hold the phone flat above a page | Say how to hold it, take the photo by itself, and say how many questions it found | |
+
+Do the last row with your eyes closed, on 10 different pages of a real textbook. Pages that worked: ___ of 10.
+If fewer than 5 work, take that button out before we submit. "Photo of a textbook" stays.
+
+## 3. Only a keyboard, on a laptop
 
 Do not touch the mouse.
 
@@ -35,7 +52,7 @@ Do not touch the mouse.
 | Press Ctrl+Z | Take back the last change | |
 | Zoom to 200% | Keep everything readable, with no sideways scrolling | |
 
-## 3. Someone who has never seen it
+## 4. Someone who has never seen it
 
 Ask before you record or film. If they are under 18, ask a parent or the school first.
 

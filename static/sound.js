@@ -47,12 +47,15 @@ const sound = (() => {
     return Math.min(1, Math.sqrt(power) * LOUD);
   }
 
+  // Returns false if we can't know how loud it is. The recording still works, but hands-free must not guess.
   function measure(microphone) {
     try {
       microphoneInput = new MediaStreamAudioSourceNode(context, { mediaStream: microphone });
       microphoneInput.connect(meter);
+      return context.state === "running";
     } catch {
-      microphoneInput = undefined; // only the moving dots need this. The recording still works
+      microphoneInput = undefined;
+      return false;
     }
   }
 

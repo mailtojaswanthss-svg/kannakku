@@ -9,7 +9,7 @@ from time import monotonic
 from flask import jsonify, request
 
 COOKIE = "__Host-kannakku"
-TURNS = ("/api/turn", "/api/photo")  # these make a reply, and /api/speak may only say that reply
+TURNS = ("/api/turn", "/api/photo", "/api/questions")  # these make a reply, and /api/speak may only say that reply
 LIFETIME = 300
 MAX_SESSIONS = 256
 
@@ -70,7 +70,7 @@ def protect(app, clock=monotonic):
     def secure(response):
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'")
-        response.headers["Permissions-Policy"] = "microphone=(self), camera=(), geolocation=()"
+        response.headers["Permissions-Policy"] = "microphone=(self), camera=(self), geolocation=()"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         if request.path.startswith("/api/"):

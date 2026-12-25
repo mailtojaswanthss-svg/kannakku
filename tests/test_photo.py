@@ -22,6 +22,8 @@ client = app.test_client()
     ("2.x/3+2=5", ["x/3+2=5"]),
     ("3.\n$$\\frac{x - 5}{4} = 2$$", ["(x - 5)/4 = 2"]),
     ("(3) x + 1/2 = 6", ["x + 1/2 = 6"]),  # two meanings. The notebook asks which one
+    ("Q1. 2x + 5 = 15\nQuestion 2: 2x = 8", ["2x + 5 = 15", "2x = 8"]),
+    ("2x + 5 = 15 (2 marks)\n3) 2x = 8 [3]", ["2x + 5 = 15", "2x = 8"]),
 ])
 def test_finds_the_questions(page, expected):
     assert questions_in(page) == expected
@@ -34,6 +36,8 @@ def test_finds_the_questions(page, expected):
     "1/2x = 4",  # 1/(2x) on paper?
     "12/x + 2 = 4",  # 12/(x+2) on paper?
     "$x = 2\\frac{1}{2}$",  # a mixed number, not 21/2
+    "2x + 5 = 15 (2)",  # 2 marks, or 15 times 2?
+    "5[2]x = 20",
 ])
 def test_leaves_out_a_line_it_could_read_wrong(line):
     """Half of a longer equation is a wrong question, and a blind student could not see that."""

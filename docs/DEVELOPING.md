@@ -73,6 +73,34 @@ API credits and loads the key from the environment or local `.env` for that proc
 .\.venv\Scripts\python.exe -c "import os, pytest, dotenv; dotenv.load_dotenv('.env', interpolate=False); os.environ['KANNAKKU_LIVE_SARVAM']='1'; raise SystemExit(pytest.main(['tests/test_sarvam_live.py', '-q', '--tb=no']))"
 ```
 
+### Test the page in Chrome
+
+Two scripts open real Chrome with a made-up microphone, a made-up camera and a made-up Sarvam, so they use no credits.
+Each takes about a minute. The second one needs ffmpeg.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-browser.txt
+.\.venv\Scripts\python.exe -m experiments.browser_smoke
+.\.venv\Scripts\python.exe -m experiments.browser_upgrades
+```
+
+They can't tell you how it works on a real phone or with a real voice. Use the [phone and tester sheet](phone-test.md) for that.
+
+### Sentences the page says by itself
+
+Online, `/api/speak` says only the last reply of the server. So a sentence that the page says by itself, such as "Hands-free is on",
+must have a recording. Add its name to `FROM_THE_PAGE` in `experiments/page_voice.py` and run that script. It uses a few credits.
+If you change the words of a recorded sentence, run it again.
+
+### How hands-free hears the end of a line
+
+The numbers are at the top of `static/app.js`. The page measures how loud the microphone is, 20 times a second.
+
+- A voice must be 3 times louder than the room. In our test, a made-up fan alone never counted as a voice.
+- 3 seconds of quiet end a line. The longest pause inside a line in our first 20 clips was 2.5 seconds.
+- If nobody talks, nothing is sent, so silence costs nothing. After 28 seconds it says that it has stopped.
+- After 3 turns in a row that it can't understand, it stops. It may be hearing a TV.
+
 ### What `app.py` expects from `sarvam.py`
 
 - `transcribe(audio: bytes, filename: str, language: str, mode: str) -> str` returns the text Saaras heard.
