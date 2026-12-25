@@ -58,6 +58,7 @@ wrong line and may never know.
 
 - **Listens** to natural maths, such as "Rendu x kooda anju koottina pathinanju" for 2x + 5 = 15.
 - **Understands how people really talk:** "um" and "uh" anywhere, "3 cross 4", "one third", "two and a half", "half of x" and "line two, 2x = 10".
+- **Answers a beginner's questions:** "what is my question?", "what is x?", "what do I do now?", "did I finish?" and "why did the sign change?".
 - **Reads every line back**, so you can catch a mistake. Say "no" and the line is gone.
 - **Lets you mend a line by just saying it again.** After "Check line 2", say the right line, and it takes the place of the wrong one. "Undo" brings the
   old one back.
@@ -295,7 +296,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
 | Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,517 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 2,499 pass, and so do both scripts that test the page in Chrome. 14 more use credits and run only when asked |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 2,514 pass, and so do both scripts that test the page in Chrome. 14 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |

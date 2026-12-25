@@ -3,6 +3,8 @@
 import pytest
 
 from kannakku.conversation import LESSONS
+from kannakku.languages import MORE
+from kannakku.notebook import WHAT_IS_X
 from kannakku.replies import reply
 from tests.test_notebook import Session
 
@@ -88,3 +90,20 @@ def test_a_hint_on_a_line_that_is_right(words):
     assert ask(words, WRONG) == ask("why?", WRONG)
     assert ask(words, DONE)[1] == "Every line matches."
     assert ask(words, ("346-280=66",))[1] == "In every line, both sides are equal."
+
+
+@pytest.mark.parametrize("words", ["what is x", "What is x?", "what's x?", "what does x mean?", "x na enna?", "எக்ஸ்னா என்ன", "x என்றால் என்ன?", "எக்ஸ் என்றால் என்ன?"])
+def test_what_is_x(words):
+    for language in ("en-IN", "ta-IN", *MORE):
+        s = Session(*OPEN)
+        assert s.hear(words, language=language) == WHAT_IS_X and s.reply["say"][0]["language"] == "en-IN" and s.lines == list(OPEN)
+    assert ask(words, EMPTY)[1] == WHAT_IS_X
+
+
+@pytest.mark.parametrize("words", ["what is x equal to?", "what is the value of x?", "what does x equal", "find x", "find the value of x", "x evlo"])
+def test_the_value_of_x_is_refused(words):
+    assert ask(words, OPEN)[0] == "refuse"
+
+
+def test_a_line_that_was_cut_off_is_not_refused():
+    assert ask("x equals", OPEN)[0] == "unclear"

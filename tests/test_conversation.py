@@ -174,7 +174,7 @@ def test_explicit_reference_beats_guessed_index(router):
     assert "sign changes" in result["say"][-1]["text"]
 
 
-@pytest.mark.parametrize("question", ["what does the x mean in my equation", "what does constant mean", "எக்ஸ் என்றால் என்ன"])
+@pytest.mark.parametrize("question", ["what does the constant mean in my equation", "what does constant mean", "constant என்றால் என்ன"])
 def test_other_words_do_not_get_the_coefficient_lesson(router, question):
     """105B picks "coefficient" for these too, and that answers a different question."""
     router[0]["topic"] = "coefficient"
