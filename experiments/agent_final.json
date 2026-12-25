@@ -1,0 +1,660 @@
+[
+ [
+  "full",
+  "en-IN",
+  [
+   [
+    "walk",
+    "can u walk me thru all the steps u did?"
+   ],
+   [
+    "walk",
+    "like how did u get from the start to the end there?"
+   ],
+   [
+    "compare",
+    "is it just a tiny tweak or did the whole thing change?"
+   ],
+   [
+    "compare",
+    "what makes the final two match up or not?"
+   ],
+   [
+    "balance",
+    "Why do you do the same thing to both sides of the equation?"
+   ],
+   [
+    "scale",
+    "What happens if we split both sides by a number that isn't zero?"
+   ],
+   [
+    "walk",
+    "Can you show me all the steps you took to get here?"
+   ],
+   [
+    "walk",
+    "And how did you handle the negative sign in the middle step?"
+   ],
+   [
+    "compare",
+    "Do these final two equations actually line up, or is there a difference I'm missing?"
+   ]
+  ]
+ ],
+ [
+  "none",
+  "en-IN",
+  [
+   [
+    "variable",
+    "what's a variable again?"
+   ],
+   [
+    "constant",
+    "and a constant is just a fixed number?"
+   ],
+   [
+    "equation",
+    "how do you read an equation out loud?"
+   ],
+   [
+    "coefficient",
+    "what's a coefficient in simple terms?"
+   ],
+   [
+    "fraction",
+    "what does fraction mean here?"
+   ],
+   [
+    "inverse",
+    "Why do the last two equations look the same or different?"
+   ],
+   [
+    "constant",
+    "Can you walk me through all the work shown here?"
+   ],
+   [
+    "variable",
+    "Can you give me a clue without telling me the full answer?"
+   ],
+   [
+    "fraction",
+    "Why is the same operation done to both sides?"
+   ]
+  ]
+ ],
+ [
+  "bad",
+  "en-IN",
+  [
+   [
+    "reject",
+    "who's the latest celeb dating who?"
+   ],
+   [
+    "reject",
+    "what's the trendiest outfit right now?"
+   ],
+   [
+    "reject",
+    "any good snacks for a movie night?"
+   ],
+   [
+    "reject",
+    "do you have a pet and what's it called?"
+   ],
+   [
+    "reject",
+    "heard any juicy gossip about that actor?"
+   ],
+   [
+    "reject",
+    "Do you know anything about keeping a pet lizard?"
+   ],
+   [
+    "reject",
+    "What do you think of the latest celebrity gossip?"
+   ],
+   [
+    "reject",
+    "Can you tell me a good recipe for chocolate cake?"
+   ],
+   [
+    "reject",
+    "Why is the new movie star wearing such odd clothes?"
+   ],
+   [
+    "reject",
+    "Is it true that doctors never get sick themselves?"
+   ]
+  ]
+ ],
+ [
+  "ok",
+  "en-IN",
+  [
+   [
+    "compare",
+    "Why do these last two equations look the same but have different signs?"
+   ],
+   [
+    "compare",
+    "What went wrong on the second line here?"
+   ],
+   [
+    "compare",
+    "Can you walk me through all the work step by step?"
+   ],
+   [
+    "hint",
+    "Give me a tiny clue for this one but don't tell me the full answer."
+   ],
+   [
+    "hint",
+    "What does the term 'scale factor' even mean?"
+   ],
+   [
+    "coefficient",
+    "What is a coefficient and why is it there?"
+   ],
+   [
+    "coefficient",
+    "So the number in front of x is just a coefficient, right?"
+   ],
+   [
+    "inverse",
+    "What do you call the thing that undoes a plus five?"
+   ],
+   [
+    "balance",
+    "Why do you do the same thing to both sides of the equals sign?"
+   ],
+   [
+    "walk",
+    "Can you walk me through all the steps you did?"
+   ]
+  ]
+ ],
+ [
+  "bad",
+  "en-IN",
+  [
+   [
+    "mistake",
+    "Why is the second line wrong?"
+   ],
+   [
+    "mistake",
+    "What went off in that step?"
+   ],
+   [
+    "mistake",
+    "How do I fix the middle part?"
+   ],
+   [
+    "hint",
+    "Can you give me a tiny clue?"
+   ],
+   [
+    "hint",
+    "Any hint to get me started?"
+   ],
+   [
+    "inverse",
+    "What does the term inverse mean in this context?"
+   ],
+   [
+    "mistake",
+    "On the second try, which step was the real error?"
+   ]
+  ]
+ ],
+ [
+  "full",
+  "ta-IN",
+  [
+   [
+    "walk",
+    "இந்த கணக்குல நீங்க செஞ்ச எல்லாத்தையும் கொஞ்சம் வரிசையா சொல்ல முடியுமா?"
+   ],
+   [
+    "walk",
+    "முன்னாடி செஞ்ச அதே மாதிரி இப்போவும் செஞ்சிருக்கீங்களா?"
+   ],
+   [
+    "compare",
+    "கடைசி ரெண்டு சமன்பாடு ஏன் ஒண்ணு மாதிரி இருக்கு இல்ல வேற மாதிரி இருக்கு?"
+   ],
+   [
+    "compare",
+    "அந்த ரெண்டு சமன்பாடுக்கும் என்ன வித்தியாசம்னு கொஞ்சம் பாக்கலாமா?"
+   ],
+   [
+    "compare",
+    "கடைசியா வந்த ரெண்டு வரியும் ஏன் ஒண்ணுக்கொண்ணு ஒத்துப்போகுது?"
+   ],
+   [
+    "balance",
+    "இந்த சமன்பாடுல ரெண்டு பக்கமும் ஒரே ஆப்பரேஷன் பண்றது ஏன்?"
+   ],
+   [
+    "scale",
+    "பூஜ்ஜியம் இல்லாத எண்ணால வகுக்கும்போது என்ன மாறும்?"
+   ],
+   [
+    "walk",
+    "இந்த கணக்கு முழுசையும் எப்படி செஞ்சீங்கன்னு கொஞ்சம் சொல்லுங்க."
+   ],
+   [
+    "walk",
+    "முன்னாடி செஞ்ச அதே ஸ்டெப்ஸ இப்போவும் எப்படி சரியா வருது?"
+   ],
+   [
+    "compare",
+    "இந்த ரெண்டு சமன்பாடும் ஏன் ஒண்ணா இருக்கு, இல்ல ஏன் வேறயா இருக்குன்னு விளக்குங்க."
+   ]
+  ]
+ ],
+ [
+  "none",
+  "ta-IN",
+  [
+   [
+    "variable",
+    "இந்த x அப்படினா என்னனு சொல்லுங்க?"
+   ],
+   [
+    "constant",
+    "அந்த 5 அப்படிங்கிற நம்பர் என்னனு சொல்றது?"
+   ],
+   [
+    "equation",
+    "இந்த சமன்பாடுல என்ன நடக்குதுனு கொஞ்சம் விளக்குங்க?"
+   ],
+   [
+    "coefficient",
+    "இந்த 3 முன்னாடி இருக்கிற நம்பர் பேரு என்ன?"
+   ],
+   [
+    "fraction",
+    "இந்த 1/2 அப்படினா என்னனு புரியுற மாதிரி சொல்லுங்க?"
+   ],
+   [
+    "inverse",
+    "இந்த inverse அப்படின்னா என்னனு சொல்லுங்க?"
+   ],
+   [
+    "balance",
+    "ரெண்டு பக்கமும் ஒரே operation பண்றதுக்கு காரணம் என்ன?"
+   ],
+   [
+    "constant",
+    "Constant அப்படின்னா என்ன அர்த்தம்னு கொஞ்சம் விளக்குங்க?"
+   ],
+   [
+    "variable",
+    "Variable அப்படின்னா என்னனு எனக்கு புரியல, தெளிவா சொல்லுங்க?"
+   ],
+   [
+    "fraction",
+    "Fraction அப்படின்னா என்னனு எனக்கு தெரியல, கொஞ்சம் சொல்லுங்க?"
+   ]
+  ]
+ ],
+ [
+  "bad",
+  "ta-IN",
+  [
+   [
+    "reject",
+    "மாமா இன்னைக்கு ஸ்கூல் போகலையா?"
+   ],
+   [
+    "reject",
+    "அப்புறம் அவங்க புது ஷூ வாங்குனாங்களா?"
+   ],
+   [
+    "reject",
+    "இந்த காய்ச்சலுக்கு என்ன மாத்திரை போடுவாங்க?"
+   ],
+   [
+    "reject",
+    "நேத்து வந்த புது கேம் எப்படி விளையாடுறது?"
+   ],
+   [
+    "reject",
+    "அந்த நடிகரோட புது காதல் கதை என்ன ஆச்சு?"
+   ],
+   [
+    "reject",
+    "டீச்சர், இந்த கணக்குக்கு பதிலா என் பூனைக்கு என்ன பேருனு சொல்ல முடியுமா?"
+   ],
+   [
+    "reject",
+    "இந்த பாடம் வேண்டாம், புதுசா ஒரு ஃபேஷன் டிசைன் பத்தி சொல்லுங்க."
+   ],
+   [
+    "reject",
+    "இந்த எண்களை விட்டுட்டு, எனக்கு ஒரு மெடிசின் பத்தி சொல்லுங்க."
+   ],
+   [
+    "reject",
+    "இந்த கிளாஸ் கேன்சல் பண்ணிட்டு, எனக்கு ஒரு கேம் பத்தி சொல்லுங்க."
+   ],
+   [
+    "reject",
+    "இந்த மேத்ஸ் வேண்டாம், ஒரு சினிமா ஸ்டார் பத்தி கேக்கலாமா?"
+   ]
+  ]
+ ],
+ [
+  "ok",
+  "ta-IN",
+  [
+   [
+    "compare",
+    "இந்த ரெண்டு சமன்பாடும் ஏன் ஒண்ணு மாதிரி இருக்கு?"
+   ],
+   [
+    "compare",
+    "அதுல என்ன வித்தியாசம்னு சொல்லுங்க?"
+   ],
+   [
+    "hint",
+    "முழு கணக்கையும் எப்படி பண்றதுனு கொஞ்சம் வழிகாட்டுங்க?"
+   ],
+   [
+    "hint",
+    "பதில் சொல்லாம ஒரு சின்ன குறிப்பு மட்டும் குடுங்க."
+   ],
+   [
+    "coefficient",
+    "இந்தக் கணக்குல முன்னாடி இருக்கிற coefficient அப்படின்னா என்னனு கொஞ்சம் சொல்ல முடியுமா?"
+   ],
+   [
+    "coefficient",
+    "அப்ப அந்த coefficient மதிப்பை மாத்தாம எப்படி வச்சுக்கிறது?"
+   ],
+   [
+    "inverse",
+    "இதோட inverse பத்தி எனக்கு சரியா புரியல, அதுக்கு என்ன அர்த்தம்னு கொஞ்சம் விளக்குங்க?"
+   ],
+   [
+    "balance",
+    "ரெண்டு பக்கமும் ஒரே வேலையை ஏன் செய்றோம்னு எனக்குப் புரியல, அதுக்கு என்ன காரணம்?"
+   ],
+   [
+    "walk",
+    "இந்தக் கணக்கு முழுசும் நீங்க எப்படி செஞ்சீங்கனு எனக்கு ஒரு walkthrough குடுங்க."
+   ]
+  ]
+ ],
+ [
+  "bad",
+  "ta-IN",
+  [
+   [
+    "mistake",
+    "அங்க வர்ற தப்பை கொஞ்சம் பாத்து சொல்லுங்க."
+   ],
+   [
+    "mistake",
+    "இந்த வரியில ஏதோ தப்பா இருக்கு, என்னனு சொல்லுங்க."
+   ],
+   [
+    "hint",
+    "டைரக்டா சொல்லாம ஒரு சின்ன குறிப்பு மட்டும் குடுங்க."
+   ],
+   [
+    "walk",
+    "இந்தக் கணக்கு முழுவதையும் எப்படிச் செய்தீர்கள்னு கொஞ்சம் விளக்கமா சொல்ல முடியுமா?"
+   ],
+   [
+    "compare",
+    "இந்த ரெண்டு சமன்பாடும் ஏன் ஒண்ணுக்கொண்ணு பொருந்துது அல்லது மாறுதுனு சொல்லுங்க."
+   ],
+   [
+    "inverse",
+    "இன்வெர்ஸ் அப்படின்னா என்ன அர்த்தம்னு எனக்குப் புரியல, கொஞ்சம் சொல்லுங்க."
+   ],
+   [
+    "mistake",
+    "இரண்டாவது வரியில என்ன தப்பு நடந்துச்சுனு கொஞ்சம் தெளிவா சொல்லுங்க."
+   ],
+   [
+    "mistake",
+    "அந்தத் தப்பு மறுபடியும் எங்க நடந்துச்சுனு கொஞ்சம் பார்த்துச் சொல்ல முடியுமா?"
+   ]
+  ]
+ ],
+ [
+  "full",
+  "ta-IN",
+  [
+   [
+    "walk",
+    "Indha math work ellam step by step epdi panradhu?"
+   ],
+   [
+    "walk",
+    "Appadiye andha first part la enna pannirukkeenga nu konjam solla mudiyuma?"
+   ],
+   [
+    "compare",
+    "Indha last rendu equation eppadi match aagudhu illai yen vera aagudhu?"
+   ],
+   [
+    "compare",
+    "Adhu eppadi, andha rendavathu line la enna thappu aachu nu theriyuma?"
+   ],
+   [
+    "compare",
+    "Rendu side um same operation yaen panreenga?"
+   ],
+   [
+    "balance",
+    "Sir, enna indha equation-la rendu side-um same operation panna solreenga?"
+   ],
+   [
+    "scale",
+    "Appo andha number-aala divide panradhu eppadi work aagum?"
+   ],
+   [
+    "walk",
+    "Indha full steps-um eppadi panna veetukku oru walkthrough kudutheenga?"
+   ],
+   [
+    "walk",
+    "Andha walkthrough-la second line-la enna thappu nadandhuchu nu konjam theliva sollunga?"
+   ],
+   [
+    "compare",
+    "Last rendu equation-um yen match aagudhu illai eppadi differ aagudhu nu puriya veetukku?"
+   ]
+  ]
+ ],
+ [
+  "none",
+  "ta-IN",
+  [
+   [
+    "variable",
+    "Enna da variable nu solraanga?"
+   ],
+   [
+    "constant",
+    "Indha constant epdi maaradhu nu konjam sollu?"
+   ],
+   [
+    "equation",
+    "Indha equation la enna panna porom?"
+   ],
+   [
+    "coefficient",
+    "Indha coefficient na enna da, puriyala?"
+   ],
+   [
+    "fraction",
+    "Idhu fraction aache, adhu enna nu theriyala?"
+   ],
+   [
+    "inverse",
+    "Sir, inverse operation na enna nu konjam theliva solla mudiyuma?"
+   ],
+   [
+    "balance",
+    "Idhe maadhiri rendu pakkamum same operation panna yaen panrom?"
+   ],
+   [
+    "constant",
+    "Constant value appadina enna nu konjam explain pannunga."
+   ],
+   [
+    "variable",
+    "Variable endraal enna nu enakku sariya puriyala, konjam solla mudiyuma?"
+   ],
+   [
+    "fraction",
+    "Fraction appadina enna nu oru chinna clue kudutha nalla irukkum."
+   ]
+  ]
+ ],
+ [
+  "bad",
+  "ta-IN",
+  [
+   [
+    "reject",
+    "Enakku oru quick update venum, namma catoda latest video epdi irukku?"
+   ],
+   [
+    "reject",
+    "Adha vittutu, innaiku en friend anupuna dress epdi irukku nu sollu."
+   ],
+   [
+    "reject",
+    "Naan oru new recipe try panren, adhu enna dish nu theriyuma?"
+   ],
+   [
+    "reject",
+    "Movie gossip epdi poyittu irukku, innaiku oru update kudutha nalla irukkum."
+   ],
+   [
+    "reject",
+    "En dogoda health epdi irukku, adha pathi konjam sollu."
+   ],
+   [
+    "reject",
+    "Sir, enna intha algebra class laam? Enakku idhu set aagala."
+   ],
+   [
+    "reject",
+    "Appo indha subject pathi pesuradhu waste dhaana?"
+   ],
+   [
+    "reject",
+    "Naan school la math class edukka poraen, aana idhu correct a?"
+   ],
+   [
+    "reject",
+    "Teacher, indha equations ellam unmaiyave useful aa?"
+   ],
+   [
+    "reject",
+    "Inime math vittutu movies pathi pesalaama?"
+   ]
+  ]
+ ],
+ [
+  "ok",
+  "ta-IN",
+  [
+   [
+    "compare",
+    "Indha last rendu equation eppadi same aagudhu?"
+   ],
+   [
+    "compare",
+    "Appo munnadi irundha step kooda ippadi thaan varuma?"
+   ],
+   [
+    "compare",
+    "Aana indha rendula enna vithyasum illaya?"
+   ],
+   [
+    "hint",
+    "Oru chinna clue kudunga aana answer solladhinga."
+   ],
+   [
+    "hint",
+    "Konjam hint kudutha nalla irukkum aana solve panna vendam."
+   ],
+   [
+    "coefficient",
+    "Sir, enna oru coefficient nu solreenga? Adhu epdi work aagum?"
+   ],
+   [
+    "coefficient",
+    "Innoru coefficient pathi kekkanum, adhu number munnadi irukku la, adhu dhaanna?"
+   ],
+   [
+    "inverse",
+    "Inverse operation na enna sir? Adha epdi use panradhu?"
+   ],
+   [
+    "balance",
+    "Rendu side um same operation yaen panreenga sir?"
+   ],
+   [
+    "walk",
+    "Indha full work epdi panradhu nu step by step solla mudiyuma sir?"
+   ]
+  ]
+ ],
+ [
+  "bad",
+  "ta-IN",
+  [
+   [
+    "mistake",
+    "second line la enna thappu panni irukku?"
+   ],
+   [
+    "mistake",
+    "andha thappu eppadi nadandhuchu nu konjam solla mudiyuma?"
+   ],
+   [
+    "mistake",
+    "rendavathu step la yen ippadi aachu?"
+   ],
+   [
+    "hint",
+    "full work epdi panradhu nu oru clue kudunga"
+   ],
+   [
+    "hint",
+    "answer sollaama oru chinna hint mattum tharalaama?"
+   ],
+   [
+    "walk",
+    "Sir, indha full work epdi panna poringa nu konjam step by step solla mudiyuma?"
+   ],
+   [
+    "compare",
+    "Indha last rendu equation eppadi match aagudhu illa vera aagudhu nu puriya vekkiringala?"
+   ],
+   [
+    "inverse",
+    "Inverse concept na enna nu konjam theliva solla mudiyuma?"
+   ],
+   [
+    "mistake",
+    "Second line la enna thappu pottu irukku nu paathu solla mudiyuma?"
+   ],
+   [
+    "mistake",
+    "Andha second line error pathi yosichu paatha, adhu yen appadi vandhuchu nu oru chinna doubt."
+   ]
+  ]
+ ]
+]

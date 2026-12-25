@@ -236,7 +236,11 @@ def test_flask_turn_uses_real_client_with_mocked_http(post):
     form = {"audio": (io.BytesIO(b"clip"), "private.webm"), "language": "ta-IN",
             "notebook": json.dumps({"lines": [], "pending": None, "history": []})}
     response = app.test_client().post("/api/turn", data=form)
-    assert response.get_json()["action"] == "add"
+    proposed = response.get_json()
+    assert proposed["action"] == "confirm" and proposed["notebook"]["lines"] == []
+    accepted = app.test_client().post("/api/turn", data={"language": "ta-IN", "text": "yes",
+        "notebook": form["notebook"], "dialogue": proposed["dialogue"]})
+    assert accepted.get_json()["action"] == "add"
     post.assert_called_once()
     assert post.call_args.kwargs["files"]["file"][0] == "clip"
 

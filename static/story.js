@@ -3,8 +3,9 @@
 const EXAMPLE = ["2x+5=15", "2x=20"]; // the second line is wrong on purpose, to show what "check" means
 
 async function playExample() {
+  if (confirming || notebook.pending || notebook.lines.length) return;
   for (const line of EXAMPLE) {
-    if (!(await sendText(line))) return; // the student stopped it, or something went wrong
+    if (!(await sendText(line, false, true))) return; // the student stopped it, or something went wrong
   }
   await tellWords("exampleDone");
 }

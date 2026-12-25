@@ -25,6 +25,8 @@ Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a N
 
 ## Try it in 60 seconds
 
+After entering an equation or edit, confirm the read-back before continuing. The table shows replies after confirmation.
+
 [Open the app](https://kannakku-preview.onrender.com/), then type these lines, or press Talk and say them. You can also [run it yourself](#run-it). These are its real replies.
 
 | You | Kannakku |
@@ -58,7 +60,7 @@ wrong line and may never know.
 
 - **Listens** to natural maths, such as "Rendu x kooda anju koottina pathinanju" for 2x + 5 = 15.
 - **Understands how people really talk:** "um" and "uh" anywhere, "3 cross 4", "one third", "two and a half", "half of x" and "line two, 2x = 10".
-- **Reads every line back**, so you can catch a mistake. Say "no" and the line is gone.
+- **Confirms each dictated or typed equation and edit.** Listen to the proposed line before saving it. Say yes or no, or use the buttons. If a number sounds wrong, say no and try again. A rejection leaves the previously saved lines alone.
 - **Asks when a line has two meanings.** It never guesses silently.
 - **Checks each step** with exact maths, and says which line to look at.
 - **Checks sums without x too:** adding, taking away, multiplying, division, fractions, decimals and percent. It says "Both sides are equal" or
@@ -67,8 +69,7 @@ wrong line and may never know.
   sign changes." If two common mistakes could explain a line, it says it can't tell.
 - **Teaches with an example.** Say "teach me" or "சொல்லிக் குடுங்க", and it solves a question of the same kind, step by step. It is
   never your question, and the example never has the same answer as yours.
-- **Helps when you are stuck.** Say "I'm stuck", "puriyala" or "samajh nahi aaya". It solves an example with other numbers, one step at a time, and
-  waits for you to say "next". It never says your own next step. "Help" tells you what you can say now, and "slower" slows the voice.
+- **Helps with the current step.** Ask “Why?”, “Explain differently” or “புரியல”. Ask for a walkthrough of all lines or just a range. If offered a separate example, say yes to start it or no to stay with your work. “Slower” slows the voice.
 - **Lets you explain your step.** Say "let me explain", and it asks what you did to get your last line. Answer in your own words, such as "I took 5 from
   both sides". Sarvam Prism hears which move you described, and our own maths knows which move you made. It checks the number you say too. If they differ, it reads both lines to you again, and never says the right move or number.
 - **Understands everyday sentences**, such as "solve 2x + 5 = 15", "my answer is x = 5" or "is my answer right?". It checks your lines, and still never solves it for you.
@@ -120,13 +121,15 @@ flowchart TD
     F --> H
 ```
 
-After local commands and equation parsing, you can ask “Why does line two match line one?” or “What should I consider next?”
-For unresolved multiword requests outside guided modes, Prism first checks that it is a question about the maths. Then Sarvam 105B receives the question, language, first equation and up to five recent equations with their checked statuses. It selects a topic and line references. SymPy checks comparisons and the app supplies the words. The model cannot write a line or supply an answer.
-Supported topics include comparisons, mistakes, hints, coefficients, inverse operations and balance. This is not general chat. A shared IP budget limits calls.
-Other unrecognized requests still go to Prism for command selection and Sarvam 105B for line numbers.
-If Prism isn't sure, the app says "I didn't get that". After "let me explain", Prism also picks which move you described. It never says if the move is right.
+Ask “Why does line two match line one?”, “Walk through lines two to four” or “What does a coefficient mean?”.
+The browser carries up to three recent exchanges. Short follow-ups can refer to the last explanation.
+The app handles familiar maths requests locally. For unresolved questions Prism filters requests and 105B selects
+a topic and line references. Read-only tools check lines and look for possible transformations and common mistakes.
+The model can also write a short explanation from a teaching principle and limited tool results. It never sets a verdict.
+The app screens this writing and asks for a separate review before speaking it. Reviewed scripts are the fallback.
+Generated explanations can still be incomplete or misleading. This prototype focuses on arithmetic and linear algebra with one variable.
 
-**AI listens and speaks. Plain code does the maths.** Our own rules turn the words into an equation. The checker solves the last
+**AI listens, explains and speaks. Plain code checks the maths.** Our own rules turn the words into an equation. The checker solves the last
 good line and the new line, and compares them. In a sum without x, it works out both sides with exact fractions. No AI model decides whether a step is right.
 
 Five rules we never break:
@@ -145,7 +148,7 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 |---|---|
 | **Saaras** `saaras:v4` | Turns speech in 11 languages, alone or mixed with English, into text |
 | **Bulbul** `bulbul:v4-flash` | Speaks the replies, with a native voice for each Indian language |
-| **Sarvam 105B** `sarvam-105b-conversations` | Routes follow-up questions and identifies line references |
+| **Sarvam 105B** `sarvam-105b-conversations` | Routes follow-ups, writes explanations from checked facts and reviews proposed wording |
 | **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code then picks the equations |
 | **Prism** `sarvam-prism` | Picks what an unusual command means, such as "I'm stuck", and how sure it is. Also hears which step you describe after "let me explain". It can't add a line, remove a line or give an answer |
 
@@ -204,10 +207,10 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
 
 ## Privacy
 
-- **Sent to Sarvam:** the clip you record, a photo you take or choose, the replies it speaks (they include your equations), and requests our rules cannot interpret. For follow-ups this includes your selected language, first equation and up to five recent equations with their check results.
+- **Sent to Sarvam:** the clip you record, a photo you take or choose, the replies it speaks (they include your equations), and requests our rules cannot interpret. Follow-up routing can include language, the first and recent equations, referenced lines with verification results, and up to three previous questions and explanations. The writing and review calls use limited mathematical facts without raw notebook text.
 - **On our server:** no audio, no photos, no text and no notebooks are saved. In memory only, it counts use for each internet address. Online, it also
   remembers a random visitor code and a scrambled form of the last reply for 5 minutes, so nobody can use our voice for other text.
-- **In your browser:** your lines and your progress are saved only here. They go to our server with each turn, and it forgets them.
+- **In your browser:** dialogue context and unconfirmed proposals live in the open page and reset on reload. Previously saved notebook lines and the last ordinary reply can survive a reload. Your lines and your progress are saved only here. They go to our server with each turn, and it forgets them.
 - **In a teacher's link:** only the questions. There are no names and no accounts.
 
 ## Run it
@@ -262,7 +265,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 
 | Part | Where | Status |
 |---|---|---|
-| Follow-ups | [`kannakku/conversation.py`](kannakku/conversation.py) | Read-only. Tried only with typed sentences. Eleven language templates need native-speaker review |
+| Follow-ups | [`kannakku/conversation.py`](kannakku/conversation.py) | Read-only tools and generated explanations. [Evaluation and limits](docs/CONVERSATION.md). Native-speaker review pending |
 | App | [`app.py`](app.py) | ✅ Works with voice and typed lines |
 | Parser | [`kannakku/parser.py`](kannakku/parser.py) | ✅ 11 languages. No score yet on new people |
 | Checker | [`kannakku/checker.py`](kannakku/checker.py) | ✅ 100 of 100 made-up steps and 2,400 of 2,400 made-up sums judged right |

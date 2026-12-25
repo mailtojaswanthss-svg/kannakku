@@ -108,14 +108,22 @@ def reply(page):
     return page.locator("#reply").inner_text()
 
 
+def approve(page):
+    if page.evaluate("confirming"):
+        if page.evaluate("'floor' in window"):
+            page.evaluate("floor = []")
+        page.click("#options [data-say=yes]")
+        page.wait_for_function("state === 'ready' && !confirming")
+
+
 def a_pause_inside_a_line_does_not_end_it():
-    with opened(["2x plus 5 equals 15", "stop"], mic=(0.3, "talk", 2.4, "talk", 60), fan=0.025) as (page, clips, _):
+    with opened(["2x plus 5 equals 15", "yes", "stop"], mic=(0.3, "talk", 2.4, "talk", 60), fan=0.025) as (page, clips, _):
         page.click("#hands-free")
         page.locator("#lines li").first.wait_for()
-        page.wait_for_function("seen.filter(([name]) => name === 'listening').length === 2")  # nobody pressed anything
+        page.wait_for_function("seen.filter(([name]) => name === 'listening').length === 3")  # nobody pressed anything
         page.wait_for_function("notebook.lines.length === 1 && !going")  # "stop" was said
         stays_ready(page)
-        assert clips.call_count == 2 and "stopped listening" in reply(page)
+        assert clips.call_count == 3 and "stopped listening" in reply(page)
         assert 7 < seconds(clips.call_args_list[0]) < 10  # both halves, and then the quiet that ends a line
         assert not page.evaluate("seen.some(([name, isOpen]) => isOpen && (name === 'speaking' || name === 'thinking'))")
 
@@ -123,7 +131,7 @@ def a_pause_inside_a_line_does_not_end_it():
 def somebody_who_thinks_first_is_not_cut_off():
     with opened(["2x plus 5 equals 15"], mic=(24, "talk", 2, "talk", 60)) as (page, clips, _):
         page.click("#hands-free")
-        page.locator("#lines li").first.wait_for()
+        page.wait_for_function("confirming && !notebook.lines.length")
         assert clips.call_count == 1 and 6 < seconds(clips.call_args) < 16  # not the 24 seconds before it
         page.keyboard.press("Escape")
         stays_ready(page)
@@ -229,6 +237,8 @@ def the_teacher_sends_a_link():
         assert student.locator("#options button").all_inner_texts() == ["Question 1: 2x + 5 = 15", "Question 2: 3*(x - 4) = 18"]
         student.wait_for_function("document.getElementById('announcer').textContent.includes('Your teacher')")
         student.locator("#options button").nth(1).click()
+        student.wait_for_function("state === 'ready' && confirming")
+        approve(student)
         student.wait_for_function("notebook.lines.length === 1 && state === 'ready'")
         student.goto(link.split("#")[0] + "#q=" + "Call+me+now%0A%3Cb%3E%3D1")  # not a question
         student.reload()
@@ -250,6 +260,7 @@ def a_stuck_student_gets_help():
             page.fill("#typed", words)
             page.press("#typed", "Enter")
             page.wait_for_function("state === 'ready' && $('typed').value === ''")
+            approve(page)
 
         page.evaluate("""() => { window.speeds = []; window.asked = [];
             const play = HTMLMediaElement.prototype.play;
@@ -260,6 +271,8 @@ def a_stuck_student_gets_help():
             say(line)
         assert page.evaluate("slow && document.querySelector('[name=slow]').checked")
         page.click("#notebook [data-say=\"I'm stuck\"]")
+        page.wait_for_function("state === 'ready' && confirming")
+        approve(page)
         page.wait_for_function("state === 'ready' && notebook.example")
         assert "It is not your question" in reply(page) and page.evaluate("speeds.length && speeds.every(([rate, pitch]) => rate === 0.8 && pitch)")
         assert page.evaluate("!asked.length || asked.at(-1) === true")
@@ -284,6 +297,7 @@ def each_part_lights_up_as_it_is_read():
             page.fill("#typed", words)
             page.press("#typed", "Enter")
             page.wait_for_function("state === 'ready' && $('typed').value === ''")
+            approve(page)
             return page.evaluate("[lit, floor, document.querySelectorAll('.now, .lit').length]")
 
         nothing = [None, None]
@@ -304,6 +318,7 @@ def they_explain_their_step():
             page.fill("#typed", words)
             page.press("#typed", "Enter")
             page.wait_for_function("state === 'ready' && $('typed').value === ''")
+            approve(page)
 
         say("2x + 5 = 15")
         say("2x = 10")
@@ -328,6 +343,7 @@ def progress_counts_the_mistakes():
                 page.fill("#typed", line)
                 page.press("#typed", "Enter")
                 page.wait_for_function("state === 'ready' && $('typed').value === ''")
+                approve(page)
 
         def new_question():
             page.click("[data-say='new question']")
