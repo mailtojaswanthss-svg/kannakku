@@ -26,6 +26,7 @@ const smallScreen = matchMedia("(max-width: 60rem)");
 let { notebook, spoken, reply, language, voice, look, handsFree, slow, progress } = readSaved();
 let state = "ready"; // ready, starting, listening, thinking or speaking
 let recorder;
+let micRequest = null;
 let limit; // the timer that ends a recording before it is too long
 let choices = []; // the questions in the last photo, or from a teacher
 let choosing = false; // true until the student starts one of them
@@ -90,7 +91,11 @@ function showPage() {
   document.documentElement.dataset.look = look;
   $("contrast").setAttribute("aria-pressed", look === "plain");
   for (const item of document.querySelectorAll("[data-words]")) item.textContent = words(item.dataset.words);
-  for (const item of document.querySelectorAll("[data-name]")) item.setAttribute("aria-label", words(item.dataset.name));
+  for (const item of document.querySelectorAll("[data-name]")) {
+    const label = words(item.dataset.name);
+    const visible = item.querySelector("[data-words]")?.textContent.replace(/\u200b/g, "").trim();
+    item.setAttribute("aria-label", visible && !label.includes(visible) ? visible + ". " + label : label);
+  }
   $("hands-free").setAttribute("aria-pressed", handsFree);
   $("hands-free").classList.toggle("strong", handsFree);
   $("hands-free").hidden = voice !== "kannakku"; // we can't know when a screen reader has finished talking
@@ -334,22 +339,36 @@ function pressTalk() {
 }
 
 async function openMicrophone() {
+  const request = {};
+  micRequest = request;
   const isHandsFree = going;
   setState("starting");
   sound.stop();
   await sound.wake();
+  if (request !== micRequest) return;
   let microphone;
   try {
     microphone = await navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, noiseSuppression: true, echoCancellation: true, autoGainControl: true },
     });
   } catch {
+    if (request !== micRequest) return;
+    micRequest = null;
     endHandsFree();
     await tellWords("noMic");
     return;
   }
+  if (request !== micRequest) {
+    microphone.getTracks().forEach(track => track.stop());
+    return;
+  }
   navigator.vibrate?.(40);
   await sound.listening(); // finish the tone first, so it is not in the recording
+  if (request !== micRequest) {
+    microphone.getTracks().forEach(track => track.stop());
+    return;
+  }
+  micRequest = null;
   const canMeasure = sound.measure(microphone);
   if (isHandsFree && !going) { // Escape was pressed while it was opening
     closeMicrophone(microphone);
@@ -373,21 +392,34 @@ async function openMicrophone() {
 function record(microphone, round = 1) {
   const chunks = [];
   const started = Date.now();
-  recorder = new MediaRecorder(microphone);
+  function failed() {
+    if (recorder?.stream === microphone) dropRecording();
+    closeMicrophone(microphone);
+    endHandsFree();
+    tellWords("noMic");
+  }
+  try {
+    recorder = new MediaRecorder(microphone);
+  } catch {
+    failed();
+    return;
+  }
+  recorder.onerror = failed;
   recorder.ondataavailable = ({ data }) => chunks.push(data);
   recorder.onstop = async () => {
     const isTooShort = Date.now() - started < SHORTEST_CLIP;
     closeMicrophone(microphone);
-    const finished = isTooShort ? await tellWords("heardNothing")
+    const finished = isTooShort || !chunks.some(chunk => chunk.size) ? await tellWords("heardNothing")
       : await send("audio", new Blob(chunks, { type: recorder.mimeType }), "line");
     if (finished) listenAgain();
   };
-  recorder.start();
+  try { recorder.start(); } catch { failed(); return; }
   limit = setTimeout(endLine, LONGEST_CLIP);
   if (going) waitForQuiet(microphone, round);
 }
 
 function dropRecording() {
+  recorder.onerror = null;
   recorder.onstop = null;
   if (recorder.state !== "inactive") recorder.stop();
   clearTimeout(limit);
@@ -440,6 +472,14 @@ function listenAgain() {
 // Ends it at once. A recording that is still open is thrown away.
 function stopHandsFree() {
   if (!going) return;
+  cancelRecording();
+}
+
+function cancelRecording() {
+  if (micRequest) {
+    micRequest = null;
+    setState("ready");
+  }
   endHandsFree();
   if (state !== "listening") return;
   dropRecording();
@@ -499,8 +539,9 @@ for (const event of ["focusin", "click"]) {
 
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) return;
-  stopHandsFree();
+  cancelRecording();
   stopGuide();
+  stopVoice();
 });
 
 // ---------------------------------------------------------------- a photo of a textbook, and sending the lines
@@ -592,7 +633,7 @@ document.addEventListener("click", ({ target }) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
-    stopHandsFree();
+    cancelRecording();
     stopGuide();
     stopVoice();
   }
@@ -601,7 +642,7 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     sendText("undo");
   }
-  if (event.key === " " && document.activeElement === document.body) {
+  if (event.key === " " && !event.ctrlKey && !event.altKey && !event.metaKey && document.activeElement === document.body) {
     event.preventDefault(); // do not scroll
     if (!event.repeat) pressTalk();
   }

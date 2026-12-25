@@ -154,7 +154,8 @@ def silence_is_never_sent():
 
 
 def it_does_not_go_on_after_a_problem():
-    with opened([NOTHING_HEARD, BROKEN, "blah", "blah", "blah"], mic=(0.2, "talk", 60), voice=False) as (page, clips, _):
+    # Allow the listening cue and Chrome audio setup to finish before the short test phrase.
+    with opened([NOTHING_HEARD, BROKEN, "blah", "blah", "blah"], mic=(1.2, "talk", 60), voice=False) as (page, clips, _):
         page.click("#hands-free")
         page.wait_for_function("document.getElementById('reply').textContent.includes('unavailable')")
         stays_ready(page)

@@ -41,7 +41,7 @@ def main():
 
         def scan():  # optional: AXE_JS is the path of axe.min.js, which looks for accessibility mistakes
             if os.getenv("AXE_JS"):
-                violations = page.evaluate("async () => (await axe.run()).violations.map(v => v.id)")
+                violations = page.evaluate("async () => (await axe.run()).violations.map(v => [v.id, v.nodes.map(n => n.target)])")
                 print("axe violations", violations)
                 assert not violations
 
@@ -85,6 +85,34 @@ def main():
         assert stt.call_count == 1 and stt.call_args.args[0] and tts.call_count > 0
         assert page.evaluate("recorder.stream.getTracks().every(track => track.readyState === 'ended')")
         assert not text("#announcer")  # our voice said it, so the screen reader stays quiet
+
+        # Escape discards a manual recording without sending it.
+        page.click("#talk")
+        wait_until("listening")
+        page.keyboard.press("Escape")
+        wait_until("ready")
+        assert page.evaluate("recorder.stream.getTracks().every(t => t.readyState === 'ended')")
+        assert stt.call_count == 1
+
+        # The user may cancel before the browser returns the stream.
+        page.evaluate("""() => {
+            const devices = navigator.mediaDevices;
+            const original = devices.getUserMedia.bind(devices);
+            devices.getUserMedia = () => new Promise(resolve => {
+                window.releaseMic = async () => {
+                    devices.getUserMedia = original;
+                    window.lateStream = await original({audio:true});
+                    resolve(window.lateStream);
+                };
+            });
+        }""")
+        page.click("#talk")
+        page.wait_for_function("!!window.releaseMic")
+        page.keyboard.press("Escape")
+        wait_until("ready")
+        page.evaluate("releaseMic()")
+        page.wait_for_function("lateStream.getTracks().every(t => t.readyState === 'ended')")
+        assert stt.call_count == 1
 
         # Why, sending the lines, a practice question, and undo to come back
         enter("2x = 22")

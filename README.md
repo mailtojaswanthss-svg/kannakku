@@ -164,7 +164,7 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
 
 ## Made to work without a screen
 
-- **One big Talk button.** On a keyboard, Space starts and stops, Escape stops the voice and hands-free, and Ctrl+Z takes back the last change.
+- **One big Talk button.** On a keyboard, Space starts and stops, Escape stops playback and discards any active or opening recording, and Ctrl+Z takes back the last change.
 - **You can hear when it is listening.** One tone when the microphone opens, and another when it closes. Hands-free closes it by itself when
   nobody has talked for about half a minute, after a problem, and when you leave the page.
 - **Two voices, never at once.** Choose Kannakku's voice or your own screen reader.
