@@ -32,7 +32,8 @@ The client reads `SARVAM_API_KEY` on the server. Keep it in the ignored
 - `choose_meaning(heard, options)` returns a Prism candidate and its probability.
   Ask the student when the grouping is unclear. Never use correctness to choose.
 - `question_topic(question, language, context)` asks 105B to select a teaching topic and optional line numbers.
-  The app charges the command budget before routing. It sends the first and up to five recent checked lines,
+  `asks_about_maths(heard)` runs first: Prism lets only maths questions and hints through, because 105B finds a topic even for "okay okay".
+  The app charges the command budget before each call. It sends the first and up to five recent checked lines,
   excluding earlier transcripts, photos, audio, undo snapshots and progress. There is no stored chat transcript.
   `conversation.py` checks the requested pair again and supplies localized text. The new `conversation` action
   uses the existing turn response. Unknown topics and service errors fall through to the usual command path,

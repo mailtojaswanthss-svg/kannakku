@@ -136,7 +136,7 @@ def _ask_question(turn):
     if len(turn.tokens) < 2 or _spend(RUPEES_PER_COMMAND):
         return False
     try:
-        return conversation.respond(turn)
+        return sarvam.asks_about_maths(turn.text) and not _spend(RUPEES_PER_COMMAND) and conversation.respond(turn)
     except sarvam.SarvamError:
         return False
 

@@ -36,6 +36,7 @@ def router(monkeypatch):
 
     monkeypatch.setattr(sarvam, "_post", post)
     monkeypatch.setattr(sarvam, "read_command", lambda *_: None)
+    monkeypatch.setattr(sarvam, "asks_about_maths", lambda _: True)
     return route, calls
 
 
@@ -141,6 +142,18 @@ def test_budget_and_provider_failures(router, monkeypatch):
 
     monkeypatch.setattr(sarvam, "question_topic", timeout)
     assert ask(question, state)["notebook"] == state
+
+
+@pytest.mark.parametrize("kind, sure, asked", [("maths", 0.9, 1), ("hint", 0.9, 1), ("maths", 0.5, 0), ("notebook", 0.9, 0), ("answer", 0.9, 0), ("other", 0.9, 0)])
+def test_only_maths_questions_reach_105b(router, monkeypatch, kind, sure, asked):
+    """Without this, "okay okay" was told that its equations have different solutions."""
+    monkeypatch.undo()
+    monkeypatch.setattr(sarvam, "_choose", lambda heard, criteria, _: (kind, sure) if criteria is sarvam.KINDS else ("none", 0.9))
+    calls = []
+    monkeypatch.setattr(sarvam, "question_topic", lambda *_: calls.append(1) or {"topic": "coefficient", "line": None, "other": None})
+    state = book("2x+5=15", "2x=20")
+    result = ask("okay okay", state)
+    assert len(calls) == asked and result["action"] == ("conversation" if asked else "unclear") and result["notebook"] == state
 
 
 def test_implicit_step_does_not_use_guessed_first_line(router):
