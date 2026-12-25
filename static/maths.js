@@ -1,0 +1,70 @@
+// Draws stored maths the way a textbook prints it: "(x+1)/2" becomes a real fraction.
+// The text comes from our own parser on the server, so it only has digits, x and + - * / ( ).
+// Screen readers never get this. They get the words Kannakku says.
+
+function drawMaths(text) {
+  const pieces = text.match(/\d+|[x+\-*/()]/g) ?? [];
+  let at = 0;
+
+  function span(className, children) {
+    const made = document.createElement("span");
+    made.className = className;
+    made.append(...children);
+    return made;
+  }
+
+  // About how many letters wide it is, so the CSS can make a long equation small enough to fit.
+  const widthOf = (parts) => parts.reduce((total, part) => total + (part.wide ?? part.length), 0);
+
+  function fraction(top, bottom) {
+    const made = span("fraction", [span("top", top), span("bottom", bottom)]);
+    made.wide = Math.max(widthOf(top), widthOf(bottom)) * 0.82 + 0.8;
+    return made;
+  }
+
+  function sum() {
+    let parts = [];
+    if (pieces[at] === "-") {
+      at += 1;
+      parts = ["−"];
+    }
+    parts = [...parts, ...product()];
+    while (pieces[at] === "+" || pieces[at] === "-") {
+      const sign = pieces[at] === "+" ? " + " : " − ";
+      at += 1;
+      parts = [...parts, sign, ...product()];
+    }
+    return parts;
+  }
+
+  function product() {
+    let parts = value();
+    while (at < pieces.length && !"+-)".includes(pieces[at])) {
+      if (pieces[at] === "/") {
+        at += 1;
+        const bottom = value();
+        // The line of a fraction already groups, so the outer brackets are not needed.
+        parts = [fraction(parts.inside ?? parts, bottom.inside ?? bottom)];
+      } else if (pieces[at] === "*") {
+        at += 1;
+        parts = [...parts, " × ", ...value()];
+      } else {
+        parts = [...parts, ...value()];
+      }
+    }
+    return parts;
+  }
+
+  function value() {
+    if (pieces[at] !== "(") return [pieces[at++]];
+    at += 1;
+    const inside = sum();
+    at += 1;
+    return Object.assign(["(", ...inside, ")"], { inside });
+  }
+
+  const parts = sum();
+  const maths = span("maths", parts);
+  maths.style.setProperty("--letters", widthOf(parts).toFixed(1));
+  return maths;
+}

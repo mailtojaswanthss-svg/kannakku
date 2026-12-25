@@ -1,247 +1,671 @@
-"use strict";
-const get = id => document.getElementById(id);
-const mic = get("mic"), state = get("state"), error = get("error");
-const output = get("output"), language = get("language"), field = get("text");
-let book = {lines: [], pending: null, history: []};
-let busy = false, recorder, timer, audio, playing, controller;
+// The page: the Talk button, the student's lines, and talking to the server.
+// The notebook lives here in the browser. The server gets it with each turn and keeps nothing.
 
-function controls() {
-  const locked = busy || !!recorder;
-  for (const id of ["send", "language", "output", "read", "undo"]) get(id).disabled = locked;
-  for (const button of get("lines").querySelectorAll("button")) button.disabled = locked;
-  if (book.pending) {
-    get("read").disabled = true;
-    for (const button of get("lines").querySelectorAll("button")) button.disabled = true;
-  }
-  get("undo").textContent = book.pending ? "Cancel question" : "Undo";
-  field.readOnly = locked;
-  mic.disabled = busy;
-  mic.classList.toggle("active", !!recorder);
-  mic.querySelector("span").textContent = recorder ? "Stop and send" : "Start talking";
+const LONGEST_CLIP = 28_000; // milliseconds. Saaras accepts 30 seconds
+const PHOTO_SIZE = 2000; // pixels on the longer side. Enough for a page of a book, and quick to send
+const SHORTEST_CLIP = 400; // anything shorter is a slip of the finger, not speech
+// Hands-free
+const LINE_ENDS = 3000; // this much quiet ends a line. In our test clips, people paused up to 2.5 seconds inside a line
+const SPEECH = 0.05; // louder than this is somebody talking. sound.level() goes from 0 to 1
+const ABOVE_ROOM = 3; // and this many times louder than the room, because a ceiling fan is not talking
+const QUIET = 0.15; // softer than this part of the loudest moment is quiet
+const CHECK_EVERY = 50; // milliseconds
+const FRESH = 7000; // while nobody talks, record from the start again. Or a student who thinks first would run out of time
+const ROUNDS = 4; // after this many times, it stops listening
+const MISSES = 3; // after this many turns that we can't understand, it stops. It may be hearing a TV
+const MOST_REMEMBERED = 50; // questions, and slips in one question. The same as in progress.py
+const TAMIL = "ta-IN";
+const ENGLISH = "en-IN";
+const webName = (name) => name.replace("od-", "or-"); // Sarvam and browsers have different names for Odia
+const LANGUAGES = [TAMIL, ENGLISH, ...Object.keys(MORE_WORDS)];
+
+const $ = (id) => document.getElementById(id);
+const smallScreen = matchMedia("(max-width: 60rem)");
+// spoken: how each equation is read out, for screen readers. reply: the last thing Kannakku said
+// progress: the kinds of slip in each question, oldest first
+let { notebook, spoken, reply, language, voice, look, handsFree, progress } = readSaved();
+let state = "ready"; // ready, starting, listening, thinking or speaking
+let recorder;
+let micRequest = null;
+let limit; // the timer that ends a recording before it is too long
+let choices = []; // the questions in the last photo, or from a teacher
+let choosing = false; // true until the student starts one of them
+let slippedNow = false; // the last turn had a slip in it
+let going = false; // hands-free is running: after this reply, the microphone opens by itself
+let spoke = false; // hands-free: somebody has talked in this recording
+let misses = 0; // hands-free: turns in a row that we could not understand
+let room = 1; // hands-free: how loud the room is while nobody talks
+let watching; // hands-free: the timer that checks how loud it is
+let awake; // hands-free: keeps the phone from going to sleep between two touches
+
+// ---------------------------------------------------------------- saving
+
+function emptyNotebook() {
+  return { lines: [], pending: null, history: [] };
 }
 
-function display(parts) {
-  const nodes = parts.map(part => {
-    const span = document.createElement("span");
-    span.lang = part.language;
-    span.textContent = part.text + " ";
-    return span;
+function readSaved() {
+  const start = {
+    notebook: emptyNotebook(),
+    spoken: {},
+    reply: [],
+    // the first Indian language that we have, even when the phone is set to English first
+    language: navigator.languages.map((name) => `${name.slice(0, 2).replace("or", "od")}-IN`).find((name) => name !== ENGLISH && LANGUAGES.includes(name)) ?? ENGLISH,
+    voice: "kannakku",
+    look: matchMedia("(prefers-contrast: more)").matches ? "plain" : "3d",
+    handsFree: false,
+    progress: [],
+  };
+  try {
+    return { ...start, ...JSON.parse(localStorage.getItem("kannakku")) };
+  } catch {
+    return start; // storage is blocked or damaged
+  }
+}
+
+function save() {
+  try {
+    localStorage.setItem("kannakku", JSON.stringify({ notebook, spoken, reply, language, voice, look, handsFree, progress }));
+  } catch {
+    // Storage is blocked or full. The notebook still works until the page is closed.
+  }
+}
+
+// ---------------------------------------------------------------- showing
+
+const words = (name) => MORE_WORDS[language]?.[name] ?? WORDS[name][language === TAMIL ? 1 : 0];
+const ours = (name) => ({ text: words(name), language, side: "centre" }); // one of our own sentences, to say
+const nameOf = ({ left, right }) => `${left}=${right}`;
+const lineWith = (id) => notebook.lines.find((line) => line.id === Number(id));
+
+function element(tag, className, ...children) {
+  const made = document.createElement(tag);
+  made.className = className;
+  made.append(...children);
+  return made;
+}
+
+function showPage() {
+  document.documentElement.lang = webName(language);
+  document.documentElement.dataset.look = look;
+  $("contrast").setAttribute("aria-pressed", look === "plain");
+  for (const item of document.querySelectorAll("[data-words]")) item.textContent = words(item.dataset.words);
+  for (const item of document.querySelectorAll("[data-name]")) {
+    const label = words(item.dataset.name);
+    const visible = item.querySelector("[data-words]")?.textContent.replace(/\u200b/g, "").trim();
+    item.setAttribute("aria-label", visible && !label.includes(visible) ? visible + ". " + label : label);
+  }
+  $("hands-free").setAttribute("aria-pressed", handsFree);
+  $("hands-free").classList.toggle("strong", handsFree);
+  $("hands-free").hidden = voice !== "kannakku"; // we can't know when a screen reader has finished talking
+  $("no-hands-free").hidden = voice === "kannakku";
+  $("help").replaceChildren(...(MORE_WORDS[language]?.help ?? HELP.map((pair) => pair[language === TAMIL ? 1 : 0])).map((text) => element("li", "", text)));
+  setState(state);
+  showNotebook();
+  showReply(reply);
+}
+
+function showNotebook() {
+  const isEmpty = notebook.lines.length === 0;
+  document.body.dataset.mode = isEmpty ? "story" : "notebook";
+  if (isEmpty && $("notebook").contains(document.activeElement)) $("talk").focus({ preventScroll: true }); // that button is about to go away
+  $("story").hidden = !isEmpty;
+  $("notebook").hidden = isEmpty;
+  $("lines").replaceChildren(...notebook.lines.map(showLine));
+  const options = notebook.pending?.options ?? [];
+  const isSure = notebook.pending && !options.length && notebook.pending.replace_id === null; // "start a new question?"
+  const buttons = isSure ? ["yes", "no"].map((name) => choice(name, words(name)))
+    : options.length ? ["first", "second", "no"].map((name, index) => choice(name, words(name), options[index]))
+    : choosing ? choices.map((text, index) => choice(`question ${index + 1}`, `${words("photoQuestion")} ${index + 1}:`, text))
+    : [];
+  $("options").hidden = buttons.length === 0;
+  $("options").replaceChildren(...buttons);
+}
+
+// maths: an equation, or the text in a photo. We show that text as it is, because its fractions may have two meanings.
+function choice(say, name, maths) {
+  const button = element("button", "", name);
+  button.type = "button";
+  button.dataset.say = say;
+  if (maths) button.append(" ", typeof maths === "string" ? maths : equation(maths));
+  return button;
+}
+
+function equation({ left, right }) {
+  const shown = element("span", "equation", drawMaths(left), " = ", drawMaths(right));
+  shown.setAttribute("aria-hidden", "true"); // the reply has just said both meanings in words
+  return shown;
+}
+
+// Each line is a button: press it to hear that line again.
+// It holds the line twice: words for a screen reader, and maths for the eyes.
+function showLine({ id, meaning, status }) {
+  const said = element("span", "", `${spoken[nameOf(meaning)] ?? nameOf(meaning)} `);
+  said.lang = ENGLISH;
+  const forEars = element("span", "hidden", `${words("line")} ${id}. `, said, `${words(status)}.`);
+  const sides = [drawMaths(meaning.left), drawMaths(meaning.right)];
+  const letters = Math.max(...sides.map((side) => side.style.getPropertyValue("--letters")));
+  for (const side of sides) side.style.setProperty("--letters", letters); // both sides get the same size
+  const forEyes = element("span", "sum",
+    element("span", "number", `${words("line")} ${id}`),
+    element("span", "left", sides[0]),
+    element("span", "equals", "="),
+    element("span", "right", sides[1]),
+    element("span", "status", words(status)));
+  forEyes.setAttribute("aria-hidden", "true");
+  const button = element("button", "line", forEars, forEyes);
+  button.type = "button";
+  button.dataset.say = `read line ${id}`;
+  const row = element("li", status, button);
+  row.dataset.id = id;
+  return row;
+}
+
+function showReply(parts) {
+  $("stage").hidden = parts.length === 0 && notebook.lines.length === 0;
+  $("reply").replaceChildren(...replyWords(parts));
+  aimCamera();
+}
+
+function replyWords(parts) {
+  return parts.flatMap((part) => {
+    const span = element("span", part.side, `${part.text} `);
+    span.lang = webName(part.language);
+    return [span];
   });
-  get("reply").replaceChildren(...nodes);
 }
 
-function render() {
-  get("empty").hidden = !!book.lines.length;
-  const labels = {start: "Question", ok: "Matches", check: "Check this line", unverified: "Unverified"};
-  const lines = get("lines");
-  const focused = lines.contains(document.activeElement);
-  lines.replaceChildren();
-  for (const line of book.lines) {
-    const item = document.createElement("li");
-    const button = document.createElement("button");
-    const status = document.createElement("span");
-    item.className = line.status;
-    button.textContent = line.meaning.left + " = " + line.meaning.right;
-    button.setAttribute("aria-label", "Read line " + line.id + ", " + button.textContent);
-    button.onclick = () => turn("read line " + line.id);
-    status.textContent = labels[line.status];
-    item.append(button, status);
-    lines.append(item);
+function setState(next) {
+  state = next;
+  document.body.dataset.state = state;
+  const waiting = state === "thinking" || state === "starting";
+  const word = words(state === "listening" ? "stop" : waiting ? "wait" : "talk");
+  for (const item of document.querySelectorAll(".talk-text")) item.textContent = word;
+}
+
+// ---------------------------------------------------------------- talking back
+
+// Says the parts in order. Returns false if the student stopped it.
+async function tell(parts) {
+  showReply(parts);
+  $("announcer").replaceChildren();
+  if (voice === "kannakku") {
+    setState("speaking");
+    let result = await sound.play(parts, notebook.pending !== null, (index) => follow(parts, index));
+    stopFollowing();
+    if (result === "done") {
+      setState("ready");
+      sound.prepare(["noInternet", "service", "noVoice", "stopped"].map(ours));
+      return true;
+    }
+    if (result === "failed") {
+      $("dark").close(); // no live voice, so the words must be seen
+      result = await sound.play([ours("noVoice")], false, () => {});
+    }
+    if (result === "stopped") return false; // whoever stopped it has set the new state
+    endHandsFree(); // without our voice, the student can't know that the microphone is open
   }
-  if (focused) mic.focus();
-  get("title").textContent = book.pending ? "Answer the question" : "Say an equation";
-  get("guide").textContent = book.pending
-    ? (book.pending.options.length ? "Choose first or second, or say no to cancel." : "Say the replacement line or cancel with no.")
-    : "Speak one line at a time. Listen to the read-back and say “no” to remove it.";
+  setState("ready");
+  restFloor();
+  $("announcer").replaceChildren(...replyWords(parts));
+  return true;
 }
 
-function unlock() {
-  if (output.value !== "voice" || !window.AudioContext) return;
+const tellWords = (name) => tell([ours(name)]);
+
+function stopVoice() {
+  if (state !== "speaking") return;
+  sound.stop();
+  setState("ready");
+}
+
+// ---------------------------------------------------------------- one turn
+
+// Returns true if the server understood and Kannakku could finish its reply.
+async function send(name, value, filename) {
+  const form = new FormData();
+  form.append("notebook", JSON.stringify(notebook));
+  form.append("choices", JSON.stringify(choices));
+  form.append("progress", JSON.stringify(progress.map(({ slips }) => slips)));
+  if (filename) form.append(name, value, filename);
+  else form.append(name, value);
+  const answer = await post("/api/turn", form);
+  if (!answer) return false;
+  if ($("typed").value === value) $("typed").value = ""; // until now, so nothing typed is lost
+  if (["add", "ask", "practice"].includes(answer.action)) choosing = false;
+  useNotebook(answer);
+  misses = answer.action === "unclear" ? misses + 1 : 0;
+  const isLost = going && misses === MISSES;
+  if (isLost || answer.action === "stop") endHandsFree();
+  return tell(isLost ? [...answer.say, ours("stopped")] : answer.say);
+}
+
+// Returns the server's answer. If something went wrong, it says so and returns nothing.
+async function post(path, form) {
+  setState("thinking");
+  const waiting = setInterval(sound.working, 1500); // a soft tick, so silence never means "is it broken?"
+  form.append("language", language);
+  let answer;
+  let problem;
   try {
-    audio ??= new AudioContext();
-    if (audio.state === "suspended") audio.resume().catch(() => {});
-  } catch { audio = null; }
+    const response = await fetch(path, { method: "POST", body: form, signal: AbortSignal.timeout(60_000) });
+    answer = await response.json();
+  } catch (error) {
+    problem = [ours(error instanceof TypeError ? "noInternet" : "service")];
+  }
+  clearInterval(waiting);
+  if (!problem && answer.error !== null) {
+    // Online, the server speaks only good replies, so say a sentence that has a recording.
+    const recorded = answer.say?.every((part) => RECORDED[part.language][part.text]);
+    problem = recorded ? answer.say : [ours("service")];
+  }
+  if (!problem) return answer;
+  // After a problem, never listen again by itself. Say so, because the student can't see that the microphone is closed.
+  if (going) problem = [...problem, ours("stopped")];
+  endHandsFree();
+  await tell(problem);
+  return undefined;
 }
 
-function stopSpeech() {
-  controller?.abort();
-  playing?.stop();
+function useNotebook(answer) {
+  const wasEmpty = notebook.lines.length === 0;
+  const before = new Map(notebook.lines.map((line) => [line.id, nameOf(line.meaning)]));
+  notebook = answer.notebook;
+  reply = answer.say;
+  const changed = notebook.lines.find((line) => before.get(line.id) !== nameOf(line.meaning));
+  if (changed) rememberWords(changed, answer.say);
+  rememberSlip(answer);
+  save();
+  showNotebook();
+  if (wasEmpty || !notebook.lines.length || smallScreen.matches) scrollTo({ top: 0, behavior: "instant" }); // the reply is at the top
+  if (!changed) return;
+  const row = $("lines").querySelector(`[data-id="${changed.id}"]`);
+  row.classList.add("new");
+  if (!smallScreen.matches) row.scrollIntoView({ block: "nearest" });
 }
 
-async function speak(parts) {
-  if (!audio || audio.state !== "running") throw Error("Audio unavailable. Use screen reader mode.");
-  get("stop").hidden = false;
-  state.textContent = "Preparing speech…";
-  if (document.activeElement === document.body) get("stop").focus();
-  controller = new AbortController();
-  // Limit in-flight requests for long notebooks. Preserve the order of every reply.
-  for (let i = 0; i < parts.length; i += 5) {
-    const batch = parts.slice(i, i + 5);
-    const clips = await Promise.all(batch.map(async part => {
-      const response = await fetch("/api/speak", {
-        method: "POST", headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({text:part.text, language:part.language}),
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(75000)])
-      });
-      if (!response.ok) throw Error((await response.json()).error || "Speech unavailable.");
-      return audio.decodeAudioData(await response.arrayBuffer());
-    }));
-    for (const [j, clip] of clips.entries()) {
-      if (controller.signal.aborted) return;
-      state.textContent = "Speaking…";
-      playing = audio.createBufferSource();
-      playing.buffer = clip;
-      if (audio.createStereoPanner) {
-        const pan = audio.createStereoPanner();
-        pan.pan.value = {left:-.45, right:.45, centre:0}[batch[j].side] || 0;
-        playing.connect(pan).connect(audio.destination);
-      } else playing.connect(audio.destination);
-      await new Promise(resolve => {
-        playing.onended = resolve;
-        playing.start();
-      });
-      playing = null;
-    }
-    if (controller.signal.aborted) return;
+// The server says a new line as a left part and a right part. Keep those words for the list of lines.
+function rememberWords(line, parts) {
+  const side = (name) => parts.find((part) => part.side === name)?.text;
+  if (side("left") && side("right")) {
+    spoken[nameOf(line.meaning)] ??= `${side("left")} equals ${side("right")}`;
   }
 }
 
-async function turn(value, typed = false) {
-  if (busy || recorder) return;
-  unlock();
-  busy = true;
-  controls();
-  error.lang = "en";
-  error.textContent = "";
-  state.textContent = "Processing…";
-  const data = new FormData();
-  data.set("language", language.value);
-  data.set("notebook", JSON.stringify(book));
-  if (typeof value === "string") data.set("text", value);
-  else data.set("audio", value, "clip");
-  let received = false;
-  try {
-    const response = await fetch("/api/turn", {method:"POST", body:data, signal:AbortSignal.timeout(150000)});
-    const result = await response.json();
-    if (!response.ok) {
-      error.lang = result.say?.[0]?.language || "en";
-      error.textContent = result.error || "Please try again.";
-      return;
+// For "my progress". A line that is taken back at once was often only misheard, so it does not count.
+function rememberSlip({ action, slip }) {
+  if (notebook.lines.length > 1) {
+    const question = nameOf(notebook.lines[0].meaning);
+    if (progress.at(-1)?.question !== question) {
+      const earlier = action === "edit" ? progress.slice(0, -1) : progress; // line 1 was wrong, so the slips after it do not count
+      progress = [...earlier, { question, slips: [] }].slice(-MOST_REMEMBERED);
     }
-    received = true;
-    book = result.notebook;
-    if (typed) field.value = "";
-    render();
-    controls();
-    state.textContent = "";
-    display(result.say);
-    if (output.value === "voice") await speak(result.say);
-  } catch (e) {
-    if (e.name !== "AbortError") {
-      error.textContent = received
-        ? "Reply available as text. " + (e.constructor === Error ? e.message : "Could not play speech. Check your connection.")
-        : "Could not reach the notebook. Check your connection and try again.";
-    }
-  } finally {
-    controller?.abort();
-    controller = null;
-    get("stop").hidden = true;
-    busy = false;
-    controls();
-    state.textContent = "";
-    if (document.activeElement === document.body) mic.focus();
   }
+  const last = progress.at(-1);
+  if (slip) last.slips = [...last.slips, slip].slice(-MOST_REMEMBERED);
+  else if (slippedNow && (action === "no" || action === "undo")) last.slips.pop();
+  slippedNow = Boolean(slip) || (slippedNow && action === "repeat"); // "repeat", then "no", is still at once
 }
 
-function release(stream) {
-  stream?.getTracks().forEach(track => track.stop());
-  clearTimeout(timer);
-  recorder = null;
-  busy = false;
-  controls();
-  state.textContent = "";
+const isBusy = () => state === "starting" || state === "listening" || state === "thinking";
+
+// listenAfter: when hands-free is on, open the microphone after the reply. Not for somebody who is typing
+async function sendText(text, listenAfter = false) {
+  if (isBusy() || !text.trim()) return false;
+  if (listenAfter) startHandsFree();
+  else endHandsFree();
+  setState("starting");
+  sound.stop();
+  await sound.wake();
+  const finished = await send("text", text);
+  if (finished) listenAgain();
+  return finished;
 }
 
-function finish() {
-  if (recorder?.state === "recording") {
-    clearTimeout(timer);
-    recorder.stop();
-    navigator.vibrate?.(60);
-  }
-}
+// ---------------------------------------------------------------- the microphone
 
-async function toggle() {
-  if (recorder) return finish();
-  if (busy) return;
-  error.lang = "en";
-  error.textContent = "";
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    error.textContent = "Microphone unavailable. Use HTTPS and a supported browser, or type a line.";
+function pressTalk() {
+  if (state === "listening") {
+    endLine();
     return;
   }
-  unlock();
-  busy = true;
-  controls();
-  state.textContent = "Waiting for microphone permission…";
-  let stream;
+  if (isBusy()) return;
+  startHandsFree();
+  openMicrophone();
+}
+
+async function openMicrophone() {
+  const request = {};
+  micRequest = request;
+  const isHandsFree = going;
+  setState("starting");
+  sound.stop();
+  await sound.wake();
+  if (request !== micRequest) return;
+  let microphone;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:true}});
-    const chunks = [];
-    const current = new MediaRecorder(stream);
-    recorder = current;
-    current.ondataavailable = event => chunks.push(event.data);
-    current.onerror = () => {
-      current.onstop = null;
-      release(stream);
-      error.textContent = "Recording failed. Please try again or type a line.";
-    };
-    current.onstop = () => {
-      release(stream);
-      const clip = new Blob(chunks, {type:current.mimeType});
-      if (!clip.size) error.textContent = "No speech captured. Try again.";
-      else if (clip.size > 4900000) error.textContent = "Please record a shorter line.";
-      else turn(clip);
-    };
-    current.start();
-    timer = setTimeout(finish, 28000);
-    busy = false;
-    controls();
-    mic.focus();
-    state.textContent = "Listening. Press again to stop.";
-    navigator.vibrate?.(30);
-  } catch (e) {
-    release(stream);
-    error.textContent = e.name === "NotAllowedError"
-      ? "Microphone permission denied. Allow it in browser settings or type a line."
-      : "No working microphone. Check your device or type a line.";
+    microphone = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, noiseSuppression: true, echoCancellation: true, autoGainControl: true },
+    });
+  } catch {
+    if (request !== micRequest) return;
+    micRequest = null;
+    endHandsFree();
+    await tellWords("noMic");
+    return;
+  }
+  if (request !== micRequest) {
+    microphone.getTracks().forEach(track => track.stop());
+    return;
+  }
+  navigator.vibrate?.(40);
+  await sound.listening(); // finish the tone first, so it is not in the recording
+  if (request !== micRequest) {
+    microphone.getTracks().forEach(track => track.stop());
+    return;
+  }
+  micRequest = null;
+  const canMeasure = sound.measure(microphone);
+  if (isHandsFree && !going) { // Escape was pressed while it was opening
+    closeMicrophone(microphone);
+    setState("ready");
+    return;
+  }
+  if (isHandsFree && !canMeasure) {
+    closeMicrophone(microphone);
+    endHandsFree();
+    handsFree = false;
+    save();
+    showPage();
+    tellWords("cantHandsFree");
+    return;
+  }
+  field.show([]); // clear the floor, so the student's own voice moves it
+  setState("listening");
+  record(microphone);
+}
+
+function record(microphone, round = 1) {
+  const chunks = [];
+  const started = Date.now();
+  function failed() {
+    if (recorder?.stream === microphone) dropRecording();
+    closeMicrophone(microphone);
+    endHandsFree();
+    tellWords("noMic");
+  }
+  try {
+    recorder = new MediaRecorder(microphone);
+  } catch {
+    failed();
+    return;
+  }
+  recorder.onerror = failed;
+  recorder.ondataavailable = ({ data }) => chunks.push(data);
+  recorder.onstop = async () => {
+    const isTooShort = Date.now() - started < SHORTEST_CLIP;
+    closeMicrophone(microphone);
+    const finished = isTooShort || !chunks.some(chunk => chunk.size) ? await tellWords("heardNothing")
+      : await send("audio", new Blob(chunks, { type: recorder.mimeType }), "line");
+    if (finished) listenAgain();
+  };
+  try { recorder.start(); } catch { failed(); return; }
+  limit = setTimeout(endLine, LONGEST_CLIP);
+  if (going) waitForQuiet(microphone, round);
+}
+
+function dropRecording() {
+  recorder.onerror = null;
+  recorder.onstop = null;
+  if (recorder.state !== "inactive") recorder.stop();
+  clearTimeout(limit);
+  clearInterval(watching);
+}
+
+// In hands-free, silence is never sent, because every clip costs money. Then this ends hands-free.
+function endLine() {
+  if (going && !spoke) {
+    stopHandsFree();
+    tellWords("stopped");
+  } else if (recorder.state !== "inactive") {
+    recorder.stop();
   }
 }
 
-function mode() {
-  get("reply").setAttribute("aria-live", output.value === "reader" ? "polite" : "off");
-  get("reply").setAttribute("aria-atomic", "true");
+function closeMicrophone(microphone) {
+  clearTimeout(limit);
+  clearInterval(watching);
+  sound.stopMeasuring();
+  for (const track of microphone.getTracks()) track.stop(); // an open microphone turns many earphones to mono
+  navigator.vibrate?.([30, 60, 30]);
+  sound.stopped();
 }
-output.onchange = mode;
-mode();
-mic.onclick = toggle;
-get("stop").onclick = stopSpeech;
-get("read").onclick = () => turn("read all");
-get("undo").onclick = () => turn("undo");
-get("entry").onsubmit = event => {
-  event.preventDefault();
-  if (field.value.trim()) turn(field.value.trim(), true);
-  else error.textContent = "Enter an equation or command.";
-};
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && controller) stopSpeech();
-  if (event.code !== "Space" || event.target !== document.body || event.altKey || event.ctrlKey || event.metaKey) return;
-  event.preventDefault();
-  if (!event.repeat) toggle();
+
+// ---------------------------------------------------------------- hands-free
+// After each reply there is a tone, and the microphone opens by itself. The student talks, stops, and Kannakku answers.
+// The microphone is never open while Kannakku talks.
+
+// Only a press starts it, even when the setting is on.
+function startHandsFree() {
+  endHandsFree();
+  if (!handsFree || voice !== "kannakku") return;
+  going = true;
+  misses = 0;
+  room = 1;
+  awake = navigator.wakeLock?.request("screen").catch(() => undefined);
+}
+
+function endHandsFree() {
+  going = false;
+  awake?.then((lock) => lock?.release());
+  awake = undefined;
+}
+
+function listenAgain() {
+  if (going && state === "ready") openMicrophone();
+}
+
+// Ends it at once. A recording that is still open is thrown away.
+function stopHandsFree() {
+  if (!going) return;
+  cancelRecording();
+}
+
+function cancelRecording() {
+  if (micRequest) {
+    micRequest = null;
+    setState("ready");
+  }
+  endHandsFree();
+  if (state !== "listening") return;
+  dropRecording();
+  closeMicrophone(recorder.stream);
+  setState("ready");
+  restFloor();
+}
+
+// Ends the line when the student has talked, and then been quiet for a while.
+function waitForQuiet(microphone, round) {
+  const started = performance.now();
+  let inARow = 0;
+  let loudest = 0;
+  let lastHeard = 0;
+  spoke = false;
+  watching = setInterval(() => {
+    const now = performance.now();
+    const level = sound.level();
+    room = Math.min(level, room * 1.02 + 0.0005); // falls at once and rises slowly, so a voice does not count as the room
+    const limit = Math.max(SPEECH, room * ABOVE_ROOM);
+    inARow = level > limit ? inARow + 1 : 0;
+    if (inARow === 3) spoke = true; // a click is shorter than this
+    if (spoke) {
+      loudest = Math.max(loudest, level);
+      if (level > Math.max(limit, loudest * QUIET)) lastHeard = now;
+      else if (now - lastHeard > LINE_ENDS) endLine();
+    } else if (now - started > FRESH && !inARow) {
+      if (round === ROUNDS) {
+        endLine();
+      } else {
+        dropRecording();
+        record(microphone, round + 1);
+      }
+    }
+  }, CHECK_EVERY);
+}
+
+$("hands-free").addEventListener("click", async () => {
+  if (isBusy()) return;
+  handsFree = !handsFree;
+  save();
+  showPage();
+  setState("starting");
+  sound.stop();
+  await sound.wake();
+  startHandsFree();
+  if (await tell([ours(handsFree ? "handsFreeOn" : "handsFreeOff")])) listenAgain();
 });
-window.addEventListener("pagehide", () => {
-  stopSpeech();
-  if (recorder) {
-    recorder.onstop = null;
-    release(recorder.stream);
+
+// The microphone is open between two lines. If nobody is talking, every other button and field must still work.
+for (const event of ["focusin", "click"]) {
+  document.addEventListener(event, ({ target }) => {
+    const isOther = target.closest("button, a, input, textarea, label, summary") && !target.closest("#talk, #dark-talk");
+    if (state === "listening" && !spoke && isOther) stopHandsFree();
+  }, true); // before the button does its own work
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) return;
+  cancelRecording();
+  stopGuide();
+  stopVoice();
+});
+
+// ---------------------------------------------------------------- a photo of a textbook, and sending the lines
+
+$("take-photo").addEventListener("click", () => {
+  if (isBusy()) return;
+  stopVoice();
+  sound.wake(); // browsers allow sound only right after a tap
+  $("photo").click();
+});
+
+$("photo").addEventListener("change", async () => {
+  const [file] = $("photo").files;
+  $("photo").value = ""; // so the same photo can be chosen again
+  if (!file || isBusy()) return;
+  const form = new FormData();
+  try {
+    form.append("photo", await smaller(file), "page.jpg");
+  } catch {
+    tellWords("badPhoto"); // not a picture, or a kind this browser can't open
+    return;
+  }
+  const answer = await post("/api/photo", form);
+  if (answer) usePhoto(answer);
+});
+
+async function usePhoto(answer) {
+  choices = answer.questions;
+  choosing = choices.length > 0;
+  reply = answer.say;
+  showNotebook();
+  scrollTo({ top: 0, behavior: "instant" }); // the reply is at the top
+  $("talk").focus({ preventScroll: true });
+  startHandsFree();
+  if (await tell(answer.say)) listenAgain();
+}
+
+// A phone photo can be 10 MB. This also turns it the right way up, and leaves out the place where it was taken.
+async function smaller(source) {
+  const picture = await createImageBitmap(source, { imageOrientation: "from-image" });
+  const scale = Math.min(1, PHOTO_SIZE / Math.max(picture.width, picture.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(picture.width * scale);
+  canvas.height = Math.round(picture.height * scale);
+  canvas.getContext("2d").drawImage(picture, 0, 0, canvas.width, canvas.height);
+  return new Promise((done, failed) => {
+    canvas.toBlob((blob) => (blob ? done(blob) : failed(new Error("no picture"))), "image/jpeg", 0.85);
+  });
+}
+
+// The lines as a sighted teacher would write them. Only what the student said: no marks, and nothing added.
+$("share").addEventListener("click", async () => {
+  if (isBusy()) return;
+  stopVoice();
+  const text = notebook.lines.map(({ id, meaning }) => `${id}.  ${meaning.left} = ${meaning.right}`).join("\n");
+  const result = await sendOn({ text });
+  if (result === "copied") tellWords("copied");
+  if (result === "failed") tellWords("service");
+});
+
+// Opens WhatsApp, mail and so on. If the browser can't do that, it copies. Returns what happened.
+async function sendOn({ text, url }) {
+  try {
+    if (navigator.share) {
+      await navigator.share(url ? { url } : { text });
+      return "shared";
+    }
+  } catch (error) {
+    if (error.name === "AbortError") return "closed";
+  }
+  try {
+    await navigator.clipboard.writeText(url ?? text);
+    return "copied";
+  } catch {
+    return "failed";
+  }
+}
+
+// ---------------------------------------------------------------- buttons and keys
+
+$("talk").addEventListener("click", pressTalk);
+
+document.addEventListener("click", ({ target }) => {
+  const button = target.closest("[data-say]");
+  if (!button || isBusy()) return;
+  if ($("options").contains(button)) $("talk").focus({ preventScroll: true }); // these buttons are about to go away
+  sendText(button.dataset.say, true);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    cancelRecording();
+    stopGuide();
+    stopVoice();
+  }
+  const isTyping = document.activeElement.matches("#typed, #questions") && document.activeElement.value; // then the browser undoes the letters
+  if (event.key === "z" && (event.ctrlKey || event.metaKey) && !isTyping && notebook.lines.length) {
+    event.preventDefault();
+    sendText("undo");
+  }
+  if (event.key === " " && !event.ctrlKey && !event.altKey && !event.metaKey && document.activeElement === document.body) {
+    event.preventDefault(); // do not scroll
+    if (!event.repeat) pressTalk();
   }
 });
+
+$("typing").addEventListener("submit", (event) => {
+  event.preventDefault();
+  sendText($("typed").value);
+});
+
+document.addEventListener("change", ({ target }) => {
+  if (!["language", "voice"].includes(target.name)) return;
+  stopHandsFree();
+  stopVoice();
+  if (target.name === "language") language = target.value;
+  if (target.name === "voice") voice = target.value;
+  save();
+  showPage();
+});
+
+$("contrast").addEventListener("click", () => {
+  look = look === "plain" ? "3d" : "plain";
+  save();
+  showPage();
+});
+
+$("language").value = language;
+document.querySelector(`[name="voice"][value="${voice}"]`).checked = true;
+showPage();
+startStage();

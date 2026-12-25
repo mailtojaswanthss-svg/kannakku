@@ -1,0 +1,147 @@
+// Every word on the page, in English and Tamil. The other languages are in more-words.js. What Kannakku says back comes from kannakku/replies.py.
+// Tamil speakers: correct the second one of each pair.
+
+const WORDS = {
+  skip: ["Go to the Talk button", "“பேசுங்க” பட்டனுக்கு போங்க"],
+  language: ["Language", "மொழி"],
+  contrast: ["High contrast", "அதிக கான்ட்ராஸ்ட்"],
+
+  // the story
+  headline1: ["Say your algebra.", "கணக்கை சொல்லுங்க."],
+  headline2: ["Hear it back.", "திரும்ப கேளுங்க."],
+  pitch: ["A maths notebook you talk to, made for blind students. In English and ten Indian languages.",
+          "பார்வை இல்லாத மாணவர்களுக்காக, பேசி எழுதுற கணக்கு நோட்டு."],
+  playExample: ["Play an example", "உதாரணம் கேளுங்க"],
+  tryDark: ["Try it in the dark", "இருட்டுல கேளுங்க"],
+  linesTitle: ["It remembers every line.", "ஒவ்வொரு லைனையும் ஞாபகம் வெச்சுக்கும்."],
+  linesText: ["On paper, you can look back. Without paper or braille, you hold every line in your head. Kannakku holds them for you. Say “read line 2” at any time.",
+              "பேப்பர்ல திரும்பி பார்க்கலாம். பேப்பரும் பிரெய்லும் இல்லனா, எல்லா லைனையும் மனசுல வெச்சுக்கணும். அதை Kannakku உங்களுக்காக வெச்சுக்கும். எப்ப வேணும்னாலும் “லைன் 2 படிங்க”ன்னு சொல்லுங்க."],
+  earsLeft: ["Left side on your left.", "இடது பக்கம் உங்க இடதுல."],
+  earsRight: ["Right side on your right.", "வலது பக்கம் உங்க வலதுல."],
+  earsText: ["The “=” stays in the middle, so you always know where you are. Put on earphones and listen.",
+             "“=” எப்பவும் நடுவுல இருக்கும். அதனால எங்க இருக்கீங்கன்னு உங்களுக்கு எப்பவும் தெரியும். இயர்ஃபோன் போட்டு கேளுங்க."],
+  playLine: ["Play this line", "இந்த லைனை கேளுங்க"],
+  checkTitle: ["It points to the line. You find the mistake.", "எந்த லைன்னு அது சொல்லும். தப்பை நீங்க கண்டுபிடிப்பீங்க."],
+  checkText: ["If a line does not fit your earlier work, Kannakku says which line to check. Ask why, and it names the kind of mistake. It never gives the answer.",
+              "ஒரு லைன் முன்னாடி சொன்னதோட பொருந்தலனா, எந்த லைனை செக் பண்ணணும்னு Kannakku சொல்லும். ஏன்னு கேட்டா, என்ன மாதிரி தப்புன்னு சொல்லும். விடையை மட்டும் சொல்லாது."],
+  exampleDone: ["Now you try. Press the button, and ask why.",
+                "இப்போ நீங்க முயற்சி பண்ணுங்க. பட்டனை அழுத்தி, ஏன்னு கேளுங்க."],
+
+  // lights off
+  darkName: ["Lights off", "லைட் ஆஃப்"],
+  darkHint: ["Close your eyes. Tap anywhere, or press Space, to talk and to stop.",
+             "கண்ணை மூடுங்க. பேசவும் நிறுத்தவும், எங்க வேணும்னாலும் தொடுங்க, இல்லனா Space அழுத்துங்க."],
+  lightsOn: ["Lights on", "லைட் போடுங்க"],
+
+  // the lines
+  reply: ["Last reply", "கடைசி பதில்"],
+  lines: ["Your lines", "உங்க லைன்கள்"],
+  line: ["Line", "லைன்"],
+  // how a line did. Never say "correct".
+  start: ["Question", "கேள்வி"],
+  ok: ["Matches", "பொருந்துது"],
+  check: ["Check", "செக் பண்ணுங்க"],
+  unverified: ["Can't verify", "செக் பண்ண முடியல"],
+
+  // the big button
+  talk: ["Talk", "பேசுங்க"],
+  stop: ["Stop", "நிறுத்துங்க"],
+  wait: ["Wait", "இருங்க"],
+  talkName: ["Talk. Press again to stop.", "பேசுங்க. முடிஞ்சதும் திரும்ப அழுத்தி நிறுத்துங்க."],
+  space: ["or press Space", "இல்லனா Space"],
+
+  // the other controls
+  readAll: ["Read all", "எல்லாம் படிங்க"],
+  again: ["Repeat", "திரும்ப"],
+  againName: ["Repeat the last line", "கடைசி லைனை திரும்ப சொல்லுங்க"],
+  // \u200b: on a small button, the word may go on in a new line here
+  undo: ["Undo", "பழைய\u200bபடி"],
+  undoName: ["Undo the last change", "கடைசியா மாத்தினதை பழையபடி மாத்துங்க"],
+  why: ["Why?", "ஏன்?"],
+  share: ["Send to teacher", "டீச்சருக்கு அனுப்புங்க"],
+  copied: ["Your lines are copied. Paste them in a message to your teacher.",
+           "உங்க லைன்கள் காப்பி ஆயிடுச்சு. உங்க டீச்சருக்கு அனுப்புற மெசேஜ்ல பேஸ்ட் பண்ணுங்க."],
+  teach: ["Teach me", "சொல்லிக் குடுங்க"],
+  practise: ["Give me a question", "ஒரு கணக்கு குடுங்க"],
+  myProgress: ["My progress", "என் முன்னேற்றம்"],
+  photo: ["Photo of a textbook", "புத்தகத்தை போட்டோ எடுங்க"],
+  guide: ["Photo with voice help", "குரல் உதவியோட போட்டோ"],
+  holdFlat: ["Hold the phone flat above the page. I will take the photo.", "போனை புத்தகத்துக்கு மேல சமமா பிடிங்க. போட்டோவை நான் எடுக்குறேன்."],
+  moveHigher: ["I could not find a question. Move a little higher.", "கணக்கு எதுவும் தெரியல. போனை இன்னும் கொஞ்சம் மேல தூக்குங்க."],
+  cameraGaveUp: ["I took three photos, and I could not find a question. Try “Photo of a textbook”, or say the question.",
+                 "மூணு போட்டோ எடுத்தும் கணக்கு எதுவும் தெரியல. “புத்தகத்தை போட்டோ எடுங்க” பட்டனை அழுத்துங்க, இல்லனா கணக்கை சொல்லுங்க."],
+  noCamera: ["Kannakku can't use the camera. Allow it in your browser settings, or try “Photo of a textbook”.",
+             "கேமராவை பயன்படுத்த முடியல. பிரவுசர் செட்டிங்ஸ்ல அனுமதி குடுங்க, இல்லனா “புத்தகத்தை போட்டோ எடுங்க” பட்டனை அழுத்துங்க."],
+  photoQuestion: ["Question", "கணக்கு"],
+  badPhoto: ["I couldn't read that photo. Please try again.", "அந்த போட்டோவை என்னால படிக்க முடியல. திரும்ப முயற்சி பண்ணுங்க."],
+  newQuestion: ["New question", "புது கேள்வி"],
+  first: ["First", "முதல்"],
+  second: ["Second", "ரெண்டாவது"],
+  yes: ["Yes", "ஆமா"],
+  no: ["No", "வேண்டாம்"],
+  yourTurn: ["Your turn.", "இப்போ நீங்க."],
+  type: ["Press Talk and say a line. You can also type it here.", "“பேசுங்க” பட்டனை அழுத்தி லைனை சொல்லுங்க. இங்க டைப்பும் பண்ணலாம்."],
+  send: ["Send", "அனுப்புங்க"],
+  settings: ["Help and settings", "உதவி, செட்டிங்ஸ்"],
+  canSay: ["Things you can say", "நீங்க இதெல்லாம் சொல்லலாம்"],
+  keys: ["On a keyboard, press Space to talk and Space again to stop. Escape stops the voice and hands-free. Ctrl and Z takes back the last line.",
+         "கீபோர்டுல, பேச Space அழுத்துங்க, நிறுத்த திரும்ப Space அழுத்துங்க. Escape குரலையும் ஹேண்ட்ஸ்-ஃப்ரீயையும் நிறுத்தும். Ctrl, Z ரெண்டும் சேர்த்து அழுத்தினா, கடைசி லைன் போயிடும்."],
+  whoReads: ["Who reads the replies?", "பதிலை யார் படிக்கணும்?"],
+  ourVoice: ["Kannakku's voice", "Kannakku குரல்"],
+  theirVoice: ["My screen reader", "என் ஸ்கிரீன் ரீடர்"],
+  privacy: ["Your lines and your progress are saved only in this browser. Your voice and photos go to Sarvam AI to be turned into text. Kannakku does not keep them.",
+            "உங்க லைன்களும் முன்னேற்றமும் இந்த பிரவுசர்ல மட்டும்தான் சேமிக்கப்படும். உங்க குரலையும் போட்டோவையும் எழுத்தா மாத்த Sarvam AI க்கு அனுப்புறோம். Kannakku அதை சேமிக்காது."],
+  credits: ["Made by a team of two for the Sarvam Year-End Hackathon. Voices by Sarvam AI.",
+            "Sarvam Year-End Hackathon க்காக ரெண்டு பேர் சேர்ந்து செஞ்சது. குரல்: Sarvam AI."],
+  code: ["See the code", "கோட் பாருங்க"],
+
+  // hands-free. The high tone means "talk now"
+  handsFree: ["Hands-free", "ஹேண்ட்ஸ்-ஃப்ரீ"],
+  handsFreeOn: ["Hands-free is on. After the beep, say a line, then wait. To finish, say stop.",
+                "ஹேண்ட்ஸ்-ஃப்ரீ ஆன் ஆயிடுச்சு. பீப் சத்தம் வந்ததும் லைனை சொல்லிட்டு காத்திருங்க. முடிக்க, ஸ்டாப்னு சொல்லுங்க."],
+  handsFreeOff: ["Hands-free is off.", "ஹேண்ட்ஸ்-ஃப்ரீ ஆஃப் ஆயிடுச்சு."],
+  // the same words as in kannakku/replies.py
+  stopped: ["I have stopped listening. Press Talk to start again.", "கேக்குறதை நிறுத்திட்டேன். திரும்ப ஆரம்பிக்க, “பேசுங்க” பட்டனை அழுத்துங்க."],
+  cantHandsFree: ["Hands-free doesn't work in this browser. Please use the Talk button.",
+                  "இந்த பிரவுசர்ல ஹேண்ட்ஸ்-ஃப்ரீ வேலை செய்யல. “பேசுங்க” பட்டனை அழுத்துங்க."],
+  noHandsFree: ["Hands-free works only with Kannakku's voice. Kannakku can't know when your screen reader has finished talking.",
+                "Kannakku குரல்ல மட்டும்தான் ஹேண்ட்ஸ்-ஃப்ரீ வேலை செய்யும். உங்க ஸ்கிரீன் ரீடர் எப்ப பேசி முடிக்குதுன்னு Kannakku-க்கு தெரியாது."],
+
+  // for teachers
+  forTeachers: ["For teachers", "டீச்சர்களுக்கு"],
+  teacherHow: ["Send questions to your student as a link. Write one on each line, up to 8.",
+               "உங்க மாணவருக்கு கணக்கை லிங்க்கா அனுப்புங்க. ஒரு வரிக்கு ஒரு கணக்கு, 8 வரைக்கும் எழுதலாம்."],
+  makeLink: ["Make the link", "லிங்க் உருவாக்குங்க"],
+  linkReady: ["The link is ready. Your student will get:", "லிங்க் ரெடி. உங்க மாணவருக்கு போறது:"],
+  linkSome: ["Kannakku can't use every line you wrote. Your student will get only:", "நீங்க எழுதின எல்லா வரியையும் Kannakku-ஆல பயன்படுத்த முடியல. உங்க மாணவருக்கு இது மட்டும்தான் போகும்:"],
+  linkNone: ["Kannakku can't use these questions. Write them like this: 2x + 5 = 15", "இந்த கணக்கை Kannakku-ஆல பயன்படுத்த முடியல. இப்படி எழுதுங்க: 2x + 5 = 15"],
+  sendLink: ["Send the link", "லிங்க்கை அனுப்புங்க"],
+  linkCopied: ["The link is copied. Paste it in a message to your student.", "லிங்க் காப்பி ஆயிடுச்சு. உங்க மாணவருக்கு அனுப்புற மெசேஜ்ல பேஸ்ட் பண்ணுங்க."],
+  fromTeacher: ["Your teacher sent you questions. Press Talk, and say question 1.", "உங்க டீச்சர் கணக்கு அனுப்பியிருக்காங்க. “பேசுங்க” பட்டனை அழுத்தி, “கணக்கு 1”ன்னு சொல்லுங்க."],
+
+  // problems
+  noMic: ["Kannakku can't use the microphone. Allow it in your browser settings, or type your line.",
+          "மைக்கை பயன்படுத்த முடியல. பிரவுசர் செட்டிங்ஸ்ல அனுமதி குடுங்க, இல்லனா லைனை டைப் பண்ணுங்க."],
+  noInternet: ["Kannakku can't connect. Your lines are safe. Check your internet, then try again.",
+               "கனெக்ட் ஆகல. உங்க லைன்கள் பத்திரமா இருக்கு. இன்டர்நெட்டை பாருங்க, அப்புறம் திரும்ப முயற்சி பண்ணுங்க."],
+  service: ["The service is unavailable. Please try again later.",
+            "இப்போ சர்வீஸ் வேலை செய்யல. கொஞ்ச நேரம் கழிச்சு திரும்ப முயற்சி பண்ணுங்க."],
+  noVoice: ["I can't read that out now. It is on the screen, and your lines are safe.",
+            "இப்போ அதை என்னால படிக்க முடியல. அது ஸ்கிரீன்ல இருக்கு. உங்க லைன்கள் பத்திரமா இருக்கு."],
+  heardNothing: ["I didn't hear anything. Please say it again.", "எதுவும் கேக்கல. திரும்ப சொல்லுங்க."],
+};
+
+// Commands to show in the help. tests/test_page.py checks that the app understands each one.
+const HELP = [
+  ["Read line 2", "லைன் 2 படிங்க"],
+  ["Read all", "எல்லாம் படிங்க"],
+  ["Repeat", "திரும்ப சொல்லுங்க"],
+  ["Check", "செக் பண்ணுங்க"],
+  ["Why?", "ஏன்?"],
+  ["Edit line 2", "லைன் 2 மாத்துங்க"],
+  ["Undo", "பழையபடி மாத்துங்க"],
+  ["Teach me", "சொல்லிக் குடுங்க"],
+  ["Give me a question", "ஒரு கணக்கு குடுங்க"],
+  ["My progress", "என் முன்னேற்றம்"],
+  ["New question", "புது கேள்வி"],
+];

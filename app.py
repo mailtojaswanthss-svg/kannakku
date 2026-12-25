@@ -7,12 +7,14 @@ from flask import Flask, Response, jsonify, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from kannakku import sarvam
-from kannakku.limits import RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_LETTER, Budget
-from kannakku.notebook import load, take_turn
-from kannakku.replies import ENGLISH, TAMIL, reply, service_error
+from kannakku.limits import RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_LETTER, RUPEES_PER_PHOTO, Budget
+from kannakku.notebook import MAX_TEXT, load, take_turn
+from kannakku.photo import MAX_QUESTIONS, questions_in, say_question
+from kannakku.progress import load_progress
+from kannakku.replies import ENGLISH, LANGUAGES, reply, service_error
 
-LANGUAGES = (TAMIL, ENGLISH)
 SPEECH_MODE = "codemix"  # writes "2x plus 5 equals 15", which our parser reads best
+MAX_TYPED_QUESTIONS = 2000  # characters, from a teacher
 MAX_SPOKEN_TEXT = 2500  # characters, the most Bulbul accepts
 VISITOR_RUPEES_PER_HOUR = 20  # about 50 spoken lines. A whole class on one Wi-Fi counts as one visitor
 EVERYONE_RUPEES_PER_DAY = 200
@@ -38,9 +40,11 @@ def health():
 def turn():
     language = request.form.get("language")
     if language not in LANGUAGES:
-        return _problem("Please choose Tamil or English.", 400)
+        return _problem("Please choose a language.", 400)
     try:
         notebook = load(json.loads(request.form.get("notebook", "")))
+        choices = _load_choices(json.loads(request.form.get("choices", "[]")))
+        progress = load_progress(json.loads(request.form.get("progress", "[]")))
     except (ValueError, RecursionError):
         return _problem(reply("bad_notebook", language), 400, language)
 
@@ -53,10 +57,47 @@ def turn():
         try:
             heard = sarvam.transcribe(audio, clip.filename, language, SPEECH_MODE)
         except sarvam.SarvamError as error:
-            return _problem(service_error(str(error), language), 502, language)
+            if str(error) != reply("heard_nothing", ENGLISH):
+                return _problem(service_error(str(error), language), 502, language)
+            heard = ""  # nothing is broken. take_turn() asks again
     if heard is None:
         return _problem(reply("heard_nothing", language), 400, language)
-    return jsonify(**take_turn(heard, notebook, audio, _read_command, language), error=None)
+    return jsonify(**take_turn(heard, notebook, audio, _read_command, language, choices, progress), error=None)
+
+
+@app.post("/api/photo")
+def photo():
+    """Find the questions in a photo of a textbook. The photo is not kept."""
+    language = request.form.get("language")
+    if language not in LANGUAGES or "photo" not in request.files:
+        return _problem("Please send a photo.", 400)
+    if limit := _spend(RUPEES_PER_PHOTO):
+        return _problem(reply(f"limit_{limit}", language), 429, language)
+    try:
+        questions = questions_in(sarvam.read_page(request.files["photo"].read(), language))
+    except sarvam.SarvamError as error:
+        return _problem(service_error(str(error), language), 502, language)
+
+    def say(name, **values):
+        return {"text": reply(name, language, **values), "language": language, "side": "centre"}
+
+    if not questions:
+        return jsonify(questions=[], say=[say("no_questions")], error=None)
+    spoken = [say("found", n=len(questions)) if len(questions) > 1 else say("found_one")]
+    for number, question in enumerate(questions, 1):
+        spoken += [say("photo_question", n=number),
+                   {"text": say_question(question) + ".", "language": ENGLISH, "side": "centre"}]
+    return jsonify(questions=questions, say=spoken, error=None)
+
+
+@app.post("/api/questions")
+def questions():
+    """Which of a teacher's typed lines can we use? The page puts them in a link. This needs no Sarvam call."""
+    body = request.get_json(silent=True)
+    text = body.get("text") if isinstance(body, dict) else None
+    if not isinstance(text, str) or len(text) > MAX_TYPED_QUESTIONS:
+        return _problem("Please type fewer questions.", 400)
+    return jsonify(questions=questions_in(text), say=[], error=None)
 
 
 @app.post("/api/speak")
@@ -65,7 +106,7 @@ def speak():
     body = request.get_json(silent=True)
     text, language = (body.get("text"), body.get("language")) if isinstance(body, dict) else (None, None)
     if language not in LANGUAGES:
-        return _problem("Please choose Tamil or English.", 400)
+        return _problem("Please choose a language.", 400)
     if not isinstance(text, str) or not text.strip() or len(text) > MAX_SPOKEN_TEXT:
         return _problem("There is nothing to say, or it is too long.", 400)
     if limit := _spend(len(text) * RUPEES_PER_LETTER):
@@ -79,6 +120,14 @@ def speak():
 @app.errorhandler(413)
 def too_big(_):
     return _problem("That is too big to send.", 413)
+
+
+def _load_choices(choices) -> list[str]:
+    """The questions from the last photo, sent back by the browser. Raises ValueError."""
+    if not isinstance(choices, list) or len(choices) > MAX_QUESTIONS or \
+            not all(isinstance(text, str) and len(text) <= MAX_TEXT for text in choices):
+        raise ValueError("bad choices")
+    return choices
 
 
 def _read_command(heard: str, line_count: int) -> dict | None:

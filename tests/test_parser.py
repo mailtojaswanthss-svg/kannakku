@@ -197,3 +197,8 @@ def test_a_sum_divided_in_tamil_still_has_two_meanings():
 ])
 def test_half_finished_tamil_is_never_guessed(heard):
     assert parse(heard) == []
+
+
+@pytest.mark.parametrize("heard, expected", [("twentyseven", "27"), ("ninetynine", "99"), ("fortytwo", "42")])
+def test_numbers_written_as_one_word(heard, expected):
+    assert parse(f"three x equals {heard}") == [{"left": "3x", "right": expected}]

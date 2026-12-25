@@ -1,38 +1,668 @@
-* {box-sizing:border-box}
-body {margin:0;background:#f5f6ee;color:#142f30;font:1.15rem/1.55 system-ui,sans-serif}
-header,main {max-width:76rem;margin:auto;padding:1.4rem 4%;display:flex;gap:2rem;justify-content:space-between;flex-wrap:wrap}
-header {align-items:center;border-bottom:1px solid #b3c7bd}
-h1,h2,h3,p,ol {margin:0 0 1rem}
-h1 {font-size:1.5rem;letter-spacing:-.04em;margin:0}
-h1 span {display:inline-block;background:#114f48;color:#fff;border-radius:.55rem;padding:0 .55rem}
-h2 {font: bold clamp(1.85rem,4vw,2.65rem)/1.15 Georgia,serif;letter-spacing:-.03em}
-h3 {font-size:1rem;margin-bottom:.35rem}
-main {align-items:flex-start;padding-block:2rem}
-section {flex:1 1 22rem;min-width:0;overflow-wrap:anywhere}
-.settings,.row {display:flex;flex-wrap:wrap;gap:.7rem}
-label {font-weight:650;font-size:1rem;display:block}
-button,input,select,summary {font:inherit;color:inherit;min-height:3rem;max-width:100%;cursor:pointer}
-input,select,button {background:white;border:1px solid #50736c;padding:.6rem .9rem;border-radius:.65rem}
-input {flex:1 1 10rem;min-width:0;cursor:text}
-select {display:block;font-weight:400}
-button {font-weight:650}
-button:hover {background:#d9ece5}
-button:disabled {opacity:.6}
-:focus-visible {outline:4px solid #7e3bc2;outline-offset:4px}
-#mic,#send {color:white;background:#07564e;border:0}
-#mic {width:100%;display:flex;align-items:center;justify-content:center;gap:.65rem;min-height:5rem;font-size:1.4rem}
-#mic.active {background:#9c301f}
-#tip,details {font-size:1rem;margin:.6rem 0 1.4rem}
-.row {margin-top:.6rem}
-#state {margin:1rem 0;font-weight:600}
-#error {color:#902016;font-weight:650}
-#response {background:#dfede4;padding:1rem 1.3rem;border-radius:.8rem}
-#stop {margin-top:.7rem}
-summary {font-weight:bold;padding-top:.5rem}
-.paper {background:white;border:1px solid #bccfc6;border-top:6px solid #da8634;border-radius:1rem;padding:clamp(1rem,3vw,2rem);box-shadow:0 8px 20px #163e3410}
-ol {padding-left:2rem}
-li {border-bottom:1px solid #b9ccc7;padding:.75rem 0}
-li button {font-family:ui-monospace,monospace;font-size:1.25rem;overflow-wrap:anywhere;border:0;text-align:left}
-li span {display:block;font-weight:600;color:#28574b}
-li.check span {color:#902016}
-@media(max-width:35rem){header,main{gap:1rem;padding-block:1rem}.settings label,select{width:100%}}
+/* The look: a station platform at night. The 3D floor is behind everything (field.js).
+   The words and the notebook float above it. The Talk button is one big pin that you can press. */
+
+@font-face {
+  font-family: "Anek Tamil";
+  src: url("/static/fonts/anek-tamil-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212;
+}
+@font-face {
+  font-family: "Anek Tamil";
+  src: url("/static/fonts/anek-tamil-tamil.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
+}
+
+:root {
+  --night: #070516;
+  --ink: #ffffff;
+  --soft: #cfcbf2;
+  --bright: #ffc93c; /* what Kannakku is saying now */
+  --coral: #ff9a85;
+  --mint: #8ef0c6;
+  --panel: #0f0b2de6;
+  --raised: #ffffff14;
+  --line: #ffffff3d;
+  --gold: #ffc21a;
+  --gold-ink: #160e38;
+  --edge: clamp(1.25rem, 4.5vw, 4.5rem);
+  --top: 5.5rem; /* how high the header is */
+  --talk: 6rem; /* how high the Talk button is */
+  --desk: clamp(26rem, 40vw, 38rem); /* how wide the notebook is */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+
+html { scroll-padding-block: 1rem 9rem; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--ink);
+  font: 400 1.25rem/1.5 "Anek Tamil", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+[hidden] { display: none !important; }
+
+.hidden {
+  margin: 0; /* or the last one makes the page longer */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+::selection { background: var(--gold); color: var(--gold-ink); }
+
+.skip {
+  position: absolute;
+  inset: 0.75rem auto auto 0.75rem;
+  z-index: 9;
+  padding: 0.75rem 1.5rem;
+  border-radius: 99rem;
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-weight: 700;
+}
+.skip:not(:focus) { transform: translateY(-300%); }
+
+/* ---- behind everything: the night sky, the 3D floor, and its glow ---- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--night); /* no colour here: the light comes from the equation */
+}
+.backdrop::after { /* a little darker at the bottom, under the Talk button */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 62%, #070516d9);
+}
+.backdrop canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#shine { mix-blend-mode: screen; filter: contrast(1.7) brightness(0.8) blur(18px); opacity: 0.75; }
+
+/* ---- top ---- */
+
+header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-height: var(--top);
+  padding: 1rem var(--edge);
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 auto 0 0;
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+h1 span { color: var(--soft); font-weight: 500; letter-spacing: 0; }
+
+.choice { display: flex; flex-wrap: wrap; gap: 0.25rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.choice label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 3rem;
+  padding: 0.25rem 1.15rem;
+  border-radius: 99rem;
+  cursor: pointer;
+  font-size: 1.125rem;
+}
+.choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.choice label:has(:checked) { background: var(--ink); color: var(--night); font-weight: 700; }
+.choice label:has(:focus-visible) { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+#language {
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.25rem 1rem;
+  border: 0;
+  border-radius: 99rem;
+  background: var(--ink);
+  color: var(--night);
+  font: 700 1.125rem/1.4 "Anek Tamil", system-ui, sans-serif;
+  cursor: pointer;
+  color-scheme: light;
+}
+
+#contrast {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--raised);
+  color: inherit;
+  cursor: pointer;
+}
+#contrast svg { width: 1.6rem; fill: currentcolor; stroke: currentcolor; stroke-width: 2; }
+#contrast circle { fill: none; }
+
+/* ---- the story ---- */
+
+h2 { margin: 0; font-size: clamp(2.75rem, 1.6rem + 4.2vw, 5.75rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.035em; text-wrap: balance; }
+:root:not(:lang(en)) h2 { font-size: clamp(2.1rem, 1.3rem + 3.1vw, 4.25rem); line-height: 1.15; letter-spacing: -0.01em; }
+
+main { overflow-x: clip; }
+.part { position: relative; padding-inline: var(--edge); }
+.part p { margin: 1.5rem 0 0; color: var(--soft); font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); text-wrap: pretty; }
+
+#hero {
+  display: grid;
+  grid-template: auto 1fr auto / auto minmax(0, 23rem);
+  justify-content: space-between;
+  column-gap: 2rem;
+  min-height: calc(100svh - var(--top));
+  padding-block: clamp(0.5rem, 3vh, 2.5rem) 2rem;
+}
+#hero .huge { font-size: clamp(3.5rem, min(9.2vw, 16.5svh), 10.5rem); line-height: 0.86; letter-spacing: -0.045em; white-space: nowrap; }
+:root:not(:lang(en)) #hero .huge { font-size: clamp(2.6rem, min(4.9vw, 10svh), 6rem); line-height: 1.08; letter-spacing: -0.015em; }
+#hero p { align-self: end; margin: 0; padding-bottom: 0.35rem; color: var(--ink); font-size: clamp(1.25rem, 1.65vw, 1.5rem); line-height: 1.4; }
+.part p, [data-mode="notebook"] #reply { text-shadow: 0 0 0.3em var(--night), 0 0 0.6em var(--night), 0 0 1em var(--night); } /* bright pins may pass behind */
+.rise { display: block; margin-block: -0.14em; padding-block: 0.14em; overflow: clip; }
+:root:not(:lang(en)) .rise { margin-block: -0.35em; padding-block: 0.35em; } /* room for the marks above and below the letters */
+.rise > span { display: block; }
+
+.starts { /* on both sides of the Talk button */
+  grid-area: 3 / 1 / 4 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: var(--talk);
+}
+
+.part:not(#hero) { min-height: 165svh; }
+.text {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  max-width: min(35rem, 41vw);
+  min-height: 100svh;
+  padding-block: 5rem 8rem;
+}
+.text::before { /* keeps the words easy to read when the bright letters come near */
+  content: "";
+  position: absolute;
+  inset: 12% -30%;
+  z-index: -1;
+  background: radial-gradient(closest-side, #070516eb 30%, #07051699 65%, transparent);
+}
+.part button { margin-top: 2rem; }
+.starts button { max-width: calc(50% - 12.5rem); margin: 0; } /* half of what Talk leaves free */
+[data-scene="check"] .text { margin-left: auto; }
+
+/* The left words are on the left and the right words on the right. "=" is in the middle of the 3D floor. */
+[data-scene="ears"] .text {
+  display: grid;
+  grid-template: auto 1fr auto / 1fr 1fr;
+  max-width: none;
+  padding-block: 4rem 2rem;
+}
+[data-scene="ears"] .text::before { display: none; }
+[data-scene="ears"] h2 { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 2rem; }
+[data-scene="ears"] h2 span { max-width: 6.2em; }
+:root:not(:lang(en)) [data-scene="ears"] h2 span { max-width: 8em; }
+[data-scene="ears"] h2 span + span { text-align: right; }
+[data-scene="ears"] p { grid-row: 3; align-self: end; max-width: min(25rem, 31vw); margin: 0; }
+[data-scene="ears"] button { grid-row: 3; align-self: end; justify-self: end; margin: 0 0 1.25rem; }
+
+.dots { position: fixed; top: 50%; right: 1.4rem; z-index: 2; display: grid; gap: 0.75rem; translate: 0 -50%; }
+.dots span { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #ffffff59; transition: scale 400ms var(--ease), background-color 400ms; }
+.dots .here { background: var(--gold); scale: 1.7; }
+[data-mode="notebook"] .dots { display: none; }
+
+/* ---- buttons ---- */
+
+main button, summary {
+  min-height: 3.5rem;
+  padding: 0.6rem 1.6rem;
+  border: 2px solid var(--line);
+  border-radius: 99rem;
+  background: #1a1545;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms, transform 180ms var(--ease);
+}
+main .strong { border-color: transparent; background: var(--ink); color: var(--gold-ink); font-weight: 700; }
+main button:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  main button:hover, summary:hover { background: #2c2570; }
+  main .strong:hover { background: var(--gold); }
+}
+.buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+#notebook .buttons { display: grid; grid-template-columns: 1fr 1fr; }
+#notebook .buttons :last-child { grid-column: 1 / -1; }
+
+/* ---- the notebook ---- */
+
+#desk { position: relative; }
+#more h2 { font-size: clamp(2.75rem, 1.6rem + 3vw, 4.5rem); }
+
+[data-mode="story"] #desk { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 100svh; padding: 6rem var(--edge) 9rem; }
+[data-mode="story"] #more, [data-mode="notebook"] #desk {
+  padding: clamp(1.25rem, 2.6vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  background: var(--panel);
+  box-shadow: inset 0 1px 0 #ffffff40, 0 2rem 6rem #000a;
+  backdrop-filter: blur(22px) saturate(1.4);
+}
+[data-mode="story"] #more { width: min(100%, 44rem); }
+[data-mode="story"] #stage { /* a message, just above the Talk button */
+  position: fixed;
+  inset: auto 1rem calc(var(--talk) + 3rem);
+  z-index: 3;
+  width: fit-content;
+  max-width: 44rem;
+  max-height: calc(100svh - var(--top) - var(--talk) - 3.5rem); /* 8 questions scroll. They never cover the header */
+  overflow-y: auto;
+  margin-inline: auto;
+  padding: 1rem 1.75rem;
+  border-radius: 1.5rem;
+  background: var(--ink);
+  color: var(--gold-ink);
+}
+[data-mode="story"] #reply { margin-inline: auto; color: inherit; font-size: 1.25rem; }
+[data-mode="story"] #reply .now { color: inherit; }
+
+[data-mode="notebook"] main { display: grid; grid-template-columns: 1fr var(--desk); }
+[data-mode="notebook"] #stage {
+  position: sticky;
+  top: var(--top);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: calc(100svh - var(--top));
+  padding: 0 var(--edge) calc(var(--talk) + 4rem);
+}
+[data-mode="notebook"] #desk { align-self: start; margin: 0 var(--edge) 2rem 0; }
+[data-mode="notebook"] #more-title, [data-mode="notebook"] .credits { display: none; }
+[data-mode="notebook"] #more { margin-top: 2rem; }
+
+#reply {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--soft);
+  font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.125rem);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+#reply span { transition: color 200ms; }
+#reply .now { color: var(--bright); }
+#options { justify-content: center; }
+#view { display: block; max-width: 100%; max-height: 30svh; margin: 0 auto 1rem; border-radius: 1.25rem; } /* for a helper who can see */
+.equation { display: inline-flex; align-items: center; margin-left: 0.5rem; white-space: pre; font-size: 1.4em; }
+
+#lines-title { margin-bottom: 1rem; font-size: 1.625rem; letter-spacing: -0.02em; }
+#lines { margin: 0; padding: 0; list-style: none; }
+#lines li + li { margin-top: 0.5rem; }
+main .line {
+  display: block;
+  width: 100%;
+  padding: 0.7rem 1rem 0.9rem;
+  border-color: transparent;
+  border-radius: 1.25rem;
+  background: var(--raised);
+}
+.sum {
+  display: grid;
+  grid-template: "number status status" auto "left equals right" auto / 1fr 3rem 1fr;
+  align-items: center;
+  gap: 0.35rem 0;
+  text-align: left;
+}
+.number { grid-area: number; color: var(--soft); font-size: 1.0625rem; }
+.left { grid-area: left; text-align: right; }
+.right { grid-area: right; }
+.status { grid-area: status; justify-self: end; color: var(--soft); font-size: 1.0625rem; white-space: nowrap; }
+.line .left, .line .right { container-type: inline-size; padding-inline: 0.9rem; font-weight: 600; line-height: 1.2; transition: color 200ms; }
+/* As big as the space allows, and smaller only when a long equation would not fit. */
+.line .maths { font-size: max(1.125rem, min(2.25rem, 100cqi / (var(--letters) * 0.56))); }
+.equals {
+  grid-area: equals;
+  height: 2.6rem;
+  border-radius: 0.75rem;
+  color: transparent; /* the two bars below draw the sign, thick enough for low vision */
+  background:
+    linear-gradient(var(--gold-ink) 0 0) 50% 36% / 56% 0.36rem no-repeat,
+    linear-gradient(var(--gold-ink) 0 0) 50% 64% / 56% 0.36rem no-repeat,
+    var(--gold);
+  transition: scale 250ms var(--ease);
+}
+.line .now { color: var(--bright); }
+.line .equals.now { color: transparent; scale: 1.16; }
+
+.ok .status { color: var(--mint); font-weight: 600; }
+main .check .line { border-color: var(--coral); background: #ff5a361f; }
+.check .status { padding: 0.15rem 0.9rem; border-radius: 99rem; background: var(--coral); color: var(--gold-ink); font-weight: 700; }
+
+.maths { display: flex; flex-wrap: wrap; align-items: center; white-space: pre; }
+.left .maths { justify-content: flex-end; }
+.fraction { display: inline-flex; flex-direction: column; align-items: center; margin: 0 0.12em; font-size: 0.82em; line-height: 1.15; }
+.top, .bottom { display: inline-flex; align-items: center; padding: 0 0.2em; }
+.top { border-bottom: 0.07em solid; }
+
+#more label[for] { display: block; margin: 0.75rem 0 0.6rem; color: var(--soft); }
+[data-mode="notebook"] #typing label { margin-top: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+#typed { flex: 1 1 9.5rem; border-radius: 99rem; }
+#questions { display: block; width: 100%; margin-bottom: 0.6rem; border-radius: 1.5rem; resize: vertical; }
+#typed, #questions {
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: 0.5rem 1.4rem;
+  border: 2px solid #ffffff80;
+  background: #00000059;
+  color: var(--ink);
+  font: inherit;
+}
+:is(#typed, #questions)::placeholder { color: var(--soft); opacity: 0.75; }
+#link-questions { margin: 0 0 1rem; }
+
+details { margin-top: 0.75rem; }
+summary { display: flex; align-items: center; justify-content: space-between; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border: solid;
+  border-width: 0 0.18rem 0.18rem 0;
+  transform: translateY(-0.15rem) rotate(45deg);
+}
+[open] > summary::after { transform: translateY(0.15rem) rotate(225deg); }
+details h3, legend { margin: 1.5rem 0 0.5rem; padding: 0; font: 700 1.25rem/1.4 inherit; font-size: 1.25rem; font-weight: 700; }
+#help { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+#help li { padding: 0.35rem 1rem; border-radius: 99rem; background: var(--raised); }
+.credits { margin: 2rem 0 0; color: var(--soft); font-size: 1.0625rem; }
+a { color: inherit; text-underline-offset: 0.2em; }
+
+/* ---- the Talk button: a pin that goes down when you press it ---- */
+
+.bar {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  gap: 1rem;
+  translate: -50%;
+  transition: left 900ms var(--ease);
+}
+[data-mode="notebook"] .bar { left: calc((100% - var(--desk)) / 2); width: min(39rem, 100vw - var(--desk) - 2.5rem); }
+[data-mode="notebook"] #talk { flex: 1; min-width: 0; }
+.helper { display: grid; place-content: center; justify-items: center; gap: 0.1rem; width: 7rem; padding: 0.4rem; border-radius: 1.75rem; line-height: 1.2; }
+.helper svg { width: 1.9rem; fill: none; stroke: currentcolor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+[data-mode="story"] .helper { display: none; }
+[data-state="listening"] .helper, [data-state="thinking"] .helper { opacity: 0.45; }
+
+#talk {
+  --side: #a34a00;
+  --deep: 0.75rem; /* how far it can go down */
+  position: relative;
+  width: min(23rem, 100vw - 2.5rem);
+  height: var(--talk);
+  padding: 0;
+  border: 0;
+  border-radius: 99rem;
+  background: var(--side);
+  box-shadow: 0 1rem 2.5rem #000a;
+  color: var(--gold-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 250ms;
+  touch-action: manipulation;
+}
+#talk:active { transform: none; } /* only its top goes down */
+#talk:focus-visible { outline: 5px solid var(--ink); outline-offset: 6px; }
+
+.cap {
+  position: absolute;
+  inset: 0 0 var(--deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border-radius: inherit;
+  background: linear-gradient(#ffe27d, #ffc21a 55%, #fbae12);
+  box-shadow: inset 0 3px 1px #fff9;
+  transition: transform 160ms var(--ease), background-color 250ms;
+}
+#talk:active .cap { transform: translateY(0.6rem); }
+.cap svg { width: 2.25rem; height: 2.25rem; fill: currentcolor; stroke: currentcolor; stroke-width: 2.4; stroke-linecap: round; }
+.when-ready path { fill: none; }
+.talk-text { font-size: 2.125rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+:root:not(:lang(en)) .talk-text { font-size: 1.75rem; letter-spacing: 0; }
+.key { font-size: 1.0625rem; }
+.key::after { content: attr(aria-label); } /* a hint, not the name of the button. Voice control goes by the name */
+.when-listening, .when-waiting { display: none; }
+
+/* A ring means the microphone is open. It grows with the voice. */
+[data-state="listening"] #talk { --side: #8e1f06; box-shadow: 0 0 0 calc(0.4rem + var(--level, 0) * 1.3rem) #ff8a5c59, 0 0 0 calc(0.4rem + var(--level, 0) * 3.2rem) #ff8a5c2e; }
+[data-state="listening"] .cap { background: linear-gradient(#ffb598, #ff8356 55%, #f56c3c); transform: translateY(0.45rem); }
+[data-state="listening"] .when-listening, :is([data-state="thinking"], [data-state="starting"]) .when-waiting { display: inline; }
+:is([data-state="listening"], [data-state="thinking"], [data-state="starting"]) .when-ready { display: none; }
+:is([data-state="thinking"], [data-state="starting"]) #talk { cursor: progress; }
+:is([data-state="thinking"], [data-state="starting"]) .cap { background: linear-gradient(#fff3cf, #ffe3a0); transform: translateY(0.45rem); }
+:is([data-state="thinking"], [data-state="starting"]) .key { display: none; }
+
+/* ---- lights off ---- */
+
+#dark {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: #000;
+  color: #9a96ae;
+  opacity: 0;
+  transition: opacity 1200ms ease-in, overlay 1200ms allow-discrete, display 1200ms allow-discrete;
+}
+#dark[open] { opacity: 1; }
+@starting-style { #dark[open] { opacity: 0; } }
+#dark::backdrop { background: none; }
+#dark button { background: none; color: inherit; font: inherit; cursor: pointer; }
+#dark-talk {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  width: 100%;
+  padding: 2rem 2rem 4rem;
+  border: 0;
+  text-wrap: balance;
+}
+#dark-talk:focus-visible { outline-color: #55516b; outline-offset: -1rem; }
+#lights-on { position: absolute; inset: 1.5rem 1.5rem auto auto; min-height: 3rem; padding: 0.5rem 1.5rem; border: 2px solid #6d6985; border-radius: 99rem; }
+
+/* ---- motion ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise > span { animation: rise 1200ms var(--ease) backwards; }
+  .rise + .rise > span { animation-delay: 110ms; }
+  #hero p, .starts { animation: appear 1000ms 500ms var(--ease) backwards; }
+  #talk { animation: pop 900ms 350ms var(--ease) backwards; }
+  #field { animation: appear 1600ms ease backwards; }
+
+  .part:not(#hero) :is(h2, p, button) { opacity: 0; translate: 0 3.5rem; transition: opacity 900ms var(--ease), translate 900ms var(--ease), background-color 180ms; }
+  .part.seen:not(#hero) :is(h2, p, button) { opacity: 1; translate: 0; }
+  .part.seen p { transition-delay: 90ms; }
+  .part.seen button { transition-delay: 180ms, 180ms, 0ms; }
+
+  [data-mode="notebook"] #desk { animation: arrive 1000ms var(--ease) backwards; }
+  /* A new line comes in the way it sounds: one side from the left, the other from the right. */
+  .new .left { animation: from-left 700ms var(--ease) backwards; }
+  .new .right { animation: from-right 700ms var(--ease) backwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 1ms !important; }
+}
+@keyframes rise { from { transform: translateY(140%) rotate(3deg); } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(5rem) scale(0.9); } }
+@keyframes arrive { from { opacity: 0; transform: translateX(6rem); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(-3rem); } }
+@keyframes from-right { from { opacity: 0; transform: translateX(3rem); } }
+
+/* ---- phones and tablets ---- */
+
+@media (max-width: 60rem) {
+  :root { --top: 5rem; }
+  body { font-size: 1.125rem; }
+  h1 { font-size: 1.3rem; }
+  h1 span, .key, .dots { display: none; }
+  h1 { gap: 0.5rem; }
+  h1 img { width: 1.9rem; height: 1.9rem; }
+  header { gap: 0.4rem; }
+  #language { padding-inline: 0.75rem; font-size: 1.0625rem; }
+
+  #hero { grid-template: auto auto 1fr auto / minmax(0, 1fr); padding-block: 0.5rem calc(var(--talk) + 3.25rem); }
+  #hero .huge { font-size: 15vw; white-space: normal; }
+  :root:not(:lang(en)) #hero .huge { font-size: clamp(2.1rem, 9.8vw, 3.3rem); }
+  #hero p { grid-area: 2 / 1; margin-top: 1rem; max-width: 34rem; font-size: 1.25rem; }
+  .starts { grid-area: 4 / 1; flex-wrap: wrap; justify-content: center; gap: 0.6rem; height: auto; }
+  .starts button { flex: 1 1 9rem; max-width: 20rem; padding-inline: 0.5rem; }
+
+  .text, [data-scene="ears"] .text { display: flex; justify-content: flex-start; max-width: 40rem; margin-inline: 0; padding-block: 1.75rem 8rem; }
+  .text::before, [data-scene="ears"] .text::before { display: block; inset: 0 -20% 42%; }
+  [data-scene="ears"] h2 { width: 100%; flex-direction: column; gap: 0.25rem; }
+  [data-scene="ears"] h2 span + span { align-self: flex-end; }
+  [data-scene="ears"] p { align-self: auto; max-width: none; margin-top: 1.25rem; }
+  [data-scene="ears"] button { align-self: auto; margin-top: 1.5rem; }
+
+  [data-mode="notebook"] main { display: block; }
+  [data-mode="notebook"] main::after { /* the lines fade out under the Talk button */
+    content: "";
+    position: fixed;
+    inset: auto 0 0;
+    height: 11rem;
+    background: linear-gradient(transparent, var(--night) 60%);
+    pointer-events: none;
+  }
+  [data-mode="notebook"] #stage { position: static; height: auto; min-height: 43svh; padding: 0 1.25rem 1.25rem; }
+  [data-mode="notebook"] #desk { margin: 0 0.75rem 10rem; }
+  .bar, [data-mode="notebook"] .bar { inset: auto 0.75rem 1.25rem; justify-content: center; gap: 0.6rem; translate: none; }
+  [data-mode="notebook"] .bar { width: auto; }
+  .helper { width: 4.75rem; padding: 0.25rem; font-size: 1rem; }
+  :lang(ml) .helper { padding: 0; font-size: 0.875rem; } /* its words are long */
+  [data-look="plain"][data-look] #stage { min-height: 0; padding-block: 1.5rem 2.5rem; }
+}
+
+@media (max-width: 60rem) and (min-height: 30.1rem) { /* a message lies on top of these two. Screen readers still find them */
+  [data-mode="story"]:has(#stage:not([hidden])) .starts:not(:focus-within) { opacity: 0; }
+}
+@media (min-width: 40rem) and (max-width: 60rem) {
+  #hero .huge { font-size: min(12.5vw, 20svh); }
+}
+@media (min-width: 40rem) and (max-width: 60rem) and (max-height: 30rem) { /* a phone on its side */
+  #hero { padding-block: 0 1.25rem; }
+  #hero .huge { font-size: 17svh; }
+  .starts { flex-wrap: nowrap; justify-content: space-between; height: var(--talk); }
+  .starts button { flex: none; max-width: calc(50% - 12.5rem); }
+}
+@media (max-width: 75rem) {
+  [data-mode="notebook"] .key { display: none; }
+}
+@media (max-width: 30rem) { /* the sign above the word, like the two buttons beside it */
+  [data-mode="notebook"] .cap { flex-direction: column; gap: 0.2rem; }
+  [data-mode="notebook"] .cap svg { width: 1.9rem; height: 1.9rem; }
+  [data-mode="notebook"] .talk-text { font-size: 1.8rem; }
+  :root:not(:lang(en)) [data-mode="notebook"] .talk-text { font-size: clamp(1.1rem, 5.6vw, 1.6rem); }
+}
+@media (max-width: 24rem) {
+  h1 { font-size: 1.15rem; }
+  h1 img { display: none; }
+  #language { padding-inline: 0.5rem; }
+}
+@media (max-width: 21rem) { /* only the sign fits. Screen readers still read the name */
+  h1 { font-size: 0; }
+  h1 img { display: block; }
+}
+
+/* Very short windows, such as 400% zoom: nothing may cover the words. */
+@media (max-height: 24rem) {
+  .bar, [data-mode="notebook"] .bar { position: static; margin: 1rem 0.75rem 2rem; justify-content: center; translate: none; }
+  .part:not(#hero) { min-height: 0; }
+  [data-mode="notebook"] main::after { display: none; }
+  .text, [data-mode="notebook"] #stage { position: static; min-height: 0; height: auto; }
+}
+
+/* ---- high contrast: no 3D, only black and white. Light or dark, like the student's own device ---- */
+
+[data-look="plain"] {
+  --night: #000;
+  --soft: #fff;
+  --panel: #000;
+  --raised: #000;
+  --line: #fff;
+}
+[data-look="plain"] :is(.backdrop, .dots), [data-look="plain"] .text::before { display: none; }
+[data-look="plain"] :is(main button:not(.strong), summary, #typed, #questions, #contrast) { border-color: var(--line); background: var(--night); }
+[data-look="plain"] .check .line { border-width: 5px; }
+[data-look="plain"] :is(#desk, #more, #talk) { box-shadow: none; }
+[data-look="plain"] #hero { min-height: 0; }
+[data-look="plain"] .part:not(#hero) { min-height: 0; padding-block: 3rem; }
+[data-look="plain"] #hero { row-gap: 2.5rem; }
+[data-look="plain"] #stage { justify-content: center; }
+[data-look="plain"] #reply { max-width: none; font-size: clamp(2rem, 1rem + 3.6vw, 4.5rem); } /* the room of the 3D floor goes to big words */
+[data-look="plain"] .text { position: static; min-height: 0; margin: 0; padding: 0; align-items: flex-start; text-align: left; }
+[data-look="plain"] #talk { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+@media (prefers-color-scheme: light) {
+  [data-look="plain"] {
+    --night: #fff;
+    --ink: #000;
+    --soft: #000;
+    --panel: #fff;
+    --raised: #fff;
+    --line: #000;
+    --bright: #8a2c00;
+    --mint: #00563a;
+    color-scheme: light;
+  }
+  [data-look="plain"] main .strong { color: #fff; }
+}
+
+/* Windows contrast themes pick their own colours. */
+@media (forced-colors: active) {
+  .backdrop, .dots { display: none; }
+  #talk, .cap, .equals, .status { border: 2px solid; }
+  .equals { color: CanvasText; text-align: center; }
+  .choice label:has(:checked) { outline: 3px solid Highlight; }
+}

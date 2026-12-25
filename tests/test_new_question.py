@@ -1,0 +1,169 @@
+"""Starting the next question by voice. It must never lose lines by surprise, and never count as a slip."""
+
+import pytest
+
+from experiments.page_voice import more_words
+from kannakku.languages import MORE
+from kannakku.notebook import load
+from kannakku.replies import TAMIL, reply
+from tests.test_notebook import Session
+
+OPEN = ["2x+5=15", "2x=20"]
+DONE = ["2x+5=15", "2x=10", "x=5"]
+SAY_IT = "Say your new question."
+KEPT = " Say undo to get your old lines back."
+SURE = "Put these lines away and start a new question? Say yes or no."
+
+WAYS = ["new question", "New question.", "a new question", "start a new question", "I want to start a new question",
+        "let's start the next question", "start over", "new sum please", "புது கேள்வி", "ஒரு புது கணக்கு", "புது கணக்கு ஆரம்பிக்கலாம்",
+        "புதுசா ஆரம்பி", "வேற கணக்கு", "நியூ கொஸ்டின்", "pudhu kanakku"]
+
+
+@pytest.mark.parametrize("words", WAYS)
+def test_it_asks_once_and_undo_brings_the_lines_back(words):
+    s = Session(*OPEN)
+    assert s.hear(words) == SURE and s.reply["action"] == "ask" and s.lines == OPEN
+    assert s.hear("yes") == SAY_IT + KEPT and s.reply["action"] == "new" and s.lines == []
+    assert s.reply["slip"] is None
+    assert s.hear("3x = 12") == "Line 1. 3 x equals 12." and s.reply["slip"] is None
+    s.hear("undo")
+    s.hear("undo")
+    assert s.lines == OPEN
+
+
+@pytest.mark.parametrize("lines", [[], ["2x+5=15"], DONE])
+def test_it_does_not_ask_when_no_work_is_open(lines):
+    s = Session(*lines)
+    assert s.hear("new question") == SAY_IT and s.lines == []
+    s.hear("undo")
+    assert s.lines == lines
+
+
+@pytest.mark.parametrize("words", ["no", "வேண்டாம்", "undo", "cancel"])
+def test_no_keeps_the_lines(words):
+    s = Session(*OPEN, "new question")
+    assert s.hear(words) == "Cancelled. Nothing changed." and s.lines == OPEN and s.notebook["pending"] is None
+
+
+@pytest.mark.parametrize("words", ["yes", "Yes please.", "ok", "ஆமா", "சரி", "new question"])
+def test_ways_to_say_yes(words):
+    s = Session(*OPEN, "new question")
+    s.hear(words)
+    assert s.reply["action"] == "new" and s.lines == [], words
+
+
+def test_anything_else_asks_again():
+    s = Session(*OPEN, "new question")
+    assert s.hear("banana") == "I didn't get that. " + SURE and s.lines == OPEN
+
+
+@pytest.mark.parametrize("words, line", [
+    ("New question. 5x - 4 = 3x + 10", "5x-4=3x+10"), ("new question is x over 2 = 5", "x/2=5"), ("next question 3x = 12", "3x=12"),
+    ("புது கணக்கு 3x = 12", "3x=12"), ("नया सवाल 3x = 12", "3x=12")])
+def test_in_one_breath(words, line):
+    s = Session(*DONE)
+    assert s.hear(words).startswith("Line 1.") and s.lines == [line]
+    s = Session(*OPEN)
+    assert s.hear(words) == SURE and s.lines == OPEN
+    assert s.hear("yes").endswith(KEPT) and s.lines == [line]
+
+
+def test_in_one_breath_with_two_meanings():
+    s = Session(*DONE)
+    assert s.hear("new question, x plus one by two equals three").startswith("Did you mean")
+    s.hear("first")
+    assert s.lines == ["(x+1)/2=3"]
+
+
+def test_the_new_question_can_answer_are_you_sure():
+    s = Session(*OPEN, "new question")
+    s.hear("3x = 12")
+    assert s.lines == ["3x=12"]
+
+
+@pytest.mark.parametrize("before", ["x plus one by two equals three", "edit line 2"])
+def test_it_works_while_another_question_is_open(before):
+    s = Session(*OPEN, before)
+    assert s.hear("new question") == SURE
+    s.hear("no")
+    assert s.lines == OPEN and s.notebook["pending"] is None
+
+
+@pytest.mark.parametrize("words", ["give me a new question", "I want a new question", "another question", "next question",
+                                   "புது கணக்கு குடுங்க", "வேற கணக்கு குடுங்க", "नया सवाल दीजिए", "start a practice question"])
+def test_asking_us_for_a_question_is_still_practice(words):
+    s = Session()
+    s.hear(words)
+    assert s.reply["action"] == "practice", words
+
+
+@pytest.mark.parametrize("words", ["new", "start", "over", "everything clear?", "is the question clear", "clear everything", "new line",
+                                   "question", "start again", "புது", "எல்லாத்தையும் அழிச்சிடு", "start x over 2 = 5"])
+def test_other_words_never_put_lines_away(words):
+    s = Session(*OPEN)
+    s.hear(words)
+    assert s.lines == OPEN and s.reply["action"] != "ask", words
+
+
+# ---- the next equation after a finished question
+
+def test_after_a_finished_question_another_equation_is_the_next_question():
+    s = Session(*DONE)
+    assert s.hear("3x + 1 = 13") == "New question. Line 1. 3 x plus 1 equals 13."
+    assert s.lines == ["3x+1=13"] and s.reply["slip"] is None
+    s.hear("undo")
+    assert s.lines == DONE
+
+
+@pytest.mark.parametrize("line", ["x = 6", "2x = 10", "x = 10/2"])
+def test_a_line_of_the_same_question_stays_in_it(line):
+    s = Session(*DONE)
+    s.hear(line)
+    assert len(s.lines) == 4
+
+
+def test_before_the_end_it_is_a_wrong_line_and_not_a_new_question():
+    s = Session("2x+5=15", "2x=10")
+    assert s.hear("3x + 1 = 13").endswith("Check line 3.") and s.reply["slip"]
+
+
+# ---- a teacher's list
+
+LIST = ["2x + 5 = 15", "3x = 12"]
+
+
+@pytest.mark.parametrize("words", ["next question", "the next question please", "start the next question", "அடுத்த கணக்கு", "अगला सवाल"])
+def test_next_question_follows_the_teachers_list(words):
+    s = Session()
+    s.hear("question 1", choices=LIST)
+    s.hear("2x = 10", choices=LIST)
+    s.hear("x = 5", choices=LIST)
+    assert s.hear(words, choices=LIST) == "Line 1. 3 x equals 12."
+    assert s.hear(words, choices=LIST) == "There is no question 3." and s.lines == ["3x=12"]
+
+
+def test_asking_for_practice_with_a_list_still_works():
+    s = Session()
+    s.hear("question 1", choices=LIST)
+    s.hear("give me a question", choices=LIST)
+    assert s.reply["action"] == "practice"
+
+
+# ---- every language
+
+@pytest.mark.parametrize("language", [TAMIL, *MORE])
+def test_the_words_on_the_buttons_work(language):
+    words = {"newQuestion": "புது கேள்வி", "yes": "ஆமா", "no": "வேண்டாம்"} if language == TAMIL else more_words()[language]
+    assert words["yes"] in reply("sure_new", language) and words["no"][:2] in reply("sure_new", language)
+    s = Session(*OPEN)
+    s.hear(words["newQuestion"], language=language)
+    assert s.reply["action"] == "ask" and s.lines == OPEN
+    s.hear(words["no"], language=language)
+    assert s.reply["action"] == "cancel" and s.lines == OPEN
+    s.hear(words["newQuestion"], language=language)
+    s.hear(words["yes"], language=language)
+    assert s.reply["action"] == "new" and s.lines == []
+
+
+def test_a_notebook_that_waits_for_yes_can_be_loaded():
+    assert load(Session(*OPEN, "new question").notebook)["pending"] == {"heard": "", "options": [], "replace_id": None}

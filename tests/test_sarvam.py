@@ -10,6 +10,7 @@ import requests
 
 from kannakku import sarvam as api
 from kannakku.parser import parse
+from kannakku.replies import LANGUAGES
 
 
 def reply(body, status=200):
@@ -60,6 +61,15 @@ def test_bulbul(post):
     assert data == {"text": "வணக்கம்", "language_code": "ta-IN", "pace": 1.0,
                     "model": "bulbul:v4-flash", "output_audio_codec": "wav",
                     "speaker": "meenakshi_ta_narration"}
+
+
+def test_more_languages_have_their_own_voice_and_no_tamil_hints(post):
+    assert set(api.LANGUAGES) == set(LANGUAGES)
+    assert all(f"_{language[:2].replace('od', 'or')}_" in api.VOICES[language] for language in LANGUAGES if language != "en-IN")
+    post.return_value = reply({"transcript": "2x", "language_code": "hi-IN", "language_probability": 0.9})
+    api.transcribe_clip(b"clip", "hi-IN", "codemix")
+    terms = json.loads(request(post, "/speech-to-text")["data"]["keyterms"])
+    assert "whole by" in terms and "கூட" not in terms
 
 
 HEARD = "x plus one by two equals three"
@@ -197,15 +207,26 @@ def test_reject_corrupt_wav_with_valid_magic_bytes(post):
         api.speak("hello", "en-IN")
 
 
-@pytest.mark.parametrize("action,line,expected", [
-    ("read", 2, "read_line"), ("read", None, "read_all"), ("edit", 3, None),
-    ("unknown", None, None), ("undo", None, None), ("no", None, None),
-    ("repeat", None, "repeat"), ("check", 1, "check"), ("edit", 2, "edit"),
+def wants(want, probability=0.9):
+    rest = (1 - probability) / (len(api.WANTS) - 1)
+    return prism(want, {name: probability if name == want else rest for name in api.WANTS})
+
+
+@pytest.mark.parametrize("want,line,expected", [
+    ("read", 2, "read_line"), ("read", None, "read_all"), ("edit", 3, None), ("check", 1, "check"), ("edit", 2, "edit"),
 ])
-def test_notebook_contract(post, action, line, expected):
-    post.return_value = chat(json.dumps({"action": action, "line": line}))
-    result = api.read_command("command", 2)
-    assert result == ({"action": expected, "line": line} if expected else None)
+def test_prism_picks_the_action_and_105b_the_line(post, want, line, expected):
+    post.side_effect = [wants(want), chat(json.dumps({"action": "check", "line": line}))]
+    assert api.read_command("command", 2) == ({"action": expected, "line": line} if expected else None)
+
+
+@pytest.mark.parametrize("want,probability,expected", [
+    ("none", 0.9, None), ("edit", 0.59, None), ("repeat", 0.6, {"action": "repeat", "line": None}),
+])
+def test_no_line_is_looked_up_when_prism_is_unsure_or_none_is_needed(post, want, probability, expected):
+    post.return_value = wants(want, probability)
+    assert api.read_command("command", 2) == expected
+    assert request(post, "/v2/systemone")["json"]["model"] == "sarvam-prism"
 
 
 def test_flask_turn_uses_real_client_with_mocked_http(post):
@@ -218,3 +239,50 @@ def test_flask_turn_uses_real_client_with_mocked_http(post):
     assert response.get_json()["action"] == "add"
     post.assert_called_once()
     assert post.call_args.kwargs["files"]["file"][0] == "clip"
+
+
+def test_ignore_command_if_provider_refused(post):
+    post.side_effect = [wants("edit"), reply({"choices": [{"finish_reason": "stop", "message": {
+        "refusal": "declined", "content": '{"action":"edit","line":1}'}}]})]
+    with pytest.raises(api.SarvamError):
+        api.read_command("request", 1)
+
+
+def test_nested_response_failure(post):
+    post.return_value = reply(None)
+    post.return_value.json.side_effect = RecursionError()
+    with pytest.raises(api.SarvamError):
+        api.transcribe_clip(b"clip")
+
+
+# ---- a photo of a page
+
+JPEG = b"\xff\xd8\xff photo"
+PAGE = {"documents": [{"pages": [{"blocks": [{"text": "second", "reading_order": 2}, {"text": "first", "reading_order": 1}]}]}]}
+
+
+def test_read_page(post, monkeypatch):
+    post.return_value = reply({"job_id": "job_1", "status": "pending"}, 201)
+    get = Mock(side_effect=[reply({"status": "pending"}), reply({"status": "completed"}), reply(PAGE)])
+    monkeypatch.setattr(requests, "get", get)
+    assert api.read_page(JPEG, "ta-IN") == "first\nsecond"
+    sent = request(post, "/doc-ai/v1/job/parse")
+    assert sent["data"] == {"language": "ta-IN", "output_format": "md"}
+    assert sent["files"]["file"] == ("page.jpeg", JPEG, "image/jpeg")
+    assert [call.args[0].rsplit("/", 2)[1:] for call in get.call_args_list] == [
+        ["job_1", "status"], ["job_1", "status"], ["job_1", "results"]]
+
+
+@pytest.mark.parametrize("job,status", [
+    ({"job_id": "../secret"}, "completed"), ({}, "completed"), ({"job_id": "a"}, "failed"), ({"job_id": "a"}, None)])
+def test_read_page_fails(post, monkeypatch, job, status):
+    post.return_value = reply(job, 201)
+    monkeypatch.setattr(requests, "get", Mock(side_effect=[reply({"status": status}), reply({"documents": None})]))
+    with pytest.raises(api.SarvamError):
+        api.read_page(JPEG, "ta-IN")
+
+
+def test_only_photos_are_sent(post):
+    with pytest.raises(api.SarvamError):
+        api.read_page(b"%PDF", "ta-IN")
+    assert not post.called
