@@ -141,6 +141,9 @@ BEFORE_A_LINE = MINE | set("the and so ok okay then now".split())
 ENOUGH_TO_START_AGAIN = START | AGAIN | (SMALL_WORDS - LINE) | set("we can let lets s i want now".split())
 ENOUGH_TO_START = START | (SMALL_WORDS - LINE) | set("we can let lets s i want now ok okay".split())
 ENOUGH_FOR_NEXT = NEXT | (SMALL_WORDS - LINE) | set("ok okay and then now".split())
+SIGN = set("sign signs சைன் சைனு குறி".split())
+CHANGES = EDIT | set("changes changed changing maaruthu maarudhu maarum மாறுது மாறும் மாறுச்சு".split())
+ENOUGH_ABOUT_SIGN = SIGN | CHANGES | (SMALL_WORDS - LINE) | set("did do does we you i is it when".split()) | {w for w, kind in KIND.items() if kind == "why"}
 LAST = set("last kadaisi கடைசி".split()) | _more("last")
 ORDINALS = {word: number for number, words in enumerate((
     "first 1st mudhal muthal முதல் முதலாவது", "second 2nd rendavadhu rendaavadhu ரெண்டாவது இரண்டாவது",
@@ -298,6 +301,8 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
         action = "cancel"
     elif turn.asks_for_question():
         action = turn.read_question()
+    elif turn.words & SIGN and turn.words & CHANGES and turn.words <= ENOUGH_ABOUT_SIGN and "why" in map(KIND.get, turn.words):
+        action = turn.why_the_sign()
     elif kind := turn.asks_for():
         action = turn.help_with(kind)
     elif choices and not notebook["pending"] and (number := turn.question_number(choices)):
@@ -814,6 +819,20 @@ class _Turn:
         else:
             self.tell("slip_unknown")
         return "why"
+
+    def why_the_sign(self) -> str:
+        """"Why did the sign change?" asks about their wrong line, or about the rule."""
+        if any(line["status"] == "check" for line in self.book["lines"]):
+            self.why(None)
+        else:
+            self.lesson("inverse")
+        if self.book["pending"]:
+            self.ask()
+        return "why"
+
+    def lesson(self, topic: str) -> None:
+        from kannakku.conversation import lesson  # here, because it imports from this file
+        lesson(self, topic)
 
     def undo(self) -> str:
         if not self.book["history"]:
