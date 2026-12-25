@@ -154,6 +154,16 @@ def read_page(photo: bytes, language: str) -> str:
         raise SarvamError(INVALID) from None
 
 
+def translate(text: str, source: str, target: str) -> str:
+    """Translate printed words. Never send an equation here: only parser.py and checker.py handle maths."""
+    body = _post("/translate", json={"input": _text(text), "source_language_code": source, "target_language_code": target,
+                                     "model": "sarvam-translate:v1"})  # mayura:v1 turned "any 3 of these" into "any one"
+    translated = body.get("translated_text")
+    if not isinstance(translated, str) or not translated.strip():
+        raise SarvamError(INVALID)
+    return " ".join(translated.split())
+
+
 def choose_meaning(heard: str, options: list[dict[str, str]]) -> tuple[dict, float]:
     """Return the proposed parser option and its probability. Caller handles clarification."""
     if len(options) != 2:

@@ -29,6 +29,10 @@ The client reads `SARVAM_API_KEY` on the server. Keep it in the ignored
 - `speak(text, language)` returns Bulbul WAV bytes for app-written replies.
 - `read_page(photo, language)` sends a JPG or PNG to Document AI and returns the text of the page.
   `kannakku/photo.py` picks the equations. A printed fraction can lose its shape, so treat that text like speech.
+- `translate(text, source, target)` sends the printed words above the first question to Translate, never an equation.
+  `photo.py` finds the words and their language. `app.py` skips the call when the page is already in the student's language,
+  counts the cost, and reads the printed words when the call fails or a number changed. We chose `sarvam-translate:v1`
+  because `mayura:v1` turned "Solve any 3 of these" into "solve any one of these" in Tamil.
 - `choose_meaning(heard, options)` returns a Prism candidate and its probability.
   Ask the student when the grouping is unclear. Never use correctness to choose.
 - `question_topic(question, language, context)` asks 105B to select a teaching topic and optional line numbers.
@@ -38,6 +42,8 @@ The client reads `SARVAM_API_KEY` on the server. Keep it in the ignored
   `conversation.py` checks the requested pair again and supplies localized text. The new `conversation` action
   uses the existing turn response. Unknown topics and service errors fall through to the usual command path,
   which can incur additional calls. The router is disabled during pending choices, examples and teach-back.
+  105B also picks "coefficient" for words such as "x" or "constant", so `conversation.py` gives that lesson only when the
+  student said the word itself.
   Run `python -m pytest tests/test_conversation.py` offline. The opt-in live tests use synthetic text
   and incur API charges. With the environment configured as in `tests/test_sarvam_live.py`, run
   `python -m pytest tests/test_sarvam_live.py -k question_routing`.

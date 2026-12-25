@@ -6,7 +6,7 @@ import pytest
 
 from app import app
 from kannakku import sarvam
-from kannakku.photo import MAX_QUESTIONS, questions_in, say_question
+from kannakku.photo import MAX_QUESTIONS, instruction_in, language_of, questions_in, say_question
 
 client = app.test_client()
 
@@ -88,3 +88,72 @@ def test_bad_choices_are_refused(choices):
     answer = client.post("/api/turn", data={"language": "en-IN", "text": "question 1", "choices": choices,
                                             "notebook": '{"lines": [], "pending": null, "history": []}'})
     assert answer.status_code == 400
+
+
+@pytest.mark.parametrize("page,expected", [
+    ("# Exercise 2.1\nSolve for x and check your answer.\n(1) 2x + 5 = 15", "Exercise 2.1 Solve for x and check your answer."),
+    ("Solve the following equations\nand check your\nanswers.\n\n1. 2x = 4\n2. 3x = 9", "Solve the following equations and check your answers."),
+    ("(1) Solve for x: 2x + 5 = 15", "Solve for x:"),
+    ("Solve these.\n(1) 2y = 4\n(2) 2x = 8", "Solve these."),  # we can't use question 1
+    ("Add the numbers.\n2 + 3 = 5\nFind the value of x.\n2x = 8", "Find the value of x."),
+    ("பின்வரும் சமன்பாடுகளைத் தீர்க்க.\n2x = 8", "பின்வரும் சமன்பாடுகளைத் தீர்க்க."),
+    ("Chapter one. " + "Many words here. " * 30 + "\nFind the value of x.\n2x = 8", "Find the value of x."),
+    ("(1) 2x + 5 = 15\nCheck all of your answers.", ""),
+    ("If 2x + 5 = 15, find x", ""),
+    ("Algebra\n2x = 8", ""),
+    ("Take away 2x + 5 from this.\n2x = 8", ""),  # maths is never translated
+    ("Multiply by $\\frac{1}{2}$ first.\n2x = 8", ""),
+])
+def test_finds_the_words_above_the_questions(page, expected):
+    assert instruction_in(page) == expected
+
+
+@pytest.mark.parametrize("text,language", [
+    ("Solve for x", "en-IN"), ("x-க்கு தீர்வு காண்க", "ta-IN"), ("हल कीजिए", "hi-IN"), ("সমাধান করো", "bn-IN"), ("ਹੱਲ ਕਰੋ", "pa-IN"),
+    ("ઉકેલો", "gu-IN"), ("ସମାଧାନ କର", "od-IN"), ("సాధించండి", "te-IN"), ("ಬಿಡಿಸಿ", "kn-IN"), ("പരിഹരിക്കുക", "ml-IN"),
+])
+def test_knows_the_language_of_a_page(text, language):
+    assert language_of(text) == language
+
+
+ENGLISH_PAGE = "Solve any 3 for x.\n(1) 2x + 5 = 15\n(2) 3x = 9"
+
+
+@pytest.fixture
+def translated(monkeypatch):
+    """What the made-up Translate returns, and what it was asked."""
+    answer, asked = {"translated_text": "ஏதேனும் 3 கணக்குகள்"}, []
+    monkeypatch.setattr(sarvam, "read_page", lambda photo, language: ENGLISH_PAGE)
+    monkeypatch.setattr(sarvam, "_post", lambda path, **body: asked.append((path, body["json"])) or answer)
+    return answer, asked
+
+
+def test_reads_the_printed_words_in_the_students_language(translated):
+    say = send(language="ta-IN").json["say"]
+    assert say[1] == {"text": "ஏதேனும் 3 கணக்குகள்", "language": "ta-IN", "side": "centre"}  # after "I found 2 questions"
+    assert translated[1] == [("/translate", {"input": "Solve any 3 for x.", "source_language_code": "en-IN",
+                                             "target_language_code": "ta-IN", "model": "sarvam-translate:v1"})]
+    assert "equals 15" in say[3]["text"]
+
+
+def test_a_page_in_the_students_language_is_not_translated(translated, monkeypatch):
+    assert send().json["say"][1]["text"] == "Solve any 3 for x."
+    monkeypatch.setattr(sarvam, "read_page", lambda photo, language: "x का मान ज्ञात कीजिए\n2x = 8")
+    assert send(language="hi-IN").json["say"][1]["language"] == "hi-IN"
+    assert send(language="mr-IN").json["say"][1]["language"] == "mr-IN"  # the same script
+    assert translated[1] == []
+
+
+@pytest.mark.parametrize("answer", [{"translated_text": "ஏதேனும் 1 கணக்கு"}, {"translated_text": " "}, {}])
+def test_a_bad_translation_is_never_read_out(translated, answer):
+    translated[0].clear()
+    translated[0].update(answer)
+    say = send(language="ta-IN").json["say"]
+    assert say[1] == {"text": "Solve any 3 for x.", "language": "en-IN", "side": "centre"} and len(say) == 6
+
+
+def test_translation_counts_in_the_use_limit(translated, monkeypatch):
+    spent = []
+    monkeypatch.setattr("app._spend", lambda rupees: spent.append(rupees) or ("hour" if len(spent) > 1 else None))
+    assert send(language="ta-IN").json["say"][1]["language"] == "en-IN"
+    assert spent == [0.5, pytest.approx(0.036)] and translated[1] == []
