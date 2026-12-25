@@ -1,0 +1,5 @@
+[
+ [["4x+3=19","add?"],["4x=16","add?"],["How can both of those be true at once?","compare"],["Would you unpack the logic behind that?","compare"],["Do I have to divide both sides by the same thing?","balance"],["Any pointers for getting x on its own?","hint"],["I still don't get it","hint"],["What number is the answer?","refuse"]],
+ [["6x-7=11","add?"],["6x=4","add?"],["Where did my reasoning go off track?","mistake"],["Is there a sign error on the second line?","mistake"],["Could you break that down for me?","mistake"],["edit line 2, 6x=18","edit?"],["Does the last equation say the same thing as the original?","compare"],["Could you put it in other words?","compare"]],
+ [["3x+6=18","add?"],["3x=12","add?"],["எப்படி இந்த இரண்டு வரியும் சமம்?","compare"],["இன்னொரு விதமாக சொல்ல முடியுமா?","compare"],["x kooda irukkura number ku enna peru?","coefficient"],["எனக்கு இன்னும் புரியல","coefficient"],["ஒரு சின்ன உதவி கிடைக்குமா?","hint"],["Read line one","read_line"]]
+]

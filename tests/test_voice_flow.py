@@ -66,6 +66,8 @@ def test_live_round_trip(language, text):
     client = app.test_client()
     audio = spoken(client, text, language)
     result = turn(client, empty(), language, audio=(io.BytesIO(audio), "test.wav"))
+    assert result["action"] == "confirm" and not result["notebook"]["lines"]
+    result = turn(client, result["notebook"], language, dialogue=result["dialogue"], text="yes")
     assert result["action"] == "add"
     assert result["notebook"]["lines"][0]["meaning"] == {"left": "2x+5", "right": "15"}
     assert result["say"]

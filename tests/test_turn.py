@@ -42,6 +42,8 @@ def test_voice_goes_through_saaras(monkeypatch):
     monkeypatch.setattr(web, "sarvam", SimpleNamespace(transcribe=transcribe, read_command=None, SarvamError=SarvamError))
     body = post(audio=clip()).get_json()
     assert calls == [(b"voice", "turn.webm", "ta-IN", "codemix")]
+    assert body["action"] == "confirm" and not body["notebook"]["lines"]
+    body = post(text="ஆம்", dialogue=body["dialogue"]).get_json()
     assert body["notebook"]["lines"][0]["meaning"] == {"left": "2x+5", "right": "15"}
 
 

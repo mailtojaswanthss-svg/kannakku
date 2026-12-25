@@ -51,10 +51,16 @@ def main():
         def wait_until(state):
             page.wait_for_function(f"state === '{state}'")
 
+        def approve():
+            wait_until("ready")
+            if page.evaluate("confirming"):
+                page.click("#options [data-say=yes]")
+                wait_until("ready")
+
         def enter(line):
             page.fill("#typed", line)
             page.press("#typed", "Enter")
-            wait_until("ready")
+            approve()
 
         def choose(name, value):
             if name == "language":
@@ -80,6 +86,9 @@ def main():
         wait_until("listening")
         page.wait_for_timeout(600)
         page.keyboard.press("Space")
+        page.wait_for_function("confirming && state === 'ready'")
+        assert page.locator("#lines li").count() == 0
+        approve()
         page.locator("#lines li").first.wait_for()
         wait_until("ready")
         assert stt.call_count == 1 and stt.call_args.args[0] and tts.call_count > 0
@@ -140,7 +149,7 @@ def main():
         wait_until("ready")
         assert vision.call_args.args[0].startswith(b"\xff\xd8\xff") and "x + 1/2 = 6" in text("#options")
         page.locator("#options button").first.click()
-        wait_until("ready")
+        approve()
         assert page.evaluate("notebook.lines[0].meaning.left") == "3x" and page.locator("#options").is_hidden()
         page.set_input_files("#photo", "README.md")
         page.wait_for_function("document.getElementById('reply').textContent.includes('read that photo')")

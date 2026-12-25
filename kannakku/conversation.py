@@ -1,5 +1,5 @@
 """Read-only follow-ups. Only the router sees model output. The notebook speaks verified facts."""
-from kannakku import sarvam
+from kannakku import sarvam, teaching
 from kannakku.checker import check, has_x
 from kannakku.moves import find_moves
 from kannakku.notebook import ORDINALS
@@ -94,28 +94,50 @@ def lesson(turn, topic):
     turn.say.append({"text": words[language], "language": language, "side": "centre"})
 
 
-def respond(turn):
+def respond(turn, memory=()):
     # load() already recomputed statuses. Send only canonical sides, never raw transcripts or undo snapshots.
     lines = turn.book["lines"]
-    recent = lines[:1] + lines[max(1, len(lines) - 5):]
+    # Include earlier requested lines and their neighbours, even outside the recent window.
+    requested = turn.line_number()[0]
+    ids = {1, *range(max(1, len(lines) - 4), len(lines) + 1)}
+    for ref in (requested, *(memory[-1][k] for k in ("line", "other") if memory)):
+        if ref:
+            ids.update((ref, ref - 1))
+    recent = [row for row in lines if row["id"] in ids]
     context = [{"line": row["id"], **row["meaning"], "status": row["status"]} for row in recent]
-    route = sarvam.question_topic(turn.text, turn.language, context)
+    route = sarvam.question_topic(turn.text, turn.language, context, memory) if memory else sarvam.question_topic(
+        turn.text, turn.language, context)
     topic, number, other = route["topic"], route["line"], route["other"]
     # Implicit references point to the latest step. Do not let a guessed index redirect them.
     explicit, _ = turn.line_number()
     numbered = any(w.isdecimal() or w in ORDINALS or isinstance(WORDS.get(w), int) for w in turn.words)
-    if explicit is None and not numbered:
+    if explicit is None and not numbered and not turn.words.intersection({"earlier", "previous", "middle", "last", "original", "final"}):
         number, other = None, None
         if topic in ("hint", "compare") and {"this", "step"} <= turn.words:
             topic = "compare"
     elif explicit is not None and topic in ("mistake", "hint", "compare") and other is None:
         number = explicit
-    if topic == "unknown":
+    if topic == "walk" and not numbered:
+        number, other = None, None
+    if topic == "follow" and memory:
+        last = memory[-1]
+        topic, number, other = last["topic"], last["line"], last["other"]
+    return explain(turn, topic, number, other)
+
+
+def explain(turn, topic, number=None, other=None):
+    lines = turn.book["lines"]
+    if topic in ("unknown", "follow"):
         return False
     for ref in (number, other):
         if ref is not None and not turn.line_exists(ref):
             return True
-    if topic in ("inverse", "coefficient", "balance"):
+    turn.focus = {"topic": topic, "line": number, "other": other}
+    if topic == "walk":
+        teaching.walk(turn, number, other)
+    elif topic in teaching.CONCEPTS:
+        teaching.concept(turn, topic)
+    elif topic in ("inverse", "coefficient", "balance", "scale"):
         lesson(turn, topic)
     elif not lines:
         turn.tell("empty")

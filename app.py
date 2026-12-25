@@ -6,7 +6,7 @@ import os
 from flask import Flask, Response, jsonify, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from kannakku import conversation, sarvam
+from kannakku import conversation, dialogue, sarvam
 from kannakku.limits import RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_LETTER, RUPEES_PER_PHOTO, Budget
 from kannakku.notebook import MAX_TEXT, load, take_turn
 from kannakku.photo import MAX_QUESTIONS, questions_in, say_question
@@ -63,8 +63,13 @@ def turn():
             heard = ""  # nothing is broken. take_turn() asks again
     if heard is None:
         return _problem(reply("heard_nothing", language), 400, language)
-    return jsonify(**take_turn(heard, notebook, audio, _read_command, language, choices, progress, _read_move,
-                               _ask_question), error=None)
+    if audio is not None or "dialogue" in request.form:
+        result = dialogue.run(request.form.get("dialogue", ""), heard, notebook, audio, language,
+                              choices, progress, _read_command, _read_move, _ask_question,
+                              lambda: _spend(RUPEES_PER_COMMAND))
+    else:  # legacy text clients submit already confirmed lines
+        result = take_turn(heard, notebook, audio, _read_command, language, choices, progress, _read_move, _ask_question)
+    return jsonify(**result, error=None)
 
 
 @app.post("/api/photo")
@@ -132,11 +137,11 @@ def _load_choices(choices) -> list[str]:
     return choices
 
 
-def _ask_question(turn):
+def _ask_question(turn, memory=()):
     if len(turn.tokens) < 2 or _spend(RUPEES_PER_COMMAND):
         return False
     try:
-        return sarvam.asks_about_maths(turn.text) and not _spend(RUPEES_PER_COMMAND) and conversation.respond(turn)
+        return sarvam.asks_about_maths(turn.text) and not _spend(RUPEES_PER_COMMAND) and conversation.respond(turn, memory)
     except sarvam.SarvamError:
         return False
 
