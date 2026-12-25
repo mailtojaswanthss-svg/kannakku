@@ -64,7 +64,9 @@ wrong line and may never know.
   sign changes." If two common mistakes could explain a line, it says it can't tell.
 - **Teaches with an example.** Say "teach me" or "சொல்லிக் குடுங்க", and it solves a question of the same kind, step by step. It is
   never your question, and the example never has the same answer as yours.
-- **Gives practice questions.** If you made a slip, the next question practises that slip.
+- **Helps when you are stuck.** Say "I'm stuck", "puriyala" or "samajh nahi aaya". It solves an example with other numbers, one step at a time, and
+  waits for you to say "next". It never says your own next step. "Help" tells you what you can say now, and "slower" slows the voice.
+- **Gives practice questions.** If you made a slip, the next question practises that slip. "Too hard" gives you an easier one.
 - **Tells you how you are doing.** Say "my progress" or "என் முன்னேற்றம்", and it compares your last 5 questions with the ones before.
   For example: "Sign mistakes: 0 in your last 5 questions, and 3 in the 2 before that."
 - **Takes questions from a photo** of a printed page. It leaves out a line it could read wrong. On a phone, "Photo with voice help"
@@ -125,7 +127,7 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 | **Bulbul** `bulbul:v4-flash` | Speaks the replies, with a native voice for each Indian language |
 | **Sarvam 105B** `sarvam-105b-conversations` | Finds which line an unusual command is about |
 | **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code then picks the equations |
-| **Prism** `sarvam-prism` | Picks what an unusual command means, and how sure it is. It can't add a line, remove a line or give an answer |
+| **Prism** `sarvam-prism` | Picks what an unusual command means, such as "I'm stuck", and how sure it is. It can't add a line, remove a line or give an answer |
 
 ## Results
 
@@ -136,7 +138,8 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 | Our 10 test lines, said by the two of us | **19 of 20** right |
 | Time from sending a clip to the first sound, on our laptop | middle **1.7 s**, slowest **2.9 s** |
 | Made-up mistakes given another name | **171 of 23,607** (0.7%). All were adding mistakes that gave the same line as a more common one |
-| Unusual commands we made up and typed | Three runs. With Prism: **18 or 19 of 26** right, and 3 or 4 did the wrong thing. With Sarvam 105B alone: 14 to 16 right, and 6 to 8 did the wrong thing |
+| Unusual commands we made up and typed | Three runs, before Prism could also choose "stuck", "help" and "slower". With Prism: **18 or 19 of 26** right, and 3 or 4 did the wrong thing. With Sarvam 105B alone: 14 to 16 right, and 6 to 8 did the wrong thing. One run after that: 20 and 2 with Prism, 15 and 7 without |
+| What a stuck student might say, made up and typed | Our own word lists: **39 of 40**, in 6 languages. We wrote the sentences before the lists. It was 36 at first, and then we added the missing words. Prism, on 13 other sentences in 4 languages: 11 right, and "I didn't get that" for 2 |
 | Photos of printed pages | 6 readings of **2 pages we made ourselves**: all 24 questions found. When a fraction lost its shape, the app asks which one it is. About 2 seconds each |
 | New equations from new people | Not measured yet |
 
@@ -245,8 +248,8 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Sarvam calls | [`kannakku/sarvam.py`](kannakku/sarvam.py) | ✅ All of them tried live |
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
-| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,176 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 1,596 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
+| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,286 fixed sentences in 11 languages. Never a student's equation |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 1,732 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |

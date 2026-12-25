@@ -5,6 +5,7 @@ Our own code makes them, so each has one whole-number answer, and they cost noth
 """
 
 import random
+import re
 from fractions import Fraction
 
 from kannakku.parser import read_side
@@ -15,6 +16,10 @@ FIRST = "move"
 # Which questions practise each slip in slips.py
 FOR_SLIP = {"sign": "move", "lost": "move", "joined": "move", "numbers": "move", "x_part": "both", "bracket": "bracket",
             "one_side": "divide", "opposite": "divide", "took_away": "divide", "upside_down": "divide", "minus": "divide"}
+
+
+# What make() makes. The browser sends an open example back, so steps() must refuse anything else
+MADE = re.compile(r"(\d{1,2}x([+-]\d)?|\d\(x[+-]\d\)|\(x[+-]\d\)/\d)=(\d{1,3}|\dx\+\d{1,3})")
 
 
 def make(kind: str) -> dict:
@@ -38,14 +43,21 @@ def make(kind: str) -> dict:
     raise ValueError(kind)
 
 
-def example(kind: str, question: dict | None) -> list[tuple[str, dict]]:
-    """A worked example: [(name of the sentence to say first, equation)]. Never the student's question or its answer."""
+def example(kind: str, question: dict | None) -> dict:
+    """The question of a worked example. Never the student's question, and never with its answer."""
     avoid = solution(question) if question else None
     made = make(kind)
     while solution(made) == avoid:  # the same question has the same answer, so this keeps both out
         made = make(kind)
+    return made
 
-    x = solution(made)
+
+def steps_of(made: dict) -> list[tuple[str, dict]]:
+    """Solve a question from make(): [(name of the sentence to say first, equation)]. Raises ValueError for anything else."""
+    x = solution(made) if MADE.fullmatch(f"{made['left']}={made['right']}") else None
+    if x is None or x.denominator != 1 or x < 1:
+        raise ValueError("not one of our questions")
+    kind = kind_of(made)
     left, right = (amount(read_side(made[side])) for side in ("left", "right"))
     steps = [("teach_start", made)]
     if kind == "bracket":
@@ -70,6 +82,11 @@ def solution(question: dict) -> Fraction | None:
         return (right[1] - left[1]) / (left[0] - right[0])
     except (ValueError, ZeroDivisionError):
         return None
+
+
+def one_easier(question: dict | None) -> str:
+    """The kind of question one step down from this one."""
+    return LADDER[max(LADDER.index(choose_kind(question, None, False)) - 1, 0)]
 
 
 def _question(left: str, right: int | str) -> dict | None:

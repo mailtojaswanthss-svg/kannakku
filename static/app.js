@@ -23,7 +23,7 @@ const $ = (id) => document.getElementById(id);
 const smallScreen = matchMedia("(max-width: 60rem)");
 // spoken: how each equation is read out, for screen readers. reply: the last thing Kannakku said
 // progress: the kinds of slip in each question, oldest first
-let { notebook, spoken, reply, language, voice, look, handsFree, progress } = readSaved();
+let { notebook, spoken, reply, language, voice, look, handsFree, slow, progress } = readSaved();
 let state = "ready"; // ready, starting, listening, thinking or speaking
 let recorder;
 let limit; // the timer that ends a recording before it is too long
@@ -53,6 +53,7 @@ function readSaved() {
     voice: "kannakku",
     look: matchMedia("(prefers-contrast: more)").matches ? "plain" : "3d",
     handsFree: false,
+    slow: false,
     progress: [],
   };
   try {
@@ -64,7 +65,7 @@ function readSaved() {
 
 function save() {
   try {
-    localStorage.setItem("kannakku", JSON.stringify({ notebook, spoken, reply, language, voice, look, handsFree, progress }));
+    localStorage.setItem("kannakku", JSON.stringify({ notebook, spoken, reply, language, voice, look, handsFree, slow, progress }));
   } catch {
     // Storage is blocked or full. The notebook still works until the page is closed.
   }
@@ -94,6 +95,7 @@ function showPage() {
   $("hands-free").classList.toggle("strong", handsFree);
   $("hands-free").hidden = voice !== "kannakku"; // we can't know when a screen reader has finished talking
   $("no-hands-free").hidden = voice === "kannakku";
+  document.querySelector("[name=slow]").checked = slow;
   $("help").replaceChildren(...(MORE_WORDS[language]?.help ?? HELP.map((pair) => pair[language === TAMIL ? 1 : 0])).map((text) => element("li", "", text)));
   setState(state);
   showNotebook();
@@ -109,7 +111,8 @@ function showNotebook() {
   $("lines").replaceChildren(...notebook.lines.map(showLine));
   const options = notebook.pending?.options ?? [];
   const isSure = notebook.pending && !options.length && notebook.pending.replace_id === null; // "start a new question?"
-  const buttons = isSure ? ["yes", "no"].map((name) => choice(name, words(name)))
+  const buttons = notebook.example ? ["next", "no"].map((name) => choice(name, words(name)))
+    : isSure ? ["yes", "no"].map((name) => choice(name, words(name)))
     : options.length ? ["first", "second", "no"].map((name, index) => choice(name, words(name), options[index]))
     : choosing ? choices.map((text, index) => choice(`question ${index + 1}`, `${words("photoQuestion")} ${index + 1}:`, text))
     : [];
@@ -228,6 +231,7 @@ async function send(name, value, filename) {
   if (!answer) return false;
   if ($("typed").value === value) $("typed").value = ""; // until now, so nothing typed is lost
   if (["add", "ask", "practice"].includes(answer.action)) choosing = false;
+  if (["slower", "faster"].includes(answer.action)) document.querySelector("[name=slow]").checked = slow = answer.action === "slower";
   useNotebook(answer);
   misses = answer.action === "unclear" ? misses + 1 : 0;
   const isLost = going && misses === MISSES;
@@ -609,11 +613,12 @@ $("typing").addEventListener("submit", (event) => {
 });
 
 document.addEventListener("change", ({ target }) => {
-  if (!["language", "voice"].includes(target.name)) return;
+  if (!["language", "voice", "slow"].includes(target.name)) return;
   stopHandsFree();
   stopVoice();
   if (target.name === "language") language = target.value;
   if (target.name === "voice") voice = target.value;
+  if (target.name === "slow") slow = target.checked;
   save();
   showPage();
 });
