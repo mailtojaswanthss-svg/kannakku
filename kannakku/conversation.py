@@ -1,4 +1,6 @@
 """Read-only follow-ups. Only the router sees model output. The notebook speaks verified facts."""
+import re
+
 from kannakku import sarvam
 from kannakku.checker import check, has_x
 from kannakku.moves import find_moves
@@ -88,6 +90,11 @@ LESSONS = {
 }
 
 
+# 105B also picks "coefficient" for "what does x mean" and "what is a constant", so the student must really ask about one
+COEFFICIENT = re.compile("co-?efficient|number (?:in front|before)|குணக|கெழு|गुणांक|गुणक|గుణక|ಗುಣಾಂಕ|ಗುಣಕ|ഗുണക|ഗുണാങ്ക|সহগ|গুণাঙ্ক|"
+                         "ગુણક|ગુણાંક|ਗੁਣਾਂਕ|ਗੁਣਕ|ଗୁଣାଙ୍କ|ଗୁଣକ|ସହଗ", re.IGNORECASE)
+
+
 def lesson(turn, topic):
     words = LESSONS[topic]
     language = turn.language
@@ -110,7 +117,7 @@ def respond(turn):
             topic = "compare"
     elif explicit is not None and topic in ("mistake", "hint", "compare") and other is None:
         number = explicit
-    if topic == "unknown":
+    if topic == "unknown" or topic == "coefficient" and not COEFFICIENT.search(turn.text):
         return False
     for ref in (number, other):
         if ref is not None and not turn.line_exists(ref):
