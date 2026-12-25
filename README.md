@@ -78,6 +78,7 @@ wrong line and may never know.
 - **Sends your lines to a teacher** as plain text, through WhatsApp, mail or any other app on your phone.
 - **Works hands-free.** After each reply there is a tone, and the microphone opens by itself. Say "stop" to finish.
 - **Puts the left side in your left ear** and the right side in your right ear. "Equals" is in the middle.
+- **Lights up what it is reading:** the left side, then "=", then the right side. For low vision, or when the sound is off.
 - **Lets you** read, repeat, edit and undo lines by voice, and start a new question ("new question" or "start again"). If you have not finished, it asks first, and "undo" brings your
   old lines back.
 

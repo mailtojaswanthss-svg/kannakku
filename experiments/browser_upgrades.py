@@ -270,6 +270,34 @@ def a_stuck_student_gets_help():
         assert page.evaluate("slow")  # it is saved
 
 
+def each_part_lights_up_as_it_is_read():
+    with opened() as (page, _, __):
+        page.evaluate("""() => { window.lit = []; window.floor = [];
+            const show = field.show;
+            field.show = (lines) => { floor.push(lines.map(({ left, right }) => `${left}=${right}`).join()); show(lines); };
+            sound.play = async (parts, isQuestion, onPart) => {
+              lit = parts.map((part, index) => { onPart(index); return [$("reply").querySelector(".lit")?.textContent, $("lines").querySelector(".now")?.textContent]; });
+              return "done"; }; }""")
+
+        def say(words):
+            page.evaluate("floor = []")
+            page.fill("#typed", words)
+            page.press("#typed", "Enter")
+            page.wait_for_function("state === 'ready' && $('typed').value === ''")
+            return page.evaluate("[lit, floor, document.querySelectorAll('.now, .lit').length]")
+
+        nothing = [None, None]
+        lit, floor, left_over = say("2x + 7 = 19")
+        assert lit == [nothing, ["2 x plus 7", "2x + 7"], ["equals", "="], ["19.", "19"]] and floor[0] == "2x+7=19" and not left_over
+        assert say("2x = 12")[0][-1] == nothing  # "Matches line 1." is not part of the equation
+        lit, floor, left_over = say("I'm stuck")
+        example = page.evaluate("notebook.example.question")
+        # the example is on the floor, and stays there. The student's own lines stay dark
+        assert floor == [f"{example['left']}={example['right']}"] and not left_over
+        assert [line for _, line in lit] == [None] * len(lit) and [bool(words) for words, _ in lit] == [False, True, True, True, False]
+        assert say("no")[1][-1] == "2x=12"  # back to their own line
+
+
 def progress_counts_the_mistakes():
     with opened(voice=False) as (page, _, __):
         def enter(*lines):
@@ -302,7 +330,7 @@ def progress_counts_the_mistakes():
 
 CHECKS = [silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
           only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_example_needs_no_live_voice, a_stuck_student_gets_help,
-          progress_counts_the_mistakes]
+          each_part_lights_up_as_it_is_read, progress_counts_the_mistakes]
 
 
 def run(check) -> bool:

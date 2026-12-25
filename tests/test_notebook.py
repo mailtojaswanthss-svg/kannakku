@@ -54,6 +54,7 @@ def test_left_and_right_sides_go_to_the_two_ears():
     s.hear("Two x plus five equals fifteen")
     assert [(item["text"], item["side"]) for item in s.reply["say"]] == [
         ("Line 1.", "centre"), ("2 x plus 5", "left"), ("equals", "centre"), ("15.", "right")]
+    assert [item.get("maths") for item in s.reply["say"]] == [None, "2x+5", None, "15"]
 
 
 @pytest.mark.parametrize("question", [

@@ -28,7 +28,8 @@ function aimCamera() {
       ...between(...space),
     });
   } else if (scene === "hero") {
-    field.look(scene, between(edges($("hero").querySelector("p")).bottom + scrollY, edges($("hero").querySelector(".starts")).top + scrollY));
+    const below = $("reply").childElementCount ? $("reply") : $("hero").querySelector(".starts"); // the reply is a panel above the buttons
+    field.look(scene, between(edges($("hero").querySelector("p")).bottom + scrollY, edges(below).top + scrollY));
   } else if (scene === "start") { // above the panel, when the page is at its end
     field.look(scene, between(0, Math.max(0, innerHeight - $("desk").offsetHeight + $("more").offsetTop)));
   } else if (smallScreen.matches) { // the words stop at the top of the screen
@@ -58,18 +59,19 @@ function restFloor() {
 function follow(parts, index) {
   const { side, text } = parts[index];
   const next = parts[index + 1]?.side;
+  const inEquation = side !== "centre" || next === "right";
   putOut();
-  $("reply").children[index].classList.add("now");
+  $("reply").children[index].classList.add("now", ...(inEquation ? ["lit"] : []));
 
   const line = side === "centre" && !notebook.pending && lineWith(text.match(/(?:line|லைன்|लाइन|లైన్|ലൈൻ|ಲೈನ್|লাইন|ओळ|લાઇન|ਲਾਈਨ|ଲାଇନ) (\d+)/i)?.[1]);
-  if (line && next === "left") { // "Line 3." comes just before its equation
-    spokenLine = line;
-    raise(line, false);
+  if (next === "left") { // "Line 3." comes just before its equation. In an example, the name of the step does
+    spokenLine = line || undefined;
+    if (line) raise(line, false);
+    else field.show([{ left: parts[index + 1].maths, right: parts[index + 3].maths }]);
   } else if (line) { // "Check line 3." or "Matches line 1."
     if (line.status === "check") spokenLine = line;
     if (spokenLine) raise(spokenLine, true);
   }
-  const inEquation = side !== "centre" || next === "right";
   field.say(inEquation ? side : undefined);
   if (inEquation && spokenLine) {
     const place = side === "centre" ? "equals" : side;
@@ -78,13 +80,13 @@ function follow(parts, index) {
 }
 
 function putOut() {
-  for (const item of document.querySelectorAll(".now")) item.classList.remove("now");
+  for (const item of document.querySelectorAll(".now")) item.classList.remove("now", "lit");
 }
 
 function stopFollowing() {
   putOut();
   field.say();
-  if (!spokenLine) restFloor();
+  if (!spokenLine && !notebook.example) restFloor(); // an example stays up until the student goes on
   spokenLine = undefined;
 }
 
