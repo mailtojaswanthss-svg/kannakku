@@ -1,217 +1,278 @@
-# Kannakku
+<div align="center">
 
-A voice maths notebook for blind students, in Tamil, English and Tanglish. The student says each line of their own algebra. Kannakku reads it back, remembers it, and says which line to check.
+# Kannakku · கணக்கு
 
-It never gives the answer or the next step. We are building it for the Sarvam Year-End Hackathon. The backend works. Use the notebook in a browser with a microphone or keyboard.
+**Say your algebra. Hear it back.**
 
-## The problem
+A maths notebook that blind students can talk to, in English and ten Indian languages.<br>
+It remembers every line and says which one to check. It never gives the answer.
 
-In algebra you look back at your earlier lines all the time. A sighted student just looks up the page. A blind student has to remember every line, or ask someone to read it.
+[Watch the demo](https://youtube.com/shorts/K0lu7-3Mm_E) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How it works](#how-it-works) · [Results](#results) · [Run it](#run-it) · [Status](#where-things-are) · [Developer guide](docs/DEVELOPING.md)
 
-Speaking maths is also unclear. "x plus one by two" can mean (x + 1)/2 or x + 1/2. If an app guesses, the student gets a wrong line without knowing it.
+[![Tests](https://github.com/mailtojaswanthss-svg/kannakku/actions/workflows/tests.yml/badge.svg)](https://github.com/mailtojaswanthss-svg/kannakku/actions/workflows/tests.yml)
+
+</div>
+
+![The first screen of Kannakku. It says "Say your algebra. Hear it back." Below, 2x + 5 = 15 stands up in gold light from a dark floor made of thousands of small round pins. At the bottom are a big yellow Talk button, "Play an example" and "Try it in the dark".](docs/page.jpg)
+
+Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a New Skill**.
+<!-- When the app is online, put the live link here in place of the next line. -->
+It runs on a laptop today. It is not online yet.
+
+- **Demo video:** [1 minute 39 seconds on YouTube](https://youtube.com/shorts/K0lu7-3Mm_E). It is the real app, shortened. The student and story voices are AI.
+- **Languages that work today:** Tamil, Hindi, Telugu, Malayalam, Kannada, Bengali, Marathi, Gujarati, Punjabi, Odia and English, spoken alone or mixed with English maths words. All except Tamil and English are new. We tested the new ones with computer voices, and no speaker has checked them yet.
+- **Set it up:** the steps are in [Run it](#run-it).
+
+## Try it in 60 seconds
+
+[Start the app](#run-it), then type these lines, or press Talk and say them. Typing needs no key. These are its real replies.
+
+| You | Kannakku |
+|---|---|
+| `5x + 3 = 2x + 24` | "Line 1. 5 x plus 3 equals 2 x plus 24." |
+| `3x = 27` | "Line 2. 3 x equals 27. Check line 2." |
+| `why?` | "Line 2. Look at the 3. When something moves across equals, its sign changes." |
+| `edit line 2, 3x = 21` | "Line 2. 3 x equals 21. Matches line 1." |
+| `x = 7` | "Line 3. x equals 7. Matches line 2." |
+| `new question` | "Say your new question." |
+| `x plus one by two equals three` | "Did you mean the whole of x plus 1, by 2? Or x, plus 1 by 2? Say first, second, or no." |
+
+## Why
+
+Read this for three seconds: 5x + 3 = 2x + 24. Now look away. What was the last number?
+
+On paper you look back at your earlier lines all the time. Without paper or braille, you have to hold every line in your head,
+or ask someone to read it to you.
+
+A [2019 study from IIIT Bangalore](https://cags.iiitb.ac.in/wp/wp-content/uploads/publications/CreatinganAccessibilityTechnologyEcosystemforLearningScienceandMath_ACaseofVisuallyImpairedChildreninIndianSchools_MCHV-INAISWorkshop2019.pdf)
+looked at schools for the blind. Children had no textbook of their own, a maths teacher said they do not practise, and some teachers
+of maths and science had not studied them past class 7. In one school, a teacher copied a student's typed exam answers onto the answer sheet. So Kannakku
+takes a question from a photo, gives practice, explains the kind of mistake, and sends the lines to a teacher.
+
+Speaking maths is also unclear. "x plus one by two" can mean (x + 1)/2 or x + 1/2. If an app guesses, a blind student gets a
+wrong line and may never know.
+
+## What it does
+
+![The notebook after two lines. Line 1 is 5x + 3 = 2x + 24, marked "Question". Line 2 is 3x = 27, marked "Check" in red. The reply says "Line 2. 3 x equals 27. Check line 2." Under the lines are buttons, such as "Why?", "Hands-free", "Teach me" and "My progress".](docs/notebook.jpg)
+
+- **Listens** to natural maths, such as "Rendu x kooda anju koottina pathinanju" for 2x + 5 = 15.
+- **Reads every line back**, so you can catch a mistake. Say "no" and the line is gone.
+- **Asks when a line has two meanings.** It never guesses silently.
+- **Checks each step** with exact maths, and says which line to look at.
+- **Names the kind of mistake** when you ask "why?" or "ஏன்?". For example: "Look at the 5. When something moves across equals, its
+  sign changes." If two common mistakes could explain a line, it says it can't tell.
+- **Teaches with an example.** Say "teach me" or "சொல்லிக் குடுங்க", and it solves a question of the same kind, step by step. It is
+  never your question, and the example never has the same answer as yours.
+- **Gives practice questions.** If you made a slip, the next question practises that slip.
+- **Tells you how you are doing.** Say "my progress" or "என் முன்னேற்றம்", and it compares your last 5 questions with the ones before.
+  For example: "Sign mistakes: 0 in your last 5 questions, and 3 in the 2 before that."
+- **Takes questions from a photo** of a printed page. It leaves out a line it could read wrong. On a phone, "Photo with voice help"
+  tells you how to hold the phone, and takes the photo by itself when your hand is still.
+- **Takes questions from a teacher.** The teacher types them and sends you a link. Nobody needs an account.
+- **Sends your lines to a teacher** as plain text, through WhatsApp, mail or any other app on your phone.
+- **Works hands-free.** After each reply there is a tone, and the microphone opens by itself. Say "stop" to finish.
+- **Puts the left side in your left ear** and the right side in your right ear. "Equals" is in the middle.
+- **Lets you** read, repeat, edit and undo lines by voice, and start a new question. If you have not finished, it asks first, and "undo" brings your
+  old lines back.
+
+A real session, typed into the app:
+
+| Student | Kannakku |
+|---|---|
+| "Five x plus three equals two x plus twenty-four" | "Line 1. 5 x plus 3 equals 2 x plus 24." |
+| "Three x equals twenty-seven" | "Line 2. 3 x equals 27. **Check line 2.**" |
+| "First line enna?" | "Line 1. 5 x plus 3 equals 2 x plus 24." |
+| "What is the answer?" | "I can't give the answer or the next step. I can read your lines or check them." |
+| "Edit line 2. Three x equals twenty-one" | "Line 2. 3 x equals 21. **Matches line 1.**" |
+| "x plus one by two equals three" | "Did you mean the whole of x plus 1, by 2? Or x, plus 1 by 2?" |
 
 ## How it works
 
 ```mermaid
-flowchart LR
-    A[Student speaks] --> B[Saaras turns speech into text]
+flowchart TD
+    A([Student speaks]) --> B[Saaras turns speech into text]
     B --> C{Is it an equation?}
-    C -->|One meaning| D[Save the line and check it]
-    C -->|Two meanings| E["Ask: did you mean...?"]
+    C -->|one meaning| D[Code checks the step]
+    C -->|two meanings| E[Ask which one]
+    C -->|no| F[Command: read, edit, undo]
     E --> D
-    C -->|No| F[Command: read, repeat, edit, undo, check]
-    D --> G[Bulbul reads the line back]
-    F --> G
+    D --> H([Bulbul reads it back])
+    F --> H
 ```
 
-- **No guessing:** if a line has two meanings, it asks. If a word is unknown, it asks the student to say it again.
-- **Read back:** it speaks the equation it saved, not the words it heard, so the student can catch a mistake.
-- **Honest checking:** a step is checked with exact maths, not AI. It says "matches", "check line 3" or "I can't verify that step".
-- **Private:** the notebook stays in the browser. The server saves no audio, no text and no notebooks. Sarvam's service processes the speech.
+Only when our own rules can't understand a sentence, Prism picks which command it was, and Sarvam 105B finds the line number.
+If Prism isn't sure, the app says "I didn't get that".
 
-Example, in English:
+**AI listens and speaks. Plain code does the maths.** Our own rules turn the words into an equation. The checker solves the last
+good line and the new line, and compares them. No AI model decides whether a step is right.
 
-| Student says | Kannakku says |
+Five rules we never break:
+
+1. Read back every line.
+2. If a line has two meanings, ask.
+3. Code checks the maths, not AI.
+4. If it isn't sure, it says "I can't verify that step". It never says "correct".
+5. Never give the answer, the next step or the corrected line.
+
+### Sarvam models
+
+Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
+
+| Model | Job |
 |---|---|
-| "Two x plus five equals fifteen" | "Line 1. 2 x plus 5 equals 15." |
-| "Two x equals twenty" | "Line 2. 2 x equals 20. Check line 2." |
-| "Edit line 2. Two x equals ten" | "Line 2. 2 x equals 10. Matches line 1." |
+| **Saaras** `saaras:v4` | Turns speech in 11 languages, alone or mixed with English, into text |
+| **Bulbul** `bulbul:v4-flash` | Speaks the replies, with a native voice for each Indian language |
+| **Sarvam 105B** `sarvam-105b-conversations` | Finds which line an unusual command is about |
+| **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code then picks the equations |
+| **Prism** `sarvam-prism` | Picks what an unusual command means, and how sure it is. It can't add a line, remove a line or give an answer |
 
-## Sarvam models we use
+## Results
 
-Every call is in `kannakku/sarvam.py`.
-
-| Model | What it does here |
+| What we measured | Result |
 |---|---|
-| Saaras (`saaras:v4`) | Turns the student's speech into text, in Tamil, English or both mixed |
-| Bulbul (`bulbul:v4-flash`) | Speaks every reply, with a Tamil voice |
-| Sarvam 105B (`sarvam-105b-conversations`) | Understands an unusual command when our own rules can't. It can never remove a line or give an answer |
-| Prism (`sarvam-prism`) | Ready in the code, not used in the app yet |
+| Wrong steps called "matches" | **0 of 50** |
+| Right steps called wrong | **0 of 50** |
+| Our 10 test lines, said by the two of us | **19 of 20** right |
+| Time from sending a clip to the first sound, on our laptop | middle **1.7 s**, slowest **2.9 s** |
+| Made-up mistakes given another name | **171 of 23,607** (0.7%). All were adding mistakes that gave the same line as a more common one |
+| Unusual commands we made up and typed | Three runs. With Prism: **18 or 19 of 26** right, and 3 or 4 did the wrong thing. With Sarvam 105B alone: 14 to 16 right, and 6 to 8 did the wrong thing |
+| Photos of printed pages | 6 readings of **2 pages we made ourselves**: all 24 questions found. When a fraction lost its shape, the app asks which one it is. About 2 seconds each |
+| New equations from new people | Not measured yet |
 
-The latest numbers are in [experiments/RESULTS.md](experiments/RESULTS.md).
+We built the parser with those 10 lines, so 19 of 20 is **not** our accuracy. The 100 steps are made up and typed in.
+Details are in [RESULTS.md](experiments/RESULTS.md), written by [a script](experiments/measure.py) and not by hand.
+The made-up mistakes are counted by [another script](experiments/count_slips.py), and the unusual commands by [a third](experiments/measure_commands.py). The photo test was done by hand, and its script and pages are not in this repo.
 
-## Set up on Windows
+### What it can't do
 
-You need Git, Python 3.12 and ffmpeg. If you don't have them:
+- Only equations with one unknown, x. No powers, second unknown, geometry or graphs.
+- It can mishear. "Fifteen" was once heard as "fifty". That is why every line is read back.
+- It can't name every mistake, and it tells you when it can't.
+- A photo of a real textbook, or of handwriting, is not tested yet. A flat "x + 1/2" in a photo may be (x + 1)/2, so it asks.
+- Photo questions are numbered 1, 2, 3 in the order it found them, not with the numbers in the book.
+- Noise hurts. When we added the sound of people talking to our 20 test clips, only 11 were right.
+- Hands-free needs earphones and a room where nobody else is talking. It waits for 3 seconds of quiet, so a reply comes later than
+  with the button.
+- Hands-free and "Photo with voice help" are tested only in Chrome on a laptop, with a made-up microphone and camera.
+- "My progress" can count a line that we misheard. If you say "no" right after the line, it does not count.
+- It needs the internet, because the speech models run at Sarvam.
+- **No blind student has tried it yet**, and nobody has tried it with TalkBack on a real phone.
 
-```powershell
-winget install --id Git.Git -e
-winget install --id Python.Python.3.12 -e
-winget install --id Gyan.FFmpeg -e
-```
+## Made to work without a screen
 
-Open a new PowerShell window, then run these one at a time:
+- **One big Talk button.** On a keyboard, Space starts and stops, Escape stops playback and discards any active or opening recording, and Ctrl+Z takes back the last change.
+- **You can hear when it is listening.** One tone when the microphone opens, and another when it closes. Hands-free closes it by itself when
+  nobody has talked for about half a minute, after a problem, and when you leave the page.
+- **Two voices, never at once.** Choose Kannakku's voice or your own screen reader.
+- **Try it in the dark.** The screen goes black, and you use the notebook only by ear.
+- **Clear when something fails.** The "no internet" message is recorded, so you hear it even without internet.
+- **The 3D floor is only for the eyes.** It is drawn with WebGL 2 and no library. It stays still with "reduce motion" on, and it is gone in high contrast.
+
+## Privacy
+
+- **Sent to Sarvam:** the clip you record, a photo you take or choose, the replies it speaks (they include your equations), and the text of a command our own rules don't know.
+- **On our server:** no audio, no photos, no text and no notebooks are saved. In memory only, it counts use for each internet address. Online, it also
+  remembers a random visitor code and a scrambled form of the last reply for 5 minutes, so nobody can use our voice for other text.
+- **In your browser:** your lines and your progress are saved only here. They go to our server with each turn, and it forgets them.
+- **In a teacher's link:** only the questions. There are no names and no accounts.
+
+## Run it
+
+You need [Git](https://git-scm.com), [Python 3.12](https://www.python.org/downloads/) and your own
+[Sarvam API key](https://indus.sarvam.ai/key-management). On Windows, in PowerShell:
 
 ```powershell
 git clone https://github.com/mailtojaswanthss-svg/kannakku.git
 cd kannakku
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-ml.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 copy .env.example .env
 notepad .env
 ```
 
-In Notepad, paste your own Sarvam API key straight after `SARVAM_API_KEY=` and save. Never share this file or commit it.
-
-## Run
+Paste your key straight after `SARVAM_API_KEY=` and save. Never share or commit this file. Then start the app:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest
 .\.venv\Scripts\python.exe -m flask --app app run
 ```
 
-Then open http://127.0.0.1:5000.
+Open http://127.0.0.1:5000 in Chrome and put on earphones. Without a key you can still type lines, but it can't hear you or read your equations aloud.
+
+<details>
+<summary>Installing the tools, running the tests, Mac and Linux</summary>
+
+**Install the tools on Windows**, then open a new PowerShell window:
+
+```powershell
+winget install --id Git.Git -e
+winget install --id Python.Python.3.12 -e
+```
+
+Two scripts also need ffmpeg: `page_voice.py`, which records our fixed sentences, and `browser_upgrades.py`, which tests the page.
+Install it with `winget install --id Gyan.FFmpeg -e`.
+
+**Run the tests.** They use no credits, and GitHub runs them on every push:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+```
+
+**Mac or Linux:** use `python3.12 -m venv .venv`, `cp .env.example .env`, and `.venv/bin/python` in place of
+`.\.venv\Scripts\python.exe`. We have only tried Windows.
+
+**To train the pause model** you also need `requirements-ml.txt`.
+
+</details>
 
 ## Where things are
 
-Update this table whenever you push.
-
 | Part | Where | Status |
 |---|---|---|
-| App skeleton | `app.py`, `static/index.html` | Backend works: `/api/turn` takes voice or typed text, `/api/speak` returns sound. Tried with clips from two real people. Browser smoke checks are in experiments/browser_smoke.py |
-| Use limit | `kannakku/limits.py`, set in `app.py` | Works in tests and on the running app. One visitor can use about 20 rupees an hour, everyone together 200 a day. After that the app asks them to wait |
-| Voice test | `experiments/saaras_test.py` | Done with 2 real people (the team): 19 of 20 lines right in codemix mode. The other one had the last number twice, so the app would ask again. These are the same 10 lines we built the parser with, so new equations may score lower |
-| Results | `experiments/measure.py`, `experiments/RESULTS.md` | The script works. Steps and speed are measured. The main score, new equations from new people, is not measured yet |
-| Sarvam calls | `kannakku/sarvam.py` | All four APIs verified live. See the integration notes below. |
-| Parser | `kannakku/parser.py` | Works in tests. Knows everyday Tamil such as "x-ஐ 2-ஆல் வகுத்தா 5". No score yet on new equations from new people |
-| Checker | `kannakku/checker.py` | Works in tests. 50 right steps all "ok", 50 wrong steps all "check" |
-| Notebook and commands | `kannakku/notebook.py`, `kannakku/speech.py` | Works in tests, and with real voices. We also tried 47 new Tamil phrases in 3 computer voices: 119 of 141 were understood the first time, none wrongly. We added missing words after that |
-| Replies in English and Tamil | `kannakku/replies.py` | Works. Everything we say is in this one file. A Tamil speaker on the team says the Tamil is fine, with one last look planned before we submit. Equations are read with English maths words |
-| Pause model | `kannakku/meaning.py`, `experiments/meaning_model.py` | Not started. For now `meaning.py` always asks the student |
-| App screen and sound | `static/` | Voice, typed input, keyboard and screen reader mode available. Physical device checks and audible recording cues pending. |
+| App | [`app.py`](app.py) | ✅ Works with voice and typed lines |
+| Parser | [`kannakku/parser.py`](kannakku/parser.py) | ✅ 11 languages. No score yet on new people |
+| Checker | [`kannakku/checker.py`](kannakku/checker.py) | ✅ 100 of 100 made-up steps judged right |
+| Notebook and commands | [`kannakku/notebook.py`](kannakku/notebook.py), [`speech.py`](kannakku/speech.py) | ✅ Works with voice, in all 11 languages |
+| Kind of mistake | [`kannakku/slips.py`](kannakku/slips.py) | ✅ Tested with thousands of made-up mistakes, not with real students |
+| Practice questions and "teach me" | [`kannakku/practice.py`](kannakku/practice.py) | ✅ Five kinds, from easy to hard. Every example step passes our own checker |
+| My progress | [`kannakku/progress.py`](kannakku/progress.py) | ✅ Tested with made-up lines, not with a real student |
+| Textbook photos | [`kannakku/photo.py`](kannakku/photo.py) | ⏳ Works on pages we made. Needs real books |
+| Photo with voice help | [`static/camera.js`](static/camera.js) | ⏳ Works with a made-up camera. Needs a real phone and real books |
+| Hands-free | [`static/app.js`](static/app.js) | ⏳ Works in Chrome on a laptop, also with made-up fan noise. Needs a real phone |
+| A teacher's link | [`static/teacher.js`](static/teacher.js) | ⏳ Works on a laptop. Other people can open it once the app is online |
+| Replies | [`kannakku/replies.py`](kannakku/replies.py) | ✅ One last look at the Tamil before we submit |
+| The nine newer languages | [`kannakku/languages`](kannakku/languages), [`static/more-words.js`](static/more-words.js) | ✅ 214 of 216 equations and 285 of 288 commands read right, with 2 computer voices for each language, whose clips also helped us fix the words. One equation was heard with a wrong number and read back that way. The other 4 times, the app asked again. Next: a speaker of each one checks the words |
+| Sarvam calls | [`kannakku/sarvam.py`](kannakku/sarvam.py) | ✅ All of them tried live |
+| Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
+| Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
+| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,176 fixed sentences in 11 languages. Never a student's equation |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 1,596 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
+| Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
+| Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
+| Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |
+| Hosting | [`DEPLOY.md`](DEPLOY.md), [`production.py`](production.py) | ⏳ Set up with Docker for Render, with a bot to keep it awake. Not online yet, so not tried there |
+| Pause model | [`kannakku/meaning.py`](kannakku/meaning.py) | ⏳ Not started. Until then, the app asks |
 
-## Sarvam integration
+**The pause model** is our next experiment. People may pause in different places for (x + 1)/2 and x + 1/2. We want to train a small
+model on those pauses, score it only on people it has never heard, and publish the number even if it is low.
 
-The client reads `SARVAM_API_KEY` on the server. Keep it in the ignored
-`.env` file or the process environment. Leave `.env.example` free of secrets.
+## Similar projects
 
-- `transcribe(audio, filename, language, mode)` sends a clip of up to 30 seconds to Saaras.
-- `speak(text, language)` returns Bulbul WAV bytes for app-written replies.
-- `choose_meaning(heard, options)` returns a Prism candidate and its probability.
-  Ask the student when the grouping is unclear. Never use correctness to choose.
-- `read_command(heard, line_count)` uses 105B only as a fallback after the parser and
-  local command rules fail. Validate the returned line against the notebook.
+We are not the first to work on this.
 
-`/api/turn` calls the client for audio and command fallback. `/api/speak` returns
-Bulbul WAV bytes, or a short JSON error with status 400, 429 or 502. 429 means the
-use limit was reached. Typed lines still work then.
+- [TalkMaths](https://researchinnovation.kingston.ac.uk/en/publications/talkmaths-developing-a-speech-user-interface-for-spoken-mathemati-2/) lets people dictate and edit maths by voice.
+- [Phoenix](https://arxiv.org/abs/2508.07576) is a research editor for spoken equations that uses language models.
+- [Ezhuthu](https://github.com/devasahithiyan/ezhuthu) and [Apni Kalam](https://github.com/Astro907/apni-kalam) let blind students write exams by voice, in Tamil and other languages.
 
-When putting the app online:
+Kannakku is for a smaller moment: a student doing their own algebra homework. It asks when a line has two meanings, and it checks
+each step and names the kind of mistake, without giving the answer.
 
-- In the host's settings (not `.env`), set `TRUSTED_PROXIES` to the number of proxies the host puts in front of the app, often 1.
-  If it is too low, all visitors share one limit. If it is too high, a visitor can fake a new address.
-- Run one server process (threads are fine), because the limit is counted in memory.
+## Team
 
-For the frontend: a reply has about 5 short parts. Request them all at the same
-time and play them in order. In one try that took 0.7 seconds, against 3.8 one by
-one. If `/api/speak` fails, show the text and do not try to speak the error.
+| | Work |
+|---|---|
+| [Jaswanth](https://github.com/mailtojaswanthss-svg) | Parser, checker, notebook, app, submission |
+| [Monith](https://github.com/monithcodes-creator) | Sarvam calls, hosting setup, voice clips, pause model |
+| Both | Page, testing, README, video |
 
-Keep the browser's own `noiseSuppression` on when recording, and ask students to hold the
-phone close. We added noise to our 20 clips. With a loud fan, 46 of 60 were right, and 52 of
-60 after cleaning the sound, but one cleaned clip gave a wrong equation. With people talking,
-11 of 20 were right, and cleaning made it worse (8 of 20). The noise was added by computer, so
-real rooms may differ.
-
-The meaning module still asks for clarification until selection is wired in.
-
-### Verification
-
-The current branch passed 498 tests across two runs. The offline suite passed
-495 tests, including a Flask audio turn with mocked HTTP and checks for the
-notebook command interface. All three live tests passed separately.
-
-Before the notebook update, 344 tests passed across two runs. The offline run passed 293 existing tests
-and 48 mocked client tests, skipping the three live tests. The separate live
-run passed all three. Bulbul audio went directly to Saaras in memory, and
-Prism and 105B each handled a fixed example. All four endpoints returned HTTP 200.
-Real student recordings and Tamil recognition accuracy still need evaluation.
-
-Run the normal pytest command above for offline checks. To repeat the live
-checks in PowerShell, run the following from the repository root. This uses
-API credits and loads the key from the environment or local `.env` for that process.
-
-```powershell
-.\.venv\Scripts\python.exe -c "import os, pytest, dotenv; dotenv.load_dotenv('.env', interpolate=False); os.environ['KANNAKKU_LIVE_SARVAM']='1'; raise SystemExit(pytest.main(['tests/test_sarvam_live.py', '-q', '--tb=no']))"
-```
-
-### What `app.py` expects from `sarvam.py`
-
-- `transcribe(audio: bytes, filename: str, language: str, mode: str) -> str` returns the text Saaras heard.
-- `read_command(heard: str, line_count: int) -> dict | None` returns `{"action": ..., "line": ...}` from the chat model. The action is `read_all`, `read_line`, `repeat`, `check` or `edit`. The line is a number or `None`. Return `None` if it is not sure.
-- `SarvamError` is raised when a call fails. Its message is shown and spoken to the student, so keep it short and simple.
-
-## Voice test
-
-Say the 10 test lines in `experiments/saaras_test.py`, one clip per line. Name the clips `01` to `10` and put them in `recordings/your-name/`. Then run:
-
-```powershell
-.\.venv\Scripts\python.exe experiments\saaras_test.py
-```
-
-It sends each clip to Sarvam, shows what Saaras heard, and asks you to mark it `y` or `n`. Clips and results stay out of GitHub.
-
-## Measure the app
-
-This gives the numbers we can show the judges. For each person, make the folder `voices/measure/their-name/`,
-put one clip per equation in it, and add `said.txt` with the equations they really said:
-
-```text
-01: 4x + 1 = 9
-02: (x + 5)/2 = 7
-```
-
-Use brackets when they meant the whole of something. Then run:
-
-```powershell
-.\.venv\Scripts\python.exe experiments\measure.py
-```
-
-It takes about 2 seconds per clip and writes `experiments/RESULTS.md`, without names or equations. The clips that
-failed are listed in `voices/measure/details.csv`, which stays out of GitHub. Do not remove a clip because it failed.
-
-## Browser notebook
-
-Open localhost or an HTTPS origin. Use the talk button, Space outside controls,
-or the text field and Enter. Choose Tamil for mixed speech. Reply first or
-second to a clarification. Select a line to hear it again. Stop speech with
-Escape. Screen reader mode announces reply text without requesting Bulbul.
-Recording stops after 28 seconds. State text and vibration where available
-indicate start and stop. Refresh clears the in-memory notebook.
-
-For optional offline browser checks install Chrome and the packages in
-`requirements-browser.txt`, then run `python -m experiments.browser_smoke`.
-Set AXE_JS to the local path of axe-core 4.14.1 axe.min.js for accessibility
-scans. The smoke test uses a fake microphone and mocked provider. It checks
-keyboard controls, playback, permission denial, connection errors, missing
-speech, typed fallback, narrow layout and 200% CSS zoom. Check actual devices
-with TalkBack, physical audio and browser zoom before public release.
-
-## Work on your part
-
-Read `CLAUDE.md` first. It has the rules, who owns what, and the build order. Use your own branch and open a pull request:
-
-```powershell
-git switch main
-git pull
-git switch -c your-branch-name
-```
+We used Claude Code, an AI coding tool, to help write this project. Licence: [MIT](LICENSE).

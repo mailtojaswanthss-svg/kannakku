@@ -1,11 +1,14 @@
-"""Everything Kannakku says, in English and Tamil.
+"""Everything Kannakku says, in English and Tamil. The other languages are in kannakku/languages.
 
 Tamil speakers: correct the second sentence of each pair here. Keep the parts in {curly brackets}.
 Avoid "சரி" (it sounds like "correct") and "கூட" (it can mean "also") when saying how a line did.
 The equations themselves are read with English maths words, the way most classes say them.
 """
 
+from kannakku.languages import MORE
+
 ENGLISH, TAMIL = "en-IN", "ta-IN"
+LANGUAGES = (TAMIL, ENGLISH, *MORE)
 
 REPLIES = {
     # reading lines
@@ -28,7 +31,74 @@ REPLIES = {
     "is_question": ("Line 1 is the question.", "லைன் 1 தான் கேள்வி."),
     "no_steps": ("There is no step to check yet.", "செக் பண்ண இன்னும் ஸ்டெப் எதுவும் இல்ல."),
     "all_match": ("Every line matches.", "எல்லா லைனும் பொருந்துது."),
+    # asking why. Say the kind of slip and where to look, never the corrected line
+    "slip_sign": ("Look at the {part}. When something moves across equals, its sign changes.",
+                  "{part}-ஐ பாருங்க. ஈக்குவல்ஸை தாண்டி போகும்போது, அதோட சைன் மாறும்."),
+    "slip_lost": ("Look at the {part}. It was in the line above, and now it is gone.",
+                  "{part}-ஐ பாருங்க. மேல இருக்குற லைன்ல அது இருந்துச்சு, இப்போ காணோம்."),
+    "slip_bracket": ("Look at the bracket. What is outside must go to every part inside it.",
+                     "பிராக்கெட்டை பாருங்க. வெளிய இருக்குறது, உள்ள இருக்குற ஒவ்வொண்ணுக்கும் போகணும்."),
+    "slip_joined": ("A number with x and a plain number can't be joined into one.",
+                    "x இருக்குற நம்பரையும், x இல்லாத நம்பரையும் ஒண்ணா சேர்க்க முடியாது."),
+    "slip_one_side": ("Look at the {part}. You took it off one side only. Do the same to the other side.",
+                      "{part}-ஐ பாருங்க. ஒரு பக்கம் மட்டும் எடுத்துட்டீங்க. அதே மாதிரி இன்னொரு பக்கமும் பண்ணணும்."),
+    "slip_opposite": ("Look at the {part}. When it moves across equals, multiply becomes divide, and divide becomes multiply.",
+                      "{part}-ஐ பாருங்க. ஈக்குவல்ஸை தாண்டி போகும்போது, பெருக்கல் வகுத்தலா மாறும், வகுத்தல் பெருக்கலா மாறும்."),
+    "slip_took_away": ("Look at the {part}. It multiplies x, so taking it away does not remove it.",
+                       "{part}-ஐ பாருங்க. அது x-ஐ பெருக்குது. அதனால, கழிச்சா அது போகாது."),
+    "slip_upside_down": ("Look at the division. It is upside down.", "வகுத்தலை பாருங்க. அது தலைகீழா இருக்கு."),
+    "slip_minus": ("Look at the minus in front of x. It got lost.", "x-க்கு முன்னாடி இருக்குற மைனஸை பாருங்க. அது விட்டுப்போச்சு."),
+    "slip_numbers": ("The x part is fine. Work out the plain number again.",
+                     "x இருக்குற பகுதியில தப்பு இல்ல. x இல்லாத நம்பரை திரும்ப கணக்கு பண்ணுங்க."),
+    "slip_x_part": ("The plain number is fine. Work out the x part again.",
+                    "x இல்லாத நம்பர்ல தப்பு இல்ல. x இருக்குற பகுதியை திரும்ப கணக்கு பண்ணுங்க."),
+    "slip_unknown": ("I can't tell what kind of slip it is. Try going in smaller steps.",
+                     "இது என்ன மாதிரி தப்புன்னு என்னால சொல்ல முடியல. சின்ன சின்ன ஸ்டெப்பா போய் பாருங்க."),
+    "follows": ("It follows from line {other}. Look at line {other} first.",
+                "இது லைன் {other}-ல இருந்து வந்தது. முதல்ல லைன் {other}-ஐ பாருங்க."),
+    # practice
+    "practice": ("Here is a question.", "இதோ ஒரு கணக்கு."),
+    "practice_slip": ("Here is a question to practise that slip.", "அந்த தப்பு திரும்ப வராம இருக்க, இதோ ஒரு கணக்கு."),
+    "ask_why": ("If I say check a line, you can ask why.", "ஒரு லைனை செக் பண்ணுங்கன்னு சொன்னா, ஏன்னு கேக்கலாம்."),
+    "old_lines_kept": ("Say undo to get your old lines back.", "பழைய லைன்கள் வேணும்னா, பழையபடின்னு சொல்லுங்க."),
+    "finished": ("This question is finished. For more, say another question.",
+                 "இந்த கணக்கு முடிஞ்சது. இன்னும் வேணும்னா, இன்னொரு கணக்குன்னு சொல்லுங்க."),
+    # teaching with an example. No numbers and no "line 1" here: the page would light up the student's own line
+    "teach_start": ("Here is an example. It is not your question.", "இதோ ஒரு உதாரணம். இது உங்க கணக்கு இல்ல."),
+    "teach_move": ("Move the plain number across equals. Its sign changes.",
+                   "x இல்லாத நம்பரை ஈக்குவல்ஸை தாண்டி கொண்டு போங்க. அதோட சைன் மாறும்."),
+    "teach_both": ("Bring the x parts to one side, and the plain numbers to the other.",
+                   "x இருக்குறதை ஒரு பக்கமும், x இல்லாத நம்பரை இன்னொரு பக்கமும் கொண்டு வாங்க."),
+    "teach_bracket": ("Open the bracket. The number outside goes to every part inside.",
+                      "பிராக்கெட்டை பிரிங்க. வெளிய இருக்குற நம்பர், உள்ள இருக்குற ஒவ்வொண்ணுக்கும் போகும்."),
+    "teach_fraction": ("Multiply both sides by the number under the line.",
+                       "கீழ இருக்குற நம்பரால ரெண்டு பக்கமும் பெருக்குங்க."),
+    "teach_divide": ("Divide both sides by the number in front of x.",
+                     "x-க்கு முன்னாடி இருக்குற நம்பரால ரெண்டு பக்கமும் வகுங்க."),
+    "teach_end": ("Now try one like it. Say, give me a question.",
+                  "இப்போ இதே மாதிரி ஒண்ணு போடுங்க. ஒரு கணக்கு குடுங்கன்னு சொல்லுங்க."),
+    # progress
+    "progress_early": ("Do a few questions first. Then I can tell you how it is going.",
+                       "முதல்ல சில கணக்கு போடுங்க. அப்புறம், எப்படி போகுதுன்னு சொல்றேன்."),
+    "progress_none": ("I found no mistakes in your last {n} questions.", "உங்க கடைசி {n} கணக்குல, எனக்கு தப்பு எதுவும் தெரியல."),
+    "progress_recent": ("{what}: {now} in your last {n} questions.", "{what}: கடைசி {n} கணக்குல {now}."),
+    "progress_change": ("{what}: {now} in your last {n} questions, and {before} in the {m} before that.",
+                        "{what}: கடைசி {n} கணக்குல {now}, அதுக்கு முன்னாடி {m} கணக்குல {before}."),
+    # hands-free
+    "stopped": ("I have stopped listening. Press Talk to start again.",
+                "கேக்குறதை நிறுத்திட்டேன். திரும்ப ஆரம்பிக்க, “பேசுங்க” பட்டனை அழுத்துங்க."),
+    # a photo of a textbook
+    "found_one": ("I found one question I can use. Say question 1.", "எனக்கு தெரிஞ்ச கணக்கு ஒண்ணு இருக்கு. கணக்கு 1-ன்னு சொல்லுங்க."),
+    "found": ("I found {n} questions I can use. Say a question number.", "எனக்கு தெரிஞ்ச கணக்கு {n} இருக்கு. எந்த கணக்கு வேணும்னு நம்பரை சொல்லுங்க."),
+    "photo_question": ("Question {n}.", "கணக்கு {n}."),
+    "no_questions": ("I couldn't find a question I can use in that photo.", "அந்த போட்டோல எனக்கு தெரிஞ்ச கணக்கு எதுவும் இல்ல."),
+    "bad_photo": ("I couldn't read that photo. Please try again.", "அந்த போட்டோவை என்னால படிக்க முடியல. திரும்ப முயற்சி பண்ணுங்க."),
+    "no_such_question": ("There is no question {n}.", "கணக்கு {n} இல்ல."),
     # questions
+    "new_question": ("New question.", "புது கேள்வி."),
+    "sure_new": ("Put these lines away and start a new question? Say yes or no.",
+                 "இந்த லைன்களை எடுத்து வெச்சுட்டு, புது கேள்வி ஆரம்பிக்கலாமா? ஆமா, வேண்டாம், இதுல ஒண்ணு சொல்லுங்க."),
+    "say_question": ("Say your new question.", "உங்க புது கேள்வியை சொல்லுங்க."),
     "which": ("Did you mean {first}? Or {second}? Say first, second, or no.",
               "நீங்க சொன்னது, {first}? இல்லனா, {second}? முதல், ரெண்டாவது, வேண்டாம், இதுல ஒண்ணு சொல்லுங்க."),
     "say_new_line": ("Say the new line {n}.", "புது லைன் {n} சொல்லுங்க."),
@@ -51,15 +121,25 @@ REPLIES = {
                   "இன்னைக்கு இந்த ஆப் பயன்படுத்துற அளவு முடிஞ்சிடுச்சு. நாளைக்கு திரும்ப முயற்சி பண்ணுங்க."),
 }
 
+MISTAKES = {  # their names in progress_recent and progress_change
+    "sign": ("Sign mistakes", "சைன் தப்பு"),
+    "bracket": ("Bracket mistakes", "பிராக்கெட் தப்பு"),
+    "divide": ("Dividing mistakes", "வகுத்தல் தப்பு"),
+    "other": ("Other mistakes", "மத்த தப்பு"),
+}
 
-TAMIL_FOR = dict(REPLIES.values())
+NAMES = {english: name for name, (english, _) in REPLIES.items()}
 
 
 def reply(name: str, language: str, **values) -> str:
-    english, tamil = REPLIES[name]
-    return (tamil if language == TAMIL else english).format(**values)
+    text = MORE[language].REPLIES[name] if language in MORE else REPLIES[name][language == TAMIL]
+    return text.format(**values)
+
+
+def mistake(kind: str, language: str) -> str:
+    return MORE[language].MISTAKES[kind] if language in MORE else MISTAKES[kind][language == TAMIL]
 
 
 def service_error(message: str, language: str) -> str:
-    """sarvam.py writes its errors in English. In Tamil, say the same thing if we have it, or a general message."""
-    return TAMIL_FOR.get(message, reply("service_problem", TAMIL)) if language == TAMIL else message
+    """sarvam.py writes its errors in English. Say the same thing in the student's language, or a general message."""
+    return message if language == ENGLISH else reply(NAMES.get(message, "service_problem"), language)

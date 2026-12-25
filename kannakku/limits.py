@@ -9,6 +9,7 @@ HOUR, DAY = 3600, 24 * 3600
 # Sarvam's prices, in rupees
 RUPEES_PER_CLIP = 0.25  # 30 seconds, the longest clip Saaras takes, at 0.49 a minute
 RUPEES_PER_LETTER = 0.002  # Bulbul, 2 per 1,000 characters
+RUPEES_PER_PHOTO = 0.5  # Document AI, for one page
 RUPEES_PER_COMMAND = 0.05  # our safe guess for one short chat model call
 
 

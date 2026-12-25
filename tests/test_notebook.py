@@ -310,7 +310,7 @@ GOOD_LINE = {"id": 1, "heard": "x", "meaning": {"left": "x", "right": "5"}, "sta
     {"lines": [{**GOOD_LINE, "heard": 5}]}, {"lines": [{**GOOD_LINE, "heard": "x" * 5000}]},
     {"lines": [GOOD_LINE] * (MAX_LINES + 1)},
     {"lines": [], "history": [[]] * (MAX_HISTORY + 1)}, {"lines": [], "history": [5]},
-    {"lines": [], "pending": 5}, {"lines": [], "pending": {"heard": "x", "options": [], "replace_id": None}},
+    {"lines": [], "pending": 5}, {"lines": [], "pending": {"heard": 5, "options": [], "replace_id": None}},
     {"lines": [GOOD_LINE], "pending": {"heard": "x", "options": [], "replace_id": 2}},
     {"lines": [GOOD_LINE], "pending": {"heard": "x", "options": [], "replace_id": True}},
     {"lines": [], "pending": {"heard": "x", "options": [GOOD_LINE["meaning"]], "replace_id": None}},

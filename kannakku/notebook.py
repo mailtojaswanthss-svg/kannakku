@@ -6,25 +6,37 @@ the browser keeps the notebook and sends it with every turn.
 
 import re
 
-from kannakku import meaning
+from fractions import Fraction
+from math import gcd
+
+from kannakku import meaning, practice
 from kannakku.checker import check
-from kannakku.parser import WORDS, parse, read_side
+from kannakku.languages import MORE, command_words
+from kannakku.parser import LETTERS, WORDS, parse, read_side, tidy
+from kannakku.progress import OTHER, summary
 from kannakku.replies import ENGLISH, reply
+from kannakku.slips import find_slip
 from kannakku.speech import ask_which, say_side
 
 MAX_LINES = 50
 MAX_HISTORY = 20
 MAX_TEXT = 200  # characters in one spoken line
+MADE_BY_US = ""  # what we "heard" for a practice question
 
 # ---------------------------------------------------------------- word lists
-# Tamil speakers: correct or add spellings here.
+# Tamil speakers: correct or add spellings here. The other languages have their own files in kannakku/languages.
+
+
+def _more(*names: str) -> set[str]:
+    return {tidy(word) for name in names for word in command_words(name)}
+
 
 EDIT = set("edit change replace maathu maaththu maatru maathunga maathanum மாத்து மாற்று மாத்துங்க மாற்றுங்க "
-           "மாத்தணும் மாற்றணும் எடிட்".split())
-PUT_BACK = set("pazhayapadi பழையபடி".split())  # "pazhayapadi maathu" is undo, not edit
-CANCEL = set("no nope undo illa illai vendam venam cancel இல்ல இல்லை வேண்டாம் வேணாம் நோ அன்டூ".split())
-ASKS_FOR_ANSWER = set("answer answers solve solution hint next vidai badhil adutha aduthu evlo evvalavu "
-                      "விடை பதில் அடுத்த அடுத்து எவ்வளவு எவ்ளோ".split())
+           "மாத்தணும் மாற்றணும் எடிட்".split()) | _more("edit")
+PUT_BACK = set("pazhayapadi பழையபடி".split()) | _more("put_back")  # "pazhayapadi maathu" is undo, not edit
+CANCEL = set("no nope undo illa illai vendam venam cancel இல்ல இல்லை வேண்டாம் வேணாம் நோ அன்டூ".split()) | _more("cancel", "undo")
+ASKS_FOR_ANSWER = set("answer answers solve solution next vidai badhil adutha aduthu evlo evvalavu "
+                      "விடை பதில் அடுத்த அடுத்து எவ்வளவு எவ்ளோ".split()) | _more("refuse")
 
 COMMANDS = {
     "read": "read say tell padi padinga sollu sollunga vaasi படி படிங்க படிச்சு சொல்லு சொல்லுங்க வாசி வாசிங்க "
@@ -34,32 +46,65 @@ COMMANDS = {
     "repeat": "repeat again marupadi thirumba thiruppi innoru மறுபடி மறுபடியும் திரும்ப திரும்பவும் திருப்பி இன்னொரு சொன்ன சொன்னீங்க ரிப்பீட்",
     "check": "check right sariya sari correct சரியா சரியான சரியான்னு செக்",
     "mistake": "mistake wrong thappu தப்பு",
+    "why": "why y hint en yen ean ethukku kaaranam ஏன் ஏன்னு எதுக்கு காரணம் ஹிண்ட்",
     "where": "where enga எங்க எங்கே",
+    "give": "give kudu kudunga குடு குடுங்க கொடு கொடுங்க",
     "is_there": "இருக்கு இருக்கா இருக்கான்னு",
     "undo": "undo அன்டூ",
     "no": "no nope illa illai vendam venam remove delete இல்ல இல்லை வேண்டாம் வேணாம் நீக்கு நீக்குங்க அழி அழிச்சிடு அழிச்சிடுங்க நோ",
 }
-KIND = {word: kind for kind, words in COMMANDS.items() for word in words.split()}
+# Asking for a practice question: "give me a question", "innoru kanakku", "practice"
+PRACTICE = set("practice practise payirchi பயிற்சி ப்ராக்டிஸ்".split()) | _more("practice")
+QUESTION = set("question questions sum problem kanakku kelvi கணக்கு கணக்கை கேள்வி கொஸ்டின்".split()) | _more("question")
+GIVE = set("give want need another more next oru kudu kudunga kodu venum innoru adutha aduthu ஒரு குடு குடுங்க கொடு கொடுங்க "
+           "தா தாங்க வேணும் இன்னொரு இன்னும் அடுத்த அடுத்து கேளு கேளுங்க".split()) | _more("give", "more")
+AROUND = _more("around")  # me, a, my, show
+# Starting their own question: "new question", "start over". Not "clear everything", because teachers ask "everything clear?"
+NEW = set("new different pudhu puthu vera நியூ புது புதிய வேற வேறு".split()) | _more("new")
+START = set("start begin aarambi aarambikalam ஆரம்பி ஆரம்பிங்க ஆரம்பிக்கலாம் ஸ்டார்ட்".split()) | _more("start")
+AFRESH = set("over fresh pudhusa puthusa புதுசா".split())  # with START
+A = {"oru", "ஒரு"}  # "a new question" is theirs. "A question", without "new", asks us for one
+NEXT = set("next adutha aduthu அடுத்த அடுத்து अगला अगली తర్వాతి അടുത്ത ಮುಂದಿನ পরের पुढचा पुढील આગળનો ਅਗਲਾ ପରବର୍ତ୍ତୀ".split())
+ENOUGH_FOR_PRACTICE = PRACTICE | QUESTION | GIVE | AROUND | NEW | START | set("one i sollu sollunga enakku எனக்கு சொல்லு சொல்லுங்க".split())
+ENOUGH_FOR_NEW = ENOUGH_FOR_PRACTICE | AFRESH | set("we can let lets s now podalam போடலாம்".split())
+YES = set("yes yeah yep sure ok okay aama aamaam sari ஆமா ஆமாம் ஆம் சரி எஸ் யெஸ் ஓகே".split()) | _more("yes")
+# Asking for a worked example: "teach me", "show me an example", "udharanam sollunga"
+TEACH = set("teach example examples solli kathu udharanam utharanam சொல்லி சொல்லிக் சொல்லிக்குடு சொல்லிக்குடுங்க சொல்லித்தாங்க "
+            "கத்துக்குடு கத்துக்குடுங்க உதாரணம் உதாரணத்தை எக்ஸாம்பிள் எக்சாம்பிள்".split()) | _more("teach")
+ENOUGH_TO_TEACH = TEACH | QUESTION | (GIVE - ASKS_FOR_ANSWER) | AROUND | set(
+    "show an one i can you how do sollu sollunga kaattu kaattunga enakku எனக்கு சொல்லு சொல்லுங்க காட்டு காட்டுங்க".split())
+PROGRESS = set("progress doing improving munnetram முன்னேற்றம் முன்னேற்றத்தை ப்ராக்ரஸ் ப்ரோக்ரஸ் பண்றேன்".split()) | _more("progress")
+ENOUGH_FOR_PROGRESS = PROGRESS | AROUND | set("how am i show what whats read tell en naan eppadi sollu sollunga enna என் என்னோட நான் "
+                                     "எப்படி சொல்லு சொல்லுங்க காட்டு காட்டுங்க என்ன".split())
+# Closes the microphone in hands-free
+STOP = set("stop enough niruthu niruthunga nippaatu nippaatunga podhum ஸ்டாப் நிறுத்து நிறுத்துங்க நிறுத்திடு நிறுத்திடுங்க "
+           "நிப்பாட்டு நிப்பாட்டுங்க போதும்".split()) | _more("stop")
+ENOUGH_TO_STOP = STOP | set("listening now ok okay s சரி".split())  # s: "that's enough"
+KIND = {word: kind for kind, words in COMMANDS.items() for word in {*words.split(), *_more(kind)}}
 
-SMALL_WORDS = set("the a please me my to as of that it this is line lines லைன் வரி வரியும் number pannu pannunga la ah "
-                  "பண்ணு பண்ணுங்க பாரு பாருங்க இருந்து தடவை முறை ஐ உம் ஆ ல".split())
-LINE = set("line லைன் லைனை vari வரி வரியை வரியும்".split())
+SMALL_WORDS = set("the a please me my to as of in that it this is line lines லைன் வரி வரியும் number pannu pannunga la ah "
+                  "பண்ணு பண்ணுங்க பாரு பாருங்க இருந்து தடவை முறை ஐ உம் ஆ ல".split()) | _more("small", "line")
+LINE = set("line லைன் லைனை vari வரி வரியை வரியும்".split()) | _more("line")
 LINE_NUMBER = set("no number".split())
-LAST = set("last kadaisi கடைசி".split())
+LAST = set("last kadaisi கடைசி".split()) | _more("last")
 ORDINALS = {word: number for number, words in enumerate((
     "first 1st mudhal muthal முதல் முதலாவது", "second 2nd rendavadhu rendaavadhu ரெண்டாவது இரண்டாவது",
     "third 3rd moonavadhu moonaavadhu மூணாவது மூன்றாவது", "fourth 4th naalavadhu naalaavadhu நாலாவது நான்காவது",
     "fifth 5th anjavadhu anjaavadhu அஞ்சாவது ஐந்தாவது", "sixth 6th aaravadhu ஆறாவது", "seventh 7th ezhavadhu ஏழாவது",
     "eighth 8th ettavadhu எட்டாவது", "ninth 9th", "tenth 10th pathavadhu பத்தாவது"), start=1) for word in words.split()}
-ORDINALS |= {f"{n}{ending}": n for n in range(1, MAX_LINES + 1) for ending in ("-வது", "வது", "-ஆவது", "ஆவது")}
+for _language in MORE.values():
+    ORDINALS |= {tidy(word): number for number, words in enumerate(_language.ORDINALS, start=1) for word in words.split()}
+# 2वीं, 2వ, 2ನೇ. The longest first, or 2వది would be read as 2వ and a part of a word
+_ENDINGS = sorted((tidy(ending) for language in MORE.values() for ending in language.ORDINAL_ENDINGS.split()), key=len, reverse=True)
+ORDINALS |= {f"{n}{dash}{ending}": n for n in range(1, MAX_LINES + 1) for dash in ("", "-") for ending in ("வது", "ஆவது", *_ENDINGS)}
 
 ANSWERS = {**{word: n - 1 for word, n in ORDINALS.items() if n <= 2}, "1": 0, "2": 1, "whole": 0}
-ANSWER_SMALL_WORDS = set("the one i mean meant option meaning is it yes of தான் அது".split())
+ANSWER_SMALL_WORDS = set("the one i mean meant option meaning is it yes of தான் அது".split()) | _more("answer_small")
 
 # What the AI may ask for when our rules fail. Nothing here can remove or change a line by itself.
 AI_ACTIONS = {"read_all", "read_line", "repeat", "check", "edit"}
 
-_TOKEN = re.compile(r"\d+(?:st|nd|rd|th|-?ஆ?வது)?|[a-z]+|[\u0B80-\u0BFF]+")
+_TOKEN = re.compile(rf"\d+(?:st|nd|rd|th|-?ஆ?வது|-?(?:{'|'.join(_ENDINGS)})(?![{LETTERS}]))?|[a-z]+|[{LETTERS}]+")
 
 
 # ---------------------------------------------------------------- the notebook itself
@@ -93,7 +138,7 @@ def _load_pending(pending, line_count: int) -> dict | None:
     options, replace_id = pending["options"], pending["replace_id"]
     if replace_id is not None and not (type(replace_id) is int and 1 <= replace_id <= line_count):
         raise ValueError("bad line number")
-    if not isinstance(options, list) or len(options) not in (0, 2) or (not options and replace_id is None):
+    if not isinstance(options, list) or len(options) not in (0, 2):
         raise ValueError("bad options")
     return {"heard": _load_text(pending["heard"]), "options": [_load_meaning(o) for o in options],
             "replace_id": replace_id}
@@ -127,17 +172,46 @@ def _with_statuses(lines: list[dict]) -> list[dict]:
     return checked
 
 
+def _slip(lines: list[dict], number: int) -> tuple[str, str] | None:
+    """What went wrong between this line and the one above it?"""
+    above, line = lines[number - 2]["meaning"], lines[number - 1]["meaning"]
+    return find_slip(above, line) if check(above, line) == "check" else None
+
+
+def _is_plain(side) -> bool:
+    """A finished number: 5, -5 or 1/2. Not 10/2, which can still be worked out."""
+    if isinstance(side, tuple) and len(side) == 2:
+        side = side[1]
+    if isinstance(side, tuple) and side[0] == "/" and all(isinstance(part, Fraction) for part in side[1:]):
+        return side[2] > 1 and gcd(int(side[1]), int(side[2])) == 1
+    return isinstance(side, Fraction)
+
+
+def _is_answer(line_meaning: dict) -> bool:
+    """x alone with a plain number, such as x = 5."""
+    sides = [read_side(line_meaning[side]) for side in ("left", "right")]
+    return "x" in sides and any(_is_plain(side) for side in sides)
+
+
 # ---------------------------------------------------------------- one turn
 
 def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_command=None,
-              language: str = ENGLISH) -> dict:
-    """Handle one spoken line. notebook must come from load() or empty()."""
+              language: str = ENGLISH, choices: list[str] = (), progress: list[list[str]] = ()) -> dict:
+    """Handle one spoken line. notebook must come from load() or empty(). choices are questions from a photo or a teacher.
+    slip in the answer is for the browser's progress list. We only say it when the student asks why."""
     text = heard.strip()
-    turn = _Turn(text, notebook, audio, language)
+    turn = _Turn(text, notebook, audio, language, progress)
     if not text:
         action = turn.unclear("heard_nothing")
     elif len(text) > MAX_TEXT:
         action = turn.unclear()
+    elif turn.words & STOP and turn.words <= ENOUGH_TO_STOP | SMALL_WORDS:
+        turn.tell("stopped")  # a question stays open. The page closes the microphone
+        action = "stop"
+    elif choices and not notebook["pending"] and (number := turn.question_number(choices)):
+        action = turn.choose(number, choices)
+    elif (equation := turn.own_question()) is not None:  # also while something is pending
+        action = turn.new_question(equation)
     elif notebook["pending"]:
         action = turn.answer_question()
     elif turn.words & PUT_BACK and turn.words <= PUT_BACK | EDIT | SMALL_WORDS:
@@ -148,16 +222,17 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
         action = turn.accept(meanings, text, replace_id=None)
     else:
         action = turn.command(read_command)
-    return {"heard": text, "action": action, "notebook": turn.book, "say": turn.say}
+    return {"heard": text, "action": action, "notebook": turn.book, "say": turn.say, "slip": turn.slip}
 
 
 class _Turn:
     """One turn. Each method changes the notebook, adds to what we say, and returns the action's name."""
 
-    def __init__(self, text: str, notebook: dict, audio: bytes | None, language: str):
-        self.text, self.book, self.audio, self.language = text, notebook, audio, language
+    def __init__(self, text: str, notebook: dict, audio: bytes | None, language: str, progress: list[list[str]]):
+        self.text, self.book, self.audio, self.language, self.progress = text, notebook, audio, language, progress
+        self.slip: str | None = None  # the kind of slip in the line just added or changed
         self.say: list[dict] = []
-        self.tokens = list(_TOKEN.finditer(text.lower())) if len(text) <= MAX_TEXT else []
+        self.tokens = list(_TOKEN.finditer(tidy(text))) if len(text) <= MAX_TEXT else []
         self.words = {token[0] for token in self.tokens}
 
     # ---- speaking
@@ -170,6 +245,11 @@ class _Turn:
         """Equations are always read with English maths words."""
         self.say.append({"text": text, "language": ENGLISH, "side": side})
 
+    def equation(self, sides: dict) -> None:
+        self.maths(say_side(read_side(sides["left"])), "left")
+        self.maths("equals", "centre")
+        self.maths(say_side(read_side(sides["right"])) + ".", "right")
+
     def unclear(self, name: str = "unclear") -> str:
         """Nothing changes. If we were waiting for a reply, ask again."""
         self.tell(name)
@@ -181,15 +261,15 @@ class _Turn:
         if pending and pending["options"]:
             self.say.append({"text": ask_which(pending["options"], self.language), "language": self.language,
                              "side": "centre"})
+        elif pending and pending["replace_id"] is None:
+            self.tell("sure_new")
         elif pending:
             self.tell("say_new_line", n=pending["replace_id"])
 
     def read(self, line: dict) -> None:
         """Read the stored meaning, never the heard words, then its status."""
         self.tell("line", n=line["id"])
-        self.maths(say_side(read_side(line["meaning"]["left"])), "left")
-        self.maths("equals", "centre")
-        self.maths(say_side(read_side(line["meaning"]["right"])) + ".", "right")
+        self.equation(line["meaning"])
         if line["status"] == "ok":
             self.tell("matches", other=self.compared_with(line))
         elif line["status"] == "check":
@@ -207,7 +287,8 @@ class _Turn:
     def change(self, lines: list[dict], remember: bool = True) -> None:
         """Save new lines, check them all again, and say what is different."""
         old = self.book["lines"]
-        if remember:
+        started = self.book["pending"] and not old and self.book["history"]  # start() has already put the old lines there
+        if remember and not started:
             self.book["history"] = [*self.book["history"], old][-MAX_HISTORY:]
         self.book["pending"] = None
         new = self.book["lines"] = _with_statuses(lines)
@@ -233,17 +314,191 @@ class _Turn:
             meanings = [meanings[choice]]
         lines = self.book["lines"]
         if replace_id is None:
+            if self.is_next_question(meanings[0]):
+                self.tell("new_question")
+                return self.start(heard, meanings)
             if len(lines) >= MAX_LINES:
                 self.book["pending"] = None
                 self.tell("full", n=MAX_LINES)
                 return "full"
             self.change([*lines, _line(len(lines) + 1, heard, meanings[0])])
+            self.note_slip(len(lines) + 1)
+            self.say_if_finished()
             return "add"
         same = lines[replace_id - 1]["meaning"] == meanings[0]
         self.change([_line(replace_id, heard, meanings[0]) if ln["id"] == replace_id else ln for ln in lines])
         if same:
             self.read(self.book["lines"][replace_id - 1])
+        else:
+            self.note_slip(replace_id)
+        self.say_if_finished()
         return "edit"
+
+    def note_slip(self, number: int) -> None:
+        """Only a new slip counts, not a line that follows from a wrong one above."""
+        lines = self.book["lines"]
+        if number > 1 and lines[number - 1]["status"] == "check" and \
+                check(lines[number - 2]["meaning"], lines[number - 1]["meaning"]) == "check":
+            self.slip = (_slip(lines, number) or (OTHER,))[0]
+
+    def say_if_finished(self) -> None:
+        if self.book["lines"][0]["heard"] == MADE_BY_US and self.is_finished():
+            self.tell("finished")
+
+    # ---- new questions
+
+    def start(self, heard: str, meanings: list[dict]) -> str:
+        """Begin a new question."""
+        self.put_away()
+        if len(meanings) == 2:
+            return self.accept(meanings, heard, replace_id=None)
+        self.book["lines"] = _with_statuses([_line(1, heard, meanings[0])])
+        self.read(self.book["lines"][0])
+        return "add"
+
+    def put_away(self) -> None:
+        """The old lines go to the history, so undo brings them back."""
+        if self.book["lines"]:
+            self.book["history"] = [*self.book["history"], self.book["lines"]][-MAX_HISTORY:]
+        self.book["lines"], self.book["pending"] = [], None
+
+    def own_question(self) -> str | None:
+        """The student starts a question of their own. Returns the equation if they said it too, or "". None for anything else."""
+        if self.words <= ENOUGH_FOR_NEW | SMALL_WORDS:
+            asked = self.words & (NEW | START) and self.words & QUESTION or self.words & START and self.words & AFRESH
+            return "" if asked and not self.wants_practice() else None
+        if self.words & QUESTION and self.words & (NEW | START | NEXT):  # "new question, 5x - 4 = 3x + 10"
+            equation = self.without({i for i, token in enumerate(self.tokens) if token[0] in NEW | START | NEXT | QUESTION})
+            return equation if parse(equation) else None
+        return None
+
+    def new_question(self, equation: str) -> str:
+        """Ask once if there is work to lose. Asking for it twice also means yes."""
+        pending = self.book["pending"]
+        asked = pending and not pending["options"] and pending["replace_id"] is None
+        if self.has_open_lines() and not asked:
+            self.book["pending"] = {"heard": equation, "options": [], "replace_id": None}
+            self.ask()
+            return "ask"
+        return self.begin(equation)
+
+    def begin(self, equation: str) -> str:
+        keep = self.has_open_lines()
+        if meanings := parse(equation):
+            action = self.start(equation, meanings)
+        else:
+            self.put_away()
+            self.tell("say_question")
+            action = "new"
+        if keep and action != "ask":
+            self.tell("old_lines_kept")
+        return action
+
+    def is_next_question(self, new: dict) -> bool:
+        """After a finished question, an equation that does not fit it starts the next one. A wrong x = 5 is still a line."""
+        lines = self.book["lines"]
+        return len(lines) > 1 and self.is_finished() and not _is_answer(new) and check(lines[-1]["meaning"], new) == "check"
+
+    def question_number(self, choices: list[str]) -> int | None:
+        """"question 2" or "second question". Before the first line, "2" is enough. "Next question" is the one after this.
+        None for anything else."""
+        lines = self.book["lines"]
+        if lines and lines[0]["heard"] in choices and self.words & NEXT and self.words & QUESTION and \
+                self.words <= NEXT | QUESTION | START | SMALL_WORDS:
+            return choices.index(lines[0]["heard"]) + 2
+        if self.words & LINE or (lines and not self.words & QUESTION):
+            return None
+        small = QUESTION | SMALL_WORDS | ANSWER_SMALL_WORDS - {"one"}
+        names = [token[0] for token in self.tokens if token[0] not in small]
+        if len(names) == 2 and names[1] == "one":  # "second one"
+            names.pop()
+        value = (ORDINALS.get(names[0]) or WORDS.get(names[0], names[0])) if len(names) == 1 else None
+        return int(value) if isinstance(value, int) or (value and value.isdecimal()) else None
+
+    def choose(self, number: int, choices: list[str]) -> str:
+        """Start with one of the questions in the photo."""
+        meanings = parse(choices[number - 1]) if number <= len(choices) else []
+        if not meanings:
+            self.tell("no_such_question", n=number)
+            return "unclear"
+        keep = self.has_open_lines()
+        action = self.start(choices[number - 1], meanings)
+        if keep and action == "add":
+            self.tell("old_lines_kept")
+        return action
+
+    def has_open_lines(self) -> bool:
+        """The student has worked on this question, and it is not finished."""
+        return len(self.book["lines"]) > 1 and not self.is_finished()
+
+    def wants_practice(self) -> bool:
+        give = GIVE - A if self.words & NEW else GIVE
+        asked = self.words & PRACTICE or (self.words & QUESTION and self.words & give and not self.words & START)
+        a = {"1"} if self.tokens and self.tokens[0][0] == "1" else set()  # Saaras can write एक सवाल, a question, as 1 सवाल
+        return bool(asked) and self.words - a <= ENOUGH_FOR_PRACTICE | SMALL_WORDS
+
+    def practice(self) -> str:
+        """A new question. The last slip in this one decides what kind."""
+        lines = self.book["lines"]
+        question = lines[0]["meaning"] if lines else None
+        finished = bool(lines) and self.is_finished()
+        keep = self.has_open_lines()
+        slip = self.last_slip() if lines else None
+        new = question
+        while new == question:
+            new = practice.make(practice.choose_kind(question, slip, finished))
+        self.tell("practice_slip" if slip else "practice")
+        first_time = not any(old and old[0]["heard"] == MADE_BY_US for old in [*self.book["history"], lines])
+        self.start(MADE_BY_US, [new])
+        if first_time:
+            self.tell("ask_why")
+        if keep:
+            self.tell("old_lines_kept")
+        return "practice"
+
+    def teach(self) -> str:
+        """Solve an example of the kind we would practise next. The notebook does not change."""
+        lines = self.book["lines"]
+        question = lines[0]["meaning"] if lines else None
+        kind = practice.choose_kind(question, self.last_slip() if lines else None, bool(lines) and self.is_finished())
+        for name, step in practice.example(kind, question):
+            self.tell(name)
+            self.equation(step)
+        self.tell("teach_end")
+        return "teach"
+
+    def last_slip(self) -> str | None:
+        """The newest slip the student made in this question, even if it is already mended."""
+        question = self.book["lines"][0]["meaning"]
+        for lines in [self.book["lines"], *reversed(self.book["history"])]:
+            if not lines or lines[0]["meaning"] != question:
+                return None
+            for line in reversed(_with_statuses(lines)):
+                if line["status"] == "check" and (slip := _slip(lines, line["id"])):
+                    return slip[0]
+        return None
+
+    def is_finished(self) -> bool:
+        """Every line matches, and the last one is x alone with a plain number."""
+        lines = self.book["lines"]
+        return len(lines) > 1 and all(line["status"] in ("start", "ok") for line in lines) and _is_answer(lines[-1]["meaning"])
+
+    def why(self, number: int | None) -> str:
+        """Name the kind of slip and where to look. Never the corrected line."""
+        lines = _with_statuses(self.book["lines"])
+        wrong = [line["id"] for line in lines if line["status"] == "check" and number in (None, line["id"])]
+        if not wrong:
+            self.say_check(lines if number is None else [lines[number - 1]], one=number is not None)
+            return "why"
+        line, above = lines[wrong[0] - 1], lines[wrong[0] - 2]
+        self.tell("line", n=line["id"])
+        if above["status"] == "check" and check(above["meaning"], line["meaning"]) == "ok":
+            self.tell("follows", other=above["id"])
+        elif slip := _slip(lines, line["id"]):
+            self.tell(f"slip_{slip[0]}", part=slip[1])
+        else:
+            self.tell("slip_unknown")
+        return "why"
 
     def undo(self) -> str:
         if not self.book["history"]:
@@ -270,8 +525,12 @@ class _Turn:
         pending = self.book["pending"]
         if self.words and self.words <= CANCEL:
             self.book["pending"] = None
-            self.tell("not_added" if pending["replace_id"] is None else "not_changed")
+            self.tell("not_added" if pending["options"] and pending["replace_id"] is None else "not_changed")
             return "cancel"
+        if not pending["options"] and pending["replace_id"] is None:  # we asked "start a new question?"
+            if self.words & YES and self.words <= YES | SMALL_WORDS:
+                return self.begin(pending["heard"])
+            return self.begin(self.text) if parse(self.text) else self.unclear("unclear_short")
         if not pending["options"] and self.words & EDIT:
             return self.edit()
         if pending["options"]:
@@ -326,25 +585,37 @@ class _Turn:
         if not self.line_exists(number):
             return "unclear"
         used |= {i for i, token in enumerate(self.tokens) if token[0] in EDIT}
+        rest = self.without(used)
+        if meanings := parse(rest):
+            return self.accept(meanings, rest, number)
+        self.book["pending"] = {"heard": self.text, "options": [], "replace_id": number}
+        if rest:
+            return self.unclear("unclear_short")
+        self.ask()
+        return "ask"
+
+    def without(self, used: set[int]) -> str:
+        """The text without these words, and without small words at its ends."""
         kept = [i for i in range(len(self.tokens)) if i not in used]
         while kept and self.tokens[kept[0]][0] in SMALL_WORDS:
             kept.pop(0)
         while kept and self.tokens[kept[-1]][0] in SMALL_WORDS:
             kept.pop()
-        rest = self.text.lower()
+        rest = tidy(self.text)
         for i, token in enumerate(self.tokens):
             if i not in kept:
                 rest = rest[:token.start()] + " " * len(token[0]) + rest[token.end():]
-        rest = " ".join(rest.split()).strip(" ,.:")
-        if meanings := parse(rest):
-            return self.accept(meanings, rest, number)
-        self.book["pending"] = {"heard": self.text, "options": [], "replace_id": number}
-        if kept:
-            return self.unclear("unclear_short")
-        self.ask()
-        return "ask"
+        return " ".join(rest.split()).strip(" ,.:") if kept else ""
 
     def command(self, read_command) -> str:
+        if self.words & TEACH and self.words <= ENOUGH_TO_TEACH | SMALL_WORDS:
+            return self.teach()
+        if self.words & PROGRESS and self.words <= ENOUGH_FOR_PROGRESS | SMALL_WORDS:
+            self.say += [{"text": text, "language": self.language, "side": "centre"}
+                         for text in summary(self.progress, self.language)]
+            return "progress"
+        if self.wants_practice():
+            return self.practice()
         if self.words & ASKS_FOR_ANSWER:
             self.tell("no_answers")
             return "refuse"
@@ -358,10 +629,14 @@ class _Turn:
     def match_command(self) -> tuple[str | None, int | None]:
         """Match a command by rules. Every word must be known, so a longer request is never half obeyed."""
         number, used = self.line_number()
-        others = [token[0] for i, token in enumerate(self.tokens) if i not in used and token[0] not in SMALL_WORDS]
+        said = [token[0] for i, token in enumerate(self.tokens) if i not in used]
+        # Marathi का is "why" when it is alone. At the end of a question it is only a question mark
+        others = [word for word in said if word not in SMALL_WORDS] or [word for word in said if word in KIND]
         if any(word not in KIND for word in others):
             return None, None
         kinds = {KIND[word] for word in others}
+        if "why" in kinds or {"what", "mistake"} <= kinds:  # "why is line 2 wrong", "enna thappu"
+            return ("why", number) if kinds <= {"why", "what", "mistake", "check", "is_there", "give"} else (None, None)
         if number is not None:
             kinds -= {"read", "what", "repeat", "is_there"}
             if not kinds:
@@ -410,6 +685,8 @@ class _Turn:
             self.book["pending"] = {"heard": self.text, "options": [], "replace_id": number}
             self.ask()
             return "ask"
+        elif action == "why":
+            return self.why(number)
         elif action == "check":
             self.say_check(lines if number is None else [lines[number - 1]], one=number is not None)
         elif action == "read_all":
