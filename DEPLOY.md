@@ -35,6 +35,13 @@ rely on Origin headers alone. Keep the provider balance limited, disable
 automatic top-ups and monitor spend. Restarting resets in-memory limits.
 The health route remains public and never contacts Sarvam.
 
+## Staying awake
+
+Render's free plan stops an app after 15 minutes without visitors, and waking it takes about a minute.
+On Render, `production.py` opens our own `/health` page every 10 minutes, so there is nothing to set up.
+It uses no Sarvam credits. One app awake all month needs 744 of the 750 free hours, so run no second free app.
+If the app does stop, it can't wake itself. The next visitor does. Before judging, a paid plan is safer.
+
 ## After owner approval
 
 1. Review and merge the chosen PRs. Connect this repository to Render and review

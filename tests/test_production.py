@@ -1,9 +1,10 @@
 """Exercise the production guard with a local HTTPS test client and no provider."""
 import pytest
+import requests
 from flask import Flask, jsonify
 
 from app import app as real_app
-from production import TURNS, protect
+from production import TURNS, keep_awake, protect
 
 BASE = "https://example.test"
 HEADERS = {"Origin": BASE, "Sec-Fetch-Site": "same-origin"}
@@ -73,6 +74,25 @@ def test_expiry_and_limit(site):
 
 def test_every_route_that_takes_data_is_protected():
     assert {rule.rule for rule in real_app.url_map.iter_rules() if "POST" in rule.methods} == {*TURNS, "/api/speak"}
+
+
+def test_keep_awake_visits_in_time_and_survives_a_failure(monkeypatch):
+    visits, waits = [], []
+
+    def get(url, timeout):
+        visits.append(url)
+        raise requests.ConnectionError
+
+    def wait(seconds):
+        waits.append(seconds)
+        if len(waits) == 3:
+            raise StopIteration
+
+    monkeypatch.setattr(requests, "get", get)
+    with pytest.raises(StopIteration):
+        keep_awake(BASE, wait)
+    assert visits == [BASE + "/health"] * 2
+    assert max(waits) < 15 * 60
 
 
 def test_the_page_may_open_the_microphone_and_the_camera(site):

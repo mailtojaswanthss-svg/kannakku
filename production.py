@@ -1,17 +1,20 @@
 """Production-only controls for the single-worker Render service."""
 import hashlib
 import json
+import os
 import secrets
 from collections import Counter, OrderedDict
-from threading import Lock
-from time import monotonic
+from threading import Lock, Thread
+from time import monotonic, sleep
 
+import requests
 from flask import jsonify, request
 
 COOKIE = "__Host-kannakku"
 TURNS = ("/api/turn", "/api/photo", "/api/questions")  # these make a reply, and /api/speak may only say that reply
 LIFETIME = 300
 MAX_SESSIONS = 256
+AWAKE_EVERY = 600  # seconds. Render stops a free app after 15 minutes without visitors
 
 
 def fingerprint(text, language):
@@ -92,6 +95,19 @@ def protect(app, clock=monotonic):
     return app
 
 
+def keep_awake(url, wait=sleep):
+    """Visit our own public page forever, so the free plan does not stop the app."""
+    # shortcut: once the app is down it cannot wake itself, use a paid plan or an outside monitor for judging
+    while True:
+        wait(AWAKE_EVERY)
+        try:
+            requests.get(url + "/health", timeout=60)
+        except requests.RequestException:
+            pass  # try again next time
+
+
 def create_app():
     from app import app
+    if url := os.getenv("RENDER_EXTERNAL_URL"):  # Render sets this by itself
+        Thread(target=keep_awake, args=(url,), daemon=True).start()
     return protect(app)
