@@ -81,10 +81,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background:
-    radial-gradient(60% 50% at 88% -6%, #a8412f 0%, #57203f 38%, transparent 78%),
-    radial-gradient(60% 55% at 8% -10%, #3436b8 0%, #1c1a66 42%, transparent 80%),
-    var(--night);
+  background: var(--night); /* no colour here: the light comes from the equation */
 }
 .backdrop::after { /* a little darker at the bottom, under the Talk button */
   content: "";
@@ -422,7 +419,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   border: 0;
   border-radius: 99rem;
   background: var(--side);
-  box-shadow: 0 1.2rem 4rem #ff9a1a80, 0 0 0 0 #ff8a5c59, 0 0 0 0 #ff8a5c2e;
+  box-shadow: 0 1rem 2.5rem #000a;
   color: var(--gold-ink);
   font: inherit;
   cursor: pointer;
@@ -441,7 +438,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   gap: 0.75rem;
   border-radius: inherit;
   background: linear-gradient(#ffe27d, #ffc21a 55%, #fbae12);
-  box-shadow: inset 0 3px 1px #fff9, inset 0 -0.5rem 1rem #e0770066;
+  box-shadow: inset 0 3px 1px #fff9;
   transition: transform 160ms var(--ease), background-color 250ms;
 }
 #talk:active .cap { transform: translateY(0.6rem); }
@@ -453,7 +450,8 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .key::after { content: attr(aria-label); } /* a hint, not the name of the button. Voice control goes by the name */
 .when-listening, .when-waiting { display: none; }
 
-[data-state="listening"] #talk { --side: #8e1f06; box-shadow: 0 1.2rem 4rem #ff6a3d99, 0 0 0 calc(var(--level, 0) * 1.6rem) #ff8a5c59, 0 0 0 calc(var(--level, 0) * 3.6rem) #ff8a5c2e; }
+/* A ring means the microphone is open. It grows with the voice. */
+[data-state="listening"] #talk { --side: #8e1f06; box-shadow: 0 0 0 calc(0.4rem + var(--level, 0) * 1.3rem) #ff8a5c59, 0 0 0 calc(0.4rem + var(--level, 0) * 3.2rem) #ff8a5c2e; }
 [data-state="listening"] .cap { background: linear-gradient(#ffb598, #ff8356 55%, #f56c3c); transform: translateY(0.45rem); }
 [data-state="listening"] .when-listening, :is([data-state="thinking"], [data-state="starting"]) .when-waiting { display: inline; }
 :is([data-state="listening"], [data-state="thinking"], [data-state="starting"]) .when-ready { display: none; }
@@ -616,7 +614,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 [data-look="plain"] :is(.backdrop, .dots), [data-look="plain"] .text::before { display: none; }
 [data-look="plain"] :is(main button:not(.strong), summary, #typed, #contrast) { border-color: var(--line); background: var(--night); }
 [data-look="plain"] .check .line { border-width: 5px; }
-[data-look="plain"] :is(#desk, #more) { box-shadow: none; }
+[data-look="plain"] :is(#desk, #more, #talk) { box-shadow: none; }
 [data-look="plain"] #hero { min-height: 0; }
 [data-look="plain"] .part:not(#hero) { min-height: 0; padding-block: 3rem; }
 [data-look="plain"] #hero { row-gap: 2.5rem; }
