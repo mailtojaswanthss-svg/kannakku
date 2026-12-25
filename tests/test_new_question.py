@@ -16,6 +16,8 @@ SURE = "Put these lines away and start a new question? Say yes or no."
 
 WAYS = ["new question", "New question.", "a new question", "start a new question", "I want to start a new question",
         "let's start the next question", "start over", "new sum please", "புது கேள்வி", "ஒரு புது கணக்கு", "புது கணக்கு ஆரம்பிக்கலாம்",
+        "start again", "let's start again please", "மறுபடி ஆரம்பி", "திரும்ப ஆரம்பிக்கலாம்", "फिर से शुरू करो", "మళ్ళీ మొదలుపెట్టండి", "మళ్ళీ మొదలు పెట్టండి.",
+        "വീണ്ടും തുടങ്ങൂ", "ಮತ್ತೆ ಶುರು ಮಾಡಿ", "আবার শুরু করুন", "पुन्हा सुरू करा", "ફરીથી શરૂ કરો", "ਦੁਬਾਰਾ ਸ਼ੁਰੂ ਕਰੋ", "ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ",
         "புதுசா ஆரம்பி", "வேற கணக்கு", "நியூ கொஸ்டின்", "pudhu kanakku"]
 
 
@@ -98,7 +100,8 @@ def test_asking_us_for_a_question_is_still_practice(words):
 
 
 @pytest.mark.parametrize("words", ["new", "start", "over", "everything clear?", "is the question clear", "clear everything", "new line",
-                                   "question", "start again", "புது", "எல்லாத்தையும் அழிச்சிடு", "start x over 2 = 5"])
+                                   "question", "again", "start this line again", "start line 2 again", "read from the start again", "say it again",
+                                   "शुरू से फिर बताइए", "புது", "எல்லாத்தையும் அழிச்சிடு", "start x over 2 = 5"])
 def test_other_words_never_put_lines_away(words):
     s = Session(*OPEN)
     s.hear(words)

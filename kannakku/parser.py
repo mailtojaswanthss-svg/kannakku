@@ -98,6 +98,16 @@ TENS_BEFORE_A_UNIT = {
     90: "தொண்ணூத்தி thonnoothi",
 }
 
+# Maths that we can't do yet, so that we can say so. ; is between two phrases
+OUTSIDE = {
+    "letters": "ஒய்; இசட்; ஸெட்",  # and every English letter except x
+    "powers": "squared; square; whole square; cubed; cube; to the power of; to the power; power; square root of; square root; root of; root; "
+              "ஸ்கொயர்; ஸ்கொயர்டு; ஸ்கொயர்ட்; வர்க்கம்; க்யூப்; கியூப்; பவர்; ரூட்",
+    "compares": "greater than or equal to; less than or equal to; greater than; less than; more than; bigger than; smaller than; not equal to; "
+                "ஐ விட பெருசு; ஐ விட பெரியது; ஐ விட சிறுசு; ஐ விட சின்னது; ஐ விட சிறியது; விட பெருசு; விட பெரியது; விட சிறுசு; விட சின்னது; "
+                "விட சிறியது; கிரேட்டர் தான்; லெஸ் தான்; vida perusu; vida periyadhu; vida sirusu; vida chinnadhu",
+}
+
 # How a unit's first vowel is written when Tamil joins it to the ten: அஞ்சு in இருபத்தஞ்சு, 25.
 JOINED_VOWELS = {"அ": "", "ஆ": "ா", "இ": "ி", "எ": "ெ", "ஏ": "ே", "ஐ": "ை", "ஒ": "ொ"}
 
@@ -164,6 +174,20 @@ _PIECES = re.compile(rf"\d+\.\d+|\d+|[a-z]+|[{LETTERS}]+|\S")
 _IGNORED = set(".,?!;:।")
 _SAME_SIGN = str.maketrans({"−": "-", "–": "-", "×": "*", "÷": "/"})
 
+_POWER_SIGN = re.compile(r"\^\s*\d*|[²³√]")
+_COMPARE_SIGN = re.compile(r"[<>]\s*=?|[≤≥≠]")
+
+
+def _any_of(name: str) -> str:
+    phrases = [phrase for source in (OUTSIDE, *(language.OUTSIDE for language in MORE.values())) for phrase in source[name].split(";")]
+    phrases = {" ".join(_PIECES.findall(tidy(phrase))) for phrase in phrases}
+    return "|".join(sorted(map(re.escape, phrases), key=len, reverse=True))
+
+
+_COMPARES = re.compile(f"(?: is| are)? (?:{_any_of('compares')})(?= )")
+_POWERS = re.compile(f" (?:{_any_of('powers')})(?= )")
+_OTHER_LETTERS = re.compile(f"(?<= )(?:x?[a-wyz]|{_any_of('letters')})(?= )")
+
 _NUMBER = re.compile(r"\d+(\.\d+)?")
 _PERCENT = re.compile(r"\d+(\.\d+)?%")
 _COMMAS = re.compile(r"(?<![\d.,])(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?![\d,])")  # 1,000 and 1,00,000
@@ -196,6 +220,27 @@ def parse(text: str) -> list[dict[str, str]]:
         return meanings
     except (_Unclear, ValueError):
         return []
+
+
+def beyond(text: str) -> bool:
+    """Is it maths we can't do yet: a square, a letter that is not x, or greater than? The rest of it must be maths that we know."""
+    if not isinstance(text, str) or len(text) > MAX_LENGTH or parse(text):
+        return False
+    text = _COMPARE_SIGN.sub(" greater than ", _POWER_SIGN.sub(" squared ", tidy(text)))
+    text = re.sub(rf"(?<=[\dx])-(?=[{LETTERS}])", " ", text)  # 5-এর
+    said = f" {' '.join(piece for piece in _PIECES.findall(text) if piece not in _IGNORED)} "
+    rest = _COMPARES.sub(" ", said)
+    compares = rest != said
+    said, rest = rest, _POWERS.sub(" ", rest)
+    powers = rest != said
+    rest = _OTHER_LETTERS.sub(" x ", rest)
+    if not compares and not powers:
+        return bool(parse(rest))  # a letter alone is only maths in a whole equation
+    try:
+        items = _to_items(rest)
+    except _Unclear:
+        return False
+    return bool(items) and not (compares and "=" in items)  # "5 less than x is 12" is not an inequality
 
 
 def _to_items(text: str) -> list[str | int]:

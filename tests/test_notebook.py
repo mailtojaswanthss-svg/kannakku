@@ -259,7 +259,7 @@ def test_unsure_is_said_openly():
 def test_unclear_speech_changes_nothing():
     s = Session("x = 5")
     before = copy.deepcopy(s.notebook)
-    for text in ("banana", "please sing a song", "remove line 1 and line 2", "x plus y equals 3", "?" * 5000):
+    for text in ("banana", "please sing a song", "remove line 1 and line 2", "x plus banana equals 3", "?" * 5000):
         assert s.hear(text) == "I didn't get that. Please say it again, or say, help."
     assert "didn't hear anything" in s.hear("  ")
     assert s.notebook == before

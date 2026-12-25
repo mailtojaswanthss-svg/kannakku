@@ -12,7 +12,7 @@ from math import gcd
 from kannakku import meaning, practice
 from kannakku.checker import check, has_x, is_equal
 from kannakku.languages import MORE, ask_phrases, command_words
-from kannakku.parser import LETTERS, WORDS, parse, read_side, tidy
+from kannakku.parser import LETTERS, WORDS, beyond, parse, read_side, tidy
 from kannakku.progress import OTHER, summary
 from kannakku.replies import ENGLISH, reply
 from kannakku.slips import find_slip
@@ -67,6 +67,7 @@ AROUND = _more("around")  # me, a, my, show
 NEW = set("new different pudhu puthu vera நியூ புது புதிய வேற வேறு".split()) | _more("new")
 START = set("start begin aarambi aarambikalam ஆரம்பி ஆரம்பிங்க ஆரம்பிக்கலாம் ஸ்டார்ட்".split()) | _more("start")
 AFRESH = set("over fresh pudhusa puthusa புதுசா".split())  # with START
+AGAIN = set("again marupadi thirumba மறுபடி மறுபடியும் திரும்ப திரும்பவும் திருப்பி".split()) | _more("repeat")  # with START
 A = {"oru", "ஒரு"}  # "a new question" is theirs. "A question", without "new", asks us for one
 NEXT = {tidy(word) for word in f"next adutha aduthu அடுத்த அடுத்து {' '.join(ask_phrases('next'))}".split()}
 ENOUGH_FOR_PRACTICE = PRACTICE | QUESTION | GIVE | AROUND | NEW | START | set("one i sollu sollunga enakku எனக்கு சொல்லு சொல்லுங்க".split())
@@ -115,6 +116,8 @@ KEEPS_EXAMPLE = {"example", "help", "repeat", "read_line", "read_all", "check", 
 
 LINE = set("line லைன் லைனை vari வரி வரியை வரியும்".split()) | _more("line")
 LINE_NUMBER = set("no number".split())
+# Not "start this line again", which is about one line
+ENOUGH_TO_START_AGAIN = START | AGAIN | (SMALL_WORDS - LINE) | set("we can let lets s i want now".split())
 LAST = set("last kadaisi கடைசி".split()) | _more("last")
 ORDINALS = {word: number for number, words in enumerate((
     "first 1st mudhal muthal முதல் முதலாவது", "second 2nd rendavadhu rendaavadhu ரெண்டாவது இரண்டாவது",
@@ -277,6 +280,8 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
         action = turn.edit()
     elif meanings := parse(text):
         action = turn.accept(meanings, text, replace_id=None)
+    elif turn.is_beyond(text):
+        action = turn.unclear("only_x")
     else:
         action = turn.command(read_command)
     if action not in KEEPS_EXAMPLE:
@@ -314,6 +319,14 @@ class _Turn:
         self.tell(name)
         self.ask()
         return "unclear"
+
+    def is_beyond(self, text: str) -> bool:
+        """Maths that we can't do yet, also after the words "new question"."""
+        return beyond(text) or beyond(self.without({i for i, token in enumerate(self.tokens) if token[0] in NEW | START | NEXT | QUESTION}))
+
+    def not_clear(self, text: str) -> str:
+        """The same, in fewer words, because a question follows."""
+        return self.unclear("only_x" if self.is_beyond(text) else "unclear_short")
 
     def ask(self) -> None:
         pending = self.book["pending"]
@@ -427,6 +440,8 @@ class _Turn:
 
     def own_question(self) -> str | None:
         """The student starts a question of their own. Returns the equation if they said it too, or "". None for anything else."""
+        if self.words & START and self.words & AGAIN and self.words <= ENOUGH_TO_START_AGAIN:
+            return ""
         if self.words <= ENOUGH_FOR_NEW | SMALL_WORDS:
             asked = self.words & (NEW | START) and self.words & QUESTION or self.words & START and self.words & AFRESH
             return "" if asked and not self.wants_practice() else None
@@ -674,7 +689,7 @@ class _Turn:
         if not pending["options"] and pending["replace_id"] is None:  # we asked "start a new question?"
             if self.words & YES and self.words <= YES | SMALL_WORDS:
                 return self.begin(pending["heard"])
-            return self.begin(self.text) if parse(self.text) else self.unclear("unclear_short")
+            return self.begin(self.text) if parse(self.text) else self.not_clear(self.text)
         if not pending["options"] and self.words & EDIT:
             return self.edit()
         if pending["options"]:
@@ -686,7 +701,7 @@ class _Turn:
         if self.match_command()[0] == "repeat":
             self.ask()
             return "ask"
-        return self.unclear("unclear_short")
+        return self.not_clear(self.text)
 
     # ---- commands
 
@@ -734,7 +749,7 @@ class _Turn:
             return self.accept(meanings, rest, number)
         self.book["pending"] = {"heard": self.text, "options": [], "replace_id": number}
         if rest:
-            return self.unclear("unclear_short")
+            return self.not_clear(rest)
         self.ask()
         return "ask"
 

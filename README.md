@@ -78,7 +78,7 @@ wrong line and may never know.
 - **Sends your lines to a teacher** as plain text, through WhatsApp, mail or any other app on your phone.
 - **Works hands-free.** After each reply there is a tone, and the microphone opens by itself. Say "stop" to finish.
 - **Puts the left side in your left ear** and the right side in your right ear. "Equals" is in the middle.
-- **Lets you** read, repeat, edit and undo lines by voice, and start a new question. If you have not finished, it asks first, and "undo" brings your
+- **Lets you** read, repeat, edit and undo lines by voice, and start a new question ("new question" or "start again"). If you have not finished, it asks first, and "undo" brings your
   old lines back.
 
 A real session, typed into the app:
@@ -163,7 +163,8 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
 
 ### What it can't do
 
-- Only sums, and equations with one unknown, x. No powers, second unknown, geometry or graphs.
+- Only sums, and equations with one unknown, x. No powers, second unknown, greater than or less than, geometry or graphs.
+  Say "x squared equals nine" and it tells you that it can't do squares yet.
 - "200 plus 10 percent" can mean two things, so it asks you to say it again. Say "200 plus 10 percent of 200".
 - Say "into" or "times" to multiply. If you type "7 x 40", it can't tell that x from the unknown, so it asks again.
 - Sums must be exact. "1 by 3 equals 0.33" gets "check", because 0.33 is a little less.
@@ -266,8 +267,8 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Sarvam calls | [`kannakku/sarvam.py`](kannakku/sarvam.py) | ✅ All of them tried live |
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
-| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,374 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 1,938 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
+| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,385 fixed sentences in 11 languages. Never a student's equation |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 2,071 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |
