@@ -8,6 +8,7 @@ import io
 import json
 import math
 import os
+import re
 import time
 import wave
 from pathlib import Path
@@ -27,6 +28,10 @@ class SarvamError(Exception):
 
 
 def _post(path, *, bearer=False, **kwargs):
+    return _call(requests.post, path, bearer, **kwargs)
+
+
+def _call(method, path, bearer=False, **kwargs):
     if "SARVAM_API_KEY" not in os.environ:
         load_dotenv(Path(__file__).resolve().parents[1] / ".env", interpolate=False)
     key = os.getenv("SARVAM_API_KEY", "").strip()
@@ -35,8 +40,8 @@ def _post(path, *, bearer=False, **kwargs):
     headers = {"Authorization": f"Bearer {key}"} if bearer else {"api-subscription-key": key}
     for delay in (1, 3, None):
         try:
-            response = requests.post(BASE + path, headers=headers, timeout=20,
-                                     allow_redirects=False, **kwargs)
+            response = method(BASE + path, headers=headers, timeout=20,
+                              allow_redirects=False, **kwargs)
         except requests.Timeout:
             raise SarvamError("The service took too long. Please try again.") from None
         except requests.RequestException:
@@ -49,7 +54,7 @@ def _post(path, *, bearer=False, **kwargs):
         raise SarvamError("Please check the service key and available credits.")
     if status in (413, 422, 400):
         raise SarvamError("The service couldn't process that input. Please try again.")
-    if status != 200:
+    if status not in (200, 201):  # 201: a photo job was made
         raise SarvamError("The service is unavailable. Please try again later.")
     try:
         body = response.json()
@@ -120,6 +125,28 @@ def speak(text: str, language: str) -> bytes:
     except (wave.Error, EOFError, ValueError):
         raise SarvamError(INVALID) from None
     return audio
+
+
+def read_page(photo: bytes, language: str) -> str:
+    """Read a photo of a printed page with Sarvam Vision. Returns the text, in reading order."""
+    kind = "jpeg" if photo.startswith(b"\xff\xd8\xff") else "png" if photo.startswith(b"\x89PNG") else None
+    if kind is None or language not in LANGUAGES:
+        raise SarvamError("Please send a photo.")
+    job = _post("/doc-ai/v1/job/parse", data={"language": language, "output_format": "md"},
+                files={"file": (f"page.{kind}", photo, f"image/{kind}")}).get("job_id")
+    if not isinstance(job, str) or not re.fullmatch(r"[\w-]{1,100}", job):
+        raise SarvamError(INVALID)
+    give_up = time.monotonic() + 25  # a page takes about 2 seconds
+    while (status := _call(requests.get, f"/doc-ai/v1/job/{job}/status").get("status")) != "completed":
+        if status not in ("pending", "running") or time.monotonic() > give_up:
+            raise SarvamError("I couldn't read that photo. Please try again.")
+        time.sleep(0.5)
+    body = _call(requests.get, f"/doc-ai/v1/job/{job}/results")
+    try:
+        blocks = [block for document in body["documents"] for page in document["pages"] for block in page["blocks"]]
+        return "\n".join(block["text"] for block in sorted(blocks, key=lambda block: block["reading_order"]))
+    except (KeyError, TypeError):
+        raise SarvamError(INVALID) from None
 
 
 def choose_meaning(heard: str, options: list[dict[str, str]]) -> tuple[dict, float]:

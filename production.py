@@ -9,6 +9,7 @@ from time import monotonic
 from flask import jsonify, request
 
 COOKIE = "__Host-kannakku"
+TURNS = ("/api/turn", "/api/photo")  # these make a reply, and /api/speak may only say that reply
 LIFETIME = 300
 MAX_SESSIONS = 256
 
@@ -29,7 +30,7 @@ def protect(app, clock=monotonic):
     @app.before_request
     def check_request():
         nonlocal window
-        if request.method != "POST" or request.path not in ("/api/turn", "/api/speak"):
+        if request.method != "POST" or request.path not in (*TURNS, "/api/speak"):
             return
         # Browser signals deter cross-site calls. They are not caller authentication.
         if request.headers.get("Sec-Fetch-Site") != "same-origin":
@@ -74,7 +75,7 @@ def protect(app, clock=monotonic):
         response.headers["Referrer-Policy"] = "no-referrer"
         if request.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
-        if request.path == "/api/turn" and request.method == "POST" and response.status_code == 200:
+        if request.path in TURNS and request.method == "POST" and response.status_code == 200:
             parts = response.get_json()["say"]
             allowed = Counter(fingerprint(p["text"], p["language"]) for p in parts)
             session = secrets.token_urlsafe(32)

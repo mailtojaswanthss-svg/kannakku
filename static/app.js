@@ -2,6 +2,7 @@
 // The notebook lives here in the browser. The server gets it with each turn and keeps nothing.
 
 const LONGEST_CLIP = 28_000; // milliseconds. Saaras accepts 30 seconds
+const PHOTO_SIZE = 2000; // pixels on the longer side. Enough for a page of a book, and quick to send
 const SHORTEST_CLIP = 400; // anything shorter is a slip of the finger, not speech
 const TAMIL = "ta-IN";
 const ENGLISH = "en-IN";
@@ -12,6 +13,8 @@ const smallScreen = matchMedia("(max-width: 60rem)");
 let { notebook, spoken, reply, language, voice, look } = readSaved();
 let state = "ready"; // ready, starting, listening, thinking or speaking
 let recorder;
+let choices = []; // the questions in the last photo
+let choosing = false; // true until the student starts one of them
 
 // ---------------------------------------------------------------- saving
 
@@ -76,14 +79,20 @@ function showNotebook() {
   $("notebook").hidden = isEmpty;
   $("lines").replaceChildren(...notebook.lines.map(showLine));
   const options = notebook.pending?.options ?? [];
-  $("options").hidden = options.length === 0;
-  $("options").replaceChildren(...(options.length ? ["first", "second", "no"] : []).map((name, index) => {
-    const button = element("button", "", words(name));
-    button.type = "button";
-    button.dataset.say = name;
-    if (options[index]) button.append(" ", equation(options[index]));
-    return button;
-  }));
+  const buttons = options.length ? ["first", "second", "no"].map((name, index) => choice(name, words(name), options[index]))
+    : choosing ? choices.map((text, index) => choice(`question ${index + 1}`, `${words("photoQuestion")} ${index + 1}:`, text))
+    : [];
+  $("options").hidden = buttons.length === 0;
+  $("options").replaceChildren(...buttons);
+}
+
+// maths: an equation, or the text in a photo. We show that text as it is, because its fractions may have two meanings.
+function choice(say, name, maths) {
+  const button = element("button", "", name);
+  button.type = "button";
+  button.dataset.say = say;
+  if (maths) button.append(" ", typeof maths === "string" ? maths : equation(maths));
+  return button;
 }
 
 function equation({ left, right }) {
@@ -177,32 +186,41 @@ function stopVoice() {
 
 // Returns true if the server understood and Kannakku could finish its reply.
 async function send(name, value, filename) {
-  setState("thinking");
-  const waiting = setInterval(sound.working, 1500); // a soft tick, so silence never means "is it broken?"
   const form = new FormData();
-  form.append("language", language);
   form.append("notebook", JSON.stringify(notebook));
+  form.append("choices", JSON.stringify(choices));
   if (filename) form.append(name, value, filename);
   else form.append(name, value);
+  const answer = await post("/api/turn", form);
+  if (!answer) return false;
+  if ($("typed").value === value) $("typed").value = ""; // until now, so nothing typed is lost
+  if (["add", "ask", "practice"].includes(answer.action)) choosing = false;
+  useNotebook(answer);
+  return tell(answer.say);
+}
+
+// Returns the server's answer. If something went wrong, it says so and returns nothing.
+async function post(path, form) {
+  setState("thinking");
+  const waiting = setInterval(sound.working, 1500); // a soft tick, so silence never means "is it broken?"
+  form.append("language", language);
   let answer;
   try {
-    const response = await fetch("/api/turn", { method: "POST", body: form, signal: AbortSignal.timeout(60_000) });
+    const response = await fetch(path, { method: "POST", body: form, signal: AbortSignal.timeout(60_000) });
     answer = await response.json();
   } catch (error) {
     await tellWords(error instanceof TypeError ? "noInternet" : "service");
-    return false;
+    return undefined;
   } finally {
     clearInterval(waiting);
   }
-  if (!answer.notebook) {
+  if (answer.error !== null) {
     // Something went wrong. Online, the server speaks only good replies, so say a sentence that has a recording.
     const recorded = answer.say?.every((part) => RECORDED[part.language][part.text]);
     await (recorded ? tell(answer.say) : tellWords("service"));
-    return false;
+    return undefined;
   }
-  if ($("typed").value === value) $("typed").value = ""; // until now, so nothing typed is lost
-  useNotebook(answer);
-  return tell(answer.say);
+  return answer;
 }
 
 function useNotebook(answer) {
@@ -284,6 +302,71 @@ function record(microphone) {
   field.show([]); // clear the floor, so the student's own voice moves it
   setState("listening");
 }
+
+// ---------------------------------------------------------------- a photo of a textbook, and sending the lines
+
+$("take-photo").addEventListener("click", () => {
+  if (isBusy()) return;
+  stopVoice();
+  sound.wake(); // browsers allow sound only right after a tap
+  $("photo").click();
+});
+
+$("photo").addEventListener("change", async () => {
+  const [file] = $("photo").files;
+  $("photo").value = ""; // so the same photo can be chosen again
+  if (!file || isBusy()) return;
+  const form = new FormData();
+  try {
+    form.append("photo", await smaller(file), "page.jpg");
+  } catch {
+    tellWords("badPhoto"); // not a picture, or a kind this browser can't open
+    return;
+  }
+  const answer = await post("/api/photo", form);
+  if (!answer) return;
+  choices = answer.questions;
+  choosing = choices.length > 0;
+  reply = answer.say;
+  showNotebook();
+  scrollTo({ top: 0, behavior: "instant" }); // the reply is at the top
+  $("talk").focus({ preventScroll: true });
+  tell(answer.say);
+});
+
+// A phone photo can be 10 MB. This also turns it the right way up, and leaves out the place where it was taken.
+async function smaller(file) {
+  const picture = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const scale = Math.min(1, PHOTO_SIZE / Math.max(picture.width, picture.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(picture.width * scale);
+  canvas.height = Math.round(picture.height * scale);
+  canvas.getContext("2d").drawImage(picture, 0, 0, canvas.width, canvas.height);
+  return new Promise((done, failed) => {
+    canvas.toBlob((blob) => (blob ? done(blob) : failed(new Error("no picture"))), "image/jpeg", 0.85);
+  });
+}
+
+// The lines as a sighted teacher would write them. Only what the student said: no marks, and nothing added.
+$("share").addEventListener("click", async () => {
+  if (isBusy()) return;
+  stopVoice();
+  const text = notebook.lines.map(({ id, meaning }) => `${id}.  ${meaning.left} = ${meaning.right}`).join("\n");
+  try {
+    if (navigator.share) {
+      await navigator.share({ text }); // WhatsApp, mail and so on
+      return;
+    }
+  } catch (error) {
+    if (error.name === "AbortError") return; // the student closed it
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    tellWords("copied");
+  } catch {
+    tellWords("service");
+  }
+});
 
 // ---------------------------------------------------------------- buttons and keys
 

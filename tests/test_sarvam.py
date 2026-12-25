@@ -232,3 +232,36 @@ def test_nested_response_failure(post):
     post.return_value.json.side_effect = RecursionError()
     with pytest.raises(api.SarvamError):
         api.transcribe_clip(b"clip")
+
+
+# ---- a photo of a page
+
+JPEG = b"\xff\xd8\xff photo"
+PAGE = {"documents": [{"pages": [{"blocks": [{"text": "second", "reading_order": 2}, {"text": "first", "reading_order": 1}]}]}]}
+
+
+def test_read_page(post, monkeypatch):
+    post.return_value = reply({"job_id": "job_1", "status": "pending"}, 201)
+    get = Mock(side_effect=[reply({"status": "pending"}), reply({"status": "completed"}), reply(PAGE)])
+    monkeypatch.setattr(requests, "get", get)
+    assert api.read_page(JPEG, "ta-IN") == "first\nsecond"
+    sent = request(post, "/doc-ai/v1/job/parse")
+    assert sent["data"] == {"language": "ta-IN", "output_format": "md"}
+    assert sent["files"]["file"] == ("page.jpeg", JPEG, "image/jpeg")
+    assert [call.args[0].rsplit("/", 2)[1:] for call in get.call_args_list] == [
+        ["job_1", "status"], ["job_1", "status"], ["job_1", "results"]]
+
+
+@pytest.mark.parametrize("job,status", [
+    ({"job_id": "../secret"}, "completed"), ({}, "completed"), ({"job_id": "a"}, "failed"), ({"job_id": "a"}, None)])
+def test_read_page_fails(post, monkeypatch, job, status):
+    post.return_value = reply(job, 201)
+    monkeypatch.setattr(requests, "get", Mock(side_effect=[reply({"status": status}), reply({"documents": None})]))
+    with pytest.raises(api.SarvamError):
+        api.read_page(JPEG, "ta-IN")
+
+
+def test_only_photos_are_sent(post):
+    with pytest.raises(api.SarvamError):
+        api.read_page(b"%PDF", "ta-IN")
+    assert not post.called

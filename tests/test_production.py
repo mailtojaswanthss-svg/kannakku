@@ -19,6 +19,11 @@ def site():
         calls.append("turn")
         return jsonify(say=[PART, PART])
 
+    @app.post("/api/photo")
+    def photo():
+        calls.append("photo")
+        return jsonify(say=[PART])
+
     @app.post("/api/speak")
     def speak():
         calls.append("speak")
@@ -63,3 +68,12 @@ def test_expiry_and_limit(site):
     assert send(client, "speak").status_code == 403
     assert send(client).status_code == 200
     assert calls == ["turn"] * 25
+
+
+def test_a_photo_is_protected_and_its_reply_can_be_spoken(site):
+    client, calls, _ = site
+    assert send(client, "photo", headers={}).status_code == 403
+    assert send(client, "photo").status_code == 200
+    assert send(client, "speak").status_code == 200
+    assert send(client, "speak").status_code == 403
+    assert calls == ["photo", "speak"]
