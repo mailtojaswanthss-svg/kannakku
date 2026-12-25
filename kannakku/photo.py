@@ -1,0 +1,65 @@
+"""Finds the questions in a photo of a textbook page, from the text that Sarvam Vision read.
+
+A printed fraction can lose its shape on the way: (x+1)/2 may arrive as "x + 1/2". So we keep the words as
+they came, and parse() treats them like speech: it asks the student when there are two meanings.
+"""
+
+import re
+
+from kannakku.parser import parse
+from kannakku.speech import SIGN_WORDS
+
+MAX_QUESTIONS = 8
+
+# The number of a question: (1) or 1. or 1) or (ii) or (a), and "4 ·" or "2.x", which Sarvam Vision sometimes writes
+_NUMBER = r"(?:(?:\((?:\d{1,2}|[ivx]+|[a-h])\)|(?:\d{1,2}|[iv]+)[.)])\s+|\d{1,2}\.(?=[x(])|\d{1,2} ·(?=\S))"
+# What a flat line can't tell us: 1/2x may be 1/(2x), 12/x+2 may be 12/(x+2), and 2 1/2 is not 2 times 1/2
+_UNSURE = re.compile(r"/\s*\d*\s*x|\d\s+\d", re.IGNORECASE)
+_NOT_ALONE = re.compile(r"(?:sin|cos|tan|sec|cot|csc|cosec|log|ln|sqrt|root|mod)$", re.IGNORECASE)
+_MATHS = r"[\dxX+\-*/()\s]"
+_EQUATION = re.compile(rf"{_MATHS}+={_MATHS}+")
+_SPOKEN = {**SIGN_WORDS, "*": "into", "(": "open bracket", ")": "close bracket", "=": "equals"}
+
+
+def questions_in(page: str) -> list[str]:
+    """The equations our parser can read, as they were printed."""
+    page = re.sub(r"\d\s*\\d?frac", "?", page)  # a mixed number, such as 2 1/2: we leave that line out
+    page = re.sub(r"\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", _fraction, page)  # LaTeX keeps the shape of a fraction
+    page = re.sub(r"\\(?:times|cdot)", "*", re.sub(r"\\(?:left|right|quad|,|;)|\$|\*\*", " ", page))
+    page = page.translate(str.maketrans("−–—×÷", "---*/"))
+    found: list[str] = []
+    for line in re.sub(r"\s\((?:\d{1,2}|i{1,3}|iv|vi{0,3}|ix)\)\s", "\n", page).splitlines():
+        if re.match(r"\s*-\s+[^(]", line):
+            continue  # a list mark or a minus? We can't tell, so we leave it out
+        line = re.sub(rf"^[\s#>•\-]*{_NUMBER}+", "", line)
+        for match in _EQUATION.finditer(line):
+            text = " ".join(match[0].split())
+            if "x" in text.lower() and _stands_alone(line, match) and text not in found and \
+                    not _UNSURE.search(text) and parse(text):
+                found.append(text)
+    return found[:MAX_QUESTIONS]
+
+
+def say_question(text: str) -> str:
+    """Just the printed signs in words. It does not decide how a fraction is grouped."""
+    pieces = re.findall(r"\d+|\S", text.lower())
+    return " ".join(_SPOKEN.get(piece, piece) for piece in pieces)
+
+
+def _fraction(match: re.Match) -> str:
+    top, bottom = (part if re.fullmatch(r"\s*(?:\d+|x)\s*", part) else f"({part})" for part in match.groups())
+    return f"{top}/{bottom}"
+
+
+def _stands_alone(line: str, match: re.Match) -> bool:
+    """False if we cut it out of something longer, such as "+ 5x = 15" out of "2y + 5x = 15"."""
+    text, before, after = match[0], line[:match.start()], line[match.end():]
+    if before and not (text[0].isspace() and re.search(r"[^\W\d_x][\W\d_]*$|:$", before) and len(before.split()[-1]) > 1):
+        return False
+    if before and not before.endswith(":") and not re.match(r"[\dxX(]", text.strip()):
+        return False
+    if _NOT_ALONE.search(before.strip()):
+        return False
+    if re.search(r"[\d^√=<>+*/]\W*$", before):
+        return False
+    return not after or bool(re.match(r"[.,;:]?(?:\s|$)|\w{2,}", after)) and (after[0] in ".,;:" or text[-1].isspace())

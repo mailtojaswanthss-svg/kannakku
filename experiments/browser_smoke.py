@@ -30,6 +30,7 @@ def main():
     with patch("app.sarvam.transcribe", return_value="2x + 5 = 15") as stt, \
             patch("app.sarvam.speak", side_effect=short_silence) as tts, \
             patch("app.sarvam.read_command", return_value=None), \
+            patch("app.sarvam.read_page", return_value="(1) 3x = 12\n(2) x + 1/2 = 6") as vision, \
             make_server("127.0.0.1", 0, app, threaded=True) as server, sync_playwright() as pw:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(channel="chrome", args=["--use-fake-device-for-media-stream"])
@@ -81,6 +82,39 @@ def main():
         assert stt.call_count == 1 and stt.call_args.args[0] and tts.call_count > 0
         assert page.evaluate("recorder.stream.getTracks().every(track => track.readyState === 'ended')")
         assert not text("#announcer")  # our voice said it, so the screen reader stays quiet
+
+        # Why, sending the lines, a practice question, and undo to come back
+        enter("2x = 20")
+        page.click("[data-say=why]")
+        wait_until("ready")
+        assert "Look at the 5" in text("#reply")
+        page.evaluate("() => { navigator.share = async (data) => { window.shared = data.text } }")
+        page.click("#share")
+        assert page.evaluate("shared") == "1.  2x+5 = 15\n2.  2x = 20"
+        page.click("[data-say='give me a question']")
+        wait_until("ready")
+        assert page.locator("#lines li").count() == 1 and "Here is a question" in text("#reply")
+        page.click("[data-say=undo]")
+        wait_until("ready")
+        assert page.locator("#lines li").count() == 2
+
+        # A photo of a textbook. The browser makes it smaller first
+        page.set_input_files("#photo", "docs/page.jpg")
+        page.locator("#options button").nth(1).wait_for()
+        wait_until("ready")
+        assert vision.call_args.args[0].startswith(b"\xff\xd8\xff") and "x + 1/2 = 6" in text("#options")
+        page.locator("#options button").first.click()
+        wait_until("ready")
+        assert page.evaluate("notebook.lines[0].meaning.left") == "3x" and page.locator("#options").is_hidden()
+        page.set_input_files("#photo", "README.md")
+        page.wait_for_function("document.getElementById('reply').textContent.includes('read that photo')")
+        wait_until("ready")
+        assert vision.call_count == 1
+        page.click("[data-say=undo]")
+        wait_until("ready")
+        page.click("[data-say=undo]")
+        wait_until("ready")
+        assert page.locator("#lines li").count() == 1
 
         # The other setting: the screen reader says everything, and our voice is never made
         calls = tts.call_count

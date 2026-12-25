@@ -61,7 +61,7 @@
       <section class="part" data-scene="check">
         <div class="text">
           <h2 data-words="checkTitle">It points to the line. You find the mistake.</h2>
-          <p data-words="checkText">If a line does not fit your earlier work, Kannakku says which line to check. It never gives the answer.</p>
+          <p data-words="checkText">If a line does not fit your earlier work, Kannakku says which line to check. Ask why, and it names the kind of mistake. It never gives the answer.</p>
         </div>
       </section>
     </div>
@@ -79,6 +79,8 @@
         <div class="buttons">
           <button type="button" data-say="read all" data-words="readAll">Read all</button>
           <button type="button" data-say="check" data-words="check">Check</button>
+          <button type="button" data-say="why" data-words="why">Why?</button>
+          <button type="button" id="share" data-words="share">Send to teacher</button>
           <button type="button" id="new" data-words="newQuestion">New question</button>
         </div>
       </section>
@@ -92,6 +94,11 @@
             <button data-words="send">Send</button>
           </div>
         </form>
+        <div class="buttons">
+          <button type="button" data-say="give me a question" data-words="practise">Give me a question</button>
+          <button type="button" id="take-photo" data-words="photo">Photo of a textbook</button>
+          <input type="file" id="photo" accept="image/*" hidden>
+        </div>
         <details>
           <summary data-words="settings">Help and settings</summary>
           <h3 data-words="canSay">Things you can say</h3>
@@ -102,7 +109,7 @@
             <label><input type="radio" name="voice" value="kannakku"><span data-words="ourVoice">Kannakku's voice</span></label>
             <label><input type="radio" name="voice" value="reader"><span data-words="theirVoice">My screen reader</span></label>
           </fieldset>
-          <p data-words="privacy">Your lines are saved only in this browser. Your voice goes to Sarvam AI to be turned into text. Kannakku does not keep it.</p>
+          <p data-words="privacy">Your lines are saved only in this browser. Your voice and photos go to Sarvam AI to be turned into text. Kannakku does not keep them.</p>
         </details>
         <p class="credits"><span data-words="credits">Made by a team of two for the Sarvam Year-End Hackathon. Voices by Sarvam AI.</span> <a href="https://github.com/mailtojaswanthss-svg/kannakku" data-words="code">See the code</a></p>
       </section>
