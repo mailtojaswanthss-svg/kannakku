@@ -2,6 +2,7 @@
 
 parse()      reads new speech. It returns no, one or two meanings. If any word is unknown, or there
              are more than two meanings, it returns none, because a wrong guess would hurt the student.
+numbers_in() reads the numbers in any sentence, such as "I took away 5".
 read_side()  reads one side of a stored meaning. It follows normal maths order and has one answer.
 """
 
@@ -243,12 +244,16 @@ def beyond(text: str) -> bool:
     return bool(items) and not (compares and "=" in items)  # "5 less than x is 12" is not an inequality
 
 
-def _to_items(text: str) -> list[str | int]:
-    """Turn text into signs, "x" and numbers. An unknown word means we are not sure."""
+def _spaced(text: str) -> str:
     text = tidy(text).translate(_SAME_SIGN)
     text = re.sub(rf"(?<=[a-z{LETTERS}])-(?=[a-z{LETTERS}]{{2}}|[{LETTERS}])", " ", text)  # twenty-four, x-la
     text = re.sub(rf"(?<=\d)-(?=(?:{_CASES})(?![{LETTERS}]))", " ", text)  # 5-ஐ is not a minus
-    text = _COMMAS.sub(lambda number: number[0].replace(",", ""), text)
+    return _COMMAS.sub(lambda number: number[0].replace(",", ""), text)
+
+
+def _to_items(text: str) -> list[str | int]:
+    """Turn text into signs, "x" and numbers. An unknown word means we are not sure."""
+    text = _spaced(text)
     if re.search(r"\d,\d|(?<!\d)\.\d|\.\d+\.\d", text):
         raise _Unclear  # 2,5 or 1.2.3
     pieces = [p for p in _PIECES.findall(text) if p not in _IGNORED]
@@ -540,6 +545,69 @@ def _write(items: list[str]) -> str:
             continue
         text += "*" if item == "of" else item
     return text
+
+
+# ---------------------------------------------------------------- numbers in any sentence
+
+# A number next to these is not what they added, took away, multiplied or divided by
+_BEFORE_ANOTHER = set("from to got get gets getting gives gave leaves becomes became line லைன் வரி vari".split()) | {
+    tidy(word) for language in MORE.values() for word in language.COMMANDS["line"].split()}  # "got 10", "from 15", "line 2"
+_AFTER_ANOTHER = tuple(tidy(start) for start in "வந் வரு கிடை vand varu kedai".split())  # 10 வந்துச்சு
+_SIDES = tuple(tidy(start) for start in " ".join(["side பக்க சைடு pakka", *(language.COMMANDS["side"] for language in MORE.values())]).split())
+_NTH = {"st", "nd", "rd", "th", "வது", "ஆவது"} | {tidy(end) for language in MORE.values() for end in language.ORDINAL_ENDINGS.split()}
+_NOT_A_ONE = set("this that the last each other which another no".split())  # "this one"
+# அஞ்சு with an ending: அஞ்சை is "the 5", and அஞ்சால is "by 5"
+_TAMIL_CASES = {word[:-1] + end: value for value, words in NUMBERS.items() for word in words.split() if word.endswith("ு") for end in ("ை", "ால", "ால்")}
+
+
+def numbers_in(text: str, fractions: bool) -> set[tuple[Fraction, Fraction]]:
+    """The numbers a student says while explaining a step, as (how many x, plain number). Other words can be anything.
+
+    With fractions, "1 by 2" is one number. Without, it is 1 and 2, because "10 divided by 2" sounds the same.
+    """
+    pieces = [piece for piece in _PIECES.findall(_spaced(text)) if piece not in _IGNORED]
+    items = [f"#{piece}" if _NUMBER.fullmatch(piece) else _TAMIL_CASES.get(piece, WORDS.get(piece, _SIGN_OF.get(piece))) for piece in pieces]
+    found, i = set(), 0
+    while i < len(items):
+        start, (value, i) = i, _number_at(items, i)
+        if value is None:
+            i += 1
+            continue
+        if fractions and items[i:i + 1] == ["/"]:
+            below, end = _number_at(items, i + 1)
+            if below:
+                value, i = value / below, end
+        if items[i:i + 1] == ["%"]:
+            value, i = value / 100, i + 1
+        before, after = pieces[start - 1] if start else "", pieces[i] if i < len(pieces) else ""
+        if (before in _BEFORE_ANOTHER or (start and items[start - 1] == "=" and before != "is") or after.startswith(_AFTER_ANOTHER) or after in _NTH
+                or (value in (1, 2) and after.startswith(_SIDES)) or (pieces[start] == "one" and before in _NOT_A_ONE)):
+            continue
+        times_x = i + (items[i:i + 1] in (["*"], ["of"]))  # 15 percent of x
+        if items[times_x:times_x + 1] == ["x"]:
+            found.add((value, Fraction(0)))
+            i = times_x + 1
+        else:
+            found.add((Fraction(0), value))
+    return found
+
+
+_SIGN_OF = {sign: sign for sign in "+-*/=%"}
+
+
+def _number_at(items: list, i: int) -> tuple[Fraction | None, int]:
+    """The number that starts here, and where it ends: 5, "twenty four" or "two point five"."""
+    end, point = i, False
+    while end < len(items) and items[end] is not None:
+        if items[end] == "." and not point:
+            point = True
+        elif not (isinstance(items[end], int) and (point or isinstance(items[i], int))) and not (str(items[end])[0] == "#" and (point or end == i)):
+            break  # digits are already a finished number
+        end += 1
+    try:
+        return Fraction(_join_numbers(items[i:end])[0]), end
+    except (_Unclear, IndexError):  # not a number, or "five two", which may be two numbers
+        return (Fraction(str(items[i]).removeprefix("#")), i + 1) if end > i and items[i] != "." else (None, i)
 
 
 # ---------------------------------------------------------------- stored meanings

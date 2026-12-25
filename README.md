@@ -69,7 +69,7 @@ wrong line and may never know.
 - **Helps when you are stuck.** Say "I'm stuck", "puriyala" or "samajh nahi aaya". It solves an example with other numbers, one step at a time, and
   waits for you to say "next". It never says your own next step. "Help" tells you what you can say now, and "slower" slows the voice.
 - **Lets you explain your step.** Say "let me explain", and it asks what you did to get your last line. Answer in your own words, such as "I took 5 from
-  both sides". Sarvam Prism hears which move you described, and our own maths knows which move you made. If they differ, it reads both lines to you again.
+  both sides". Sarvam Prism hears which move you described, and our own maths knows which move you made. It checks the number you say too. If they differ, it reads both lines to you again, and never says the right move or number.
 - **Understands everyday sentences**, such as "solve 2x + 5 = 15", "my answer is x = 5" or "is my answer right?". It checks your lines, and still never solves it for you.
 - **Gives practice questions.** If you made a slip, the next question practises that slip. "Too hard" gives you an easier one.
   "Give me a fraction question" and "give me a division question" work too.
@@ -158,7 +158,7 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 | Made-up mistakes given another name | **171 of 23,607** (0.7%). All were adding mistakes that gave the same line as a more common one |
 | Unusual commands we made up and typed | Three runs, before Prism could also choose "stuck", "help" and "slower". With Prism: **18 or 19 of 26** right, and 3 or 4 did the wrong thing. With Sarvam 105B alone: 14 to 16 right, and 6 to 8 did the wrong thing. One run after that: 20 and 2 with Prism, 15 and 7 without |
 | What a stuck student might say, made up and typed | Our own word lists: **39 of 40**, in 6 languages. We wrote the sentences before the lists. It was 36 at first, and then we added the missing words. Prism, on 13 other sentences in 4 languages: 11 right, and "I didn't get that" for 2 |
-| What a student might say they did in a step, made up | Prism, typed: **53 of 53** in 11 languages. We wrote the sentences before the prompt. In the whole app, said by a computer voice: 18 of 18. Not tried with people |
+| What a student might say they did in a step, made up | Prism, typed: **53 of 53** in 11 languages. We wrote the sentences before the prompt. In the whole app, said by a computer voice: 18 of 18. Then 44 more typed, half of them with a wrong number: all 44 got the right reply. Not tried with people |
 | Photos of printed pages | 6 readings of **2 pages we made ourselves**: all 24 questions found. When a fraction lost its shape, the app asks which one it is. About 2 seconds each |
 | New equations from new people | Not measured yet |
 
@@ -274,7 +274,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
 | Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,517 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 2,203 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 2,233 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |

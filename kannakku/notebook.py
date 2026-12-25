@@ -12,7 +12,7 @@ from math import gcd
 from kannakku import meaning, practice
 from kannakku.checker import check, has_x, is_equal
 from kannakku.languages import MORE, ask_phrases, command_words
-from kannakku.moves import find_moves
+from kannakku.moves import find_moves, fits
 from kannakku.parser import LETTERS, WORDS, beyond, parse, read_side, tidy
 from kannakku.progress import OTHER, summary
 from kannakku.replies import ENGLISH, reply
@@ -647,16 +647,16 @@ class _Turn:
         return (above, line) if find_moves(above["meaning"], line["meaning"]) else None
 
     def explained(self, read_move) -> str | None:
-        """The AI only decides which move they described. Our maths knows which one they made. None if they said something else."""
+        """The AI only decides which move they described. Our maths knows which one they made, and with which number. None if they said something else."""
         step = self.last_step()
         move = step and read_move and read_move(self.text)
         if not move:
             return None
         self.tell(f"move_{move}")
-        fits = move in find_moves(step[0]["meaning"], step[1]["meaning"])
-        self.book["explain"] = not fits
-        self.tell("explain_fits" if fits else "explain_not")
-        for line in () if fits else step:
+        right = fits(step[0]["meaning"], step[1]["meaning"], move, self.text)
+        self.book["explain"] = not right
+        self.tell("explain_fits" if right else "explain_not")  # never says the real move or number
+        for line in () if right else step:
             self.tell("line", n=line["id"])
             self.equation(line["meaning"])
         return "explain"
