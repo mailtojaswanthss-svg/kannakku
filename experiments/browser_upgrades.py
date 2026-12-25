@@ -234,6 +234,15 @@ def the_teacher_sends_a_link():
         assert student.locator("#options").is_hidden() and "Call" not in student.locator("main").inner_text()
 
 
+def the_example_needs_no_live_voice():
+    with opened() as (page, _, __):
+        live = []
+        page.on("request", lambda request: live.append(request.post_data) if request.url.endswith("/api/speak") else None)
+        page.click("#example")
+        page.wait_for_function("state === 'ready' && notebook.lines.length === 2", timeout=60000)
+        assert not live, live
+
+
 def progress_counts_the_mistakes():
     with opened(voice=False) as (page, _, __):
         def enter(*lines):
@@ -243,8 +252,10 @@ def progress_counts_the_mistakes():
                 page.wait_for_function("state === 'ready' && $('typed').value === ''")
 
         def new_question():
-            page.once("dialog", lambda dialog: dialog.accept())
-            page.click("#new")
+            page.click("[data-say='new question']")
+            page.wait_for_function("state === 'ready' && notebook.pending")
+            page.click("#options [data-say='yes']")
+            page.wait_for_function("state === 'ready' && !notebook.lines.length && document.activeElement.id === 'talk'")
 
         enter("2x + 5 = 15", "2x = 20", "x = 10", "undo", "undo", "2x = 10")  # the slip was not taken back at once
         new_question()
@@ -263,7 +274,8 @@ def progress_counts_the_mistakes():
 
 
 CHECKS = [silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
-          only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, progress_counts_the_mistakes]
+          only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_example_needs_no_live_voice,
+          progress_counts_the_mistakes]
 
 
 def run(check) -> bool:

@@ -27,7 +27,7 @@ def short_silence(*args):
 
 
 def main():
-    with patch("app.sarvam.transcribe", return_value="2x + 5 = 15") as stt, \
+    with patch("app.sarvam.transcribe", return_value="2x + 5 = 17") as stt, \
             patch("app.sarvam.speak", side_effect=short_silence) as tts, \
             patch("app.sarvam.read_command", return_value=None), \
             patch("app.sarvam.read_page", return_value="(1) 3x = 12\n(2) x + 1/2 = 6") as vision, \
@@ -87,13 +87,13 @@ def main():
         assert not text("#announcer")  # our voice said it, so the screen reader stays quiet
 
         # Why, sending the lines, a practice question, and undo to come back
-        enter("2x = 20")
+        enter("2x = 22")
         page.click("[data-say=why]")
         wait_until("ready")
         assert "Look at the 5" in text("#reply")
         page.evaluate("() => { navigator.share = async (data) => { window.shared = data.text } }")
         page.click("#share")
-        assert page.evaluate("shared") == "1.  2x+5 = 15\n2.  2x = 20"
+        assert page.evaluate("shared") == "1.  2x+5 = 17\n2.  2x = 22"
         page.click("[data-say='teach me']")
         wait_until("speaking")
         page.keyboard.press("Escape")  # an example takes about 20 seconds to say
@@ -128,16 +128,16 @@ def main():
         calls = tts.call_count
         page.click("summary")
         choose("voice", "reader")
-        enter("2x = 20")
+        enter("2x = 22")
         assert "Check" in text("#lines") and "Line 2" in text("#announcer")
-        enter("edit line 2. 2x = 10")
+        enter("edit line 2. 2x = 12")
         assert "Matches" in text("#lines")
         page.click("[data-say=undo]")
         wait_until("ready")
         assert "Check" in text("#lines")
         page.locator("#lines button").first.click()
         wait_until("ready")
-        assert "15" in text("#reply")
+        assert "17" in text("#reply")
         choose("language", "ta-IN")
         enter("x plus one by two equals three")
         assert page.evaluate("notebook.pending.options.length") == 2

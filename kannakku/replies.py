@@ -95,6 +95,10 @@ REPLIES = {
     "bad_photo": ("I couldn't read that photo. Please try again.", "அந்த போட்டோவை என்னால படிக்க முடியல. திரும்ப முயற்சி பண்ணுங்க."),
     "no_such_question": ("There is no question {n}.", "கணக்கு {n} இல்ல."),
     # questions
+    "new_question": ("New question.", "புது கேள்வி."),
+    "sure_new": ("Put these lines away and start a new question? Say yes or no.",
+                 "இந்த லைன்களை எடுத்து வெச்சுட்டு, புது கேள்வி ஆரம்பிக்கலாமா? ஆமா, வேண்டாம், இதுல ஒண்ணு சொல்லுங்க."),
+    "say_question": ("Say your new question.", "உங்க புது கேள்வியை சொல்லுங்க."),
     "which": ("Did you mean {first}? Or {second}? Say first, second, or no.",
               "நீங்க சொன்னது, {first}? இல்லனா, {second}? முதல், ரெண்டாவது, வேண்டாம், இதுல ஒண்ணு சொல்லுங்க."),
     "say_new_line": ("Say the new line {n}.", "புது லைன் {n} சொல்லுங்க."),
