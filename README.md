@@ -7,7 +7,7 @@
 A maths notebook that blind students can talk to, in English and ten Indian languages.<br>
 It remembers every line and says which one to check. It never gives the answer.
 
-[Watch the demo](https://youtube.com/shorts/K0lu7-3Mm_E) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How it works](#how-it-works) · [Results](#results) · [Run it](#run-it) · [Status](#where-things-are) · [Developer guide](docs/DEVELOPING.md)
+[**Open the app**](https://kannakku-preview.onrender.com/) · [Watch the demo](https://youtube.com/shorts/K0lu7-3Mm_E) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How it works](#how-it-works) · [Results](#results) · [Run it](#run-it) · [Status](#where-things-are) · [Developer guide](docs/DEVELOPING.md)
 
 [![Tests](https://github.com/mailtojaswanthss-svg/kannakku/actions/workflows/tests.yml/badge.svg)](https://github.com/mailtojaswanthss-svg/kannakku/actions/workflows/tests.yml)
 
@@ -16,8 +16,8 @@ It remembers every line and says which one to check. It never gives the answer.
 ![The first screen of Kannakku. It says "Say your algebra. Hear it back." Below, 2x + 5 = 15 stands up in gold light from a dark floor made of thousands of small round pins. At the bottom are a big yellow Talk button, "Play an example" and "Try it in the dark".](docs/page.jpg)
 
 Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a New Skill**.
-<!-- When the app is online, put the live link here in place of the next line. -->
-It runs on a laptop today. It is not online yet.
+
+**Try it now: [kannakku-preview.onrender.com](https://kannakku-preview.onrender.com/)**. Nothing to install and no account. The newest changes here can reach it a little later.
 
 - **Demo video:** [1 minute 39 seconds on YouTube](https://youtube.com/shorts/K0lu7-3Mm_E). It is the real app, shortened. The student and story voices are AI.
 - **Languages that work today:** Tamil, Hindi, Telugu, Malayalam, Kannada, Bengali, Marathi, Gujarati, Punjabi, Odia and English, spoken alone or mixed with English maths words. All except Tamil and English are new. We tested the new ones with computer voices, and no speaker has checked them yet.
@@ -25,7 +25,7 @@ It runs on a laptop today. It is not online yet.
 
 ## Try it in 60 seconds
 
-[Start the app](#run-it), then type these lines, or press Talk and say them. Typing needs no key. These are its real replies.
+[Open the app](https://kannakku-preview.onrender.com/), then type these lines, or press Talk and say them. You can also [run it yourself](#run-it). These are its real replies.
 
 | You | Kannakku |
 |---|---|
@@ -260,7 +260,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Textbook photos | [`kannakku/photo.py`](kannakku/photo.py) | ⏳ Works on pages we made. Needs real books |
 | Photo with voice help | [`static/camera.js`](static/camera.js) | ⏳ Works with a made-up camera. Needs a real phone and real books |
 | Hands-free | [`static/app.js`](static/app.js) | ⏳ Works in Chrome on a laptop, also with made-up fan noise. Needs a real phone |
-| A teacher's link | [`static/teacher.js`](static/teacher.js) | ⏳ Works on a laptop. Other people can open it once the app is online |
+| A teacher's link | [`static/teacher.js`](static/teacher.js) | ✅ Works on the live site, tried in Chrome on a laptop. No teacher has used it yet |
 | Replies | [`kannakku/replies.py`](kannakku/replies.py) | ✅ One last look at the Tamil before we submit |
 | The nine newer languages | [`kannakku/languages`](kannakku/languages), [`static/more-words.js`](static/more-words.js) | ✅ 214 of 216 equations and 285 of 288 commands read right, with 2 computer voices for each language, whose clips also helped us fix the words. One equation was heard with a wrong number and read back that way. The other 4 times, the app asked again. Next: a speaker of each one checks the words |
 | Sarvam calls | [`kannakku/sarvam.py`](kannakku/sarvam.py) | ✅ All of them tried live |
@@ -271,7 +271,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |
-| Hosting | [`DEPLOY.md`](DEPLOY.md), [`production.py`](production.py) | ⏳ Set up with Docker for Render, with a bot to keep it awake. Not online yet, so not tried there |
+| Hosting | [`DEPLOY.md`](DEPLOY.md), [`production.py`](production.py) | ✅ [Online](https://kannakku-preview.onrender.com/) on Render with Docker, and a bot to keep it awake. Typed lines and a teacher's link work there. Not tried there on a phone yet |
 | Pause model | [`kannakku/meaning.py`](kannakku/meaning.py) | ⏳ Not started. Until then, the app asks |
 
 **The pause model** is our next experiment. People may pause in different places for (x + 1)/2 and x + 1/2. We want to train a small
