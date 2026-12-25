@@ -51,18 +51,18 @@ A real session, typed into the app:
 ## How it works
 
 ```mermaid
-flowchart LR
-    A([Student speaks]) --> B[Saaras<br>speech to text]
-    B --> C{Our parser<br>an equation?}
-    C -->|one meaning| D[SymPy<br>checks the step]
-    C -->|two meanings| E[Ask the student]
+flowchart TD
+    A([Student speaks]) --> B[Saaras turns speech into text]
+    B --> C{Is it an equation?}
+    C -->|one meaning| D[Code checks the step]
+    C -->|two meanings| E[Ask which one]
+    C -->|no| F[Command: read, edit, undo]
     E --> D
-    C -->|no| F[Command<br>read, edit, undo...]
-    F -.->|only if our rules fail| G[Sarvam 105B]
-    D --> H[Bulbul<br>reads it back]
+    D --> H([Bulbul reads it back])
     F --> H
-    H --> I([Left ear, right ear])
 ```
+
+Only when our own rules can't understand a sentence, Sarvam 105B helps to find out which command it was.
 
 **AI listens and speaks. Plain code does the maths.** Our own rules turn the words into an equation. The checker solves the last
 good line and the new line, and compares them. No AI model decides whether a step is right.
