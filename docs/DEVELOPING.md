@@ -33,6 +33,12 @@ The client reads `SARVAM_API_KEY` on the server. Keep it in the ignored
   `photo.py` finds the words and their language. `app.py` skips the call when the page is already in the student's language,
   counts the cost, and reads the printed words when the call fails or a number changed. We chose `sarvam-translate:v1`
   because `mayura:v1` turned "Solve any 3 of these" into "solve any one of these" in Tamil.
+- `dictate_steps(audio, language)` sends the same clip to Dictate, only when `working.has_steps()` finds more than one equation in what
+  Saaras heard. `working.split()` cuts the Saaras words where Dictate starts a new line, and needs the same single meaning from both for
+  every step. If not, no line is added. One line at a time never goes to Dictate. It is one more call, counted as 0.25 rupees.
+  Dictate names Odia `or-IN`, and the other models name it `od-IN`.
+- `_classify()` asks 105B once. If that call fails, it asks `gemma4` with the same prompt, schema and checks. An answer that we refuse
+  is not asked again.
 - `choose_meaning(heard, options)` returns a Prism candidate and its probability.
   Ask the student when the grouping is unclear. Never use correctness to choose.
 - `question_topic(question, language, context)` asks 105B to select a teaching topic and optional line numbers.

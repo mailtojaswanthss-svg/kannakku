@@ -155,9 +155,32 @@ def test_no_retry_or_provider_details(post, status):
 def test_network_failure(post, error, caplog):
     post.side_effect = error("private test-only")
     with pytest.raises(api.SarvamError) as exc:
-        api.interpret_command("private")
+        api.transcribe_clip(b"private")
     for secret in ("private", "test-only"):
         assert secret not in str(exc.value) + caplog.text
+    post.assert_called_once()
+
+
+@pytest.mark.parametrize("failure", [requests.Timeout(), requests.ConnectionError(), reply({}, 503), reply({}, 429)])
+def test_a_backup_model_answers_when_105b_fails(post, failure):
+    command = {"action": "read", "line": 2}
+    post.side_effect = [failure, chat(json.dumps(command))]
+    assert api.interpret_command("line two") == command
+    first, second = (call.kwargs["json"] for call in post.call_args_list)
+    assert (first.pop("model"), second.pop("model")) == ("sarvam-105b-conversations", "gemma4") and first == second
+    api.time.sleep.assert_not_called()  # the student does not wait for 105B to come back
+
+
+def test_the_backup_gets_the_same_checks(post):
+    post.side_effect = [reply({}, 503), chat('{"action":"solve","line":null}')]
+    with pytest.raises(api.SarvamError):
+        api.interpret_command("request")
+
+
+def test_no_backup_for_an_answer_we_refuse(post):
+    post.return_value = chat("solve this")
+    with pytest.raises(api.SarvamError):
+        api.interpret_command("request")
     post.assert_called_once()
 
 

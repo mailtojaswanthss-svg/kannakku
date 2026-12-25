@@ -60,6 +60,8 @@ wrong line and may never know.
 - **Understands how people really talk:** "um" and "uh" anywhere, "3 cross 4", "one third", "two and a half", "half of x" and "line two, 2x = 10".
 - **Reads every line back**, so you can catch a mistake. Say "no" and the line is gone.
 - **Asks when a line has two meanings.** It never guesses silently.
+- **Takes all your steps in one go.** Say "2x plus 5 equals 15, then 2x equals 10, then x equals 5", and each step becomes its own line, read back and
+  checked. If any step is unclear, it adds nothing and asks again. A clip can be 30 seconds long.
 - **Checks each step** with exact maths, and says which line to look at.
 - **Checks sums without x too:** adding, taking away, multiplying, division, fractions, decimals and percent. It says "Both sides are equal" or
   "Check line 1". So you can do a long division by voice, one line at a time: "7 into 40 equals 280", then "346 minus 280 equals 66".
@@ -147,6 +149,8 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 | **Saaras** `saaras:v4` | Turns speech in 11 languages, alone or mixed with English, into text |
 | **Bulbul** `bulbul:v4-flash` | Speaks the replies, with a native voice for each Indian language |
 | **Sarvam 105B** `sarvam-105b-conversations` | Routes follow-up questions and identifies line references |
+| **Gemma 4** `gemma4`, an open-weight model in Sarvam's Token Factory | The backup when a call to Sarvam 105B fails. Same instructions, same closed list of choices, same checks |
+| **Dictate** `/v2/dictate` | When you say several steps in one go, it shows where each one ends. The words we store are the ones Saaras heard, and only if both give the same equation, so Dictate can't change a line or mend a mistake |
 | **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code then picks the equations |
 | **Translate** `sarvam-translate:v1` | Puts the printed words above the questions into the student's language. It never gets an equation. If a number changes on the way, we read the printed words instead |
 | **Prism** `sarvam-prism` | Picks what an unusual command means, such as "I'm stuck", and how sure it is. Also hears which step you describe after "let me explain". It can't add a line, remove a line or give an answer |
@@ -166,6 +170,8 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 | Unusual commands we made up and typed | Three runs, before Prism could also choose "stuck", "help" and "slower". With Prism: **18 or 19 of 26** right, and 3 or 4 did the wrong thing. With Sarvam 105B alone: 14 to 16 right, and 6 to 8 did the wrong thing. One run after that: 20 and 2 with Prism, 15 and 7 without |
 | What a stuck student might say, made up and typed | Our own word lists: **39 of 40**, in 6 languages. We wrote the sentences before the lists. It was 36 at first, and then we added the missing words. Prism, on 13 other sentences in 4 languages: 11 right, and "I didn't get that" for 2 |
 | What a student might say they did in a step, made up | Prism, typed: **53 of 53** in 11 languages. We wrote the sentences before the prompt. In the whole app, said by a computer voice: 18 of 18. Then 44 more typed, half of them with a wrong number: all 44 got the right reply. Not tried with people |
+| Several steps said in one go | Computer voices, 23 workings in 11 languages, some with a wrong step: **21 right**, and no mistake was mended. In the other 2, "fifteen" was heard as "fifty" and read back that way. We mended the code with these same workings. Our own two voices, 20 clips made by joining single recorded lines: 9 added right, 11 asked again (8 of them hold a line with two meanings), **0 wrong lines**. A computer voice waited about 1.7 seconds, and our joined clips up to 6. Nobody has said a whole working in one breath yet |
+| When Sarvam 105B is switched off | The backup gave the right reply to **5 of 5** typed sentences, in 0.6 to 1.5 seconds. On 28 made-up commands and questions, one run each: 28 right, and 105B 26 |
 | Photos of printed pages | 6 readings of **2 pages we made ourselves**: all 24 questions found. When a fraction lost its shape, the app asks which one it is. About 2 seconds each |
 | New equations from new people, in our own app | Not measured yet |
 
@@ -272,6 +278,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Parser | [`kannakku/parser.py`](kannakku/parser.py) | ✅ 11 languages. No score yet on new people |
 | Checker | [`kannakku/checker.py`](kannakku/checker.py) | ✅ 100 of 100 made-up steps and 2,400 of 2,400 made-up sums judged right |
 | Notebook and commands | [`kannakku/notebook.py`](kannakku/notebook.py), [`speech.py`](kannakku/speech.py) | ✅ Works with voice, in all 11 languages |
+| Several steps in one go | [`kannakku/working.py`](kannakku/working.py) | ⏳ Works with computer voices and our own joined clips. Needs people saying a whole working |
 | Kind of mistake | [`kannakku/slips.py`](kannakku/slips.py) | ✅ Tested with thousands of made-up mistakes, not with real students |
 | "Let me explain" | [`kannakku/moves.py`](kannakku/moves.py) | ✅ Finds the right move in 2,000 made-up steps. Tried with typed words and a computer voice, not with a student |
 | Practice questions and "teach me" | [`kannakku/practice.py`](kannakku/practice.py) | ✅ Five kinds with x, from easy to hard, and two without: division and fractions. Every example step passes our own checker |
@@ -286,7 +293,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
 | Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,517 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 2,357 pass, and so do both scripts that test the page in Chrome. 14 more use credits and run only when asked |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 2,402 pass, and so do both scripts that test the page in Chrome. 14 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |
