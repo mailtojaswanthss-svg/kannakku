@@ -2,6 +2,7 @@
 
 import pytest
 
+from kannakku.conversation import LESSONS
 from kannakku.replies import reply
 from tests.test_notebook import Session
 
@@ -58,3 +59,15 @@ def test_am_i_done(words):
     assert "finished" in ask(words, DONE)[1]
 
 
+@pytest.mark.parametrize("words", ["why did the sign change?", "why do we change the sign?", "why does the sign change", "why change the sign",
+                                   "sign yen maaruthu?", "sign yen maarudhu", "சைன் ஏன் மாறுது?", "சைன் ஏன் மாறும்"])
+def test_why_did_the_sign_change(words):
+    assert ask(words, WRONG) == ask("why?", WRONG)
+    for lines in (EMPTY, OPEN):
+        assert ask(words, lines) == ("why", LESSONS["inverse"]["en-IN"])
+    assert ask(words, OPEN, language="ta-IN")[1] == LESSONS["inverse"]["ta-IN"]
+
+
+def test_change_is_still_an_edit():
+    assert ask("change line 2", OPEN) == ("ask", "Say the new line 2.")
+    assert ask("change it", OPEN)[1] == ask("change the sign", OPEN)[1] == "Say edit line, then the line number."
