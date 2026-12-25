@@ -271,7 +271,8 @@ def _is_answer(line_meaning: dict) -> bool:
 # ---------------------------------------------------------------- one turn
 
 def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_command=None,
-              language: str = ENGLISH, choices: list[str] = (), progress: list[list[str]] = (), read_move=None) -> dict:
+              language: str = ENGLISH, choices: list[str] = (), progress: list[list[str]] = (), read_move=None,
+              ask_question=None) -> dict:
     """Handle one spoken line. notebook must come from load() or empty(). choices are questions from a photo or a teacher.
     slip in the answer is for the browser's progress list. We only say it when the student asks why."""
     text = heard.strip()
@@ -309,7 +310,7 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
     elif turn.is_beyond(text) and not notebook.get("explain"):
         action = turn.unclear("only_x")
     else:
-        action = turn.command(read_command, read_move)
+        action = turn.command(read_command, read_move, ask_question)
     if action not in KEEPS_EXAMPLE:
         turn.book["example"] = None
     if action not in KEEPS_EXPLAIN:
@@ -859,7 +860,7 @@ class _Turn:
                 rest = rest[:token.start()] + " " * len(token[0]) + rest[token.end():]
         return " ".join(rest.split()).strip(" ,.:") if kept else ""
 
-    def command(self, read_command, read_move=None) -> str:
+    def command(self, read_command, read_move=None, ask_question=None) -> str:
         if self.words & TEACH and self.words <= ENOUGH_TO_TEACH | SUM_WORDS | SMALL_WORDS:
             return self.teach()
         if self.words & PROGRESS and self.words <= ENOUGH_FOR_PROGRESS | SMALL_WORDS:
@@ -873,10 +874,13 @@ class _Turn:
         if any(KIND.get(word) == "check" for word in self.words) and self.words & MINE and \
                 self.words <= ENOUGH_TO_ASK_IF_RIGHT | SMALL_WORDS:
             return self.run("check", None)
+        action, number = self.match_command()
+        if action is None and ask_question and not self.book.get("explain") and not self.book.get("example"):
+            if ask_question(self):
+                return "conversation"
         if self.words & ASKS_FOR_ANSWER:
             self.tell("no_answers")
             return "refuse"
-        action, number = self.match_command()
         if action is None and read_command:
             action, number = self.ask_ai(read_command)
         if action == "step":  # "minus 5 on both sides" is not a line yet

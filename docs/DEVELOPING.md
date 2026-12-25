@@ -31,6 +31,15 @@ The client reads `SARVAM_API_KEY` on the server. Keep it in the ignored
   `kannakku/photo.py` picks the equations. A printed fraction can lose its shape, so treat that text like speech.
 - `choose_meaning(heard, options)` returns a Prism candidate and its probability.
   Ask the student when the grouping is unclear. Never use correctness to choose.
+- `question_topic(question, language, context)` asks 105B to select a teaching topic and optional line numbers.
+  The app charges the command budget before routing. It sends the first and up to five recent checked lines,
+  excluding earlier transcripts, photos, audio, undo snapshots and progress. There is no stored chat transcript.
+  `conversation.py` checks the requested pair again and supplies localized text. The new `conversation` action
+  uses the existing turn response. Unknown topics and service errors fall through to the usual command path,
+  which can incur additional calls. The router is disabled during pending choices, examples and teach-back.
+  Run `python -m pytest tests/test_conversation.py` offline. The opt-in live tests use synthetic text
+  and incur API charges. With the environment configured as in `tests/test_sarvam_live.py`, run
+  `python -m pytest tests/test_sarvam_live.py -k question_routing`.
 - `read_command(heard, line_count)` is only a fallback after the parser and local command rules fail.
   Prism picks the action. Below 0.6 it returns None. Then 105B finds the line number.
   Validate the returned line against the notebook. `experiments/measure_commands.py` scores it.
