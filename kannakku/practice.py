@@ -1,9 +1,11 @@
 """Makes practice questions, a little harder each time, or more of the kind where the student slipped.
+Also solves an example of the same kind, with other numbers, when the student says "teach me".
 
 Our own code makes them, so each has one whole-number answer, and they cost nothing.
 """
 
 import random
+from fractions import Fraction
 
 from kannakku.parser import read_side
 from kannakku.slips import amount
@@ -34,6 +36,40 @@ def make(kind: str) -> dict:
         return _question(f"(x{sign}{number})/{times}", (x + after) // times) if x + after >= times and \
             (x + after) % times == 0 else make(kind)
     raise ValueError(kind)
+
+
+def example(kind: str, question: dict | None) -> list[tuple[str, dict]]:
+    """A worked example: [(name of the sentence to say first, equation)]. Never the student's question or its answer."""
+    avoid = solution(question) if question else None
+    made = make(kind)
+    while solution(made) == avoid:  # the same question has the same answer, so this keeps both out
+        made = make(kind)
+
+    x = solution(made)
+    left, right = (amount(read_side(made[side])) for side in ("left", "right"))
+    steps = [("teach_start", made)]
+    if kind == "bracket":
+        steps.append(("teach_bracket", {"left": f"{left[0]}x{int(left[1]):+}", "right": made["right"]}))
+    if kind == "fraction":
+        inside, under = made["left"][1:].split(")/")
+        steps.append(("teach_fraction", {"left": inside, "right": str(right[1] * int(under))}))
+        left = (1, 0)  # x is alone after the next step
+    times = left[0] - right[0]
+    if kind != "divide":
+        steps.append(("teach_both" if kind == "both" else "teach_move",
+                      {"left": "x" if times == 1 else f"{times}x", "right": str(times * x)}))
+    if times != 1:
+        steps.append(("teach_divide", {"left": "x", "right": str(x)}))
+    return steps
+
+
+def solution(question: dict) -> Fraction | None:
+    """The x that fits, or None if there is not exactly one."""
+    try:
+        left, right = (amount(read_side(question[side])) for side in ("left", "right"))
+        return (right[1] - left[1]) / (left[0] - right[0])
+    except (ValueError, ZeroDivisionError):
+        return None
 
 
 def _question(left: str, right: int | str) -> dict | None:

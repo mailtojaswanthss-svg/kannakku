@@ -52,6 +52,11 @@ QUESTION = set("question questions sum problem kanakku kelvi கணக்கு 
 GIVE = set("give want need another more next oru kudu kudunga kodu venum innoru adutha aduthu ஒரு குடு குடுங்க கொடு கொடுங்க "
            "தா தாங்க வேணும் இன்னொரு இன்னும் அடுத்த அடுத்து கேளு கேளுங்க".split())
 ENOUGH_FOR_PRACTICE = PRACTICE | QUESTION | GIVE | set("one i sollu sollunga enakku எனக்கு சொல்லு சொல்லுங்க".split())
+# Asking for a worked example: "teach me", "show me an example", "udharanam sollunga"
+TEACH = set("teach example examples solli kathu udharanam utharanam சொல்லி சொல்லிக் சொல்லிக்குடு சொல்லிக்குடுங்க சொல்லித்தாங்க "
+            "கத்துக்குடு கத்துக்குடுங்க உதாரணம் உதாரணத்தை எக்ஸாம்பிள் எக்சாம்பிள்".split())
+ENOUGH_TO_TEACH = TEACH | QUESTION | (GIVE - ASKS_FOR_ANSWER) | set(
+    "show an one i can you how do sollu sollunga kaattu kaattunga enakku எனக்கு சொல்லு சொல்லுங்க காட்டு காட்டுங்க".split())
 KIND = {word: kind for kind, words in COMMANDS.items() for word in words.split()}
 
 SMALL_WORDS = set("the a please me my to as of in that it this is line lines லைன் வரி வரியும் number pannu pannunga la ah "
@@ -200,6 +205,11 @@ class _Turn:
         """Equations are always read with English maths words."""
         self.say.append({"text": text, "language": ENGLISH, "side": side})
 
+    def equation(self, sides: dict) -> None:
+        self.maths(say_side(read_side(sides["left"])), "left")
+        self.maths("equals", "centre")
+        self.maths(say_side(read_side(sides["right"])) + ".", "right")
+
     def unclear(self, name: str = "unclear") -> str:
         """Nothing changes. If we were waiting for a reply, ask again."""
         self.tell(name)
@@ -217,9 +227,7 @@ class _Turn:
     def read(self, line: dict) -> None:
         """Read the stored meaning, never the heard words, then its status."""
         self.tell("line", n=line["id"])
-        self.maths(say_side(read_side(line["meaning"]["left"])), "left")
-        self.maths("equals", "centre")
-        self.maths(say_side(read_side(line["meaning"]["right"])) + ".", "right")
+        self.equation(line["meaning"])
         if line["status"] == "ok":
             self.tell("matches", other=self.compared_with(line))
         elif line["status"] == "check":
@@ -344,6 +352,17 @@ class _Turn:
         if keep:
             self.tell("old_lines_kept")
         return "practice"
+
+    def teach(self) -> str:
+        """Solve an example of the kind we would practise next. The notebook does not change."""
+        lines = self.book["lines"]
+        question = lines[0]["meaning"] if lines else None
+        kind = practice.choose_kind(question, self.last_slip() if lines else None, bool(lines) and self.is_finished())
+        for name, step in practice.example(kind, question):
+            self.tell(name)
+            self.equation(step)
+        self.tell("teach_end")
+        return "teach"
 
     def last_slip(self) -> str | None:
         """The newest slip the student made in this question, even if it is already mended."""
@@ -480,6 +499,8 @@ class _Turn:
         return "ask"
 
     def command(self, read_command) -> str:
+        if self.words & TEACH and self.words <= ENOUGH_TO_TEACH | SMALL_WORDS:
+            return self.teach()
         if self.wants_practice():
             return self.practice()
         if self.words & ASKS_FOR_ANSWER:
