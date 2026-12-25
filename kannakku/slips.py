@@ -60,6 +60,11 @@ def _bracket(left, right, new_left: Amount, new_right: Amount):
             yield "bracket", ""
 
 
+def opens_bracket(tree) -> bool:
+    """Is there a bracket to open, as in 2(x + 3)?"""
+    return bool(_wrong_openings(tree))
+
+
 def _wrong_openings(tree) -> list[Amount]:
     if not isinstance(tree, tuple):
         return []

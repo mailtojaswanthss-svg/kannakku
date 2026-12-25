@@ -298,6 +298,29 @@ def each_part_lights_up_as_it_is_read():
         assert say("no")[1][-1] == "2x=12"  # back to their own line
 
 
+def they_explain_their_step():
+    with opened(voice=False) as (page, _, __), patch("app.sarvam.choose_move", side_effect=["divide", "subtract"]) as asked:
+        def say(words):
+            page.fill("#typed", words)
+            page.press("#typed", "Enter")
+            page.wait_for_function("state === 'ready' && $('typed').value === ''")
+
+        say("2x + 5 = 15")
+        say("2x = 10")
+        for ending in ("no", None):
+            page.click("[data-say='let me explain']")
+            page.wait_for_function("state === 'ready' && notebook.explain")
+            assert reply(page).startswith("What did you do")
+            if ending:
+                page.click("#options [data-say=no]")  # it only closes the question
+                page.wait_for_function("state === 'ready' && !notebook.explain")
+        say("I divided")
+        assert "does not fit your step" in reply(page) and "Line 2. 2 x equals 10." in reply(page)
+        say("I took away 5")
+        assert reply(page) == "I heard, subtract. That fits your step." and asked.call_count == 2
+        assert page.locator("#lines li").count() == 2 and page.locator("#options").is_hidden()
+
+
 def progress_counts_the_mistakes():
     with opened(voice=False) as (page, _, __):
         def enter(*lines):
@@ -330,7 +353,7 @@ def progress_counts_the_mistakes():
 
 CHECKS = [silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
           only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_example_needs_no_live_voice, a_stuck_student_gets_help,
-          each_part_lights_up_as_it_is_read, progress_counts_the_mistakes]
+          each_part_lights_up_as_it_is_read, they_explain_their_step, progress_counts_the_mistakes]
 
 
 def run(check) -> bool:

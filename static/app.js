@@ -116,7 +116,8 @@ function showNotebook() {
   $("lines").replaceChildren(...notebook.lines.map(showLine));
   const options = notebook.pending?.options ?? [];
   const isSure = notebook.pending && !options.length && notebook.pending.replace_id === null; // "start a new question?"
-  const buttons = notebook.example ? ["next", "no"].map((name) => choice(name, words(name)))
+  const buttons = notebook.explain ? [choice("no", words("no"))]
+    : notebook.example ? ["next", "no"].map((name) => choice(name, words(name)))
     : isSure ? ["yes", "no"].map((name) => choice(name, words(name)))
     : options.length ? ["first", "second", "no"].map((name, index) => choice(name, words(name), options[index]))
     : choosing ? choices.map((text, index) => choice(`question ${index + 1}`, `${words("photoQuestion")} ${index + 1}:`, text))
@@ -195,7 +196,7 @@ async function tell(parts) {
   $("announcer").replaceChildren();
   if (voice === "kannakku") {
     setState("speaking");
-    let result = await sound.play(parts, notebook.pending !== null, (index) => follow(parts, index));
+    let result = await sound.play(parts, notebook.pending !== null || !!notebook.explain, (index) => follow(parts, index));
     stopFollowing();
     if (result === "done") {
       setState("ready");
