@@ -5,6 +5,8 @@
 !app.py
 !kannakku/
 !kannakku/*.py
+!kannakku/languages/
+!kannakku/languages/*.py
 !static/
 !static/*.html
 !static/*.css

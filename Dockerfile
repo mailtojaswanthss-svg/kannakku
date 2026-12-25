@@ -7,6 +7,7 @@ COPY requirements.txt requirements-prod.txt ./
 RUN pip install --no-cache-dir -r requirements-prod.txt && pip check
 COPY app.py production.py ./
 COPY kannakku/*.py ./kannakku/
+COPY kannakku/languages/*.py ./kannakku/languages/
 COPY static/ ./static/
 USER 10001
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
