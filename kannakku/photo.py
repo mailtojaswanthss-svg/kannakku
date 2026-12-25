@@ -1,4 +1,4 @@
-"""Finds the questions in a photo of a textbook page, from the text that Sarvam Vision read.
+"""Finds the questions in a photo of a textbook page, and the words above them, from the text that Sarvam Vision read.
 
 A printed fraction can lose its shape on the way: (x+1)/2 may arrive as "x + 1/2". So we keep the words as
 they came, and parse() treats them like speech: it asks the student when there are two meanings.
@@ -10,6 +10,7 @@ from kannakku.parser import parse
 from kannakku.speech import SIGN_WORDS
 
 MAX_QUESTIONS = 8
+MAX_INSTRUCTION = 300  # characters. A blind student has to listen to all of it before the questions
 
 # The number of a question: (1) or 1. or 1) or (ii) or (a) or Q1, and "4 ·" or "2.x", which Sarvam Vision sometimes writes
 _NUMBER = r"(?:(?i:q(?:uestion)?)\.?\s*\d{1,2}(?:[.):]\s*|\s+)|(?:\((?:\d{1,2}|[ivx]+|[a-h])\)|(?:\d{1,2}|[iv]+)[.)])\s+|\d{1,2}\.(?=[x(])|\d{1,2} ·(?=\S))"
@@ -21,6 +22,9 @@ _UNSURE = re.compile(r"/\s*\d*\s*x|\d\s+\d|\s\(\d{1,2}\)$", re.IGNORECASE)
 _NOT_ALONE = re.compile(r"(?:sin|cos|tan|sec|cot|csc|cosec|log|ln|sqrt|root|mod)$", re.IGNORECASE)
 _MATHS = r"[\dxX+\-*/()\s]"
 _EQUATION = re.compile(rf"{_MATHS}+={_MATHS}+")
+_ANY_MATHS = re.compile(r"[=^√<>\\\\$]|\d\s*x|[\dx)]\s*[-+*/−–×÷]\s*[\dx(]", re.IGNORECASE)
+# Each script has its own block of 128 letters. shortcut: Hindi and Marathi share one, so we can't tell them apart
+_SCRIPTS = ("hi-IN", "bn-IN", "pa-IN", "gu-IN", "od-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN")
 _SPOKEN = {**SIGN_WORDS, "*": "into", "(": "open bracket", ")": "close bracket", "=": "equals"}
 
 
@@ -41,6 +45,42 @@ def questions_in(page: str) -> list[str]:
                     not _UNSURE.search(text) and parse(text):
                 found.append(text)
     return found[:MAX_QUESTIONS]
+
+
+def instruction_in(page: str) -> str:
+    """The printed words above the first question, such as "Solve for x and check your answer". Never any maths.
+
+    shortcut: a second instruction lower on the page is left out, say each one before its own questions if pages need it.
+    """
+    lines: list[str] = []
+    after_maths = False
+    for line in page.replace("**", "").splitlines():
+        line = re.sub(rf"^[\s#>•\-]*{_NUMBER}*", "", line).strip()
+        found = questions_in(line)
+        if found:  # "Solve for x: 2x + 5 = 15"
+            before = line[:_EQUATION.search(line).start()].strip() if _EQUATION.search(line) else ""
+            line = before if before.endswith(":") else ""
+        if _words(line) and not _ANY_MATHS.search(line):
+            lines = [line] if after_maths else [*lines, line]
+            after_maths = False
+        elif line:
+            after_maths = True
+        if found:
+            break
+    while len(" ".join(lines)) > MAX_INSTRUCTION:
+        lines.pop(0)
+    return " ".join(lines) if _words(" ".join(lines)) > 1 else ""
+
+
+def _words(line: str) -> int:
+    return sum(sum(letter.isalpha() for letter in word) > 1 for word in line.split())
+
+
+def language_of(text: str) -> str:
+    """The language of printed words, from the script that most of the letters are in."""
+    blocks = [(ord(letter) - 0x900) // 128 for letter in text if letter.isalpha()]
+    return max(["en-IN", *_SCRIPTS], key=lambda language: sum(
+        block < 0 if language == "en-IN" else _SCRIPTS[block:block + 1] == (language,) for block in blocks))
 
 
 def say_question(text: str) -> str:

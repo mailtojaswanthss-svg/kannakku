@@ -2,14 +2,16 @@
 
 import json
 import os
+import re
 
 from flask import Flask, Response, jsonify, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from kannakku import conversation, sarvam
-from kannakku.limits import RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_LETTER, RUPEES_PER_PHOTO, Budget
+from kannakku.limits import (RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_LETTER, RUPEES_PER_PHOTO,
+                              RUPEES_PER_TRANSLATED_LETTER, Budget)
 from kannakku.notebook import MAX_TEXT, load, take_turn
-from kannakku.photo import MAX_QUESTIONS, questions_in, say_question
+from kannakku.photo import MAX_QUESTIONS, instruction_in, language_of, questions_in, say_question
 from kannakku.progress import load_progress
 from kannakku.replies import ENGLISH, LANGUAGES, reply, service_error
 
@@ -76,9 +78,10 @@ def photo():
     if limit := _spend(RUPEES_PER_PHOTO):
         return _problem(reply(f"limit_{limit}", language), 429, language)
     try:
-        questions = questions_in(sarvam.read_page(request.files["photo"].read(), language))
+        page = sarvam.read_page(request.files["photo"].read(), language)
     except sarvam.SarvamError as error:
         return _problem(service_error(str(error), language), 502, language)
+    questions = questions_in(page)
 
     def say(name, **values):
         return {"text": reply(name, language, **values), "language": language, "side": "centre"}
@@ -86,6 +89,8 @@ def photo():
     if not questions:
         return jsonify(questions=[], say=[say("no_questions")], error=None)
     spoken = [say("found", n=len(questions)) if len(questions) > 1 else say("found_one")]
+    if instruction := instruction_in(page):
+        spoken.append(_in_their_language(instruction, language))
     for number, question in enumerate(questions, 1):
         spoken += [say("photo_question", n=number),
                    {"text": say_question(question) + ".", "language": ENGLISH, "side": "centre"}]
@@ -130,6 +135,25 @@ def _load_choices(choices) -> list[str]:
             not all(isinstance(text, str) and len(text) <= MAX_TEXT for text in choices):
         raise ValueError("bad choices")
     return choices
+
+
+def _in_their_language(printed: str, language: str) -> dict:
+    """The printed words, translated for the student. If that fails, the words as they are printed."""
+    source = language_of(printed)
+    if source == language or {source, language} == {"hi-IN", "mr-IN"}:  # these two share a script
+        return {"text": printed, "language": language, "side": "centre"}
+    if not _spend(len(printed) * RUPEES_PER_TRANSLATED_LETTER):
+        try:
+            translated = sarvam.translate(printed, source, language)
+            if _numbers(translated) == _numbers(printed):  # "Solve any 3" must never become "solve any 1"
+                return {"text": translated, "language": language, "side": "centre"}
+        except sarvam.SarvamError:
+            pass  # the printed words are still useful
+    return {"text": printed, "language": source, "side": "centre"}
+
+
+def _numbers(text: str) -> list[int]:
+    return sorted(int(number) for number in re.findall(r"\d+", text))
 
 
 def _ask_question(turn):
