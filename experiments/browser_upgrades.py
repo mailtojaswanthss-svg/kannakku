@@ -242,6 +242,11 @@ def the_example_needs_no_live_voice():
         page.click("#example")
         page.wait_for_function("state === 'ready' && notebook.lines.length === 2", timeout=60000)
         assert not live, live
+        for line in ("5x + 3 = 2x + 24", "3x = 27", "why?"):  # their own question, right after ours
+            page.fill("#typed", line)
+            page.press("#typed", "Enter")
+            page.wait_for_function("state === 'ready' && $('typed').value === ''")
+        assert page.locator("#lines li").count() == 2 and "Look at the 3." in reply(page), reply(page)
 
 
 def a_stuck_student_gets_help():
