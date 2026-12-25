@@ -10,7 +10,7 @@ from kannakku import sarvam
 def spoken(monkeypatch):
     """Everything that was sent to be spoken."""
     calls = []
-    monkeypatch.setattr(sarvam, "speak", lambda text, language: calls.append((text, language)) or b"RIFF sound")
+    monkeypatch.setattr(sarvam, "speak", lambda *said: calls.append(said) or b"RIFF sound")
     return calls
 
 
@@ -23,7 +23,13 @@ def test_returns_wav_sound(spoken):
     assert reply.status_code == 200
     assert reply.mimetype == "audio/wav"
     assert reply.data == b"RIFF sound"
-    assert spoken == [("Check line 3.", "en-IN")]
+    assert spoken == [("Check line 3.", "en-IN", 1.0)]
+
+
+@pytest.mark.parametrize("slow, pace", [(True, web.SLOW), (False, 1.0), ("yes", 1.0), (0.1, 1.0)])
+def test_only_true_makes_it_slower(spoken, slow, pace):
+    post({"text": "Check line 3.", "language": "en-IN", "slow": slow})
+    assert spoken == [("Check line 3.", "en-IN", pace)]
 
 
 @pytest.mark.parametrize("body", [

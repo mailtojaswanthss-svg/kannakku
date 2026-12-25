@@ -100,7 +100,7 @@ class App:
         web.budget = Budget(math.inf, math.inf)
         self.times: dict[str, float] = {}
         web.sarvam.transcribe = self.timed(self.old[1], lambda *_: "saaras")
-        web.sarvam.speak = self.timed(self.old[2], lambda text, _: text)
+        web.sarvam.speak = self.timed(self.old[2], lambda text, *_: text)
         self.server = make_server("127.0.0.1", 0, web.app, threaded=True)
         self.url = f"http://127.0.0.1:{self.server.server_port}"
         threading.Thread(target=self.server.serve_forever, daemon=True).start()

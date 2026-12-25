@@ -92,6 +92,7 @@
           <button type="button" data-say="read all" data-words="readAll">Read all</button>
           <button type="button" data-say="check" data-words="check">Check</button>
           <button type="button" data-say="why" data-words="why">Why?</button>
+          <button type="button" data-say="I'm stuck" data-words="stuck">I'm stuck</button>
           <button type="button" id="share" data-words="share">Send to teacher</button>
           <button type="button" data-say="new question" data-words="newQuestion">New question</button>
         </div>
@@ -125,6 +126,9 @@
             <label><input type="radio" name="voice" value="kannakku"><span data-words="ourVoice">Kannakku's voice</span></label>
             <label><input type="radio" name="voice" value="reader"><span data-words="theirVoice">My screen reader</span></label>
           </fieldset>
+          <div class="choice">
+            <label><input type="checkbox" name="slow"><span data-words="slowVoice">Slower voice</span></label>
+          </div>
           <p id="no-hands-free" data-words="noHandsFree" hidden>Hands-free needs Kannakku's voice.</p>
           <p data-words="privacy">Your lines and your progress are saved only in this browser. Your voice and photos go to Sarvam AI to be turned into text. Kannakku does not keep them.</p>
         </details>

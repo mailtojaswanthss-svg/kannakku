@@ -58,14 +58,16 @@ voices/, recordings/   private, never committed
 ## Shared shapes (do not change without telling the team)
 Meaning: {"left": "(x+1)/2", "right": "3"}   plain maths text made by our parser only
 Line: {"id": 2, "heard": "x plus one whole by two equals three", "meaning": Meaning, "status": "start|ok|check|unverified"}
-Notebook: {"lines": [Line], "pending": null or {"heard": "...", "options": [Meaning, Meaning], "replace_id": null or 2}, "history": [older copies of lines, at most 20]}
+Notebook: {"lines": [Line], "pending": null or {"heard": "...", "options": [Meaning, Meaning], "replace_id": null or 2}, "history": [older copies of lines, at most 20],
+           "example": null or {"question": Meaning, "step": 0}}
+  example is open when the student is stuck: a question we made, with other numbers, and the step we said last. It waits for "next".
   pending.options is [] when waiting for the new text of line replace_id. If replace_id is null too, we asked "start a new question?", and heard is its equation or "".
 
 POST /api/turn   form fields: audio (file) or text, notebook (JSON), language ("ta-IN", "en-IN", "hi-IN", "te-IN", "ml-IN", "kn-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN" or "od-IN"), choices (JSON list of questions from a photo or a teacher, may be left out)
              progress (JSON list, one item for each question, oldest first: the kinds of slip in it, such as [["sign"], []], may be left out)
   returns {"heard", "action", "notebook", "say": [{"text", "language", "side": "left|right|centre"}], "slip", "error": null or a short message}
   slip is null, or the kind of slip in the line just added or changed. It is only for the browser's progress list. Never show it or say it (rule 5).
-POST /api/speak  JSON {"text", "language"}   returns audio/wav
+POST /api/speak  JSON {"text", "language", "slow"}   returns audio/wav
 POST /api/photo  form fields: photo (JPG or PNG), language   returns {"questions": ["2x + 5 = 15"], "say", "error"}
 POST /api/questions  JSON {"text"}, the lines a teacher typed   returns {"questions", "say": [], "error"}. It needs no Sarvam call
   The first three return status 429 when the use limit is reached. Count the cost before every new kind of Sarvam call in app.py.
@@ -97,7 +99,7 @@ The notebook and the progress list live in the browser and are sent with each tu
 
 ## Turn order
 1. Saaras turns speech into text.
-2. "Stop" only ends hands-free. A question stays open. After that, if something is pending, use this turn as the reply to it. "No" or "undo" cancels the question and adds nothing. "New question" also works then. It asks "yes or no?" if a question is not finished, and undo brings the old lines back. An equation after a finished question starts the next one.
+2. "Stop" only ends hands-free. A question stays open. "I'm stuck", "help", "too hard" and "slower" come next. An example then waits for "next": its numbers are never the student's, so this keeps rule 5. After that, if something is pending, use this turn as the reply to it. "No" or "undo" cancels the question and adds nothing. "New question" also works then. It asks "yes or no?" if a question is not finished, and undo brings the old lines back. An equation after a finished question starts the next one.
 3. If the turn contains an edit word and a line number, in any order, treat it as an edit before trying an equation. "Edit line 2. Three x equals twenty-one" and "Line 2 edit pannu, three x equals twenty-one" both replace line 2. It must never add a new line.
 4. The parser tries it as an equation. This is the fast path. It must not call Sarvam 105B.
 5. One meaning: add the line, read it back, say its status.

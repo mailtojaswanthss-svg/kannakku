@@ -7,6 +7,7 @@ const sound = (() => {
   const PAUSE = 0.12; // seconds between two parts
   const QUIET = 0.01; // anything softer than this at the ends of a part is silence
   const AHEAD = 6; // parts to load early. Not all of them: a stopped "read all" should not use up credits
+  const SLOW = 0.8; // the same as in app.py
   const LOUD = 6; // turns normal speech into a level of about 0.5
 
   const saved = new Map(); // our own fixed sentences, until the page is closed
@@ -73,15 +74,17 @@ const sound = (() => {
     const response = file ? await fetch(`/static/voice/${file}`, { signal }) : await fetch("/api/speak", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, language }),
+      body: JSON.stringify({ text, language, slow }),
       signal,
     });
     if (!response.ok) throw new Error(`speak: ${response.status}`);
-    return context.decodeAudioData(await response.arrayBuffer());
+    const audio = await context.decodeAudioData(await response.arrayBuffer());
+    if (file && slow) audio.slowFile = `/static/voice/${file}`;
+    return audio;
   }
 
   function loadOnce(part) {
-    const key = part.language + part.text;
+    const key = part.language + part.text + slow;
     if (!saved.has(key)) {
       const audio = load(part);
       saved.set(key, audio);
@@ -105,7 +108,23 @@ const sound = (() => {
     return [from, to - from];
   }
 
+  // Only a player can slow down a recording and keep the voice from getting deep.
+  function playSlowly(file) {
+    return new Promise((done, failed) => {
+      const player = new Audio(file);
+      player.playbackRate = SLOW;
+      const input = new MediaElementAudioSourceNode(context, { mediaElement: player });
+      input.connect(meter);
+      input.connect(new StereoPannerNode(context, { pan: PAN[side] })).connect(context.destination);
+      source = { stop: () => { player.pause(); done(); } };
+      player.onended = done;
+      player.onerror = failed;
+      player.play().catch(failed);
+    });
+  }
+
   function playOne(audio) {
+    if (audio.slowFile) return playSlowly(audio.slowFile);
     const [offset, length] = withoutSilence(audio);
     source = new AudioBufferSourceNode(context, { buffer: audio });
     source.connect(meter);

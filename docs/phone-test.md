@@ -19,6 +19,8 @@ to zero, or close your eyes.
 | Say "Edit line 2. Two x equals ten" | Say "Matches line 1" | |
 | Say "x plus one by two equals three" | Ask "Did you mean…?", and take "first" or "second" by voice | |
 | Say "Undo" | Say what changed | |
+| Say "I'm stuck", then "Next" | Say one step of an example with other numbers each time. Your own lines do not change | |
+| Say "Slower" | Talk slower, in the same voice, and still after you open the page again | |
 | Say "New question" | Ask "yes or no?" if you have not finished. After "yes" and "undo", your old lines are back | |
 | In Help and settings, choose "My screen reader" and add a line | TalkBack reads the reply. Kannakku's voice stays quiet | |
 | Turn on flight mode and say a line | Say there is no internet, and keep your lines | |

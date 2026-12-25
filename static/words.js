@@ -78,6 +78,9 @@ const WORDS = {
   first: ["First", "முதல்"],
   second: ["Second", "ரெண்டாவது"],
   yes: ["Yes", "ஆமா"],
+  next: ["Next", "அடுத்து"],
+  stuck: ["I'm stuck", "புரியல"],
+  slowVoice: ["Slower voice", "மெதுவான குரல்"],
   no: ["No", "வேண்டாம்"],
   yourTurn: ["Your turn.", "இப்போ நீங்க."],
   type: ["Press Talk and say a line. You can also type it here.", "“பேசுங்க” பட்டனை அழுத்தி லைனை சொல்லுங்க. இங்க டைப்பும் பண்ணலாம்."],
@@ -144,4 +147,7 @@ const HELP = [
   ["Give me a question", "ஒரு கணக்கு குடுங்க"],
   ["My progress", "என் முன்னேற்றம்"],
   ["New question", "புது கேள்வி"],
+  ["Help", "உதவி"],
+  ["I'm stuck", "புரியல"],
+  ["Slower", "மெதுவா பேசுங்க"],
 ];

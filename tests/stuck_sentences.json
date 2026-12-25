@@ -1,0 +1,17 @@
+[
+  ["en-IN", "help", "help"], ["en-IN", "help", "What can I say?"], ["en-IN", "help", "I need some help here"],
+  ["en-IN", "stuck", "I'm stuck"], ["en-IN", "stuck", "I don't understand this"], ["en-IN", "stuck", "I have no idea what to do now"],
+  ["en-IN", "stuck", "my mind has gone blank"], ["en-IN", "easier", "this is too hard for me"], ["en-IN", "easier", "Can you give me an easier one?"],
+  ["en-IN", "slower", "Please speak slowly"],
+  ["ta-IN", "help", "உதவி பண்ணுங்க"], ["ta-IN", "help", "நான் என்ன சொல்லணும்?"], ["ta-IN", "stuck", "எனக்கு புரியல"], ["ta-IN", "stuck", "ஒண்ணும் புரியல"],
+  ["ta-IN", "stuck", "எப்படி போடறதுன்னு தெரியல"], ["ta-IN", "stuck", "enakku puriyala"], ["ta-IN", "easier", "ரொம்ப கஷ்டமா இருக்கு"],
+  ["ta-IN", "easier", "ஈஸியான கணக்கு குடுங்க"], ["ta-IN", "slower", "கொஞ்சம் மெதுவா பேசுங்க"], ["ta-IN", "slower", "medhuva sollunga"],
+  ["hi-IN", "help", "मेरी मदद कीजिए"], ["hi-IN", "stuck", "मुझे समझ नहीं आ रहा"], ["hi-IN", "stuck", "मैं अटक गई हूँ"],
+  ["hi-IN", "easier", "यह बहुत मुश्किल है"], ["hi-IN", "slower", "थोड़ा धीरे बोलिए"],
+  ["te-IN", "help", "నాకు సహాయం కావాలి"], ["te-IN", "stuck", "నాకు అర్థం కావడం లేదు"], ["te-IN", "stuck", "ఏం చేయాలో తెలియడం లేదు"],
+  ["te-IN", "easier", "ఇది చాలా కష్టంగా ఉంది"], ["te-IN", "slower", "కొంచెం నెమ్మదిగా చెప్పండి"],
+  ["ml-IN", "help", "എന്നെ സഹായിക്കൂ"], ["ml-IN", "stuck", "എനിക്ക് മനസ്സിലാകുന്നില്ല"], ["ml-IN", "stuck", "എന്ത് ചെയ്യണമെന്ന് അറിയില്ല"],
+  ["ml-IN", "easier", "ഇത് വളരെ ബുദ്ധിമുട്ടാണ്"], ["ml-IN", "slower", "കുറച്ച് പതുക്കെ പറയൂ"],
+  ["kn-IN", "help", "ನನಗೆ ಸಹಾಯ ಬೇಕು"], ["kn-IN", "stuck", "ನನಗೆ ಅರ್ಥ ಆಗ್ತಿಲ್ಲ"], ["kn-IN", "stuck", "ಏನು ಮಾಡಬೇಕೋ ಗೊತ್ತಾಗುತ್ತಿಲ್ಲ"],
+  ["kn-IN", "easier", "ಇದು ತುಂಬಾ ಕಷ್ಟ"], ["kn-IN", "slower", "ಸ್ವಲ್ಪ ನಿಧಾನವಾಗಿ ಹೇಳಿ"]
+]

@@ -243,6 +243,32 @@ def the_example_needs_no_live_voice():
         assert not live, live
 
 
+def a_stuck_student_gets_help():
+    with opened() as (page, _, __):
+        def say(words):
+            page.fill("#typed", words)
+            page.press("#typed", "Enter")
+            page.wait_for_function("state === 'ready' && $('typed').value === ''")
+
+        page.evaluate("""() => { window.speeds = []; window.asked = [];
+            const play = HTMLMediaElement.prototype.play;
+            HTMLMediaElement.prototype.play = function () { speeds.push([this.playbackRate, this.preservesPitch]); return play.call(this); };
+            const get = window.fetch;
+            window.fetch = (url, options) => { if (url === '/api/speak') asked.push(JSON.parse(options.body).slow); return get(url, options); } }""")
+        for line in ("2x + 7 = 19", "2x = 12", "slower"):
+            say(line)
+        assert page.evaluate("slow && document.querySelector('[name=slow]').checked")
+        page.click("#notebook [data-say=\"I'm stuck\"]")
+        page.wait_for_function("state === 'ready' && notebook.example")
+        assert "It is not your question" in reply(page) and page.evaluate("speeds.length && speeds.every(([rate, pitch]) => rate === 0.8 && pitch)")
+        assert page.evaluate("!asked.length || asked.at(-1) === true")
+        page.click("#options [data-say=next]")
+        page.wait_for_function("state === 'ready' && !notebook.example")
+        assert "end of the example" in reply(page) and page.locator("#lines li").count() == 2
+        page.reload()
+        assert page.evaluate("slow")  # it is saved
+
+
 def progress_counts_the_mistakes():
     with opened(voice=False) as (page, _, __):
         def enter(*lines):
@@ -274,7 +300,7 @@ def progress_counts_the_mistakes():
 
 
 CHECKS = [silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
-          only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_example_needs_no_live_voice,
+          only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_example_needs_no_live_voice, a_stuck_student_gets_help,
           progress_counts_the_mistakes]
 
 

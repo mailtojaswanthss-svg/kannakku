@@ -260,7 +260,7 @@ def test_unclear_speech_changes_nothing():
     s = Session("x = 5")
     before = copy.deepcopy(s.notebook)
     for text in ("banana", "please sing a song", "remove line 1 and line 2", "x plus y equals 3", "?" * 5000):
-        assert s.hear(text) == "I didn't get that. Please say it again."
+        assert s.hear(text) == "I didn't get that. Please say it again, or say, help."
     assert "didn't hear anything" in s.hear("  ")
     assert s.notebook == before
 
@@ -284,7 +284,7 @@ def test_ai_is_used_only_when_the_rules_fail_and_never_changes_lines():
     before = copy.deepcopy(s.notebook)
     for bad in (None, {}, {"action": "undo", "line": None}, {"action": "no"}, {"action": "read_line", "line": 99},
                 {"action": "read_line", "line": "1"}, {"action": "add", "line": 1}, "read", {"action": ["edit"], "line": 1}):
-        assert s.hear("blah", read_command=ai(bad)) == "I didn't get that. Please say it again."
+        assert s.hear("blah", read_command=ai(bad)) == "I didn't get that. Please say it again, or say, help."
     assert s.notebook == before
 
 

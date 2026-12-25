@@ -6,7 +6,7 @@ import pytest
 
 from kannakku.checker import check
 from kannakku.notebook import load
-from kannakku.practice import LADDER, example, kind_of, make, solution
+from kannakku.practice import LADDER, example, kind_of, make, solution, steps_of
 from kannakku.replies import REPLIES, TAMIL
 from tests.test_notebook import Session
 
@@ -15,7 +15,7 @@ from tests.test_notebook import Session
 def test_every_step_of_every_example_is_right(kind):
     random.seed(1)
     for _ in range(300):
-        steps = [step for _, step in example(kind, None)]
+        steps = [step for _, step in steps_of(example(kind, None))]
         assert kind_of(steps[0]) == kind
         assert all(check(steps[0], step) == "ok" for step in steps[1:]), steps
         assert steps[-1]["left"] == "x" and steps[-1]["right"].isdecimal(), steps
@@ -27,7 +27,7 @@ def test_an_example_never_has_the_students_question_or_answer(kind):
     random.seed(2)
     for _ in range(300):
         question = make(random.choice(LADDER))
-        steps = [step for _, step in example(kind, question)]
+        steps = [step for _, step in steps_of(example(kind, question))]
         assert question not in steps
         assert solution(steps[0]) != solution(question)
 

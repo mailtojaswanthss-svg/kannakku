@@ -258,8 +258,8 @@ main button:active { transform: scale(0.97); }
   main .strong:hover { background: var(--gold); }
 }
 .buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
-#notebook .buttons { display: grid; grid-template-columns: 1fr 1fr; }
-#notebook .buttons :last-child { grid-column: 1 / -1; }
+#notebook .buttons button { flex: 1 1 calc(50% - 0.3rem); padding-inline: 0.75rem; } /* two in a row. A long word gets its own row */
+#notebook .buttons :last-child { flex-basis: 100%; }
 
 /* ---- the notebook ---- */
 

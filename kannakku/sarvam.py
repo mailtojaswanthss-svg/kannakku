@@ -105,14 +105,14 @@ def transcribe_clip(audio: bytes, language: str = "ta-IN", mode: str = "codemix"
             "language_probability": probability}
 
 
-def speak(text: str, language: str) -> bytes:
+def speak(text: str, language: str, pace: float = 1.0) -> bytes:
     """Return WAV bytes for a single application-written reply."""
     text = _text(text)
     if language not in LANGUAGES or len(text) > 2500:
         raise SarvamError("Please check the language and use a shorter phrase.")
     body = _post("/text-to-speech", json={
         "text": text, "language_code": language, "model": "bulbul:v4-flash",
-        "speaker": VOICES[language], "pace": 1.0, "output_audio_codec": "wav",
+        "speaker": VOICES[language], "pace": pace, "output_audio_codec": "wav",
     })
     items = body.get("audios")
     if not isinstance(items, list) or len(items) != 1 or not isinstance(items[0], str):
@@ -191,6 +191,9 @@ WANTS = {
     "repeat": "Asks to hear the app's last reply again",
     "check": "Asks if the student's own working is right",
     "edit": "Wants to change one of the saved lines",
+    "stuck": "Is stuck: doesn't understand the maths, doesn't know how to go on, or finds it too hard",
+    "help": "Asks what the app can do, or what they can say to it",
+    "slower": "Asks the app to talk more slowly",
     "none": "Anything else: other talk, thinking aloud, asking for the answer or the next step, "
             "or saying not to do something",
 }
@@ -255,7 +258,7 @@ def interpret_command(heard: str) -> dict:
 def read_command(heard: str, line_count: int) -> dict | None:
     """Prism picks the action, or None. Then 105B finds which line the student named."""
     action = choose_command(heard)
-    if action in (None, "repeat"):
+    if action not in ("read", "check", "edit"):
         return action and {"action": action, "line": None}
     line = interpret_command(heard)["line"]
     if line is not None and line > line_count:

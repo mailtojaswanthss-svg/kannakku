@@ -106,7 +106,26 @@ REPLIES = {
     "not_added": ("Cancelled. Nothing was added.", "சரி, விட்டுட்டேன். எதுவும் சேர்க்கல."),
     "not_changed": ("Cancelled. Nothing changed.", "சரி, விட்டுட்டேன். எதுவும் மாத்தல."),
     # problems
-    "unclear": ("I didn't get that. Please say it again.", "எனக்கு புரியல. திரும்ப சொல்லுங்க."),
+    "unclear": ("I didn't get that. Please say it again, or say, help.", "எனக்கு புரியல. திரும்ப சொல்லுங்க, இல்லன்னா உதவின்னு சொல்லுங்க."),
+    # when a student is stuck
+    "help_start": ("Say your question. Or say, give me a question. Or say, teach me.",
+                   "உங்க கணக்கை சொல்லுங்க. இல்லன்னா, ஒரு கணக்கு குடுங்கன்னு சொல்லுங்க. இல்லன்னா, சொல்லிக் குடுங்கன்னு சொல்லுங்க."),
+    "help_open": ("Say your next line. To hear your lines, say, read all. To hear an example, say, I'm stuck.",
+                  "உங்க அடுத்த லைனை சொல்லுங்க. உங்க லைன்களை கேக்க, எல்லாம் படிங்கன்னு சொல்லுங்க. ஒரு உதாரணம் கேக்க, புரியலன்னு சொல்லுங்க."),
+    "help_check": ("To hear where to look, say, why. To hear your lines, say, read all. To hear an example, say, I'm stuck.",
+                   "எங்க பாக்கணும்னு தெரிஞ்சுக்க, ஏன்னு கேளுங்க. உங்க லைன்களை கேக்க, எல்லாம் படிங்கன்னு சொல்லுங்க. ஒரு உதாரணம் கேக்க, புரியலன்னு சொல்லுங்க."),
+    "help_done": ("This question is finished. For more, say, another question. For your own, say, new question. Or say, my progress.",
+                  "இந்த கணக்கு முடிஞ்சது. இன்னும் வேணும்னா, இன்னொரு கணக்குன்னு சொல்லுங்க. உங்க கணக்குக்கு, புது கேள்வின்னு சொல்லுங்க. "
+                  "இல்லன்னா, என் முன்னேற்றம்னு சொல்லுங்க."),
+    "help_example": ("For the next step, say, next. To hear this one again, say, repeat. To leave the example, say, no.",
+                     "அடுத்த ஸ்டெப்புக்கு, அடுத்துன்னு சொல்லுங்க. இதை மறுபடி கேக்க, திரும்ப சொல்லுங்கன்னு சொல்லுங்க. "
+                     "உதாரணத்தை விட, வேண்டாம்னு சொல்லுங்க."),
+    "say_next": ("When you are ready, say, next.", "ரெடி ஆனதும், அடுத்துன்னு சொல்லுங்க."),
+    "example_over": ("That is the end of the example. Now try your own line. To hear your lines, say, read all.",
+                     "உதாரணம் முடிஞ்சது. இப்போ உங்க லைனை போடுங்க. உங்க லைன்களை கேக்க, எல்லாம் படிங்கன்னு சொல்லுங்க."),
+    "easier": ("Here is an easier question.", "இதோ ஒரு ஈஸியான கணக்கு."),
+    "slower": ("I will speak slower now.", "இனிமே மெதுவா பேசறேன்."),
+    "faster": ("I will speak at normal speed now.", "இனிமே பழைய வேகத்துல பேசறேன்."),
     "unclear_short": ("I didn't get that.", "எனக்கு புரியல."),
     "heard_nothing": ("I didn't hear anything. Please say it again.", "எதுவும் கேக்கல. திரும்ப சொல்லுங்க."),
     "no_such_line": ("There is no line {n}.", "உங்க நோட்டுல லைன் {n} இல்ல."),

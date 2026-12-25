@@ -7,6 +7,7 @@ English and Tamil live in parser.py, notebook.py, replies.py and static/words.js
 In every file:
   SIGNS     maths words, by the names that parser.py uses. PHRASES are the same, for more than one word
   COMMANDS  words for commands, by the names that notebook.py uses
+  ASKS      phrases of a student who is stuck. ; is between two phrases
   REPLIES   what Kannakku says. Keep the parts in {curly brackets}. Never say that a line is "correct"
 """
 
@@ -20,3 +21,8 @@ MORE = {"hi-IN": hindi, "te-IN": telugu, "ml-IN": malayalam, "kn-IN": kannada, "
 def command_words(name: str) -> set[str]:
     """The words for one kind of command, in all of these languages. Only Hindi and Marathi share letters, and a test keeps them apart."""
     return {word for language in MORE.values() for word in language.COMMANDS.get(name, "").split()}
+
+
+def ask_phrases(name: str) -> list[str]:
+    """The phrases for one kind of help, in all of these languages."""
+    return [phrase for language in MORE.values() for phrase in language.ASKS[name].split(";")]

@@ -15,6 +15,7 @@ from kannakku.replies import ENGLISH, LANGUAGES, reply, service_error
 
 SPEECH_MODE = "codemix"  # writes "2x plus 5 equals 15", which our parser reads best
 MAX_TYPED_QUESTIONS = 2000  # characters, from a teacher
+SLOW = 0.8  # the speed after "slower", the same as in sound.js
 MAX_SPOKEN_TEXT = 2500  # characters, the most Bulbul accepts
 VISITOR_RUPEES_PER_HOUR = 20  # about 50 spoken lines. A whole class on one Wi-Fi counts as one visitor
 EVERYONE_RUPEES_PER_DAY = 200
@@ -112,7 +113,7 @@ def speak():
     if limit := _spend(len(text) * RUPEES_PER_LETTER):
         return _problem(reply(f"limit_{limit}", language), 429, language)
     try:
-        return Response(sarvam.speak(text, language), mimetype="audio/wav")
+        return Response(sarvam.speak(text, language, SLOW if body.get("slow") is True else 1.0), mimetype="audio/wav")
     except sarvam.SarvamError as error:
         return _problem(service_error(str(error), language), 502, language)
 
