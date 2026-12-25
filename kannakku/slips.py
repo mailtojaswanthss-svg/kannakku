@@ -5,6 +5,8 @@ If none fits, or more than one fits, it returns None and we say we can't tell. I
 It names the kind of slip and the part to look at. It never works out the corrected line.
 """
 
+import re
+from decimal import Decimal
 from fractions import Fraction
 
 from kannakku.parser import read_side
@@ -14,6 +16,9 @@ Amount = tuple[Fraction, Fraction]  # (how many x, plain number), so 2x + 5 is (
 
 def find_slip(above: dict, line: dict) -> tuple[str, str] | None:
     """Returns (kind, the part to look at), such as ("sign", "5"), or None. Both equations must have one solution."""
+    text = "".join([*above.values(), *line.values()])
+    if "%" in text:
+        return None  # the part to look at would be 3 by 20, and the student said 15 percent
     left, right = (read_side(above[side]) for side in ("left", "right"))
     try:
         new_left, new_right = (amount(read_side(line[side])) for side in ("left", "right"))
@@ -23,7 +28,10 @@ def find_slip(above: dict, line: dict) -> tuple[str, str] | None:
             found = {*_calculated(left, right, new_left, new_right)}
     except ValueError:
         return None
-    return found.pop() if len(found) == 1 else None
+    if len(found) != 1:
+        return None
+    kind, part = found.pop()
+    return kind, re.sub(r"(\d+) by (\d+)", _as_decimal, part) if "." in text else part
 
 
 # ---------------------------------------------------------------- the slips
@@ -184,6 +192,12 @@ def _times(one: Amount, number) -> Amount:
 
 def _minus(one: Amount, two: Amount) -> Amount:
     return _plus(one, _times(two, -1))
+
+
+def _as_decimal(match: re.Match) -> str:
+    """The student said 2.5, so say that, and not 5 by 2. A third has no short decimal, so it stays."""
+    top, bottom = int(match[1]), int(match[2])
+    return str(Decimal(top) / bottom) if not 10 ** 6 % bottom else match[0]
 
 
 def _say(term: Amount) -> str:

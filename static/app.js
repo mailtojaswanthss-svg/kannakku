@@ -143,9 +143,10 @@ function equation({ left, right }) {
 // Each line is a button: press it to hear that line again.
 // It holds the line twice: words for a screen reader, and maths for the eyes.
 function showLine({ id, meaning, status }) {
+  const result = words(status === "ok" && !nameOf(meaning).includes("x") ? "equal" : status);
   const said = element("span", "", `${spoken[nameOf(meaning)] ?? nameOf(meaning)} `);
   said.lang = ENGLISH;
-  const forEars = element("span", "hidden", `${words("line")} ${id}. `, said, `${words(status)}.`);
+  const forEars = element("span", "hidden", `${words("line")} ${id}. `, said, `${result}.`);
   const sides = [drawMaths(meaning.left), drawMaths(meaning.right)];
   const letters = Math.max(...sides.map((side) => side.style.getPropertyValue("--letters")));
   for (const side of sides) side.style.setProperty("--letters", letters); // both sides get the same size
@@ -154,7 +155,7 @@ function showLine({ id, meaning, status }) {
     element("span", "left", sides[0]),
     element("span", "equals", "="),
     element("span", "right", sides[1]),
-    element("span", "status", words(status)));
+    element("span", "status", result));
   forEyes.setAttribute("aria-hidden", "true");
   const button = element("button", "line", forEars, forEyes);
   button.type = "button";
@@ -298,7 +299,7 @@ function rememberWords(line, parts) {
 
 // For "my progress". A line that is taken back at once was often only misheard, so it does not count.
 function rememberSlip({ action, slip }) {
-  if (notebook.lines.length > 1) {
+  if (notebook.lines.length > 1 || slip) { // a sum without x can be wrong on line 1
     const question = nameOf(notebook.lines[0].meaning);
     if (progress.at(-1)?.question !== question) {
       const earlier = action === "edit" ? progress.slice(0, -1) : progress; // line 1 was wrong, so the slips after it do not count

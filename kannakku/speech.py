@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from kannakku.parser import read_side
+from kannakku.parser import Percent, read_side
 from kannakku.replies import ENGLISH, reply
 
 SIGN_WORDS = {"+": "plus", "-": "minus", "*": "into", "/": "by"}
@@ -20,10 +20,21 @@ def ask_which(options: list[dict], language: str = ENGLISH) -> str:
     return reply("which", language, first=first, second=second)
 
 
+def say_number(value: Fraction) -> str:
+    """5, 2.5 or 15 percent. A number in a stored line never has an endless decimal."""
+    if isinstance(value, Percent):
+        return f"{say_number(value * 100)} percent"
+    places = 0
+    while value.denominator > 1 and 10 ** places % value.denominator:
+        places += 1
+    digits = str(value.numerator * 10 ** places // value.denominator).zfill(places + 1)
+    return f"{digits[:-places]}.{digits[-places:]}" if places else digits
+
+
 def _words(tree, alone: bool = False) -> str:
     """alone means nothing is said after this part, so "the whole of" cannot be misheard."""
     if isinstance(tree, Fraction):
-        return str(tree)
+        return say_number(tree)
     if tree == "x":
         return "x"
     sign, *parts = tree
@@ -34,10 +45,11 @@ def _words(tree, alone: bool = False) -> str:
         comma = "," if _has_by_or_into(left) or _has_by_or_into(right) else ""
         return f"{_words(left)}{comma} {SIGN_WORDS[sign]} {_part(right, False)}"
     if _is_number_of_x(tree):
-        return f"{left} x"
+        return f"{say_number(left)} x"
     comma = "," if _is_sum(left) or _has_by_or_into(left) else ""
     spoken_right = _bracket(right) if sign == "/" and _is_long(right) else _part(right, alone)
-    return f"{_part(left, True)}{comma} {SIGN_WORDS[sign]} {spoken_right}"
+    word = "of" if sign == "*" and isinstance(left, Percent) else SIGN_WORDS[sign]
+    return f"{_part(left, True)}{comma} {word} {spoken_right}"
 
 
 def _part(tree, can_say_whole: bool) -> str:
@@ -68,7 +80,7 @@ def _is_sum(tree) -> bool:
 
 
 def _is_number_of_x(tree) -> bool:
-    return tree[0] == "*" and isinstance(tree[1], Fraction) and tree[2] == "x"
+    return tree[0] == "*" and isinstance(tree[1], Fraction) and not isinstance(tree[1], Percent) and tree[2] == "x"
 
 
 def _has_by_or_into(tree) -> bool:

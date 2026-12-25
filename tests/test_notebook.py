@@ -252,7 +252,7 @@ def test_check_one_line():
 
 def test_unsure_is_said_openly():
     s = Session("2x + 5 = 15")
-    assert s.hear("three equals three").endswith("I can't verify that step.")
+    assert s.hear("x into x equals x").endswith("I can't verify that step.")
     assert "I can't check steps for this kind of question." in Session().hear("x into x equals four")
 
 

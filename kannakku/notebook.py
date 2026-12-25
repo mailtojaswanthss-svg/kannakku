@@ -10,7 +10,7 @@ from fractions import Fraction
 from math import gcd
 
 from kannakku import meaning, practice
-from kannakku.checker import check
+from kannakku.checker import check, has_x, is_equal
 from kannakku.languages import MORE, ask_phrases, command_words
 from kannakku.parser import LETTERS, WORDS, parse, read_side, tidy
 from kannakku.progress import OTHER, summary
@@ -58,6 +58,10 @@ PRACTICE = set("practice practise payirchi பயிற்சி ப்ராக
 QUESTION = set("question questions sum problem kanakku kelvi கணக்கு கணக்கை கேள்வி கொஸ்டின்".split()) | _more("question")
 GIVE = set("give want need another more next oru kudu kudunga kodu venum innoru adutha aduthu ஒரு குடு குடுங்க கொடு கொடுங்க "
            "தா தாங்க வேணும் இன்னொரு இன்னும் அடுத்த அடுத்து கேளு கேளுங்க".split()) | _more("give", "more")
+# The kinds of sum without x that they can ask for: "a fraction question", "division practice"
+SUM_KINDS = {"add_fractions": set("fraction fractions pinnam pinna பின்னம் பின்ன பின்னத்துல ஃப்ராக்ஷன்".split()) | _more("fractions"),
+             "long_division": set("division divisions dividing vaguthal வகுத்தல் டிவிஷன்".split()) | _more("division")}
+SUM_WORDS = set().union(*SUM_KINDS.values())
 AROUND = _more("around")  # me, a, my, show
 # Starting their own question: "new question", "start over". Not "clear everything", because teachers ask "everything clear?"
 NEW = set("new different pudhu puthu vera நியூ புது புதிய வேற வேறு".split()) | _more("new")
@@ -200,17 +204,31 @@ def _with_statuses(lines: list[dict]) -> list[dict]:
     checked: list[dict] = []
     last_right = None
     for line in lines:
-        status = check(last_right, line["meaning"]) if last_right else "start"
-        if status in ("start", "ok"):
+        status = _status(line["meaning"], last_right)
+        if status in ("start", "ok") and has_x(line["meaning"]):
             last_right = line["meaning"]
         checked.append({**line, "status": status})
     return checked
 
 
+def _status(line_meaning: dict, last_right: dict | None) -> str:
+    if has_x(line_meaning):
+        return check(last_right, line_meaning) if last_right else "start"
+    equal = is_equal(line_meaning)  # a sum such as 2 + 3 = 5 is right or wrong by itself
+    if equal is False and last_right and check(last_right, last_right) == "unverified":
+        return "unverified"  # x = x + 1 does lead to 0 = 1
+    return {True: "ok", False: "check", None: "unverified"}[equal]
+
+
+def _above(lines: list[dict], number: int) -> dict | None:
+    """The nearest line with x above this one. A sum on the side does not count."""
+    return next((line for line in reversed(lines[:number - 1]) if has_x(line["meaning"])), None)
+
+
 def _slip(lines: list[dict], number: int) -> tuple[str, str] | None:
     """What went wrong between this line and the one above it?"""
-    above, line = lines[number - 2]["meaning"], lines[number - 1]["meaning"]
-    return find_slip(above, line) if check(above, line) == "check" else None
+    above, line = _above(lines, number), lines[number - 1]["meaning"]
+    return find_slip(above["meaning"], line) if above and check(above["meaning"], line) == "check" else None
 
 
 def _is_plain(side) -> bool:
@@ -311,7 +329,9 @@ class _Turn:
         """Read the stored meaning, never the heard words, then its status."""
         self.tell("line", n=line["id"])
         self.equation(line["meaning"])
-        if line["status"] == "ok":
+        if line["status"] == "ok" and not has_x(line["meaning"]):
+            self.tell("equal")
+        elif line["status"] == "ok":
             self.tell("matches", other=self.compared_with(line))
         elif line["status"] == "check":
             self.tell("check", n=line["id"])
@@ -321,7 +341,8 @@ class _Turn:
             self.tell("cannot_check_question")
 
     def compared_with(self, line: dict) -> int:
-        return max(ln["id"] for ln in self.book["lines"] if ln["id"] < line["id"] and ln["status"] in ("start", "ok"))
+        return max(ln["id"] for ln in self.book["lines"]
+                   if ln["id"] < line["id"] and ln["status"] in ("start", "ok") and has_x(ln["meaning"]))
 
     # ---- changing lines
 
@@ -378,12 +399,13 @@ class _Turn:
     def note_slip(self, number: int) -> None:
         """Only a new slip counts, not a line that follows from a wrong one above."""
         lines = self.book["lines"]
-        if number > 1 and lines[number - 1]["status"] == "check" and \
-                check(lines[number - 2]["meaning"], lines[number - 1]["meaning"]) == "check":
+        line, above = lines[number - 1], _above(lines, number)
+        if line["status"] == "check" and (not has_x(line["meaning"]) or check(above["meaning"], line["meaning"]) == "check"):
             self.slip = (_slip(lines, number) or (OTHER,))[0]
 
     def say_if_finished(self) -> None:
-        if self.book["lines"][0]["heard"] == MADE_BY_US and self.is_finished():
+        lines = self.book["lines"]
+        if lines[0]["heard"] == MADE_BY_US and has_x(lines[-1]["meaning"]) and self.is_finished():  # not again after a sum on the side
             self.tell("finished")
 
     # ---- new questions
@@ -438,7 +460,10 @@ class _Turn:
     def is_next_question(self, new: dict) -> bool:
         """After a finished question, an equation that does not fit it starts the next one. A wrong x = 5 is still a line."""
         lines = self.book["lines"]
-        return len(lines) > 1 and self.is_finished() and not _is_answer(new) and check(lines[-1]["meaning"], new) == "check"
+        if not has_x(new) or not self.is_finished():
+            return False  # a sum such as 15 - 5 = 10 belongs to any question
+        last = _above(lines, len(lines) + 1)
+        return last is None or (not _is_answer(new) and check(last["meaning"], new) == "check")
 
     def question_number(self, choices: list[str]) -> int | None:
         """"question 2" or "second question". Before the first line, "2" is enough. "Next question" is the one after this.
@@ -474,9 +499,14 @@ class _Turn:
 
     def wants_practice(self) -> bool:
         give = GIVE - A if self.words & NEW else GIVE
-        asked = self.words & PRACTICE or (self.words & QUESTION and self.words & give and not self.words & START)
+        asked = self.words & PRACTICE or (self.words & QUESTION and self.words & give and not self.words & START) or \
+            (self.words & SUM_WORDS and self.words & (QUESTION | GIVE))
         a = {"1"} if self.tokens and self.tokens[0][0] == "1" else set()  # Saaras can write एक सवाल, a question, as 1 सवाल
-        return bool(asked) and self.words - a <= ENOUGH_FOR_PRACTICE | SMALL_WORDS
+        return bool(asked) and self.words - a <= ENOUGH_FOR_PRACTICE | SUM_WORDS | SMALL_WORDS
+
+    def sum_kind(self) -> str | None:
+        """"Give me a fraction question" names the kind. None if they did not name one."""
+        return next((kind for kind, words in SUM_KINDS.items() if self.words & words), None)
 
     def practice(self, easier: bool = False) -> str:
         """A new question. The last slip in this one decides what kind."""
@@ -484,8 +514,8 @@ class _Turn:
         question = lines[0]["meaning"] if lines else None
         finished = bool(lines) and self.is_finished()
         keep = self.has_open_lines()
-        slip = self.last_slip() if lines and not easier else None
-        kind = practice.one_easier(question) if easier else practice.choose_kind(question, slip, finished)
+        slip = self.last_slip() if lines and not easier and not self.sum_kind() else None
+        kind = practice.one_easier(question) if easier else self.sum_kind() or practice.choose_kind(question, slip, finished)
         new = question
         while new == question:
             new = practice.make(kind)
@@ -502,12 +532,18 @@ class _Turn:
         """Solve an example of the kind we would practise next. The notebook does not change."""
         lines = self.book["lines"]
         question = lines[0]["meaning"] if lines else None
-        kind = practice.choose_kind(question, self.last_slip() if lines else None, bool(lines) and self.is_finished())
-        for name, step in practice.steps_of(practice.example(kind, question)):
+        kind = self.sum_kind() or practice.choose_kind(question, self.last_slip() if lines else None, bool(lines) and self.is_finished())
+        for name, step in practice.steps_of(self.example(kind)):
             self.tell(name)
             self.equation(step)
         self.tell("teach_end")
         return "teach"
+
+    def example(self, kind: str) -> dict:
+        """Not the student's question, their last line or the line they must fix. Not all lines, or no example may be left."""
+        lines = self.book["lines"]
+        wrong = [line for line in lines if line["status"] == "check"]
+        return practice.example(kind, *(line["meaning"] for line in (*lines[:1], *wrong[:1], *lines[-1:])))
 
     # ---- when a student is stuck
 
@@ -530,9 +566,9 @@ class _Turn:
         if kind in ("hard", "easier"):
             return self.practice(easier=True)
         if kind == "stuck" and lines and not self.is_finished():
-            last_good = [line for line in lines if line["status"] in ("start", "ok")][-1]
+            last_good = ([line for line in lines if line["status"] in ("start", "ok") and has_x(line["meaning"])] or lines[-1:])[-1]
             move = practice.choose_kind(last_good["meaning"], self.last_slip(), False)
-            self.book["example"] = {"question": practice.example(move, lines[0]["meaning"]), "step": 0}
+            self.book["example"] = {"question": self.example(move), "step": 0}
             return self.show_step()
         self.tell("help_example" if self.book.get("example") else "help_start" if not lines else "help_done" if self.is_finished()
                   else "help_check" if any(line["status"] == "check" for line in lines) else "help_open")
@@ -580,9 +616,14 @@ class _Turn:
         return None
 
     def is_finished(self) -> bool:
-        """Every line matches, and the last one is x alone with a plain number."""
+        """Every line matches, and the last one is x alone with a plain number. Without x, one side is a plain number."""
         lines = self.book["lines"]
-        return len(lines) > 1 and all(line["status"] in ("start", "ok") for line in lines) and _is_answer(lines[-1]["meaning"])
+        if not lines or any(line["status"] not in ("start", "ok") for line in lines):
+            return False
+        with_x = [line for line in lines if has_x(line["meaning"])]
+        if with_x:
+            return len(with_x) > 1 and _is_answer(with_x[-1]["meaning"])
+        return any(_is_plain(read_side(side)) for side in lines[-1]["meaning"].values())
 
     def why(self, number: int | None) -> str:
         """Name the kind of slip and where to look. Never the corrected line."""
@@ -591,9 +632,11 @@ class _Turn:
         if not wrong:
             self.say_check(lines if number is None else [lines[number - 1]], one=number is not None)
             return "why"
-        line, above = lines[wrong[0] - 1], lines[wrong[0] - 2]
+        line, above = lines[wrong[0] - 1], _above(lines, wrong[0])
         self.tell("line", n=line["id"])
-        if above["status"] == "check" and check(above["meaning"], line["meaning"]) == "ok":
+        if not has_x(line["meaning"]):
+            self.tell("not_equal")
+        elif above["status"] == "check" and check(above["meaning"], line["meaning"]) == "ok":
             self.tell("follows", other=above["id"])
         elif slip := _slip(lines, line["id"]):
             self.tell(f"slip_{slip[0]}", part=slip[1])
@@ -709,7 +752,7 @@ class _Turn:
         return " ".join(rest.split()).strip(" ,.:") if kept else ""
 
     def command(self, read_command) -> str:
-        if self.words & TEACH and self.words <= ENOUGH_TO_TEACH | SMALL_WORDS:
+        if self.words & TEACH and self.words <= ENOUGH_TO_TEACH | SUM_WORDS | SMALL_WORDS:
             return self.teach()
         if self.words & PROGRESS and self.words <= ENOUGH_FOR_PROGRESS | SMALL_WORDS:
             self.say += [{"text": text, "language": self.language, "side": "centre"}
@@ -801,16 +844,19 @@ class _Turn:
 
     def say_check(self, lines: list[dict], one: bool) -> None:
         if not one:
-            if len(lines) == 1:
+            if len(lines) == 1 and has_x(lines[0]["meaning"]):
                 return self.tell("no_steps")
             if all(line["status"] in ("start", "ok") for line in lines):
-                return self.tell("all_match")
+                return self.tell("all_match" if any(has_x(line["meaning"]) for line in lines) else "all_equal")
         for line in lines:
             if line["status"] == "check":
                 self.tell("check", n=line["id"])
             elif line["status"] == "unverified":
                 self.tell("cannot_verify_line", n=line["id"])
             elif line["status"] == "start" and one:
-                self.tell("is_question")
+                self.tell("is_question" if line["id"] == 1 else "no_steps")
+            elif one and not has_x(line["meaning"]):
+                self.tell("line", n=line["id"])
+                self.tell("equal")
             elif one:
                 self.tell("line_matches", n=line["id"], other=self.compared_with(line))

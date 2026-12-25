@@ -40,6 +40,7 @@ const WORDS = {
   // how a line did. Never say "correct".
   start: ["Question", "கேள்வி"],
   ok: ["Matches", "பொருந்துது"],
+  equal: ["Equal", "சமம்"],
   check: ["Check", "செக் பண்ணுங்க"],
   unverified: ["Can't verify", "செக் பண்ண முடியல"],
 
@@ -150,4 +151,5 @@ const HELP = [
   ["Help", "உதவி"],
   ["I'm stuck", "புரியல"],
   ["Slower", "மெதுவா பேசுங்க"],
+  ["Give me a fraction question", "ஒரு பின்னம் கணக்கு குடுங்க"],
 ];

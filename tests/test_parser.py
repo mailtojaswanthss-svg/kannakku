@@ -75,7 +75,7 @@ def test_equations(text, expected):
     "edit line 2. Three x equals twenty-one",       # a command, handled before the parser
     "x equals two equals three",
     "x plus plus two equals three", "x plus equals three", "whole by two equals three",
-    "x squared equals four", "x² = 4", "x^2 = 4", "x plus y equals five", "2.5x = 5", "x = 1,000",
+    "x squared equals four", "x² = 4", "x^2 = 4", "x plus y equals five", "2,5x = 5", "x = 1,00",
     "two five x equals ten", "x two equals ten",    # numbers side by side: we cannot be sure
     "(x + 1 = 3", "x + 1) = 3", "() = 3",
     "x kooda anju equals ten",                      # "kooda" without "koottina"
@@ -167,7 +167,7 @@ def test_a_stored_meaning_has_exactly_one_reading():
 
 
 @pytest.mark.parametrize("text", [
-    "", "x+", "2x+5=15", "x;1", "y", "x^2", "2 3", "(x", "x)", "()", "+x", "1.5", "x" * 5000, "(" * 5000, None, 5,
+    "", "x+", "2x+5=15", "x;1", "y", "x^2", "2 3", "(x", "x)", "()", "+x", "1.", "x" * 5000, "(" * 5000, None, 5,
 ])
 def test_a_broken_stored_meaning_is_refused(text):
     with pytest.raises(ValueError):

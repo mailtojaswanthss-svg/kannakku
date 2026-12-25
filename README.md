@@ -60,6 +60,8 @@ wrong line and may never know.
 - **Reads every line back**, so you can catch a mistake. Say "no" and the line is gone.
 - **Asks when a line has two meanings.** It never guesses silently.
 - **Checks each step** with exact maths, and says which line to look at.
+- **Checks sums without x too:** adding, taking away, multiplying, division, fractions, decimals and percent. It says "Both sides are equal" or
+  "Check line 1". So you can do a long division by voice, one line at a time: "7 into 40 equals 280", then "346 minus 280 equals 66".
 - **Names the kind of mistake** when you ask "why?" or "ஏன்?". For example: "Look at the 5. When something moves across equals, its
   sign changes." If two common mistakes could explain a line, it says it can't tell.
 - **Teaches with an example.** Say "teach me" or "சொல்லிக் குடுங்க", and it solves a question of the same kind, step by step. It is
@@ -67,6 +69,7 @@ wrong line and may never know.
 - **Helps when you are stuck.** Say "I'm stuck", "puriyala" or "samajh nahi aaya". It solves an example with other numbers, one step at a time, and
   waits for you to say "next". It never says your own next step. "Help" tells you what you can say now, and "slower" slows the voice.
 - **Gives practice questions.** If you made a slip, the next question practises that slip. "Too hard" gives you an easier one.
+  "Give me a fraction question" and "give me a division question" work too.
 - **Tells you how you are doing.** Say "my progress" or "என் முன்னேற்றம்", and it compares your last 5 questions with the ones before.
   For example: "Sign mistakes: 0 in your last 5 questions, and 3 in the 2 before that."
 - **Takes questions from a photo** of a printed page. It leaves out a line it could read wrong. On a phone, "Photo with voice help"
@@ -89,6 +92,15 @@ A real session, typed into the app:
 | "Edit line 2. Three x equals twenty-one" | "Line 2. 3 x equals 21. **Matches line 1.**" |
 | "x plus one by two equals three" | "Did you mean the whole of x plus 1, by 2? Or x, plus 1 by 2?" |
 
+A few sums, typed into the app:
+
+| Student | Kannakku |
+|---|---|
+| "1 by 2 plus 1 by 3 equals 2 by 5" | "Line 1. 1 by 2, plus 1 by 3 equals 2 by 5. **Check line 1.**" |
+| "Why?" | "Line 1. The two sides are not equal. Work out each side again." |
+| "Edit line 1. 1 by 2 plus 1 by 3 equals 5 by 6" | "Line 1. 1 by 2, plus 1 by 3 equals 5 by 6. **Both sides are equal.**" |
+| "15 percent of 200 equals 30" | "Line 2. 15 percent of 200 equals 30. **Both sides are equal.**" |
+
 ## How it works
 
 ```mermaid
@@ -107,7 +119,7 @@ Only when our own rules can't understand a sentence, Prism picks which command i
 If Prism isn't sure, the app says "I didn't get that".
 
 **AI listens and speaks. Plain code does the maths.** Our own rules turn the words into an equation. The checker solves the last
-good line and the new line, and compares them. No AI model decides whether a step is right.
+good line and the new line, and compares them. In a sum without x, it works out both sides with exact fractions. No AI model decides whether a step is right.
 
 Five rules we never break:
 
@@ -135,6 +147,8 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 |---|---|
 | Wrong steps called "matches" | **0 of 50** |
 | Right steps called wrong | **0 of 50** |
+| Wrong sums without x called "equal" | **0 of 1,600**, made up by [a test](tests/test_sums.py) |
+| Right sums without x called wrong | **0 of 800**, from the same test |
 | Our 10 test lines, said by the two of us | **19 of 20** right |
 | Time from sending a clip to the first sound, on our laptop | middle **1.7 s**, slowest **2.9 s** |
 | Made-up mistakes given another name | **171 of 23,607** (0.7%). All were adding mistakes that gave the same line as a more common one |
@@ -149,7 +163,11 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
 
 ### What it can't do
 
-- Only equations with one unknown, x. No powers, second unknown, geometry or graphs.
+- Only sums, and equations with one unknown, x. No powers, second unknown, geometry or graphs.
+- "200 plus 10 percent" can mean two things, so it asks you to say it again. Say "200 plus 10 percent of 200".
+- Say "into" or "times" to multiply. If you type "7 x 40", it can't tell that x from the unknown, so it asks again.
+- Sums must be exact. "1 by 3 equals 0.33" gets "check", because 0.33 is a little less.
+- Sums without x are new. We tested them with typed lines, not with voices or students.
 - It can mishear. "Fifteen" was once heard as "fifty". That is why every line is read back.
 - It can't name every mistake, and it tells you when it can't.
 - A photo of a real textbook, or of handwriting, is not tested yet. A flat "x + 1/2" in a photo may be (x + 1)/2, so it asks.
@@ -234,10 +252,10 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 |---|---|---|
 | App | [`app.py`](app.py) | ✅ Works with voice and typed lines |
 | Parser | [`kannakku/parser.py`](kannakku/parser.py) | ✅ 11 languages. No score yet on new people |
-| Checker | [`kannakku/checker.py`](kannakku/checker.py) | ✅ 100 of 100 made-up steps judged right |
+| Checker | [`kannakku/checker.py`](kannakku/checker.py) | ✅ 100 of 100 made-up steps and 2,400 of 2,400 made-up sums judged right |
 | Notebook and commands | [`kannakku/notebook.py`](kannakku/notebook.py), [`speech.py`](kannakku/speech.py) | ✅ Works with voice, in all 11 languages |
 | Kind of mistake | [`kannakku/slips.py`](kannakku/slips.py) | ✅ Tested with thousands of made-up mistakes, not with real students |
-| Practice questions and "teach me" | [`kannakku/practice.py`](kannakku/practice.py) | ✅ Five kinds, from easy to hard. Every example step passes our own checker |
+| Practice questions and "teach me" | [`kannakku/practice.py`](kannakku/practice.py) | ✅ Five kinds with x, from easy to hard, and two without: division and fractions. Every example step passes our own checker |
 | My progress | [`kannakku/progress.py`](kannakku/progress.py) | ✅ Tested with made-up lines, not with a real student |
 | Textbook photos | [`kannakku/photo.py`](kannakku/photo.py) | ⏳ Works on pages we made. Needs real books |
 | Photo with voice help | [`static/camera.js`](static/camera.js) | ⏳ Works with a made-up camera. Needs a real phone and real books |
@@ -248,8 +266,8 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Sarvam calls | [`kannakku/sarvam.py`](kannakku/sarvam.py) | ✅ All of them tried live |
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
-| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,286 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 1,732 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
+| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,374 fixed sentences in 11 languages. Never a student's equation |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 1,938 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |

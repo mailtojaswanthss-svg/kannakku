@@ -14,7 +14,7 @@ Built for the Sarvam Year-End Hackathon, track "Learn a New Skill". Everything c
 7. Everything works without seeing the screen, by TalkBack and by keyboard.
 
 ## Scope
-In: linear equations with one unknown, x. Whole numbers, fractions, brackets, x on both sides. Add, read, repeat, edit, undo and check lines.
+In: linear equations with one unknown, x, and sums without x. Whole numbers, fractions, decimals, percent, brackets, x on both sides. Add, read, repeat, edit, undo and check lines.
 Out: powers, two unknowns, geometry, graphs, logins, databases, more languages than the 11 we have. Do not add these.
 
 ## Stack
@@ -84,6 +84,7 @@ The notebook and the progress list live in the browser and are sent with each tu
 - "whole by" always groups. "x plus one by two" has two meanings. "two into x plus three" has two meanings.
 - Accept maths symbols too, because speech to text may return "2x + 5 = 15".
 - Build numbers with Fraction. Never pass raw text to eval, sympify or parse_expr.
+- "15 percent of 200" is stored as 15%*200. "200 plus 10 percent" is never taken, because it could be 10% of the 200. "of" works only after a percent.
 - "x by two minus one by five" is two fractions, so it has one meaning. Teachers say it this way. The app still reads it back.
 - If both sides are unclear, ask about the whole equation: both sides grouped, or neither.
 
@@ -92,7 +93,8 @@ The notebook and the progress list live in the browser and are sent with each tu
 - "ok" only if both are linear in x, each has exactly one solution, and the solutions are equal.
 - "check" only if both have exactly one solution and they differ.
 - Everything else is "unverified", including 3 = 3, x = x, no solution, powers and two unknowns.
-- The first line is the question. Its status is "start" and it is not checked.
+- is_equal(line) is for a line without x, such as 1/2 + 1/3 = 5/6. Both sides are worked out with exact fractions. Equal is "ok" and we say "Both sides are equal". Not equal is "check", also on line 1. Such a line is never compared with another line, and the next line with x is never compared with it.
+- The first line with x is the question. Its status is "start" and it is not checked.
 - Compare each new line with the last line whose status is "start" or "ok".
 - After an edit or undo, check every later line again.
 - A student may jump several steps. If the solution matches, that is "ok".
