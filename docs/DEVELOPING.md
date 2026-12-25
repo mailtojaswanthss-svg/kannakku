@@ -31,8 +31,9 @@ The client reads `SARVAM_API_KEY` on the server. Keep it in the ignored
   `kannakku/photo.py` picks the equations. A printed fraction can lose its shape, so treat that text like speech.
 - `choose_meaning(heard, options)` returns a Prism candidate and its probability.
   Ask the student when the grouping is unclear. Never use correctness to choose.
-- `read_command(heard, line_count)` uses 105B only as a fallback after the parser and
-  local command rules fail. Validate the returned line against the notebook.
+- `read_command(heard, line_count)` is only a fallback after the parser and local command rules fail.
+  Prism picks the action. Below 0.6 it returns None. Then 105B finds the line number.
+  Validate the returned line against the notebook. `experiments/measure_commands.py` scores it.
 
 `/api/turn` calls the client for audio and command fallback. `/api/speak` returns
 Bulbul WAV bytes, or a short JSON error with status 400, 429 or 502. 429 means the

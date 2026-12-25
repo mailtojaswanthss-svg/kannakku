@@ -102,7 +102,7 @@ The notebook and the progress list live in the browser and are sent with each tu
 5. One meaning: add the line, read it back, say its status.
 6. Two meanings: kannakku/meaning.py chooses, or the app asks "Did you mean the whole of x plus one, by two? Or x, plus one by two?"
 7. No equation: match simple commands with rules (read, repeat, undo, no, edit line 2, check).
-8. Only if the rules fail, ask sarvam-105b-conversations. It returns JSON with an action and a line number only. The app writes the spoken reply. Never speak text written by the model.
+8. Only if the rules fail, Prism picks the action, and below 0.6 the app says it didn't get it. Then sarvam-105b-conversations finds the line number, as JSON. The app writes the spoken reply. Never speak text written by the model.
 9. If it is still unclear, say "I didn't get that. Please say it again."
 
 ## Sarvam API
