@@ -23,6 +23,7 @@ MAX_LINES = 50
 MAX_HISTORY = 20
 MAX_TEXT = 200  # characters in one spoken line
 MADE_BY_US = ""  # what we "heard" for a practice question
+PLAYED = ["2x+5=15", "2x=20"]  # the two lines of "Play an example". They are also in static/story.js
 
 # ---------------------------------------------------------------- word lists
 # Tamil speakers: correct or add spellings here. The other languages have their own files in kannakku/languages.
@@ -569,10 +570,21 @@ class _Turn:
     def is_next_question(self, new: dict) -> bool:
         """After a finished question, an equation that does not fit it starts the next one. A wrong x = 5 is still a line."""
         lines = self.book["lines"]
+        if self.is_after_the_example(new):
+            return True
         if not has_x(new) or not self.is_finished():
             return False  # a sum such as 15 - 5 = 10 belongs to any question
         last = _above(lines, len(lines) + 1)
         return last is None or (not _is_answer(new) and check(last["meaning"], new) == "check")
+
+    def is_after_the_example(self, new: dict) -> bool:
+        """They heard "Play an example", and now say a question of their own. A new try at 2x, or an answer, still belongs to the example."""
+        lines = self.book["lines"]
+        played = any([line["heard"] for line in old] == PLAYED for old in [lines, *self.book["history"]])
+        if not lines or lines[0]["heard"] != PLAYED[0] or not played or self.is_finished():
+            return False
+        return has_x(new) and not _is_answer(new) and check(lines[0]["meaning"], new) == "check" and \
+            new["left"] not in [line["meaning"]["left"] for line in lines]
 
     def question_number(self, choices: list[str]) -> int | None:
         """"question 2" or "second question". Before the first line, "2" is enough. "Next question" is the one after this.
