@@ -144,6 +144,7 @@ ENOUGH_FOR_NEXT = NEXT | (SMALL_WORDS - LINE) | set("ok okay and then now".split
 SIGN = set("sign signs சைன் சைனு குறி".split())
 CHANGES = EDIT | set("changes changed changing maaruthu maarudhu maarum மாறுது மாறும் மாறுச்சு".split())
 ENOUGH_ABOUT_SIGN = SIGN | CHANGES | (SMALL_WORDS - LINE) | set("did do does we you i is it when".split()) | {w for w, kind in KIND.items() if kind == "why"}
+HINT = {tidy(word) for word in "hint ஹிண்ட் हिंट হিন্ট હિન્ટ ಹಿಂಟ್ ഹിന്റ് ହିଣ୍ଟ ਹਿੰਟ హింట్".split()}  # all are also in "why"
 LAST = set("last kadaisi கடைசி".split()) | _more("last")
 ORDINALS = {word: number for number, words in enumerate((
     "first 1st mudhal muthal முதல் முதலாவது", "second 2nd rendavadhu rendaavadhu ரெண்டாவது இரண்டாவது",
@@ -805,6 +806,11 @@ class _Turn:
         """Name the kind of slip and where to look. Never the corrected line."""
         lines = _with_statuses(self.book["lines"])
         wrong = [line["id"] for line in lines if line["status"] == "check" and number in (None, line["id"])]
+        last = lines[-1]
+        if not wrong and number is None and self.words & HINT and has_x(last["meaning"]) and last["status"] in ("start", "ok") and not self.is_finished():
+            self.tell("line", n=last["id"])
+            self.lesson("hint")
+            return "why"
         if not wrong:
             self.say_check(lines if number is None else [lines[number - 1]], one=number is not None)
             return "why"
@@ -965,6 +971,7 @@ class _Turn:
                 return "conversation"
         if self.words & ASKS_FOR_ANSWER:
             self.tell("no_answers")
+            self.help_with("help")
             return "refuse"
         if action is None and read_command:
             action, number = self.ask_ai(read_command)

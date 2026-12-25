@@ -59,6 +59,14 @@ def test_am_i_done(words):
     assert "finished" in ask(words, DONE)[1]
 
 
+@pytest.mark.parametrize("words", ["next step please", "what is the next step", "what is the answer", "solve it", "அடுத்த ஸ்டெப் என்ன"])
+@pytest.mark.parametrize("lines", [EMPTY, QUESTION, OPEN, WRONG])
+def test_a_refusal_offers_help_and_never_a_number(words, lines):
+    action, said = ask(words, lines)
+    assert action == "refuse" and said.startswith("I can't give the answer or the next step.") and not any(c.isdigit() for c in said)
+    assert ("I'm stuck" in said) == bool(lines)
+
+
 @pytest.mark.parametrize("words", ["why did the sign change?", "why do we change the sign?", "why does the sign change", "why change the sign",
                                    "sign yen maaruthu?", "sign yen maarudhu", "சைன் ஏன் மாறுது?", "சைன் ஏன் மாறும்"])
 def test_why_did_the_sign_change(words):
@@ -71,3 +79,12 @@ def test_why_did_the_sign_change(words):
 def test_change_is_still_an_edit():
     assert ask("change line 2", OPEN) == ("ask", "Say the new line 2.")
     assert ask("change it", OPEN)[1] == ask("change the sign", OPEN)[1] == "Say edit line, then the line number."
+
+
+@pytest.mark.parametrize("words", ["give me a hint", "hint", "hint please", "ஹிண்ட் குடுங்க", "हिंट"])
+def test_a_hint_on_a_line_that_is_right(words):
+    assert ask(words, QUESTION) == ("why", "Line 1. " + LESSONS["hint"]["en-IN"])
+    assert ask(words, OPEN) == ("why", "Line 2. " + LESSONS["hint"]["en-IN"])
+    assert ask(words, WRONG) == ask("why?", WRONG)
+    assert ask(words, DONE)[1] == "Every line matches."
+    assert ask(words, ("346-280=66",))[1] == "In every line, both sides are equal."
