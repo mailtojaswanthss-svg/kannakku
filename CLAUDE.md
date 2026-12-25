@@ -32,7 +32,7 @@ Each person works on their own branch. main always works.
 
 ## Folders
 app.py                 Flask routes only
-kannakku/sarvam.py     all Sarvam calls, nowhere else (README lists the functions app.py expects)
+kannakku/sarvam.py     all Sarvam calls, nowhere else (docs/DEVELOPING.md lists the functions app.py expects)
 kannakku/parser.py     words to equation meanings
 kannakku/checker.py    checks a step
 kannakku/notebook.py   lines, edits, undo, commands
@@ -46,7 +46,7 @@ tests/                 pytest files
 experiments/           saaras_test.py, meaning_model.py, measure.py (writes RESULTS.md, never edit its numbers by hand)
                        page_voice.py (records our fixed sentences), browser_smoke.py (tests the page in Chrome)
                        card.txt (the right equation for each line of the recording card)
-docs/                  recording-card.pdf (made from the .html beside it), phone-test.md, page.jpg
+docs/                  recording-card.pdf (made from the .html beside it), phone-test.md, DEVELOPING.md (how to work on it), pictures for the README
 voices/, recordings/   private, never committed
 
 ## Shared shapes (do not change without telling the team)
