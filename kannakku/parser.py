@@ -9,11 +9,14 @@ import re
 import unicodedata
 from fractions import Fraction
 
+from kannakku.languages import MORE
+
 MAX_LENGTH = 200  # characters; a spoken line is far shorter
 MAX_MEANINGS = 2
 
 # ---------------------------------------------------------------- word lists
 # Tamil speakers: correct or add spellings here. Nothing else needs to change.
+# The other languages have their own files in kannakku/languages.
 
 UNKNOWN = "x ex eggs எக்ஸ்"
 
@@ -96,6 +99,20 @@ TENS_BEFORE_A_UNIT = {
 JOINED_VOWELS = {"அ": "", "ஆ": "ா", "இ": "ி", "எ": "ெ", "ஏ": "ே", "ஐ": "ை", "ஒ": "ொ"}
 
 
+LETTERS = "\u0900-\u0963\u0971-\u097F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F"  # Hindi, Tamil, Telugu, Kannada, Malayalam
+# Two ways to type the same Malayalam letters. The first ones use a mark that joins letters
+_SAME_LETTERS = {"ണ്\u200D": "ൺ", "ന്\u200D": "ൻ", "ര്\u200D": "ർ", "ല്\u200D": "ൽ", "ള്\u200D": "ൾ", "ൻ്റ": "ന്റ"}
+
+
+def tidy(text: str) -> str:
+    """Small letters, and one spelling for letters that can be typed in two ways."""
+    text = unicodedata.normalize("NFC", text).lower()
+    for typed, usual in _SAME_LETTERS.items():
+        text = text.replace(typed, usual)
+    text = re.sub(r"(?<=[\u0D00-\u0D7F])\u200C", "", text)
+    return text.replace("\u200C", " ").replace("\u200D", "")  # ఎక్స్<mark>కి is "x" and "to it"
+
+
 def _build_words() -> dict[str, str | int]:
     words: dict[str, str | int] = {word: "x" for word in UNKNOWN.split()}
     for sign, spellings in SIGNS.items():
@@ -113,15 +130,27 @@ def _build_words() -> dict[str, str | int]:
                         words[spelling[:-1] + JOINED_VOWELS[name[0]] + name[1:]] = ten + unit
                     elif not name.isascii():
                         words[spelling + name] = ten + unit
+    for language in MORE.values():
+        for meaning, spellings in ({"x": language.UNKNOWN} | language.SIGNS | language.NUMBERS).items():
+            words.update(dict.fromkeys(tidy(spellings).split(), meaning))
     return words
 
 
 WORDS = _build_words()
+VERBS = ("added", "taken", "divided", "multiplied")
+for _language in MORE.values():
+    # "@" can't come from a student's words, so only our phrases give these signs
+    PHRASES |= {tidy(phrase): " ".join(part if part == "x" else f"@{part}" for part in signs.split())
+                for phrase, signs in _language.PHRASES.items()}
+    STARTERS |= set(tidy(_language.STARTERS).split())
+ENDINGS = {word for language in MORE.values() for word in tidy(language.ENDINGS).split()}  # "x बराबर 5 है": x equals 5 is
+_CASES = "|".join(sorted((word for word, sign in WORDS.items() if sign in ("with", "at", "from", "object", "using")
+                          and re.match(f"[{LETTERS}]", word)), key=len, reverse=True))
 
 # ---------------------------------------------------------------- new speech
 
-_PIECES = re.compile(r"\d+|[a-z]+|[\u0B80-\u0BFF]+|\S")
-_IGNORED = set(".,?!;:")
+_PIECES = re.compile(rf"\d+|[a-z]+|[{LETTERS}]+|\S")
+_IGNORED = set(".,?!;:।")
 _SAME_SIGN = str.maketrans({"−": "-", "–": "-", "×": "*", "÷": "/"})
 
 
@@ -134,7 +163,7 @@ def parse(text: str) -> list[dict[str, str]]:
     if not isinstance(text, str) or len(text) > MAX_LENGTH:
         return []
     try:
-        items = _tamil_order(_join_numbers(_to_items(text)))
+        items = _spoken_order(_join_numbers(_to_items(text)))
         if items.count("=") != 1:
             return []
         middle = items.index("=")
@@ -156,9 +185,9 @@ def parse(text: str) -> list[dict[str, str]]:
 
 def _to_items(text: str) -> list[str | int]:
     """Turn text into signs, "x" and whole numbers. An unknown word means we are not sure."""
-    text = unicodedata.normalize("NFC", text).lower().translate(_SAME_SIGN)
-    text = re.sub(r"(?<=[a-z\u0B80-\u0BFF])-(?=[a-z\u0B80-\u0BFF]{2}|[\u0B80-\u0BFF])", " ", text)  # twenty-four, x-la
-    text = re.sub(r"(?<=\d)-(?=(?:ஐ|ஆல்?|ஓட|உடன்|ல|இல்|லிருந்து|இலிருந்து)(?![\u0B80-\u0BFF]))", " ", text)  # 5-ஐ is not a minus
+    text = tidy(text).translate(_SAME_SIGN)
+    text = re.sub(rf"(?<=[a-z{LETTERS}])-(?=[a-z{LETTERS}]{{2}}|[{LETTERS}])", " ", text)  # twenty-four, x-la
+    text = re.sub(rf"(?<=\d)-(?=(?:{_CASES})(?![{LETTERS}]))", " ", text)  # 5-ஐ is not a minus
     if re.search(r"\d[.,]\d", text):
         raise _Unclear  # 2.5 or 1,000: not in our scope
     pieces = [p for p in _PIECES.findall(text) if p not in _IGNORED]
@@ -169,15 +198,21 @@ def _to_items(text: str) -> list[str | int]:
     pieces = line.split()
     while pieces and pieces[0] in STARTERS:
         pieces.pop(0)
+    while pieces and pieces[-1] in ENDINGS:
+        pieces.pop()
 
     items: list[str | int] = []
     for piece in pieces:
         if piece.isdecimal():
-            items.append(f"#{piece}")  # digits are already a finished number
+            items.append(f"#{int(piece)}")  # digits are already a finished number
+        elif WORDS.get(piece) == "after" and items and items[-1] in VERBS:
+            continue  # जोड़ने पर, जोड़ें तो
         elif piece in WORDS:
             items.append(WORDS[piece])
         elif piece in "+-*/=()" or piece in ("from", "at"):
             items.append(piece)
+        elif piece[0] == "@" and len(piece) > 1:
+            items.append(piece[1:])
         elif piece == "and" and items and items[-1] == 100:
             continue  # one hundred and five
         else:
@@ -219,13 +254,15 @@ def _number_value(words: list[int]) -> int:
     raise _Unclear  # "two five" could be 25 or a mistake
 
 
-def _tamil_order(items: list[str]) -> list[str]:
-    """Rewrite Tamil word order as maths: "A kooda B koottina C" becomes A + B = C, and so on for - * and /."""
+def _spoken_order(items: list[str]) -> list[str]:
+    """Rewrite Indian word order as maths: "A kooda B koottina C" becomes A + B = C, and so on for - * and /."""
     result: list[str] = []
     waiting = None  # the word that must finish the pair
     amount: list[str] = []  # what is being added or taken away
     implied_equals = "=" not in items
     for i, item in enumerate(items):
+        if item == "from" and waiting in ("divided", "multiplied"):
+            item = "using"  # Hindi and Kannada say "by 2" and "from 2" with the same word
         if item == "at":
             if items[i + 1:i + 2] != ["from"]:
                 raise _Unclear
@@ -242,12 +279,12 @@ def _tamil_order(items: list[str]) -> list[str]:
             if items[i + 1:i + 2] != [waiting] or waiting not in ("divided", "multiplied"):
                 raise _Unclear
         elif item in ("with", "from"):
-            if waiting:
+            if waiting or not result or result[-1] == "=":  # "from 5 taken, 10": the first part was not heard
                 raise _Unclear
             waiting, amount = ("added" if item == "with" else "taken"), []
             result.append("+" if item == "with" else "-")
-        elif item in ("added", "taken", "divided", "multiplied"):
-            if item in ("divided", "multiplied") and items[i - 1] != "using":
+        elif item in VERBS:
+            if item in ("divided", "multiplied") and items[i - 1] not in ("using", "from"):
                 raise _Unclear
             if item != waiting or any(sign in amount for sign in ("+", "-", "=")):
                 raise _Unclear

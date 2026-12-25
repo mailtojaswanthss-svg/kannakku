@@ -11,7 +11,8 @@ from math import gcd
 
 from kannakku import meaning, practice
 from kannakku.checker import check
-from kannakku.parser import WORDS, parse, read_side
+from kannakku.languages import MORE, command_words
+from kannakku.parser import LETTERS, WORDS, parse, read_side, tidy
 from kannakku.progress import OTHER, summary
 from kannakku.replies import ENGLISH, reply
 from kannakku.slips import find_slip
@@ -23,14 +24,19 @@ MAX_TEXT = 200  # characters in one spoken line
 MADE_BY_US = ""  # what we "heard" for a practice question
 
 # ---------------------------------------------------------------- word lists
-# Tamil speakers: correct or add spellings here.
+# Tamil speakers: correct or add spellings here. The other languages have their own files in kannakku/languages.
+
+
+def _more(*names: str) -> set[str]:
+    return {tidy(word) for name in names for word in command_words(name)}
+
 
 EDIT = set("edit change replace maathu maaththu maatru maathunga maathanum மாத்து மாற்று மாத்துங்க மாற்றுங்க "
-           "மாத்தணும் மாற்றணும் எடிட்".split())
-PUT_BACK = set("pazhayapadi பழையபடி".split())  # "pazhayapadi maathu" is undo, not edit
-CANCEL = set("no nope undo illa illai vendam venam cancel இல்ல இல்லை வேண்டாம் வேணாம் நோ அன்டூ".split())
+           "மாத்தணும் மாற்றணும் எடிட்".split()) | _more("edit")
+PUT_BACK = set("pazhayapadi பழையபடி".split()) | _more("put_back")  # "pazhayapadi maathu" is undo, not edit
+CANCEL = set("no nope undo illa illai vendam venam cancel இல்ல இல்லை வேண்டாம் வேணாம் நோ அன்டூ".split()) | _more("cancel", "undo")
 ASKS_FOR_ANSWER = set("answer answers solve solution next vidai badhil adutha aduthu evlo evvalavu "
-                      "விடை பதில் அடுத்த அடுத்து எவ்வளவு எவ்ளோ".split())
+                      "விடை பதில் அடுத்த அடுத்து எவ்வளவு எவ்ளோ".split()) | _more("refuse")
 
 COMMANDS = {
     "read": "read say tell padi padinga sollu sollunga vaasi படி படிங்க படிச்சு சொல்லு சொல்லுங்க வாசி வாசிங்க "
@@ -48,44 +54,49 @@ COMMANDS = {
     "no": "no nope illa illai vendam venam remove delete இல்ல இல்லை வேண்டாம் வேணாம் நீக்கு நீக்குங்க அழி அழிச்சிடு அழிச்சிடுங்க நோ",
 }
 # Asking for a practice question: "give me a question", "innoru kanakku", "practice"
-PRACTICE = set("practice practise payirchi பயிற்சி ப்ராக்டிஸ்".split())
-QUESTION = set("question questions sum problem kanakku kelvi கணக்கு கணக்கை கேள்வி கொஸ்டின்".split())
+PRACTICE = set("practice practise payirchi பயிற்சி ப்ராக்டிஸ்".split()) | _more("practice")
+QUESTION = set("question questions sum problem kanakku kelvi கணக்கு கணக்கை கேள்வி கொஸ்டின்".split()) | _more("question")
 GIVE = set("give want need another more next oru kudu kudunga kodu venum innoru adutha aduthu ஒரு குடு குடுங்க கொடு கொடுங்க "
-           "தா தாங்க வேணும் இன்னொரு இன்னும் அடுத்த அடுத்து கேளு கேளுங்க".split())
-ENOUGH_FOR_PRACTICE = PRACTICE | QUESTION | GIVE | set("one i sollu sollunga enakku எனக்கு சொல்லு சொல்லுங்க".split())
+           "தா தாங்க வேணும் இன்னொரு இன்னும் அடுத்த அடுத்து கேளு கேளுங்க".split()) | _more("give", "more")
+AROUND = _more("around")  # me, a, my, show
+ENOUGH_FOR_PRACTICE = PRACTICE | QUESTION | GIVE | AROUND | set("one i sollu sollunga enakku எனக்கு சொல்லு சொல்லுங்க".split())
 # Asking for a worked example: "teach me", "show me an example", "udharanam sollunga"
 TEACH = set("teach example examples solli kathu udharanam utharanam சொல்லி சொல்லிக் சொல்லிக்குடு சொல்லிக்குடுங்க சொல்லித்தாங்க "
-            "கத்துக்குடு கத்துக்குடுங்க உதாரணம் உதாரணத்தை எக்ஸாம்பிள் எக்சாம்பிள்".split())
-ENOUGH_TO_TEACH = TEACH | QUESTION | (GIVE - ASKS_FOR_ANSWER) | set(
+            "கத்துக்குடு கத்துக்குடுங்க உதாரணம் உதாரணத்தை எக்ஸாம்பிள் எக்சாம்பிள்".split()) | _more("teach")
+ENOUGH_TO_TEACH = TEACH | QUESTION | (GIVE - ASKS_FOR_ANSWER) | AROUND | set(
     "show an one i can you how do sollu sollunga kaattu kaattunga enakku எனக்கு சொல்லு சொல்லுங்க காட்டு காட்டுங்க".split())
-PROGRESS = set("progress doing improving munnetram முன்னேற்றம் முன்னேற்றத்தை ப்ராக்ரஸ் ப்ரோக்ரஸ் பண்றேன்".split())
-ENOUGH_FOR_PROGRESS = PROGRESS | set("how am i show what whats read tell en naan eppadi sollu sollunga enna என் என்னோட நான் "
+PROGRESS = set("progress doing improving munnetram முன்னேற்றம் முன்னேற்றத்தை ப்ராக்ரஸ் ப்ரோக்ரஸ் பண்றேன்".split()) | _more("progress")
+ENOUGH_FOR_PROGRESS = PROGRESS | AROUND | set("how am i show what whats read tell en naan eppadi sollu sollunga enna என் என்னோட நான் "
                                      "எப்படி சொல்லு சொல்லுங்க காட்டு காட்டுங்க என்ன".split())
 # Closes the microphone in hands-free
 STOP = set("stop enough niruthu niruthunga nippaatu nippaatunga podhum ஸ்டாப் நிறுத்து நிறுத்துங்க நிறுத்திடு நிறுத்திடுங்க "
-           "நிப்பாட்டு நிப்பாட்டுங்க போதும்".split())
+           "நிப்பாட்டு நிப்பாட்டுங்க போதும்".split()) | _more("stop")
 ENOUGH_TO_STOP = STOP | set("listening now ok okay s சரி".split())  # s: "that's enough"
-KIND = {word: kind for kind, words in COMMANDS.items() for word in words.split()}
+KIND = {word: kind for kind, words in COMMANDS.items() for word in {*words.split(), *_more(kind)}}
 
 SMALL_WORDS = set("the a please me my to as of in that it this is line lines லைன் வரி வரியும் number pannu pannunga la ah "
-                  "பண்ணு பண்ணுங்க பாரு பாருங்க இருந்து தடவை முறை ஐ உம் ஆ ல".split())
-LINE = set("line லைன் லைனை vari வரி வரியை வரியும்".split())
+                  "பண்ணு பண்ணுங்க பாரு பாருங்க இருந்து தடவை முறை ஐ உம் ஆ ல".split()) | _more("small", "line")
+LINE = set("line லைன் லைனை vari வரி வரியை வரியும்".split()) | _more("line")
 LINE_NUMBER = set("no number".split())
-LAST = set("last kadaisi கடைசி".split())
+LAST = set("last kadaisi கடைசி".split()) | _more("last")
 ORDINALS = {word: number for number, words in enumerate((
     "first 1st mudhal muthal முதல் முதலாவது", "second 2nd rendavadhu rendaavadhu ரெண்டாவது இரண்டாவது",
     "third 3rd moonavadhu moonaavadhu மூணாவது மூன்றாவது", "fourth 4th naalavadhu naalaavadhu நாலாவது நான்காவது",
     "fifth 5th anjavadhu anjaavadhu அஞ்சாவது ஐந்தாவது", "sixth 6th aaravadhu ஆறாவது", "seventh 7th ezhavadhu ஏழாவது",
     "eighth 8th ettavadhu எட்டாவது", "ninth 9th", "tenth 10th pathavadhu பத்தாவது"), start=1) for word in words.split()}
-ORDINALS |= {f"{n}{ending}": n for n in range(1, MAX_LINES + 1) for ending in ("-வது", "வது", "-ஆவது", "ஆவது")}
+for _language in MORE.values():
+    ORDINALS |= {tidy(word): number for number, words in enumerate(_language.ORDINALS, start=1) for word in words.split()}
+# 2वीं, 2వ, 2ನೇ. The longest first, or 2వది would be read as 2వ and a part of a word
+_ENDINGS = sorted((tidy(ending) for language in MORE.values() for ending in language.ORDINAL_ENDINGS.split()), key=len, reverse=True)
+ORDINALS |= {f"{n}{dash}{ending}": n for n in range(1, MAX_LINES + 1) for dash in ("", "-") for ending in ("வது", "ஆவது", *_ENDINGS)}
 
 ANSWERS = {**{word: n - 1 for word, n in ORDINALS.items() if n <= 2}, "1": 0, "2": 1, "whole": 0}
-ANSWER_SMALL_WORDS = set("the one i mean meant option meaning is it yes of தான் அது".split())
+ANSWER_SMALL_WORDS = set("the one i mean meant option meaning is it yes of தான் அது".split()) | _more("answer_small")
 
 # What the AI may ask for when our rules fail. Nothing here can remove or change a line by itself.
 AI_ACTIONS = {"read_all", "read_line", "repeat", "check", "edit"}
 
-_TOKEN = re.compile(r"\d+(?:st|nd|rd|th|-?ஆ?வது)?|[a-z]+|[\u0B80-\u0BFF]+")
+_TOKEN = re.compile(rf"\d+(?:st|nd|rd|th|-?ஆ?வது|-?(?:{'|'.join(_ENDINGS)})(?![{LETTERS}]))?|[a-z]+|[{LETTERS}]+")
 
 
 # ---------------------------------------------------------------- the notebook itself
@@ -205,7 +216,7 @@ class _Turn:
         self.text, self.book, self.audio, self.language, self.progress = text, notebook, audio, language, progress
         self.slip: str | None = None  # the kind of slip in the line just added or changed
         self.say: list[dict] = []
-        self.tokens = list(_TOKEN.finditer(text.lower())) if len(text) <= MAX_TEXT else []
+        self.tokens = list(_TOKEN.finditer(tidy(text))) if len(text) <= MAX_TEXT else []
         self.words = {token[0] for token in self.tokens}
 
     # ---- speaking
@@ -355,7 +366,8 @@ class _Turn:
 
     def wants_practice(self) -> bool:
         asked = self.words & PRACTICE or (self.words & QUESTION and self.words & GIVE)
-        return bool(asked) and self.words <= ENOUGH_FOR_PRACTICE | SMALL_WORDS
+        a = {"1"} if self.tokens and self.tokens[0][0] == "1" else set()  # Saaras can write एक सवाल, a question, as 1 सवाल
+        return bool(asked) and self.words - a <= ENOUGH_FOR_PRACTICE | SMALL_WORDS
 
     def practice(self) -> str:
         """A new question. The last slip in this one decides what kind."""
@@ -508,7 +520,7 @@ class _Turn:
             kept.pop(0)
         while kept and self.tokens[kept[-1]][0] in SMALL_WORDS:
             kept.pop()
-        rest = self.text.lower()
+        rest = tidy(self.text)
         for i, token in enumerate(self.tokens):
             if i not in kept:
                 rest = rest[:token.start()] + " " * len(token[0]) + rest[token.end():]

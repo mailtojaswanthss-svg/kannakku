@@ -132,6 +132,19 @@ h1 span { color: var(--soft); font-weight: 500; letter-spacing: 0; }
 .choice label:has(:checked) { background: var(--ink); color: var(--night); font-weight: 700; }
 .choice label:has(:focus-visible) { outline: 4px solid var(--ink); outline-offset: 3px; }
 
+#language {
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.25rem 1rem;
+  border: 0;
+  border-radius: 99rem;
+  background: var(--ink);
+  color: var(--night);
+  font: 700 1.125rem/1.4 "Anek Tamil", system-ui, sans-serif;
+  cursor: pointer;
+  color-scheme: light;
+}
+
 #contrast {
   display: grid;
   place-items: center;
@@ -150,7 +163,7 @@ h1 span { color: var(--soft); font-weight: 500; letter-spacing: 0; }
 /* ---- the story ---- */
 
 h2 { margin: 0; font-size: clamp(2.75rem, 1.6rem + 4.2vw, 5.75rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.035em; text-wrap: balance; }
-:lang(ta) h2 { font-size: clamp(2.1rem, 1.3rem + 3.1vw, 4.25rem); line-height: 1.15; letter-spacing: -0.01em; }
+:root:not(:lang(en)) h2 { font-size: clamp(2.1rem, 1.3rem + 3.1vw, 4.25rem); line-height: 1.15; letter-spacing: -0.01em; }
 
 main { overflow-x: clip; }
 .part { position: relative; padding-inline: var(--edge); }
@@ -165,7 +178,7 @@ main { overflow-x: clip; }
   padding-block: clamp(0.5rem, 3vh, 2.5rem) 2rem;
 }
 #hero .huge { font-size: clamp(3.5rem, min(9.2vw, 16.5svh), 10.5rem); line-height: 0.86; letter-spacing: -0.045em; white-space: nowrap; }
-:lang(ta) #hero .huge { font-size: clamp(2.6rem, min(4.9vw, 10svh), 6rem); line-height: 1.08; letter-spacing: -0.015em; }
+:root:not(:lang(en)) #hero .huge { font-size: clamp(2.6rem, min(4.9vw, 10svh), 6rem); line-height: 1.08; letter-spacing: -0.015em; }
 #hero p { align-self: end; margin: 0; padding-bottom: 0.35rem; color: var(--ink); font-size: clamp(1.25rem, 1.65vw, 1.5rem); line-height: 1.4; }
 .part p, [data-mode="notebook"] #reply { text-shadow: 0 0 0.3em var(--night), 0 0 0.6em var(--night), 0 0 1em var(--night); } /* bright pins may pass behind */
 .rise { display: block; margin-block: -0.14em; padding-block: 0.14em; overflow: clip; }
@@ -213,7 +226,7 @@ main { overflow-x: clip; }
 [data-scene="ears"] .text::before { display: none; }
 [data-scene="ears"] h2 { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 2rem; }
 [data-scene="ears"] h2 span { max-width: 6.2em; }
-:lang(ta) [data-scene="ears"] h2 span { max-width: 8em; }
+:root:not(:lang(en)) [data-scene="ears"] h2 span { max-width: 8em; }
 [data-scene="ears"] h2 span + span { text-align: right; }
 [data-scene="ears"] p { grid-row: 3; align-self: end; max-width: min(25rem, 31vw); margin: 0; }
 [data-scene="ears"] button { grid-row: 3; align-self: end; justify-self: end; margin: 0 0 1.25rem; }
@@ -449,7 +462,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .cap svg { width: 2.25rem; height: 2.25rem; fill: currentcolor; stroke: currentcolor; stroke-width: 2.4; stroke-linecap: round; }
 .when-ready path { fill: none; }
 .talk-text { font-size: 2.125rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
-:lang(ta) .talk-text { font-size: 1.75rem; letter-spacing: 0; }
+:root:not(:lang(en)) .talk-text { font-size: 1.75rem; letter-spacing: 0; }
 .key { font-size: 1.0625rem; }
 .key::after { content: attr(aria-label); } /* a hint, not the name of the button. Voice control goes by the name */
 .when-listening, .when-waiting { display: none; }
@@ -536,12 +549,11 @@ a { color: inherit; text-underline-offset: 0.2em; }
   h1 { gap: 0.5rem; }
   h1 img { width: 1.9rem; height: 1.9rem; }
   header { gap: 0.4rem; }
-  header .choice { flex-wrap: nowrap; }
-  header .choice label { padding-inline: 0.6rem; font-size: 1.0625rem; }
+  #language { padding-inline: 0.75rem; font-size: 1.0625rem; }
 
   #hero { grid-template: auto auto 1fr auto / minmax(0, 1fr); padding-block: 0.5rem calc(var(--talk) + 3.25rem); }
   #hero .huge { font-size: 15vw; white-space: normal; }
-  :lang(ta) #hero .huge { font-size: clamp(2.1rem, 9.8vw, 3.3rem); }
+  :root:not(:lang(en)) #hero .huge { font-size: clamp(2.1rem, 9.8vw, 3.3rem); }
   #hero p { grid-area: 2 / 1; margin-top: 1rem; max-width: 34rem; font-size: 1.25rem; }
   .starts { grid-area: 4 / 1; flex-wrap: wrap; justify-content: center; gap: 0.6rem; height: auto; }
   .starts button { flex: 1 1 9rem; max-width: 20rem; padding-inline: 0.5rem; }
@@ -567,6 +579,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   .bar, [data-mode="notebook"] .bar { inset: auto 0.75rem 1.25rem; justify-content: center; gap: 0.6rem; translate: none; }
   [data-mode="notebook"] .bar { width: auto; }
   .helper { width: 4.75rem; padding: 0.25rem; font-size: 1rem; }
+  :lang(ml) .helper { padding: 0; font-size: 0.875rem; } /* its words are long */
   [data-look="plain"][data-look] #stage { min-height: 0; padding-block: 1.5rem 2.5rem; }
 }
 
@@ -589,12 +602,12 @@ a { color: inherit; text-underline-offset: 0.2em; }
   [data-mode="notebook"] .cap { flex-direction: column; gap: 0.2rem; }
   [data-mode="notebook"] .cap svg { width: 1.9rem; height: 1.9rem; }
   [data-mode="notebook"] .talk-text { font-size: 1.8rem; }
-  :lang(ta) [data-mode="notebook"] .talk-text { font-size: clamp(1.1rem, 5.6vw, 1.6rem); }
+  :root:not(:lang(en)) [data-mode="notebook"] .talk-text { font-size: clamp(1.1rem, 5.6vw, 1.6rem); }
 }
 @media (max-width: 24rem) {
   h1 { font-size: 1.15rem; }
   h1 img { display: none; }
-  header .choice label { padding-inline: 0.45rem; }
+  #language { padding-inline: 0.5rem; }
 }
 @media (max-width: 21rem) { /* only the sign fits. Screen readers still read the name */
   h1 { font-size: 0; }

@@ -10,6 +10,7 @@ import requests
 
 from kannakku import sarvam as api
 from kannakku.parser import parse
+from kannakku.replies import LANGUAGES
 
 
 def reply(body, status=200):
@@ -60,6 +61,15 @@ def test_bulbul(post):
     assert data == {"text": "வணக்கம்", "language_code": "ta-IN", "pace": 1.0,
                     "model": "bulbul:v4-flash", "output_audio_codec": "wav",
                     "speaker": "meenakshi_ta_narration"}
+
+
+def test_more_languages_have_their_own_voice_and_no_tamil_hints(post):
+    assert set(api.LANGUAGES) == set(LANGUAGES)
+    assert all(f"_{language[:2]}_" in api.VOICES[language] for language in LANGUAGES if language != "en-IN")
+    post.return_value = reply({"transcript": "2x", "language_code": "hi-IN", "language_probability": 0.9})
+    api.transcribe_clip(b"clip", "hi-IN", "codemix")
+    terms = json.loads(request(post, "/speech-to-text")["data"]["keyterms"])
+    assert "whole by" in terms and "கூட" not in terms
 
 
 HEARD = "x plus one by two equals three"

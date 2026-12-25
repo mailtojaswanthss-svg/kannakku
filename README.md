@@ -4,7 +4,7 @@
 
 **Say your algebra. Hear it back.**
 
-A maths notebook that blind students can talk to, in Tamil, English or both mixed.<br>
+A maths notebook that blind students can talk to, in Tamil, Hindi, Telugu, Malayalam, Kannada and English.<br>
 It remembers every line and says which one to check. It never gives the answer.
 
 [Watch the demo](https://youtube.com/shorts/K0lu7-3Mm_E) · [How it works](#how-it-works) · [Results](#results) · [Run it](#run-it) · [Status](#where-things-are) · [Developer guide](docs/DEVELOPING.md)
@@ -17,7 +17,7 @@ Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a N
 It runs on a laptop today. It is not online yet.
 
 - **Demo video:** [1 minute 39 seconds on YouTube](https://youtube.com/shorts/K0lu7-3Mm_E). It is the real app, shortened. The student and story voices are AI.
-- **Languages that work today:** Tamil and English, spoken alone or mixed.
+- **Languages that work today:** Tamil, Hindi, Telugu, Malayalam, Kannada and English, spoken alone or mixed with English maths words. Hindi, Telugu, Malayalam and Kannada are new. We tested them with computer voices, and no speaker has checked them yet.
 - **Set it up:** the steps are in [Run it](#run-it).
 
 ## Why
@@ -103,8 +103,8 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 
 | Model | Job |
 |---|---|
-| **Saaras** `saaras:v4` | Turns Tamil, English or mixed speech into text |
-| **Bulbul** `bulbul:v4-flash` | Speaks the replies, with a Tamil voice |
+| **Saaras** `saaras:v4` | Turns speech in six languages, alone or mixed with English, into text |
+| **Bulbul** `bulbul:v4-flash` | Speaks the replies, with a native voice for each Indian language |
 | **Sarvam 105B** `sarvam-105b-conversations` | Finds which line an unusual command is about |
 | **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code then picks the equations |
 | **Prism** `sarvam-prism` | Picks what an unusual command means, and how sure it is. It can't add a line, remove a line or give an answer |
@@ -118,7 +118,7 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 | Our 10 test lines, said by the two of us | **19 of 20** right |
 | Time from sending a clip to the first sound, on our laptop | middle **1.7 s**, slowest **2.9 s** |
 | Made-up mistakes given another name | **171 of 23,607** (0.7%). All were adding mistakes that gave the same line as a more common one |
-| Unusual commands we made up and typed | Two runs. With Prism: **19 of 26** right, and 3 or 4 did the wrong thing. With Sarvam 105B alone: 15 or 16 right, and 6 did the wrong thing |
+| Unusual commands we made up and typed | Three runs. With Prism: **18 or 19 of 26** right, and 3 or 4 did the wrong thing. With Sarvam 105B alone: 14 to 16 right, and 6 to 8 did the wrong thing |
 | Photos of printed pages | 6 readings of **2 pages we made ourselves**: all 24 questions found. When a fraction lost its shape, the app asks which one it is. About 2 seconds each |
 | New equations from new people | Not measured yet |
 
@@ -212,9 +212,9 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Part | Where | Status |
 |---|---|---|
 | App | [`app.py`](app.py) | ✅ Works with voice and typed lines |
-| Parser | [`kannakku/parser.py`](kannakku/parser.py) | ✅ English, Tamil and Tanglish. No score yet on new people |
+| Parser | [`kannakku/parser.py`](kannakku/parser.py) | ✅ Six languages. No score yet on new people |
 | Checker | [`kannakku/checker.py`](kannakku/checker.py) | ✅ 100 of 100 made-up steps judged right |
-| Notebook and commands | [`kannakku/notebook.py`](kannakku/notebook.py), [`speech.py`](kannakku/speech.py) | ✅ Works with voice, in both languages |
+| Notebook and commands | [`kannakku/notebook.py`](kannakku/notebook.py), [`speech.py`](kannakku/speech.py) | ✅ Works with voice, in all six languages |
 | Kind of mistake | [`kannakku/slips.py`](kannakku/slips.py) | ✅ Tested with thousands of made-up mistakes, not with real students |
 | Practice questions and "teach me" | [`kannakku/practice.py`](kannakku/practice.py) | ✅ Five kinds, from easy to hard. Every example step passes our own checker |
 | My progress | [`kannakku/progress.py`](kannakku/progress.py) | ✅ Tested with made-up lines, not with a real student |
@@ -223,11 +223,12 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Hands-free | [`static/app.js`](static/app.js) | ⏳ Works in Chrome on a laptop, also with made-up fan noise. Needs a real phone |
 | A teacher's link | [`static/teacher.js`](static/teacher.js) | ⏳ Works on a laptop. Other people can open it once the app is online |
 | Replies | [`kannakku/replies.py`](kannakku/replies.py) | ✅ One last look at the Tamil before we submit |
+| Hindi, Telugu, Malayalam, Kannada | [`kannakku/languages`](kannakku/languages), [`static/more-words.js`](static/more-words.js) | ✅ 96 of 96 equations and 60 of 64 commands read right, with 2 computer voices for each language. The other 4 changed nothing. Next: a speaker of each one checks the words |
 | Sarvam calls | [`kannakku/sarvam.py`](kannakku/sarvam.py) | ✅ All of them tried live |
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
-| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 212 fixed sentences. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 945 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
+| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 624 fixed sentences in six languages. Never a student's equation |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 1,188 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |

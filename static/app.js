@@ -16,6 +16,7 @@ const MISSES = 3; // after this many turns that we can't understand, it stops. I
 const MOST_REMEMBERED = 50; // questions, and slips in one question. The same as in progress.py
 const TAMIL = "ta-IN";
 const ENGLISH = "en-IN";
+const LANGUAGES = [TAMIL, ENGLISH, ...Object.keys(MORE_WORDS)];
 
 const $ = (id) => document.getElementById(id);
 const smallScreen = matchMedia("(max-width: 60rem)");
@@ -46,7 +47,8 @@ function readSaved() {
     notebook: emptyNotebook(),
     spoken: {},
     reply: [],
-    language: navigator.languages.some((name) => name.startsWith("ta")) ? TAMIL : ENGLISH,
+    // the first Indian language that we have, even when the phone is set to English first
+    language: navigator.languages.map((name) => `${name.slice(0, 2)}-IN`).find((name) => name !== ENGLISH && LANGUAGES.includes(name)) ?? ENGLISH,
     voice: "kannakku",
     look: matchMedia("(prefers-contrast: more)").matches ? "plain" : "3d",
     handsFree: false,
@@ -69,7 +71,7 @@ function save() {
 
 // ---------------------------------------------------------------- showing
 
-const words = (name) => WORDS[name][language === TAMIL ? 1 : 0];
+const words = (name) => MORE_WORDS[language]?.[name] ?? WORDS[name][language === TAMIL ? 1 : 0];
 const ours = (name) => ({ text: words(name), language, side: "centre" }); // one of our own sentences, to say
 const nameOf = ({ left, right }) => `${left}=${right}`;
 const lineWith = (id) => notebook.lines.find((line) => line.id === Number(id));
@@ -91,7 +93,7 @@ function showPage() {
   $("hands-free").classList.toggle("strong", handsFree);
   $("hands-free").hidden = voice !== "kannakku"; // we can't know when a screen reader has finished talking
   $("no-hands-free").hidden = voice === "kannakku";
-  $("help").replaceChildren(...HELP.map((pair) => element("li", "", pair[language === TAMIL ? 1 : 0])));
+  $("help").replaceChildren(...(MORE_WORDS[language]?.help ?? HELP.map((pair) => pair[language === TAMIL ? 1 : 0])).map((text) => element("li", "", text)));
   setState(state);
   showNotebook();
   showReply(reply);
@@ -603,7 +605,7 @@ $("typing").addEventListener("submit", (event) => {
 });
 
 document.addEventListener("change", ({ target }) => {
-  if (target.type !== "radio") return;
+  if (!["language", "voice"].includes(target.name)) return;
   stopHandsFree();
   stopVoice();
   if (target.name === "language") language = target.value;
@@ -631,8 +633,7 @@ $("new").addEventListener("click", () => {
   $("talk").focus({ preventScroll: true });
 });
 
-for (const [name, value] of Object.entries({ language, voice })) {
-  document.querySelector(`[name="${name}"][value="${value}"]`).checked = true;
-}
+$("language").value = language;
+document.querySelector(`[name="voice"][value="${voice}"]`).checked = true;
 showPage();
 startStage();

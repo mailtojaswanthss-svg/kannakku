@@ -1,11 +1,14 @@
-"""Everything Kannakku says, in English and Tamil.
+"""Everything Kannakku says, in English and Tamil. The other languages are in kannakku/languages.
 
 Tamil speakers: correct the second sentence of each pair here. Keep the parts in {curly brackets}.
 Avoid "சரி" (it sounds like "correct") and "கூட" (it can mean "also") when saying how a line did.
 The equations themselves are read with English maths words, the way most classes say them.
 """
 
+from kannakku.languages import MORE
+
 ENGLISH, TAMIL = "en-IN", "ta-IN"
+LANGUAGES = (TAMIL, ENGLISH, *MORE)
 
 REPLIES = {
     # reading lines
@@ -121,14 +124,18 @@ MISTAKES = {  # their names in progress_recent and progress_change
     "other": ("Other mistakes", "மத்த தப்பு"),
 }
 
-TAMIL_FOR = dict(REPLIES.values())
+NAMES = {english: name for name, (english, _) in REPLIES.items()}
 
 
 def reply(name: str, language: str, **values) -> str:
-    english, tamil = REPLIES[name]
-    return (tamil if language == TAMIL else english).format(**values)
+    text = MORE[language].REPLIES[name] if language in MORE else REPLIES[name][language == TAMIL]
+    return text.format(**values)
+
+
+def mistake(kind: str, language: str) -> str:
+    return MORE[language].MISTAKES[kind] if language in MORE else MISTAKES[kind][language == TAMIL]
 
 
 def service_error(message: str, language: str) -> str:
-    """sarvam.py writes its errors in English. In Tamil, say the same thing if we have it, or a general message."""
-    return TAMIL_FOR.get(message, reply("service_problem", TAMIL)) if language == TAMIL else message
+    """sarvam.py writes its errors in English. Say the same thing in the student's language, or a general message."""
+    return message if language == ENGLISH else reply(NAMES.get(message, "service_problem"), language)
