@@ -214,7 +214,7 @@ def choose_command(heard: str) -> str | None:
 MOVES = {
     "add": "Added something to both sides",
     "subtract": "Subtracted something from both sides, or took it away",
-    "multiply": "Multiplied both sides",
+    "multiply": "Multiplied both sides, or multiplied by a number",
     "divide": "Divided both sides",
     "move": "Moved a part across equals to the other side, without saying add, subtract, multiply or divide",
     "expand": "Opened a bracket, or multiplied a number into it",

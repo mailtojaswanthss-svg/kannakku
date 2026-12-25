@@ -8,6 +8,7 @@ In every file:
   SIGNS     maths words, by the names that parser.py uses. PHRASES are the same, for more than one word
   OUTSIDE   maths words that we can't do yet: other letters, squares, greater than and less than. ; is between two phrases
   COMMANDS  words for commands, by the names that notebook.py uses
+            "side" is how the words for "side" begin: "2 sides" is not a number they worked with
             "mine" is "my", and any word that asks "is it right?" by itself
   ASKS      phrases of a student who is stuck. ; is between two phrases
   REPLIES   what Kannakku says. Keep the parts in {curly brackets}. Never say that a line is "correct"

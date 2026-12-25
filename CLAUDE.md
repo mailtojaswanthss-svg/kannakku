@@ -105,7 +105,7 @@ The notebook and the progress list live in the browser and are sent with each tu
 ## Turn order
 1. Saaras turns speech into text.
 2. "Stop" only ends hands-free. A question stays open. "I'm stuck", "help", "too hard" and "slower" come next. An example then waits for "next": its numbers are never the student's, so this keeps rule 5. After that, if something is pending, use this turn as the reply to it. "No" or "undo" cancels the question and adds nothing. "New question" also works then. It asks "yes or no?" if a question is not finished, and undo brings the old lines back. An equation after a finished question starts the next one.
-   "Let me explain" opens a question about the last matching line. Prism (sarvam.choose_move) only picks which move the student described. moves.py knows which one they made. Never say the real move, only whether the two fit.
+   "Let me explain" opens a question about the last matching line. Prism (sarvam.choose_move) only picks which move the student described. moves.py knows which one they made, and with which number (parser.numbers_in reads the number they said, not the AI). Never say the real move, only whether the two fit.
    "Is my answer right?" is a check. "Solve 2x + 5 = 15" starts a question, but only when none is open. Asking for the answer is always refused.
 3. If the turn contains an edit word and a line number, in any order, treat it as an edit before trying an equation. "Edit line 2. Three x equals twenty-one" and "Line 2 edit pannu, three x equals twenty-one" both replace line 2. It must never add a new line.
 4. The parser tries it as an equation. This is the fast path. It must not call Sarvam 105B.
