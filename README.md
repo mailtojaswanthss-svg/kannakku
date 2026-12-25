@@ -98,7 +98,7 @@ A real session, typed into the app:
 | "Five x plus three equals two x plus twenty-four" | "Line 1. 5 x plus 3 equals 2 x plus 24." |
 | "Three x equals twenty-seven" | "Line 2. 3 x equals 27. **Check line 2.**" |
 | "First line enna?" | "Line 1. 5 x plus 3 equals 2 x plus 24." |
-| "What is the answer?" | "I can't give the answer or the next step. I can read your lines or check them." |
+| "What is the answer?" | "I can't give the answer or the next step. I can read your lines or check them. To hear where to look, say, why. To hear your lines, say, read all. To hear an example, say, I'm stuck." |
 | "Edit line 2. Three x equals twenty-one" | "Line 2. 3 x equals 21. **Matches line 1.**" |
 | "x plus one by two equals three" | "Did you mean the whole of x plus 1, by 2? Or x, plus 1 by 2?" |
 
@@ -295,7 +295,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
 | Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,517 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 2,474 pass, and so do both scripts that test the page in Chrome. 14 more use credits and run only when asked |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 2,499 pass, and so do both scripts that test the page in Chrome. 14 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |
