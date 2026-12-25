@@ -47,7 +47,7 @@ static/                index.html, style.css, app.js (each turn), sound.js (tone
                        field.js and stage.js (the 3D floor), story.js (the first screen), recorded.js and voice/ (made by page_voice.py, never edit them)
 tests/                 pytest files
 experiments/           saaras_test.py, meaning_model.py, measure.py (writes RESULTS.md, never edit its numbers by hand)
-                       page_voice.py (records our fixed sentences), browser_smoke.py (tests the page in Chrome)
+                       page_voice.py (records our fixed sentences), browser_smoke.py (tests the page in Chrome), count_slips.py (counts how often the kind of slip is named right)
                        card.txt (the right equation for each line of the recording card)
 docs/                  recording-card.pdf (made from the .html beside it), phone-test.md, DEVELOPING.md (how to work on it), pictures for the README
 voices/, recordings/   private, never committed

@@ -111,7 +111,7 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 
 We built the parser with those 10 lines, so 19 of 20 is **not** our accuracy. The 100 steps are made up and typed in.
 Details are in [RESULTS.md](experiments/RESULTS.md), written by [a script](experiments/measure.py) and not by hand.
-The made-up mistakes and the photos were measured separately, and those scripts are not in this repo yet.
+The made-up mistakes are counted by [another script](experiments/count_slips.py). The photo test was done by hand, and its script and pages are not in this repo.
 
 ### What it can't do
 
