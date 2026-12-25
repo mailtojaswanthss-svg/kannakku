@@ -166,6 +166,12 @@ def main():
         page.locator("#lines button").first.click()
         wait_until("ready")
         assert "17" in text("#reply")
+        enter("15 percent of 200 equals 30")  # a sum without x is right or wrong by itself
+        assert "Both sides are equal" in text("#reply") and "15% of 200" in text("#lines") and "Equal" in text("#lines")
+        enter("1/2 + 1/3 = 2/5")
+        assert "Check line" in text("#reply") and fits()
+        enter("undo")
+        enter("undo")
         choose("language", "ta-IN")
         enter("x plus one by two equals three")
         assert page.evaluate("notebook.pending.options.length") == 2

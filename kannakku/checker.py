@@ -17,6 +17,20 @@ def check(previous: dict, current: dict) -> str:
     return "ok" if before == after else "check"
 
 
+def has_x(meaning: dict) -> bool:
+    return "x" in meaning["left"] + meaning["right"]
+
+
+def is_equal(meaning: dict) -> bool | None:
+    """A line without x, such as 1/2 + 1/3 = 5/6: are both sides the same number? None if it has x, or divides by zero."""
+    if has_x(meaning):
+        return None
+    try:
+        return _to_sympy(read_side(meaning["left"])) == _to_sympy(read_side(meaning["right"]))
+    except ValueError:
+        return None
+
+
 def _solution(meaning: dict) -> Rational | None:
     """The one value of x that fits, or None if we cannot be sure there is exactly one."""
     try:

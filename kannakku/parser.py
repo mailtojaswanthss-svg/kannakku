@@ -38,6 +38,9 @@ SIGNS = {
     "using": "ஆல் ஆல",
     "divided": "வகுத்தா வகுத்தால்",
     "multiplied": "பெருக்கினா பெருக்குனா பெருக்கினால்",
+    ".": "point பாயிண்ட் பாயின்ட் புள்ளி",
+    "%": "percent percentage சதவீதம் சதவிகிதம் பர்சென்ட் பர்சன்ட் sadhaveedham",
+    "of": "of",  # only after a percent: 15 percent of 200
 }
 
 # Words people say before a line, which carry no maths.
@@ -47,7 +50,7 @@ PHRASES = {  # longer phrases first
     "is equal to": "=", "is equals to": "=", "equals to": "=", "equal to": "=", "ஈக்வல் டு": "=", "ஈக்குவல் டு": "=",
     "ஈக்வல் டூ": "unclear", "ஈக்குவல் டூ": "unclear",  # "equal to" or "equals two"?
     "multiplied by": "*", "multiply by": "*", "divided by": "/", "divide by": "/",
-    "open bracket": "(", "close bracket": ")",
+    "open bracket": "(", "close bracket": ")", "per cent": "%",
     "எக்ஸ்லிருந்து": "x from", "எக்ஸிலிருந்து": "x from", "எக்ஸ்ல": "x at", "எக்ஸில்": "x at",
 }
 
@@ -109,10 +112,11 @@ _SAME_LETTERS = {"ണ്\u200D": "ൺ", "ന്\u200D": "ൻ", "ര്\u200D": "
 
 
 def tidy(text: str) -> str:
-    """Small letters, and one spelling for letters that can be typed in two ways."""
+    """Small letters, and one spelling for letters and numbers that can be typed in two ways."""
     text = unicodedata.normalize("NFC", text).lower()
     for typed, usual in _SAME_LETTERS.items():
         text = text.replace(typed, usual)
+    text = re.sub(r"(?<![\w.])\.(?=\d)", "0.", text)  # .5 is 0.5
     text = re.sub(r"(?<=[\u0D00-\u0D7F])\u200C", "", text)
     return text.replace("\u200C", " ").replace("\u200D", "")  # ఎక్స్<mark>కి is "x" and "to it"
 
@@ -151,14 +155,18 @@ for _language in MORE.values():
                 for phrase, signs in _language.PHRASES.items()}
     STARTERS |= set(tidy(_language.STARTERS).split())
 ENDINGS = {word for language in MORE.values() for word in tidy(language.ENDINGS).split()}  # "x बराबर 5 है": x equals 5 is
-_CASES = "|".join(sorted((word for word, sign in WORDS.items() if sign in ("with", "at", "from", "object", "using")
+_CASES = "|".join(sorted((word for word, sign in WORDS.items() if sign in ("with", "at", "from", "object", "using", "its")
                           and re.match(f"[{LETTERS}]", word)), key=len, reverse=True))
 
 # ---------------------------------------------------------------- new speech
 
-_PIECES = re.compile(rf"\d+|[a-z]+|[{LETTERS}]+|\S")
+_PIECES = re.compile(rf"\d+\.\d+|\d+|[a-z]+|[{LETTERS}]+|\S")
 _IGNORED = set(".,?!;:।")
 _SAME_SIGN = str.maketrans({"−": "-", "–": "-", "×": "*", "÷": "/"})
+
+_NUMBER = re.compile(r"\d+(\.\d+)?")
+_PERCENT = re.compile(r"\d+(\.\d+)?%")
+_COMMAS = re.compile(r"(?<![\d.,])(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?![\d,])")  # 1,000 and 1,00,000
 
 
 class _Unclear(Exception):
@@ -170,7 +178,7 @@ def parse(text: str) -> list[dict[str, str]]:
     if not isinstance(text, str) or len(text) > MAX_LENGTH:
         return []
     try:
-        items = _spoken_order(_join_numbers(_to_items(text)))
+        items = _spoken_order(_percents(_join_numbers(_to_items(text))))
         if items.count("=") != 1:
             return []
         middle = items.index("=")
@@ -191,12 +199,13 @@ def parse(text: str) -> list[dict[str, str]]:
 
 
 def _to_items(text: str) -> list[str | int]:
-    """Turn text into signs, "x" and whole numbers. An unknown word means we are not sure."""
+    """Turn text into signs, "x" and numbers. An unknown word means we are not sure."""
     text = tidy(text).translate(_SAME_SIGN)
     text = re.sub(rf"(?<=[a-z{LETTERS}])-(?=[a-z{LETTERS}]{{2}}|[{LETTERS}])", " ", text)  # twenty-four, x-la
     text = re.sub(rf"(?<=\d)-(?=(?:{_CASES})(?![{LETTERS}]))", " ", text)  # 5-ஐ is not a minus
-    if re.search(r"\d[.,]\d", text):
-        raise _Unclear  # 2.5 or 1,000: not in our scope
+    text = _COMMAS.sub(lambda number: number[0].replace(",", ""), text)
+    if re.search(r"\d,\d|(?<!\d)\.\d|\.\d+\.\d", text):
+        raise _Unclear  # 2,5 or 1.2.3
     pieces = [p for p in _PIECES.findall(text) if p not in _IGNORED]
     line = f" {' '.join(pieces)} "
     for phrase, sign in PHRASES.items():
@@ -210,13 +219,15 @@ def _to_items(text: str) -> list[str | int]:
 
     items: list[str | int] = []
     for piece in pieces:
-        if piece.isdecimal():
-            items.append(f"#{int(piece)}")  # digits are already a finished number
+        if piece.replace(".", "", 1).isdecimal():  # digits are already a finished number
+            whole, point, after = piece.partition(".")
+            after_point = items[-1:] == ["."]  # "2 point 05": the 0 counts
+            items.append(f"#{_digits(whole) if after_point else int(whole)}{point}{_digits(after)}")
         elif WORDS.get(piece) == "after" and items and items[-1] in VERBS:
             continue  # जोड़ने पर, जोड़ें तो
         elif piece in WORDS:
             items.append(WORDS[piece])
-        elif piece in "+-*/=()" or piece in ("from", "at"):
+        elif piece in "+-*/=()%" or piece in ("from", "at"):
             items.append(piece)
         elif piece[0] == "@" and len(piece) > 1:
             items.append(piece[1:])
@@ -227,11 +238,19 @@ def _to_items(text: str) -> list[str | int]:
     return items
 
 
+def _digits(text: str) -> str:
+    return "".join(str(int(digit)) for digit in text)  # also from ५ to 5
+
+
 def _join_numbers(items: list[str | int]) -> list[str]:
-    """Join number words: twenty, four becomes 24. Two separate numbers side by side are not joined."""
+    """Join number words: twenty, four becomes 24, and two, point, five becomes 2.5. Two separate numbers side by side are not joined."""
     joined: list[str] = []
     i = 0
     while i < len(items):
+        if items[i] == ".":
+            digits, i = _after_point(items, i + 1)
+            joined.append(f"{joined.pop() if joined and joined[-1].isdecimal() else 0}.{digits}")
+            continue
         if not isinstance(items[i], int):
             joined.append(str(items[i]).removeprefix("#"))
             i += 1
@@ -241,6 +260,44 @@ def _join_numbers(items: list[str | int]) -> list[str]:
             words.append(items[i])
             i += 1
         joined.append(str(_number_value(words)))
+    return joined
+
+
+def _after_point(items: list[str | int], i: int) -> tuple[str, int]:
+    """The digits after "point": "two five", "twenty five" or "05"."""
+    start = i
+    while i < len(items) and (isinstance(items[i], int) or items[i][0] == "#"):
+        i += 1
+    said = items[start:i]
+    if said and all(isinstance(item, int) for item in said):
+        if all(item < 10 for item in said):
+            return "".join(map(str, said)), i
+        if 100 not in said:
+            return str(_number_value(said)), i
+    digits = [str(item).removeprefix("#") for item in said]
+    if len(digits) == 1 and digits[0].isdecimal() and not isinstance(said[0], int):
+        return digits[0], i
+    if digits and all(len(digit) == 1 for digit in digits):
+        return "".join(digits), i
+    raise _Unclear
+
+
+def _percents(items: list[str]) -> list[str]:
+    """15, % becomes 15%. "200's 15%", the order in most Indian languages, becomes 15% of 200."""
+    joined: list[str] = []
+    for item in items:
+        if item != "%":
+            joined.append(item)
+        elif joined and _NUMBER.fullmatch(joined[-1]):
+            joined[-1] += "%"
+        else:
+            raise _Unclear
+    cases = ("its", "at") if any(verb in items for verb in VERBS) else ("its", "at", "with")
+    for i in range(1, len(joined) - 1):
+        if joined[i] in cases and _PERCENT.fullmatch(joined[i + 1]):
+            if not _NUMBER.fullmatch(joined[i - 1]) or joined[i - 2:i - 1] not in ([], ["+"], ["-"], ["="]):
+                raise _Unclear
+            joined[i - 1:i + 2] = [joined[i + 1], "of", joined[i - 1]]
     return joined
 
 
@@ -321,7 +378,7 @@ def _simplify(items: list[str]) -> list[str]:
     while i < len(items):
         item = items[i]
         before = simple[-1] if simple else None
-        needs_value = before is None or before in ("+", "-", "*", "/")
+        needs_value = before is None or before in ("+", "-", "*", "/", "of")
         if item == "(":
             end = _closing_bracket(items, i)
             inside = _readings(items[i + 1:end])
@@ -333,7 +390,7 @@ def _simplify(items: list[str]) -> list[str]:
             i = end
         elif item == "-" and needs_value and before is not None:
             following = items[i + 1:i + 2]
-            if not following or not (following[0].isdecimal() or following[0] == "x"):
+            if not following or not (_NUMBER.fullmatch(following[0]) or _PERCENT.fullmatch(following[0]) or following[0] == "x"):
                 raise _Unclear
             simple.append(f"(-{following[0]})")
             i += 1
@@ -343,6 +400,10 @@ def _simplify(items: list[str]) -> list[str]:
             simple.append("whole")
             simple.append(items[i + 1])
             i += 1
+        elif item == "of":
+            if before is None or not _PERCENT.fullmatch(before):
+                raise _Unclear
+            simple.append(item)
         elif item in ("+", "-", "*", "/"):
             if needs_value and not (item == "-" and before is None):
                 raise _Unclear
@@ -352,9 +413,24 @@ def _simplify(items: list[str]) -> list[str]:
         else:
             raise _Unclear  # two values side by side
         i += 1
-    if not simple or simple[-1] in ("+", "-", "*", "/"):
+    if not simple or simple[-1] in ("+", "-", "*", "/", "of"):
         raise _Unclear
+    _check_percents(simple)
     return simple
+
+
+def _check_percents(items: list[str]) -> None:
+    """"200 plus 10%" can mean 10% of the 200, or 10/100. We can't tell, so we never take it. "10% + 5%" is clear."""
+    parts: list[list[str]] = [[]]
+    for item in items:
+        if item in ("+", "-"):
+            parts.append([])
+        else:
+            parts[-1].append(item)
+    alone = [any(item.strip("(-)").endswith("%") and not {*part[max(i - 1, 0):i], *part[i + 1:i + 2]} & {"of", "*"}
+                 for i, item in enumerate(part)) for part in parts if part]
+    if any(alone) and not all(alone):
+        raise _Unclear
 
 
 def _closing_bracket(items: list[str], start: int) -> int:
@@ -374,12 +450,12 @@ def _group(items: list[str]) -> list[str]:
 
     def sources():
         for i, item in enumerate(items):
-            if item not in ("*", "/"):
+            if item not in ("*", "/", "of"):
                 continue
-            if _has_plus_or_minus(items[:i]) and not (item == "/" and _follows_a_fraction(items[:i])):
+            if item != "of" and _has_plus_or_minus(items[:i]) and not (item == "/" and _follows_a_fraction(items[:i])):
                 for left in _group(items[:i]):
                     yield _group([f"({left})", *items[i:]])
-            if item == "*" and _has_plus_or_minus(items[i + 1:]):
+            if item != "/" and _has_plus_or_minus(items[i + 1:]):
                 for right in _group(items[i + 1:]):
                     yield _group([*items[:i + 1], f"({right})"])
         yield [_write(items)]
@@ -414,16 +490,20 @@ def _write(items: list[str]) -> str:
     """Join the pieces as maths text, writing 2*x as 2x and 2*(x+3) as 2(x+3)."""
     text = ""
     for i, item in enumerate(items):
-        if item == "*" and items[i - 1].isdecimal() and items[i - 2:i - 1] != ["/"] \
+        if item == "*" and _NUMBER.fullmatch(items[i - 1]) and items[i - 2:i - 1] != ["/"] \
                 and items[i + 1][0] in "x(" and not items[i + 1].startswith("(-"):
             continue
-        text += item
+        text += "*" if item == "of" else item
     return text
 
 
 # ---------------------------------------------------------------- stored meanings
 
 Tree = Fraction | str | tuple
+
+
+class Percent(Fraction):
+    """15% counts as 15/100, and is said as "15 percent"."""
 
 
 def read_side(text: str) -> Tree:
@@ -434,9 +514,9 @@ def read_side(text: str) -> Tree:
     """
     if not isinstance(text, str) or not 0 < len(text) <= MAX_LENGTH:
         raise ValueError("not a stored equation side")
-    if not re.fullmatch(r"[0-9x+\-*/()]+", text):
+    if not re.fullmatch(r"[0-9.x+\-*/()%]+", text):
         raise ValueError("unexpected character")
-    pieces = re.findall(r"\d+|\D", text)
+    pieces = re.findall(r"\d+(?:\.\d+)?|\D", text)
     tree, end = _read_sum(pieces, 0)
     if end != len(pieces):
         raise ValueError("unexpected piece")
@@ -460,7 +540,7 @@ def _read_product(pieces: list[str], i: int) -> tuple[Tree, int]:
     while i < len(pieces):
         if pieces[i] in "*/":
             sign, i = pieces[i], i + 1
-        elif pieces[i] in "x(" and pieces[i - 1] != "x":
+        elif pieces[i] in "x(" and pieces[i - 1] not in ("x", "%"):
             sign = "*"  # 2x means 2 times x
         else:
             break
@@ -471,8 +551,10 @@ def _read_product(pieces: list[str], i: int) -> tuple[Tree, int]:
 
 def _read_value(pieces: list[str], i: int) -> tuple[Tree, int]:
     piece = pieces[i] if i < len(pieces) else ""
-    if piece.isdecimal():
-        return Fraction(int(piece)), i + 1
+    if _NUMBER.fullmatch(piece):
+        if pieces[i + 1:i + 2] == ["%"]:
+            return Percent(Fraction(piece) / 100), i + 2
+        return Fraction(piece), i + 1
     if piece == "x":
         return "x", i + 1
     if piece == "(":

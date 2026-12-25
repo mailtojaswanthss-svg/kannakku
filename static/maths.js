@@ -1,9 +1,9 @@
 // Draws stored maths the way a textbook prints it: "(x+1)/2" becomes a real fraction.
-// The text comes from our own parser on the server, so it only has digits, x and + - * / ( ).
+// The text comes from our own parser on the server, so it only has numbers, x and + - * / ( ) %.
 // Screen readers never get this. They get the words Kannakku says.
 
 function drawMaths(text) {
-  const pieces = text.match(/\d+|[x+\-*/()]/g) ?? [];
+  const pieces = text.match(/\d+(?:\.\d+)?%?|[x+\-*/()]/g) ?? [];
   let at = 0;
 
   function span(className, children) {
@@ -46,8 +46,9 @@ function drawMaths(text) {
         // The line of a fraction already groups, so the outer brackets are not needed.
         parts = [fraction(parts.inside ?? parts, bottom.inside ?? bottom)];
       } else if (pieces[at] === "*") {
+        const sign = pieces[at - 1].endsWith("%") ? " of " : " × ";
         at += 1;
-        parts = [...parts, " × ", ...value()];
+        parts = [...parts, sign, ...value()];
       } else {
         parts = [...parts, ...value()];
       }
