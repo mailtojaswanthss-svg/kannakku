@@ -8,12 +8,13 @@ from flask import Flask, Response, jsonify, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from kannakku import conversation, sarvam
-from kannakku.limits import (RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_LETTER, RUPEES_PER_PHOTO,
-                              RUPEES_PER_TRANSLATED_LETTER, Budget)
+from kannakku.limits import (RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_DICTATION, RUPEES_PER_LETTER,
+                              RUPEES_PER_PHOTO, RUPEES_PER_TRANSLATED_LETTER, Budget)
 from kannakku.notebook import MAX_TEXT, load, take_turn
 from kannakku.photo import MAX_QUESTIONS, instruction_in, language_of, questions_in, say_question
 from kannakku.progress import load_progress
 from kannakku.replies import ENGLISH, LANGUAGES, reply, service_error
+from kannakku.working import has_steps, take_steps
 
 SPEECH_MODE = "codemix"  # writes "2x plus 5 equals 15", which our parser reads best
 MAX_TYPED_QUESTIONS = 2000  # characters, from a teacher
@@ -65,6 +66,8 @@ def turn():
             heard = ""  # nothing is broken. take_turn() asks again
     if heard is None:
         return _problem(reply("heard_nothing", language), 400, language)
+    if audio and has_steps(heard, notebook):
+        return jsonify(**take_steps(heard, _find_steps(audio, language), notebook, language), error=None)
     return jsonify(**take_turn(heard, notebook, audio, _read_command, language, choices, progress, _read_move,
                                _ask_question), error=None)
 
@@ -163,6 +166,16 @@ def _ask_question(turn):
         return sarvam.asks_about_maths(turn.text) and not _spend(RUPEES_PER_COMMAND) and conversation.respond(turn)
     except sarvam.SarvamError:
         return False
+
+
+def _find_steps(audio: bytes, language: str) -> str:
+    """Several steps in one clip, each on its own line. If that fails, the student hears "I didn't get that"."""
+    if _spend(RUPEES_PER_DICTATION):
+        return ""
+    try:
+        return sarvam.dictate_steps(audio, language)
+    except sarvam.SarvamError:
+        return ""
 
 
 def _read_command(heard: str, line_count: int) -> dict | None:

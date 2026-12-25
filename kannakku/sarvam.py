@@ -35,14 +35,14 @@ def _post(path, *, bearer=False, **kwargs):
     return _call(requests.post, path, bearer, **kwargs)
 
 
-def _call(method, path, bearer=False, **kwargs):
+def _call(method, path, bearer=False, waits=(1, 3), **kwargs):
     if "SARVAM_API_KEY" not in os.environ:
         load_dotenv(Path(__file__).resolve().parents[1] / ".env", interpolate=False)
     key = os.getenv("SARVAM_API_KEY", "").strip()
     if not key or not key.isascii() or not key.isprintable():
         raise SarvamError("The speech service key is missing or invalid.")
     headers = {"Authorization": f"Bearer {key}"} if bearer else {"api-subscription-key": key}
-    for delay in (1, 3, None):
+    for delay in (*waits, None):
         try:
             response = method(BASE + path, headers=headers, timeout=20,
                               allow_redirects=False, **kwargs)
@@ -103,6 +103,24 @@ def transcribe_clip(audio: bytes, language: str = "ta-IN", mode: str = "codemix"
         raise SarvamError(INVALID)
     return {"transcript": _text(body.get("transcript")), "language_code": code,
             "language_probability": probability}
+
+
+STEPS = ("The speaker is a student who says algebra equations, one after another. Put each equation on its own line. "
+         "Write every number as digits. Keep every word, letter, number and sign exactly as said, in the same order. "
+         "Never solve, correct, complete, repeat or leave out anything, even when the maths is wrong.")
+
+
+def dictate_steps(audio: bytes, language: str) -> str:
+    """Send a clip of up to 30 seconds to Dictate, to put each equation on its own line. working.py trusts only where the lines end."""
+    if not audio or language not in LANGUAGES:
+        raise SarvamError("No audio received. Please record again.")
+    language = language.replace("od-", "or-")  # Dictate has another name for Odia
+    body = _post("/v2/dictate", data={"language_code": language, "mode": "codemix",
+                                     "style": json.dumps({"preset": "light", "rules": STEPS})},
+                 files={"file": ("clip", audio, "application/octet-stream")})
+    if body.get("degraded") is not None:
+        raise SarvamError(INVALID)
+    return _text(body.get("text"))
 
 
 def speak(text: str, language: str, pace: float = 1.0) -> bytes:
@@ -267,13 +285,19 @@ def interpret_command(heard: str) -> dict:
 
 
 def _classify(prompt, heard, name, schema):
-    body = _post("/v2/chat/completions", bearer=True, json={
-        "model": "sarvam-105b-conversations", "temperature": 0, "max_tokens": 96,
-        "messages": [{"role": "system", "content": prompt},
-                     {"role": "user", "content": _text(heard)}],
-        "response_format": {"type": "json_schema", "json_schema": {
-            "name": name, "strict": True, "schema": schema}},
-    })
+    def ask(model, **options):
+        return _post("/v2/chat/completions", bearer=True, **options, json={
+            "model": model, "temperature": 0, "max_tokens": 96,
+            "messages": [{"role": "system", "content": prompt},
+                         {"role": "user", "content": _text(heard)}],
+            "response_format": {"type": "json_schema", "json_schema": {
+                "name": name, "strict": True, "schema": schema}},
+        })
+
+    try:
+        body = ask("sarvam-105b-conversations", waits=())
+    except SarvamError:  # an open-weight model from Sarvam's Token Factory, with the same words and the same checks
+        body = ask("gemma4")
     try:
         choice = body["choices"][0]
         if not isinstance(choice, dict) or choice.get("finish_reason") != "stop":

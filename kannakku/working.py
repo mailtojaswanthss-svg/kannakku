@@ -1,0 +1,62 @@
+"""Several steps said in one go: "2x plus 5 equals 15, then 2x equals 10, then x equals 5".
+
+Sarvam Dictate only tells us where one step ends. We store the words that Saaras heard, read by our own parser,
+and only if both mean the same equation. So Dictate can't change a line, add one or mend a mistake.
+"""
+
+from copy import deepcopy
+
+from kannakku.notebook import take_turn
+from kannakku.parser import ENDINGS, VERBS, maths_in, parse
+from kannakku.replies import reply
+
+MAX_STEPS = 10  # more would not fit in a clip of 30 seconds
+_CLOSES = {")", "close", "bracket", *ENDINGS}  # these belong to the step before them
+
+
+def has_steps(heard: str, notebook: dict) -> bool:
+    """Did they say more than one equation? Not while we wait for an answer."""
+    maths = maths_in(heard)
+    if sum(item == "=" or item in VERBS for item in maths) < 2 or "x" not in maths or len(_values(heard)) < 4 or \
+            notebook["pending"] or notebook.get("example") or notebook.get("explain"):
+        return False
+    return take_turn(heard, deepcopy(notebook))["action"] not in ("add", "ask")  # "my question is 2x = 10" is one
+
+
+def split(heard: str, dictated: str) -> list[str]:
+    """Cut the heard words where Dictate starts a new line. Returns [] unless every step has one meaning, the same in both."""
+    words, steps, start, so_far = heard.split(), [], 0, []
+    lines = [line for line in dictated.splitlines() if line.strip()]
+    for line in lines:
+        so_far += _values(line)
+        end = next((i for i in range(start + 1, len(words) + 1) if _values(" ".join(words[:i])) == so_far), start)
+        while end < len(words) and words[end].lower().strip(".,।") in _CLOSES:
+            end += 1
+        step = " ".join(words[start:end])
+        meanings = parse(step)
+        if len(meanings) != 1 or meanings != parse(line):
+            return []
+        steps.append(step)
+        start = end
+    return steps if start == len(words) and 1 < len(steps) <= MAX_STEPS else []
+
+
+def take_steps(heard: str, dictated: str, notebook: dict, language: str) -> dict:
+    """Add every step as its own line, or none of them. The answer looks like the one from take_turn()."""
+    book, say, slip = deepcopy(notebook), [], None  # take_turn() changes it, and a later step may fail
+    for step in split(heard, dictated):
+        turn = take_turn(step, book, language=language)
+        if turn["action"] != "add":
+            say = []
+            break
+        book, slip = turn["notebook"], slip or turn["slip"]  # shortcut: "my progress" counts the first slip only
+        say += turn["say"]
+    if say:
+        return {"heard": heard, "action": "add", "notebook": book, "say": say, "slip": slip}
+    say = [{"text": reply("unclear", language), "language": language, "side": "centre"}]
+    return {"heard": heard, "action": "unclear", "notebook": notebook, "say": say, "slip": None}
+
+
+def _values(text: str) -> list[str]:
+    """Only the numbers and x. Languages say the signs in another order: "3x-ல இருந்து 4 கழிச்சா 11" is 3x - 4 = 11."""
+    return [part for item in maths_in(text) for part in item.split("/") if part == "x" or part[:1].isdigit()]

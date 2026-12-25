@@ -45,7 +45,7 @@ SIGNS = {
 }
 
 # Words people say before a line, which carry no maths.
-STARTERS = set("so now okay ok and then therefore we get let i have got it that becomes gives means well the my linear equation சமன்பாடு ஆ இப்போ இப்ப அப்போ அப்ப அடுத்து ippo ippa appo appa".split())
+STARTERS = set("so now okay ok and then therefore we get let i have got it that becomes gives means next finally hence well the my linear equation சமன்பாடு ஆ இப்போ இப்ப அப்போ அப்ப அடுத்து அப்புறம் அப்பறம் பிறகு appuram apuram aprom ippo ippa appo appa".split())
 
 # Sounds people make while they think. They can be anywhere. Not "oh", because "two point oh five" is 2.05
 FILLERS = set("um umm uh uhh uhm ah ahh er err erm hm hmm mm mmm ம்ம் ம்ம்ம் அம்ம் உம்ம் ஆஹ் अं उम्म अम्म हम्म".split())
@@ -128,7 +128,7 @@ LETTERS = ("\u0900-\u0963\u0971-\u097F"  # Hindi and Marathi. Their digits are l
            "\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F")  # Tamil, Telugu, Kannada, Malayalam
 # Two ways to type the same thing. The first Malayalam ones use a mark that joins letters
 _SAME_LETTERS = {"ണ്\u200D": "ൺ", "ന്\u200D": "ൻ", "ര്\u200D": "ർ", "ല്\u200D": "ൽ", "ള്\u200D": "ൾ", "ൻ്റ": "ന്റ",
-                 "'ਤੇ": "ਤੇ", "’ਤੇ": "ਤੇ", "‘ਤੇ": "ਤੇ", "ଵ": "ୱ"}
+                 "'ਤੇ": "ਤੇ", "’ਤੇ": "ਤੇ", "‘ਤੇ": "ਤੇ", "ଵ": "ୱ", "ତା'ପରେ": "ତାପରେ", "ତା’ପରେ": "ତାପରେ"}
 
 
 def tidy(text: str) -> str:
@@ -254,15 +254,25 @@ def beyond(text: str) -> bool:
     return bool(items) and not (compares and "=" in items)  # "5 less than x is 12" is not an inequality
 
 
+def maths_in(text: str) -> list[str]:
+    """The numbers, signs and x in any sentence, without the other words. It says nothing about the meaning."""
+    text = re.sub(r"[,.;।](?=\s|$)", " then ", text)  # "twelve, three x" is two numbers
+    try:
+        return [item for item in _join_numbers(_to_items(text, every_word=False)) if item != ","]
+    except _Unclear:
+        return []
+
+
 def _spaced(text: str) -> str:
+    text = re.sub(r"(?<=[a-zX])(?=[A-Z])", " ", text)  # Saaras sometimes writes "XEquals" or "oneClose bracket"
     text = tidy(text).translate(_SAME_SIGN)
     text = re.sub(rf"(?<=[a-z{LETTERS}])-(?=[a-z{LETTERS}]{{2}}|[{LETTERS}])", " ", text)  # twenty-four, x-la
     text = re.sub(rf"(?<=\d)-(?=(?:{_CASES})(?![{LETTERS}]))", " ", text)  # 5-ஐ is not a minus
     return _COMMAS.sub(lambda number: number[0].replace(",", ""), text)
 
 
-def _to_items(text: str) -> list[str | int]:
-    """Turn text into signs, "x" and numbers. An unknown word means we are not sure."""
+def _to_items(text: str, every_word: bool = True) -> list[str | int]:
+    """Turn text into signs, "x" and numbers. An unknown word means we are not sure, unless every_word is False."""
     text = _spaced(text)
     if re.search(r"\d,\d|(?<!\d)\.\d|\.\d+\.\d", text):
         raise _Unclear  # 2,5 or 1.2.3
@@ -293,8 +303,10 @@ def _to_items(text: str) -> list[str | int]:
             items.append(piece[1:])
         elif piece == "and" and items and items[-1] == 100:
             continue  # one hundred and five
-        else:
+        elif every_word:
             raise _Unclear
+        else:
+            items.append(",")  # numbers on both sides of this word are never joined
     return items
 
 

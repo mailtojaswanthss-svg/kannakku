@@ -278,8 +278,9 @@ function useNotebook(answer) {
   const before = new Map(notebook.lines.map((line) => [line.id, nameOf(line.meaning)]));
   notebook = answer.notebook;
   reply = answer.say;
-  const changed = notebook.lines.find((line) => before.get(line.id) !== nameOf(line.meaning));
-  if (changed) rememberWords(changed, answer.say);
+  const allChanged = notebook.lines.filter((line) => before.get(line.id) !== nameOf(line.meaning)); // more than one when they said all their steps
+  const [changed] = allChanged;
+  rememberWords(allChanged, answer.say);
   rememberSlip(answer);
   save();
   showNotebook();
@@ -291,11 +292,12 @@ function useNotebook(answer) {
 }
 
 // The server says a new line as a left part and a right part. Keep those words for the list of lines.
-function rememberWords(line, parts) {
-  const side = (name) => parts.find((part) => part.side === name)?.text;
-  if (side("left") && side("right")) {
-    spoken[nameOf(line.meaning)] ??= `${side("left")} equals ${side("right")}`;
-  }
+function rememberWords(lines, parts) {
+  const side = (name) => parts.filter((part) => part.side === name).map((part) => part.text);
+  const [left, right] = [side("left"), side("right")];
+  lines.forEach((line, i) => {
+    if (left[i] && right[i]) spoken[nameOf(line.meaning)] ??= `${left[i]} equals ${right[i]}`;
+  });
 }
 
 // For "my progress". A line that is taken back at once was often only misheard, so it does not count.
