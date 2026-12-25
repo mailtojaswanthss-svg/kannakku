@@ -7,8 +7,8 @@ import pytest
 
 from app import app
 from experiments.page_voice import more_words, sentences
-from kannakku.notebook import take_turn
-from kannakku.replies import ENGLISH, TAMIL
+from kannakku.notebook import empty, load, take_turn
+from kannakku.replies import ENGLISH, LANGUAGES, TAMIL
 
 client = app.test_client()
 
@@ -52,6 +52,18 @@ def test_the_app_understands_every_command_in_the_help():
     for pair in commands:
         for heard, language in zip(pair, (ENGLISH, TAMIL)):
             assert take_turn(heard, NOTEBOOK, language=language)["action"] != "unclear", heard
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_example_needs_no_live_voice(language):
+    """A judge presses "Play an example" first. It must work when Sarvam is slow, down, or over our limit."""
+    book = empty()
+    example = json.loads(re.search(r"^const EXAMPLE = (\[.+?\]);", read("/static/story.js"), re.MULTILINE)[1])
+    assert len(example) == 2
+    for line in example:
+        turn = take_turn(line, load(book), language=language)
+        book = turn["notebook"]
+        assert not [part for part in turn["say"] if (part["language"], part["text"]) not in sentences()]
 
 
 def test_every_sentence_the_page_says_itself_has_a_recording():

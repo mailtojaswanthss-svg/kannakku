@@ -123,6 +123,9 @@ def _build_words() -> dict[str, str | int]:
         words.update(dict.fromkeys(spellings.split(), sign))
     for value, spellings in NUMBERS.items():
         words.update(dict.fromkeys(spellings.split(), value))
+    for ten in range(20, 100, 10):  # twentyseven. The English name is the first one
+        for unit in range(1, 10):
+            words[NUMBERS[ten].split()[0] + NUMBERS[unit].split()[0]] = ten + unit
     for ten, spellings in TENS_BEFORE_A_UNIT.items():
         for spelling in spellings.split():
             words[spelling] = ten

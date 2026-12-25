@@ -103,11 +103,14 @@ function showPage() {
 function showNotebook() {
   const isEmpty = notebook.lines.length === 0;
   document.body.dataset.mode = isEmpty ? "story" : "notebook";
+  if (isEmpty && $("notebook").contains(document.activeElement)) $("talk").focus({ preventScroll: true }); // that button is about to go away
   $("story").hidden = !isEmpty;
   $("notebook").hidden = isEmpty;
   $("lines").replaceChildren(...notebook.lines.map(showLine));
   const options = notebook.pending?.options ?? [];
-  const buttons = options.length ? ["first", "second", "no"].map((name, index) => choice(name, words(name), options[index]))
+  const isSure = notebook.pending && !options.length && notebook.pending.replace_id === null; // "start a new question?"
+  const buttons = isSure ? ["yes", "no"].map((name) => choice(name, words(name)))
+    : options.length ? ["first", "second", "no"].map((name, index) => choice(name, words(name), options[index]))
     : choosing ? choices.map((text, index) => choice(`question ${index + 1}`, `${words("photoQuestion")} ${index + 1}:`, text))
     : [];
   $("options").hidden = buttons.length === 0;
@@ -269,7 +272,7 @@ function useNotebook(answer) {
   rememberSlip(answer);
   save();
   showNotebook();
-  if (wasEmpty || smallScreen.matches) scrollTo({ top: 0, behavior: "instant" }); // the reply is at the top
+  if (wasEmpty || !notebook.lines.length || smallScreen.matches) scrollTo({ top: 0, behavior: "instant" }); // the reply is at the top
   if (!changed) return;
   const row = $("lines").querySelector(`[data-id="${changed.id}"]`);
   row.classList.add("new");
@@ -619,19 +622,6 @@ $("contrast").addEventListener("click", () => {
   look = look === "plain" ? "3d" : "plain";
   save();
   showPage();
-});
-
-$("new").addEventListener("click", () => {
-  if (isBusy() || !confirm(words("sureNew"))) return;
-  stopVoice();
-  notebook = emptyNotebook();
-  spoken = {};
-  reply = [];
-  save();
-  showPage();
-  restFloor();
-  scrollTo({ top: 0, behavior: "instant" });
-  $("talk").focus({ preventScroll: true });
 });
 
 $("language").value = language;

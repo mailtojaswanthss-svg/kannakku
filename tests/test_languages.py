@@ -60,7 +60,8 @@ def test_real_saaras_text(language, kind, want, heard):
 
 @pytest.mark.parametrize("language", MORE)
 def test_the_app_understands_every_command_in_the_help(language):
-    english = ["Read line 2", "Read all", "Repeat", "Check", "Why?", "Edit line 2", "Undo", "Teach me", "Give me a question", "My progress"]
+    english = ["Read line 2", "Read all", "Repeat", "Check", "Why?", "Edit line 2", "Undo", "Teach me", "Give me a question", "My progress",
+               "New question"]
     for command, same in zip(more_words()[language]["help"], english, strict=True):
         assert take_turn(command, load(BOOK), language=language)["action"] == take_turn(same, load(BOOK))["action"], command
 

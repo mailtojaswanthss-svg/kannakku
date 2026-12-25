@@ -29,6 +29,7 @@ WITH_A_NUMBER = ("line", "matches", "check", "removed")  # their names in replie
 LINES = 12  # most solutions are shorter. Higher line numbers are spoken live
 ENGLISH_ONLY = (
     "equals", "3 x plus 1", "2 x plus 6.",  # the line in the story. Equations are always read in English
+    "2 x plus 5", "15.", "2 x", "20.",  # the two lines of "Play an example"
     "The service took too long. Please try again.",  # from sarvam.py, which has no Tamil
     "I couldn't connect. Please check your internet.",
     "The service couldn't process that input. Please try again.",

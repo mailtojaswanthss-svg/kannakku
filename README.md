@@ -7,22 +7,39 @@
 A maths notebook that blind students can talk to, in English and ten Indian languages.<br>
 It remembers every line and says which one to check. It never gives the answer.
 
-[Watch the demo](https://youtube.com/shorts/K0lu7-3Mm_E) · [How it works](#how-it-works) · [Results](#results) · [Run it](#run-it) · [Status](#where-things-are) · [Developer guide](docs/DEVELOPING.md)
+[Watch the demo](https://youtube.com/shorts/K0lu7-3Mm_E) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How it works](#how-it-works) · [Results](#results) · [Run it](#run-it) · [Status](#where-things-are) · [Developer guide](docs/DEVELOPING.md)
+
+[![Tests](https://github.com/mailtojaswanthss-svg/kannakku/actions/workflows/tests.yml/badge.svg)](https://github.com/mailtojaswanthss-svg/kannakku/actions/workflows/tests.yml)
 
 </div>
 
 ![The first screen of Kannakku. It says "Say your algebra. Hear it back." Below, 2x + 5 = 15 stands up in gold light from a dark floor made of thousands of small round pins. At the bottom are a big yellow Talk button, "Play an example" and "Try it in the dark".](docs/page.jpg)
 
 Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a New Skill**.
+<!-- When the app is online, put the live link here in place of the next line. -->
 It runs on a laptop today. It is not online yet.
 
 - **Demo video:** [1 minute 39 seconds on YouTube](https://youtube.com/shorts/K0lu7-3Mm_E). It is the real app, shortened. The student and story voices are AI.
 - **Languages that work today:** Tamil, Hindi, Telugu, Malayalam, Kannada, Bengali, Marathi, Gujarati, Punjabi, Odia and English, spoken alone or mixed with English maths words. All except Tamil and English are new. We tested the new ones with computer voices, and no speaker has checked them yet.
 - **Set it up:** the steps are in [Run it](#run-it).
 
+## Try it in 60 seconds
+
+[Start the app](#run-it), then type these lines, or press Talk and say them. Typing needs no key. These are its real replies.
+
+| You | Kannakku |
+|---|---|
+| `5x + 3 = 2x + 24` | "Line 1. 5 x plus 3 equals 2 x plus 24." |
+| `3x = 27` | "Line 2. 3 x equals 27. Check line 2." |
+| `why?` | "Line 2. Look at the 3. When something moves across equals, its sign changes." |
+| `edit line 2, 3x = 21` | "Line 2. 3 x equals 21. Matches line 1." |
+| `x = 7` | "Line 3. x equals 7. Matches line 2." |
+| `new question` | "Say your new question." |
+| `x plus one by two equals three` | "Did you mean the whole of x plus 1, by 2? Or x, plus 1 by 2? Say first, second, or no." |
+
 ## Why
 
-Close your eyes and solve 5x + 3 = 2x + 24.
+Read this for three seconds: 5x + 3 = 2x + 24. Now look away. What was the last number?
 
 On paper you look back at your earlier lines all the time. Without paper or braille, you have to hold every line in your head,
 or ask someone to read it to you.
@@ -56,7 +73,8 @@ wrong line and may never know.
 - **Sends your lines to a teacher** as plain text, through WhatsApp, mail or any other app on your phone.
 - **Works hands-free.** After each reply there is a tone, and the microphone opens by itself. Say "stop" to finish.
 - **Puts the left side in your left ear** and the right side in your right ear. "Equals" is in the middle.
-- **Lets you** read, repeat, edit and undo lines by voice.
+- **Lets you** read, repeat, edit and undo lines by voice, and start a new question. If you have not finished, it asks first, and "undo" brings your
+  old lines back.
 
 A real session, typed into the app:
 
@@ -194,7 +212,7 @@ winget install --id Python.Python.3.12 -e
 Two scripts also need ffmpeg: `page_voice.py`, which records our fixed sentences, and `browser_upgrades.py`, which tests the page.
 Install it with `winget install --id Gyan.FFmpeg -e`.
 
-**Run the tests.** They use no credits:
+**Run the tests.** They use no credits, and GitHub runs them on every push:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest
@@ -227,8 +245,8 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Sarvam calls | [`kannakku/sarvam.py`](kannakku/sarvam.py) | ✅ All of them tried live |
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
-| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,139 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 1,499 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
+| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,176 fixed sentences in 11 languages. Never a student's equation |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 1,596 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |

@@ -75,10 +75,9 @@ const WORDS = {
   photoQuestion: ["Question", "கணக்கு"],
   badPhoto: ["I couldn't read that photo. Please try again.", "அந்த போட்டோவை என்னால படிக்க முடியல. திரும்ப முயற்சி பண்ணுங்க."],
   newQuestion: ["New question", "புது கேள்வி"],
-  sureNew: ["Remove all your lines and start a new question? You can't undo this.",
-            "எல்லா லைனையும் நீக்கிட்டு, புது கேள்வி ஆரம்பிக்கவா? இதை பழையபடி மாத்த முடியாது."],
   first: ["First", "முதல்"],
   second: ["Second", "ரெண்டாவது"],
+  yes: ["Yes", "ஆமா"],
   no: ["No", "வேண்டாம்"],
   yourTurn: ["Your turn.", "இப்போ நீங்க."],
   type: ["Press Talk and say a line. You can also type it here.", "“பேசுங்க” பட்டனை அழுத்தி லைனை சொல்லுங்க. இங்க டைப்பும் பண்ணலாம்."],
@@ -144,4 +143,5 @@ const HELP = [
   ["Teach me", "சொல்லிக் குடுங்க"],
   ["Give me a question", "ஒரு கணக்கு குடுங்க"],
   ["My progress", "என் முன்னேற்றம்"],
+  ["New question", "புது கேள்வி"],
 ];
