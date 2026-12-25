@@ -61,7 +61,7 @@ function follow(parts, index) {
   putOut();
   $("reply").children[index].classList.add("now");
 
-  const line = side === "centre" && !notebook.pending && lineWith(text.match(/(?:line|லைன்|लाइन|లైన్|ലൈൻ|ಲೈನ್) (\d+)/i)?.[1]);
+  const line = side === "centre" && !notebook.pending && lineWith(text.match(/(?:line|லைன்|लाइन|లైన్|ലൈൻ|ಲೈನ್|লাইন|ओळ|લાઇન|ਲਾਈਨ|ଲାଇନ) (\d+)/i)?.[1]);
   if (line && next === "left") { // "Line 3." comes just before its equation
     spokenLine = line;
     raise(line, false);

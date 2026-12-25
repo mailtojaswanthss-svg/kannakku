@@ -182,6 +182,7 @@ main { overflow-x: clip; }
 #hero p { align-self: end; margin: 0; padding-bottom: 0.35rem; color: var(--ink); font-size: clamp(1.25rem, 1.65vw, 1.5rem); line-height: 1.4; }
 .part p, [data-mode="notebook"] #reply { text-shadow: 0 0 0.3em var(--night), 0 0 0.6em var(--night), 0 0 1em var(--night); } /* bright pins may pass behind */
 .rise { display: block; margin-block: -0.14em; padding-block: 0.14em; overflow: clip; }
+:root:not(:lang(en)) .rise { margin-block: -0.35em; padding-block: 0.35em; } /* room for the marks above and below the letters */
 .rise > span { display: block; }
 
 .starts { /* on both sides of the Talk button */
@@ -532,7 +533,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition-duration: 1ms !important; }
 }
-@keyframes rise { from { transform: translateY(110%) rotate(3deg); } }
+@keyframes rise { from { transform: translateY(140%) rotate(3deg); } }
 @keyframes appear { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: translateY(5rem) scale(0.9); } }
 @keyframes arrive { from { opacity: 0; transform: translateX(6rem); } }

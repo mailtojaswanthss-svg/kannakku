@@ -1,6 +1,6 @@
 # Kannakku
 
-A voice maths notebook for blind students. The student says each line of their own algebra in Tamil, Hindi, Telugu, Malayalam, Kannada, English or a mix. Kannakku reads it back, remembers it, and says which line to check. It never gives the next step or the answer.
+A voice maths notebook for blind students. The student says each line of their own algebra in Tamil, Hindi, Telugu, Malayalam, Kannada, Bengali, Marathi, Gujarati, Punjabi, Odia, English or a mix. Kannakku reads it back, remembers it, and says which line to check. It never gives the next step or the answer.
 
 Built for the Sarvam Year-End Hackathon, track "Learn a New Skill". Everything closes at 12 am IST as 29 December 2026 ends. A small app that works beats a big one that does not.
 
@@ -15,7 +15,7 @@ Built for the Sarvam Year-End Hackathon, track "Learn a New Skill". Everything c
 
 ## Scope
 In: linear equations with one unknown, x. Whole numbers, fractions, brackets, x on both sides. Add, read, repeat, edit, undo and check lines.
-Out: powers, two unknowns, geometry, graphs, logins, databases, more languages than the six we have. Do not add these.
+Out: powers, two unknowns, geometry, graphs, logins, databases, more languages than the 11 we have. Do not add these.
 
 ## Stack
 Python 3.12 for everyone, so a trained model loads the same on both laptops. Flask, SymPy, pytest, requests, python-dotenv. NumPy and scikit-learn for the pause model, in requirements-ml.txt. Plain HTML, CSS and JavaScript in static/. No frontend framework and no build step. Pin versions in the requirements files.
@@ -42,7 +42,7 @@ kannakku/practice.py   makes practice questions, and solves an example with othe
 kannakku/progress.py   counts the kinds of slip in the last questions, for "my progress"
 kannakku/photo.py      finds the questions in the text of a textbook photo, or in the lines a teacher typed
 kannakku/replies.py    every sentence we say, in English and Tamil
-kannakku/languages/    Hindi, Telugu, Malayalam and Kannada: one file each for the words we understand and say. Page words: static/more-words.js
+kannakku/languages/    one file for each language after Tamil and English, for the words we understand and say. Page words: static/more-words.js
 kannakku/limits.py     use limit, so nobody can finish our credits
 kannakku/meaning.py    chooses between two meanings, or asks
 static/                index.html, style.css, app.js (each turn, and hands-free), sound.js (tones and voice), words.js (every word on the page), maths.js (draws equations)
@@ -61,7 +61,7 @@ Line: {"id": 2, "heard": "x plus one whole by two equals three", "meaning": Mean
 Notebook: {"lines": [Line], "pending": null or {"heard": "...", "options": [Meaning, Meaning], "replace_id": null or 2}, "history": [older copies of lines, at most 20]}
   pending.options is [] when waiting for the new text of line replace_id.
 
-POST /api/turn   form fields: audio (file) or text, notebook (JSON), language ("ta-IN", "en-IN", "hi-IN", "te-IN", "ml-IN" or "kn-IN"), choices (JSON list of questions from a photo or a teacher, may be left out)
+POST /api/turn   form fields: audio (file) or text, notebook (JSON), language ("ta-IN", "en-IN", "hi-IN", "te-IN", "ml-IN", "kn-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN" or "od-IN"), choices (JSON list of questions from a photo or a teacher, may be left out)
              progress (JSON list, one item for each question, oldest first: the kinds of slip in it, such as [["sign"], []], may be left out)
   returns {"heard", "action", "notebook", "say": [{"text", "language", "side": "left|right|centre"}], "slip", "error": null or a short message}
   slip is null, or the kind of slip in the line just added or changed. It is only for the browser's progress list. Never show it or say it (rule 5).
@@ -110,7 +110,7 @@ The notebook and the progress list live in the browser and are sent with each tu
 Base URL https://api.sarvam.ai. Docs: https://docs.sarvam.ai. Read the relevant docs page before writing each call. If the docs differ from this file, follow the docs and tell me.
 
 Speech to text: POST /speech-to-text, header api-subscription-key, multipart form
-  file, model=saaras:v4, mode=verbatim or codemix, language_code=ta-IN, en-IN, hi-IN, te-IN, ml-IN, kn-IN or unknown, keyterms=JSON list in one field (50 at most)
+  file, model=saaras:v4, mode=verbatim or codemix, language_code=ta-IN, en-IN, hi-IN, te-IN, ml-IN, kn-IN, bn-IN, mr-IN, gu-IN, pa-IN, od-IN (Odia, not or-IN) or unknown, keyterms=JSON list in one field (50 at most)
   Send the file with a type, such as application/octet-stream. Without one, Saaras answers 400.
   On our computer-voice clips, ta-IN with codemix gave the cleanest text (2x plus 5 equals 15). unknown once returned Telugu script.
   Clips up to 30 seconds. Returns transcript, language_code, language_probability.

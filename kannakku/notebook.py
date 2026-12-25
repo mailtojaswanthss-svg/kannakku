@@ -555,7 +555,9 @@ class _Turn:
     def match_command(self) -> tuple[str | None, int | None]:
         """Match a command by rules. Every word must be known, so a longer request is never half obeyed."""
         number, used = self.line_number()
-        others = [token[0] for i, token in enumerate(self.tokens) if i not in used and token[0] not in SMALL_WORDS]
+        said = [token[0] for i, token in enumerate(self.tokens) if i not in used]
+        # Marathi का is "why" when it is alone. At the end of a question it is only a question mark
+        others = [word for word in said if word not in SMALL_WORDS] or [word for word in said if word in KIND]
         if any(word not in KIND for word in others):
             return None, None
         kinds = {KIND[word] for word in others}

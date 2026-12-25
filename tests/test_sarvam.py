@@ -65,7 +65,7 @@ def test_bulbul(post):
 
 def test_more_languages_have_their_own_voice_and_no_tamil_hints(post):
     assert set(api.LANGUAGES) == set(LANGUAGES)
-    assert all(f"_{language[:2]}_" in api.VOICES[language] for language in LANGUAGES if language != "en-IN")
+    assert all(f"_{language[:2].replace('od', 'or')}_" in api.VOICES[language] for language in LANGUAGES if language != "en-IN")
     post.return_value = reply({"transcript": "2x", "language_code": "hi-IN", "language_probability": 0.9})
     api.transcribe_clip(b"clip", "hi-IN", "codemix")
     terms = json.loads(request(post, "/speech-to-text")["data"]["keyterms"])

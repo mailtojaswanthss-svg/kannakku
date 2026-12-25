@@ -10,11 +10,13 @@ In every file:
   REPLIES   what Kannakku says. Keep the parts in {curly brackets}. Never say that a line is "correct"
 """
 
-from kannakku.languages import hindi, kannada, malayalam, telugu
+from kannakku.languages import bengali, gujarati, hindi, kannada, malayalam, marathi, odia, punjabi, telugu
 
-MORE = {"hi-IN": hindi, "te-IN": telugu, "ml-IN": malayalam, "kn-IN": kannada}
+# od-IN is Sarvam's name for Odia. Browsers say or-IN
+MORE = {"hi-IN": hindi, "te-IN": telugu, "ml-IN": malayalam, "kn-IN": kannada, "bn-IN": bengali, "mr-IN": marathi,
+        "gu-IN": gujarati, "pa-IN": punjabi, "od-IN": odia}
 
 
 def command_words(name: str) -> set[str]:
-    """The words for one kind of command, in all of these languages. Each has its own letters, so they never mix."""
+    """The words for one kind of command, in all of these languages. Only Hindi and Marathi share letters, and a test keeps them apart."""
     return {word for language in MORE.values() for word in language.COMMANDS.get(name, "").split()}

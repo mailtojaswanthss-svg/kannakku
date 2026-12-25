@@ -59,7 +59,7 @@ The meaning module still asks for clarification until selection is wired in.
 
 ### Verification
 
-To correct a word in Hindi, Telugu, Malayalam or Kannada, edit its file in `kannakku/languages`
+To correct a word in any language other than Tamil and English, edit its file in `kannakku/languages`
 (what we understand and say) or `static/more-words.js` (the page). Then run
 `python -m experiments.page_voice` to record what changed, and the tests.
 
