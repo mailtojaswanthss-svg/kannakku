@@ -197,15 +197,26 @@ def test_reject_corrupt_wav_with_valid_magic_bytes(post):
         api.speak("hello", "en-IN")
 
 
-@pytest.mark.parametrize("action,line,expected", [
-    ("read", 2, "read_line"), ("read", None, "read_all"), ("edit", 3, None),
-    ("unknown", None, None), ("undo", None, None), ("no", None, None),
-    ("repeat", None, "repeat"), ("check", 1, "check"), ("edit", 2, "edit"),
+def wants(want, probability=0.9):
+    rest = (1 - probability) / (len(api.WANTS) - 1)
+    return prism(want, {name: probability if name == want else rest for name in api.WANTS})
+
+
+@pytest.mark.parametrize("want,line,expected", [
+    ("read", 2, "read_line"), ("read", None, "read_all"), ("edit", 3, None), ("check", 1, "check"), ("edit", 2, "edit"),
 ])
-def test_notebook_contract(post, action, line, expected):
-    post.return_value = chat(json.dumps({"action": action, "line": line}))
-    result = api.read_command("command", 2)
-    assert result == ({"action": expected, "line": line} if expected else None)
+def test_prism_picks_the_action_and_105b_the_line(post, want, line, expected):
+    post.side_effect = [wants(want), chat(json.dumps({"action": "check", "line": line}))]
+    assert api.read_command("command", 2) == ({"action": expected, "line": line} if expected else None)
+
+
+@pytest.mark.parametrize("want,probability,expected", [
+    ("none", 0.9, None), ("edit", 0.59, None), ("repeat", 0.6, {"action": "repeat", "line": None}),
+])
+def test_no_line_is_looked_up_when_prism_is_unsure_or_none_is_needed(post, want, probability, expected):
+    post.return_value = wants(want, probability)
+    assert api.read_command("command", 2) == expected
+    assert request(post, "/v2/systemone")["json"]["model"] == "sarvam-prism"
 
 
 def test_flask_turn_uses_real_client_with_mocked_http(post):
@@ -221,8 +232,8 @@ def test_flask_turn_uses_real_client_with_mocked_http(post):
 
 
 def test_ignore_command_if_provider_refused(post):
-    post.return_value = reply({"choices": [{"finish_reason": "stop", "message": {
-        "refusal": "declined", "content": '{"action":"edit","line":1}'}}]})
+    post.side_effect = [wants("edit"), reply({"choices": [{"finish_reason": "stop", "message": {
+        "refusal": "declined", "content": '{"action":"edit","line":1}'}}]})]
     with pytest.raises(api.SarvamError):
         api.read_command("request", 1)
 

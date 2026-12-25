@@ -83,7 +83,8 @@ flowchart TD
     F --> H
 ```
 
-Only when our own rules can't understand a sentence, Sarvam 105B helps to find out which command it was.
+Only when our own rules can't understand a sentence, Prism picks which command it was, and Sarvam 105B finds the line number.
+If Prism isn't sure, the app says "I didn't get that".
 
 **AI listens and speaks. Plain code does the maths.** Our own rules turn the words into an equation. The checker solves the last
 good line and the new line, and compares them. No AI model decides whether a step is right.
@@ -104,9 +105,9 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 |---|---|
 | **Saaras** `saaras:v4` | Turns Tamil, English or mixed speech into text |
 | **Bulbul** `bulbul:v4-flash` | Speaks the replies, with a Tamil voice |
-| **Sarvam 105B** `sarvam-105b-conversations` | Understands an unusual command when our own rules can't. It can't add a line, remove a line or give an answer |
+| **Sarvam 105B** `sarvam-105b-conversations` | Finds which line an unusual command is about |
 | **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code then picks the equations |
-| **Prism** `sarvam-prism` | Ready in the code to compare two meanings, but not used in the app yet |
+| **Prism** `sarvam-prism` | Picks what an unusual command means, and how sure it is. It can't add a line, remove a line or give an answer |
 
 ## Results
 
@@ -117,12 +118,13 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 | Our 10 test lines, said by the two of us | **19 of 20** right |
 | Time from sending a clip to the first sound, on our laptop | middle **1.7 s**, slowest **2.9 s** |
 | Made-up mistakes given another name | **171 of 23,607** (0.7%). All were adding mistakes that gave the same line as a more common one |
+| Unusual commands we made up and typed | Two runs. With Prism: **19 of 26** right, and 3 or 4 did the wrong thing. With Sarvam 105B alone: 15 or 16 right, and 6 did the wrong thing |
 | Photos of printed pages | 6 readings of **2 pages we made ourselves**: all 24 questions found. When a fraction lost its shape, the app asks which one it is. About 2 seconds each |
 | New equations from new people | Not measured yet |
 
 We built the parser with those 10 lines, so 19 of 20 is **not** our accuracy. The 100 steps are made up and typed in.
 Details are in [RESULTS.md](experiments/RESULTS.md), written by [a script](experiments/measure.py) and not by hand.
-The made-up mistakes are counted by [another script](experiments/count_slips.py). The photo test was done by hand, and its script and pages are not in this repo.
+The made-up mistakes are counted by [another script](experiments/count_slips.py), and the unusual commands by [a third](experiments/measure_commands.py). The photo test was done by hand, and its script and pages are not in this repo.
 
 ### What it can't do
 
@@ -229,7 +231,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |
-| Hosting | [`DEPLOY.md`](DEPLOY.md), [`production.py`](production.py) | ⏳ Set up with Docker for Render, not online yet |
+| Hosting | [`DEPLOY.md`](DEPLOY.md), [`production.py`](production.py) | ⏳ Set up with Docker for Render, with a bot to keep it awake. Not online yet, so not tried there |
 | Pause model | [`kannakku/meaning.py`](kannakku/meaning.py) | ⏳ Not started. Until then, the app asks |
 
 **The pause model** is our next experiment. People may pause in different places for (x + 1)/2 and x + 1/2. We want to train a small
