@@ -11,6 +11,8 @@ const WORDS = {
   headline2: ["Hear it back.", "திரும்ப கேளுங்க."],
   pitch: ["A maths notebook you talk to, made for blind students. In English and ten Indian languages.",
           "பார்வை இல்லாத மாணவர்களுக்காக, பேசி எழுதுற கணக்கு நோட்டு."],
+  learn: ["Learn algebra by ear. Hear an example, try one, and ask why.",
+          "கேட்டே அல்ஜீப்ரா கத்துக்கோங்க. ஒரு உதாரணம் கேளுங்க, ஒண்ணு போட்டு பாருங்க, ஏன்னு கேளுங்க."],
   playExample: ["Play an example", "உதாரணம் கேளுங்க"],
   tryDark: ["Try it in the dark", "இருட்டுல கேளுங்க"],
   linesTitle: ["It remembers every line.", "ஒவ்வொரு லைனையும் ஞாபகம் வெச்சுக்கும்."],

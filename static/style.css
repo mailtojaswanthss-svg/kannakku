@@ -180,6 +180,8 @@ main { overflow-x: clip; }
 #hero .huge { font-size: clamp(3.5rem, min(9.2vw, 16.5svh), 10.5rem); line-height: 0.86; letter-spacing: -0.045em; white-space: nowrap; }
 :root:not(:lang(en)) #hero .huge { font-size: clamp(2.6rem, min(4.9vw, 10svh), 6rem); line-height: 1.08; letter-spacing: -0.015em; }
 #hero p { align-self: end; margin: 0; padding-bottom: 0.35rem; color: var(--ink); font-size: clamp(1.25rem, 1.65vw, 1.5rem); line-height: 1.4; }
+#hero p span { display: block; }
+#hero p span + span { margin-top: 0.6rem; }
 .part p, [data-mode="notebook"] #reply { text-shadow: 0 0 0.3em var(--night), 0 0 0.6em var(--night), 0 0 1em var(--night); } /* bright pins may pass behind */
 .rise { display: block; margin-block: -0.14em; padding-block: 0.14em; overflow: clip; }
 :root:not(:lang(en)) .rise { margin-block: -0.35em; padding-block: 0.35em; } /* room for the marks above and below the letters */
@@ -590,10 +592,15 @@ a { color: inherit; text-underline-offset: 0.2em; }
 @media (min-width: 40rem) and (max-width: 60rem) {
   #hero .huge { font-size: min(12.5vw, 20svh); }
 }
+@media (max-width: 21rem) { /* the smallest phones */
+  #hero p { font-size: 1.1rem; }
+}
 @media (min-width: 40rem) and (max-width: 60rem) and (max-height: 30rem) { /* a phone on its side */
-  #hero { padding-block: 0 1.25rem; }
-  #hero .huge { font-size: 17svh; }
-  .starts { flex-wrap: nowrap; justify-content: space-between; height: var(--talk); }
+  #hero { grid-template: auto 1fr auto / auto minmax(0, 1fr); padding-block: 0 1.25rem; }
+  #hero .huge { font-size: 17svh; white-space: nowrap; }
+  :root:not(:lang(en)) #hero .huge { font-size: 9.5svh; }
+  #hero p { grid-area: 1 / 2; margin-top: 0; font-size: 1.05rem; } /* beside the headline, or Talk covers it */
+  .starts { grid-area: 3 / 1 / 4 / -1; flex-wrap: nowrap; justify-content: space-between; height: var(--talk); }
   .starts button { flex: none; max-width: calc(50% - 12.5rem); }
 }
 @media (max-width: 75rem) {
