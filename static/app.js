@@ -40,6 +40,10 @@ let awake; // hands-free: keeps the phone from going to sleep between two touche
 
 // ---------------------------------------------------------------- saving
 
+// Ephemeral dialogue and unconfirmed changes never enter localStorage.
+let dialogue = "";
+let confirming = false;
+
 function emptyNotebook() {
   return { lines: [], pending: null, history: [] };
 }
@@ -66,7 +70,7 @@ function readSaved() {
 
 function save() {
   try {
-    localStorage.setItem("kannakku", JSON.stringify({ notebook, spoken, reply, language, voice, look, handsFree, slow, progress }));
+    localStorage.setItem("kannakku", JSON.stringify({ notebook, spoken, reply: confirming ? [] : reply, language, voice, look, handsFree, slow, progress }));
   } catch {
     // Storage is blocked or full. The notebook still works until the page is closed.
   }
@@ -116,7 +120,8 @@ function showNotebook() {
   $("lines").replaceChildren(...notebook.lines.map(showLine));
   const options = notebook.pending?.options ?? [];
   const isSure = notebook.pending && !options.length && notebook.pending.replace_id === null; // "start a new question?"
-  const buttons = notebook.explain ? [choice("no", words("no"))]
+  const buttons = confirming ? ["yes", "no"].map((name) => choice(name, words(name)))
+    : notebook.explain ? [choice("no", words("no"))]
     : notebook.example ? ["next", "no"].map((name) => choice(name, words(name)))
     : isSure ? ["yes", "no"].map((name) => choice(name, words(name)))
     : options.length ? ["first", "second", "no"].map((name, index) => choice(name, words(name), options[index]))
@@ -196,7 +201,7 @@ async function tell(parts) {
   $("announcer").replaceChildren();
   if (voice === "kannakku") {
     setState("speaking");
-    let result = await sound.play(parts, notebook.pending !== null || !!notebook.explain, (index) => follow(parts, index));
+    let result = await sound.play(parts, confirming || notebook.pending !== null || !!notebook.explain, (index) => follow(parts, index));
     stopFollowing();
     if (result === "done") {
       setState("ready");
@@ -227,9 +232,10 @@ function stopVoice() {
 // ---------------------------------------------------------------- one turn
 
 // Returns true if the server understood and Kannakku could finish its reply.
-async function send(name, value, filename) {
+async function send(name, value, filename, demo = false) {
   const form = new FormData();
   form.append("notebook", JSON.stringify(notebook));
+  if (!demo) form.append("dialogue", dialogue);
   form.append("choices", JSON.stringify(choices));
   form.append("progress", JSON.stringify(progress.map(({ slips }) => slips)));
   if (filename) form.append(name, value, filename);
@@ -239,6 +245,8 @@ async function send(name, value, filename) {
   if ($("typed").value === value) $("typed").value = ""; // until now, so nothing typed is lost
   if (["add", "ask", "practice"].includes(answer.action)) choosing = false;
   if (["slower", "faster"].includes(answer.action)) document.querySelector("[name=slow]").checked = slow = answer.action === "slower";
+  dialogue = answer.dialogue || "";
+  confirming = answer.action === "confirm";
   useNotebook(answer);
   misses = answer.action === "unclear" ? misses + 1 : 0;
   const isLost = going && misses === MISSES;
@@ -280,7 +288,7 @@ function useNotebook(answer) {
   reply = answer.say;
   const changed = notebook.lines.find((line) => before.get(line.id) !== nameOf(line.meaning));
   if (changed) rememberWords(changed, answer.say);
-  rememberSlip(answer);
+  if (!confirming && answer.action !== "conversation") rememberSlip(answer);
   save();
   showNotebook();
   if (wasEmpty || !notebook.lines.length || smallScreen.matches) scrollTo({ top: 0, behavior: "instant" }); // the reply is at the top
@@ -316,14 +324,14 @@ function rememberSlip({ action, slip }) {
 const isBusy = () => state === "starting" || state === "listening" || state === "thinking";
 
 // listenAfter: when hands-free is on, open the microphone after the reply. Not for somebody who is typing
-async function sendText(text, listenAfter = false) {
+async function sendText(text, listenAfter = false, demo = false) {
   if (isBusy() || !text.trim()) return false;
   if (listenAfter) startHandsFree();
   else endHandsFree();
   setState("starting");
   sound.stop();
   await sound.wake();
-  const finished = await send("text", text);
+  const finished = await send("text", text, undefined, demo);
   if (finished) listenAgain();
   return finished;
 }

@@ -1,0 +1,692 @@
+[
+ [
+  "ok",
+  "en-IN",
+  [
+   [
+    "compare",
+    "Why do these two final equations look the same?"
+   ],
+   [
+    "compare",
+    "What makes the last two results differ then?"
+   ],
+   [
+    "compare",
+    "How are the final two lines alike or not?"
+   ],
+   [
+    "hint",
+    "Can you give me a small clue for this step?"
+   ],
+   [
+    "hint",
+    "Could you offer a tiny hint without the full answer?"
+   ],
+   [
+    "coefficient",
+    "What's a coefficient again?"
+   ],
+   [
+    "coefficient",
+    "So the number in front of the x is just the coefficient?"
+   ],
+   [
+    "inverse",
+    "How do I find the inverse of a number?"
+   ],
+   [
+    "balance",
+    "Why do you do the same thing to both sides?"
+   ],
+   [
+    "walk",
+    "Can you show me all the steps you did?"
+   ]
+  ]
+ ],
+ [
+  "bad",
+  "en-IN",
+  [
+   [
+    "mistake",
+    "Why is the second line wrong here?"
+   ],
+   [
+    "mistake",
+    "What went awry on that middle step?"
+   ],
+   [
+    "mistake",
+    "Can you spot the error in line two?"
+   ],
+   [
+    "hint",
+    "Give me a small clue, but not the full answer."
+   ],
+   [
+    "hint",
+    "Drop a hint so I can try it myself."
+   ],
+   [
+    "walk",
+    "Can u show me all the steps u did here?"
+   ],
+   [
+    "compare",
+    "Why do these two final equations look the same?"
+   ],
+   [
+    "inverse",
+    "What does inverse mean in this problem?"
+   ],
+   [
+    "mistake",
+    "What went wrong on the second line?"
+   ],
+   [
+    "mistake",
+    "What was the error on line two?"
+   ]
+  ]
+ ],
+ [
+  "full",
+  "en-IN",
+  [
+   [
+    "walk",
+    "Can you show me all the steps to solve this?"
+   ],
+   [
+    "walk",
+    "How did you get from the first line to the final one?"
+   ],
+   [
+    "compare",
+    "Why do these last two equations look the same or different?"
+   ],
+   [
+    "compare",
+    "What makes the final two lines match or not match?"
+   ],
+   [
+    "compare",
+    "What is the reason the last two results are identical or not?"
+   ],
+   [
+    "balance",
+    "Why do you do the same thing to both sides?"
+   ],
+   [
+    "scale",
+    "What if you split both sides by a number that isn't zero?"
+   ],
+   [
+    "walk",
+    "Can you show me all the steps you did?"
+   ],
+   [
+    "walk",
+    "And how did you get from there to the end?"
+   ],
+   [
+    "compare",
+    "Why do these last two equations look the same or different?"
+   ]
+  ]
+ ],
+ [
+  "none",
+  "en-IN",
+  [
+   [
+    "variable",
+    "What is a variable?"
+   ],
+   [
+    "constant",
+    "What do we mean by a constant?"
+   ],
+   [
+    "equation",
+    "How do you solve an equation?"
+   ],
+   [
+    "coefficient",
+    "What is a coefficient?"
+   ],
+   [
+    "fraction",
+    "What does fraction mean?"
+   ],
+   [
+    "inverse",
+    "What does inverse mean here?"
+   ],
+   [
+    "balance",
+    "Why do we do the same thing to both sides?"
+   ],
+   [
+    "constant",
+    "What is a constant in this?"
+   ],
+   [
+    "variable",
+    "What is a variable then?"
+   ],
+   [
+    "fraction",
+    "What is a fraction?"
+   ]
+  ]
+ ],
+ [
+  "bad",
+  "en-IN",
+  [
+   [
+    "reject",
+    "Can you tell me the best way to pack a suitcase for a beach trip?"
+   ],
+   [
+    "reject",
+    "What do you think about train travel in Japan?"
+   ],
+   [
+    "reject",
+    "Do you know any good stories about dragons?"
+   ],
+   [
+    "reject",
+    "Who is your favorite singer right now?"
+   ],
+   [
+    "reject",
+    "How do you say hello in French?"
+   ],
+   [
+    "reject",
+    "Can you tell me the latest news about space?"
+   ],
+   [
+    "reject",
+    "Do you know any good travel spots in Europe?"
+   ],
+   [
+    "reject",
+    "What's your favorite song right now?"
+   ],
+   [
+    "reject",
+    "Can you share a short story about a dragon?"
+   ],
+   [
+    "reject",
+    "How do you say hello in Japanese?"
+   ]
+  ]
+ ],
+ [
+  "ok",
+  "ta-IN",
+  [
+   [
+    "compare",
+    "இந்த ரெண்டு சமன்பாடும் ஏன் ஒண்ணா இருக்கு?"
+   ],
+   [
+    "compare",
+    "முந்தையதுல இருந்த வித்தியாசம் இப்போ என்ன?"
+   ],
+   [
+    "compare",
+    "கடைசி ரெண்டு விடையும் ஏன் வேற மாதிரி இருக்கு?"
+   ],
+   [
+    "hint",
+    "இத தீர்க்க ஒரு சின்ன குறிப்பு சொல்ல முடியுமா?"
+   ],
+   [
+    "hint",
+    "முழு விடையும் சொல்லாம ஒரு சுட்டி வழிகாட்டுதல் தர முடியுமா?"
+   ],
+   [
+    "coefficient",
+    "இந்த coefficient அப்படின்னா என்ன?"
+   ],
+   [
+    "coefficient",
+    "அதுக்கு முன்னாடி இருந்த coefficient பத்தி சொல்லுங்க."
+   ],
+   [
+    "inverse",
+    "inverse operation அப்படின்னா என்ன?"
+   ],
+   [
+    "balance",
+    "ரெண்டு பக்கமும் ஒரே operation ஏன் பண்றோம்?"
+   ],
+   [
+    "walk",
+    "இந்த கணக்கு முழுசும் எப்படி செஞ்சீங்கன்னு சொல்லுங்க."
+   ]
+  ]
+ ],
+ [
+  "bad",
+  "ta-IN",
+  [
+   [
+    "mistake",
+    "இந்த ரெண்டாவது வரியில என்ன தப்பு பண்ணியிருக்கோம்?"
+   ],
+   [
+    "mistake",
+    "அங்க வர்ற தப்பை எப்படி சுலபமா கண்டுபிடிக்கிறது?"
+   ],
+   [
+    "mistake",
+    "இந்த கணக்குல மூணாவது படியில என்ன தப்பு செஞ்சிருக்காங்க?"
+   ],
+   [
+    "hint",
+    "முழு விடையும் சொல்லாம ஒரு சின்ன குறிப்பு மட்டும் தர முடியுமா?"
+   ],
+   [
+    "hint",
+    "பதில் சொல்லாம ஒரு சின்ன துப்பு மட்டும் குடுக்கலாமா?"
+   ],
+   [
+    "walk",
+    "இந்த கணக்கு முழுசா எப்படி தீர்க்கணும்னு கொஞ்சம் சொல்லுங்க?"
+   ],
+   [
+    "compare",
+    "இந்த ரெண்டு விடை ஏன் ஒன்னா இருக்கு, இல்ல வேறயா?"
+   ],
+   [
+    "inverse",
+    "இன்வெர்ஸ்னா என்ன அர்த்தம்னு தெரியலையே?"
+   ],
+   [
+    "mistake",
+    "ரெண்டாவது வரியில என்ன தப்பு பண்ணிருக்கோம்?"
+   ],
+   [
+    "mistake",
+    "முன்னாடி வரியும் இதே தப்புதானா?"
+   ]
+  ]
+ ],
+ [
+  "full",
+  "ta-IN",
+  [
+   [
+    "walk",
+    "இந்தக் கணக்கின் எல்லாப் படிகளையும் எனக்குப் படிப்படியா சொல்ல முடியுமா?"
+   ],
+   [
+    "walk",
+    "முன்னாடி செய்த அதே வழியை இங்கயும் பயன்படுத்தலாமா?"
+   ],
+   [
+    "compare",
+    "கடைசி ரெண்டு விடை ஏன் ஒண்ணா இருக்கு, இல்ல ஏன் மாறுது?"
+   ],
+   [
+    "compare",
+    "அதைவிட முன்னாடி இருந்த சமன்பாடு இதுல எப்படி மாறுது?"
+   ],
+   [
+    "compare",
+    "ரெண்டு பக்கமும் ஒரே செயலை ஏன் செய்றோம்?"
+   ],
+   [
+    "balance",
+    "இந்த சமன்பாடுல ரெண்டு பக்கமும் ஒரே மாதிரி ஏன் மாத்துறாங்க?"
+   ],
+   [
+    "scale",
+    "பூஜ்ஜியம் இல்லாத எண்ணால ஏன் வகுக்கிறாங்க?"
+   ],
+   [
+    "walk",
+    "இந்த கணக்கு முழுசையும் எப்படி தீர்த்தீங்கன்னு சொல்லுங்க."
+   ],
+   [
+    "walk",
+    "முன்னாடி செஞ்ச அதே வழியில இப்போ என்ன பண்றது?"
+   ],
+   [
+    "compare",
+    "இந்த ரெண்டு விடையும் ஏன் ஒண்ணா இருக்கு, இல்ல ஏன் வேற ஆகுது?"
+   ]
+  ]
+ ],
+ [
+  "none",
+  "ta-IN",
+  [
+   [
+    "variable",
+    "இந்த x-க்கு என்ன பேரு?"
+   ],
+   [
+    "constant",
+    "இந்த 5 அப்படினா என்ன?"
+   ],
+   [
+    "equation",
+    "இந்த சமன்பாடு அப்படின்னா என்ன?"
+   ],
+   [
+    "coefficient",
+    "இந்த 3x-ல இருக்கிற 3-க்கு என்ன பேரு?"
+   ],
+   [
+    "fraction",
+    "இந்த 1/2 அப்படின்னா என்ன?"
+   ],
+   [
+    "inverse",
+    "இந்த inverse அப்படின்னா என்ன?"
+   ],
+   [
+    "balance",
+    "ரெண்டு பக்கமும் ஒரே operation ஏன் பண்றோம்?"
+   ],
+   [
+    "constant",
+    "Constant அப்படின்னா என்ன அர்த்தம்?"
+   ],
+   [
+    "variable",
+    "Variable அப்படின்னா என்ன?"
+   ],
+   [
+    "fraction",
+    "Fraction அப்படின்னா என்ன?"
+   ]
+  ]
+ ],
+ [
+  "bad",
+  "ta-IN",
+  [
+   [
+    "reject",
+    "இந்த கணக்கு ரொம்ப கஷ்டமா இருக்கு, எனக்கு கால்பந்து பத்தி சொல்ல முடியுமா?"
+   ],
+   [
+    "reject",
+    "சரி, அப்புறம் சென்னைக்கு ரயில் பயணம் எப்படி இருக்கும்னு சொல்லுங்க?"
+   ],
+   [
+    "reject",
+    "இந்த பாடம் எனக்குப் புரியல, ஒரு கதை சொல்ல முடியுமா?"
+   ],
+   [
+    "reject",
+    "இந்த வார்த்தைக்கு என்ன அர்த்தம், அப்புறம் புது மொழி கத்துக்க எப்படி?"
+   ],
+   [
+    "reject",
+    "இந்த நியூஸ் எல்லாம் கேக்க ஆசையா இருக்கு, இன்னைக்கு என்ன நடக்குது?"
+   ],
+   [
+    "reject",
+    "இந்த பாடம் வேண்டாம், நேத்து மேட்ச் ஸ்கோர் என்ன?"
+   ],
+   [
+    "reject",
+    "சரி, அந்த கால்பந்து மேட்ச்ல கோல் அடிச்சது யாரு?"
+   ],
+   [
+    "reject",
+    "எனக்கு இப்போ ஊருக்கு போகணும், பஸ் டைம் என்ன?"
+   ],
+   [
+    "reject",
+    "இந்த தமிழ் கிராமர் ரூல் எனக்கு புரியல, சொல்லுங்க."
+   ],
+   [
+    "reject",
+    "அந்த பாட்டுல என்ன பாட்டு போடுறாங்க, கேக்கலாமா?"
+   ]
+  ]
+ ],
+ [
+  "ok",
+  "ta-IN",
+  [
+   [
+    "compare",
+    "இந்த கடைசி ரெண்டு equations ஏன் match ஆகுது?"
+   ],
+   [
+    "compare",
+    "அதுக்கு பதிலா ஏன் differ ஆகுது?"
+   ],
+   [
+    "compare",
+    "ரெண்டும் ஒரே மாதிரி இருக்க என்ன காரணம்?"
+   ],
+   [
+    "hint",
+    "answer இல்லாம ஒரு hint குடுங்க."
+   ],
+   [
+    "hint",
+    "clue மட்டும் சொல்லுங்க."
+   ],
+   [
+    "coefficient",
+    "Coefficient na enna?"
+   ],
+   [
+    "coefficient",
+    "Andha coefficient eppadi maathum?"
+   ],
+   [
+    "inverse",
+    "Inverse operation pathi sollu."
+   ],
+   [
+    "balance",
+    "Iru pakkamum yen same aaganum?"
+   ],
+   [
+    "walk",
+    "Ella stepum eppadi panna?"
+   ]
+  ]
+ ],
+ [
+  "bad",
+  "ta-IN",
+  [
+   [
+    "mistake",
+    "இந்த second line-ல என்ன தப்பு பண்ணிருக்காங்க?"
+   ],
+   [
+    "mistake",
+    "அப்போ அந்த line-ல வந்த error என்னன்னு கொஞ்சம் சொல்ல முடியுமா?"
+   ],
+   [
+    "mistake",
+    "இந்த step-ல என்ன தப்பு நடந்துச்சு?"
+   ],
+   [
+    "hint",
+    "answer சொல்லாம ஒரு hint மட்டும் குடுங்க."
+   ],
+   [
+    "hint",
+    "clue மட்டும் சொல்லுங்க, full solution வேண்டாம்."
+   ],
+   [
+    "walk",
+    "இந்த sum முழுசா step by step எப்படின்னு சொல்லு"
+   ],
+   [
+    "compare",
+    "கடைசி ரெண்டு equation ஏன் match ஆகுது இல்ல வேறயா?"
+   ],
+   [
+    "inverse",
+    "inverse பத்தி என்ன அர்த்தம்னு கொஞ்சம் சொல்லு"
+   ],
+   [
+    "mistake",
+    "ரெண்டாவது line ல என்ன தப்பு நடந்துச்சு?"
+   ],
+   [
+    "mistake",
+    "முன்னாடி தப்ப பத்தி பாத்தோம், இப்போ அத எப்படி சரி பண்றது?"
+   ]
+  ]
+ ],
+ [
+  "full",
+  "ta-IN",
+  [
+   [
+    "walk",
+    "இந்த algebra கணக்குல எல்லா steps-யும் கொஞ்சம் walk through பண்ணி சொல்ல முடியுமா?"
+   ],
+   [
+    "walk",
+    "அந்த steps-ல நீங்க எப்படி reach பண்ணீங்கன்னு சுருக்கமா சொல்லுங்க?"
+   ],
+   [
+    "compare",
+    "இந்த கடைசி ரெண்டு equations ஏன் match ஆகுது, இல்ல differ ஆகுது?"
+   ],
+   [
+    "compare",
+    "அந்த ரெண்டு lines-ம் ஏன் ஒண்ணு மாதிரி இருக்குன்னு explain பண்ண முடியுமா?"
+   ],
+   [
+    "compare",
+    "இந்த ரெண்டு final answers-க்கும் என்ன difference இருக்குன்னு compare பண்ணி சொல்லுங்க?"
+   ],
+   [
+    "balance",
+    "Balance rule yen rendu pakkamum apply panrom?"
+   ],
+   [
+    "scale",
+    "Nonzero number aala divide panna enna aagum?"
+   ],
+   [
+    "walk",
+    "Indha steps ellam eppadi panna nu sollu."
+   ],
+   [
+    "walk",
+    "Andha first method la enna thappu?"
+   ],
+   [
+    "compare",
+    "Last rendu equations yen match aagudhu illai yen vera?"
+   ]
+  ]
+ ],
+ [
+  "none",
+  "ta-IN",
+  [
+   [
+    "variable",
+    "x endra variable enna artham?"
+   ],
+   [
+    "constant",
+    "pi endra constant moolam enna?"
+   ],
+   [
+    "equation",
+    "2x = 4 endra equation eppadi solve panradhu?"
+   ],
+   [
+    "coefficient",
+    "3y il ulla 3 endra coefficient enna seiyum?"
+   ],
+   [
+    "fraction",
+    "1/2 endra fraction eppadi work aagum?"
+   ],
+   [
+    "inverse",
+    "inverse enna artham?"
+   ],
+   [
+    "balance",
+    "rendu pakkamum same operation yaen panraanga?"
+   ],
+   [
+    "constant",
+    "constant value endraal enna?"
+   ],
+   [
+    "variable",
+    "variable eppadi maarum?"
+   ],
+   [
+    "fraction",
+    "fraction endraal enna?"
+   ]
+  ]
+ ],
+ [
+  "bad",
+  "ta-IN",
+  [
+   [
+    "reject",
+    "பாஸ்கட்பால் மேட்ச் ஸ்கோர் எப்படி கணக்கிடுவாங்க?"
+   ],
+   [
+    "reject",
+    "பாரிஸ் ட்ரிப் போனா அங்க டூர் கைடு கிடைப்பாரா?"
+   ],
+   [
+    "reject",
+    "ஸ்பானிஷ் மொழியில வணக்கம் சொல்ல எப்படி?"
+   ],
+   [
+    "reject",
+    "ராஜா கதைல டிராகன் எப்படி வந்தது?"
+   ],
+   [
+    "reject",
+    "புதிய பாட்டு எப்போ ரிலீஸ் ஆகும்?"
+   ],
+   [
+    "reject",
+    "பாஸ்கட்பால் ஸ்கோர் எப்படி கணக்கிடுவாங்க?"
+   ],
+   [
+    "reject",
+    "பாரிஸ் ட்ரிப் பிளான் பத்தி சொல்லுங்க?"
+   ],
+   [
+    "reject",
+    "புதிய தமிழ் வார்த்தை அர்த்தம் என்ன?"
+   ],
+   [
+    "reject",
+    "ஹாரி பாட்டர் கதை சுருக்கம் வேணுமா?"
+   ],
+   [
+    "reject",
+    "இன்றைய நியூஸ் என்ன?"
+   ]
+  ]
+ ]
+]

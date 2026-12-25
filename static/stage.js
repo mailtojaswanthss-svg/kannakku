@@ -63,7 +63,7 @@ function follow(parts, index) {
   putOut();
   $("reply").children[index].classList.add("now", ...(inEquation ? ["lit"] : []));
 
-  const line = side === "centre" && !notebook.pending && lineWith(text.match(/(?:line|லைன்|लाइन|లైన్|ലൈൻ|ಲೈನ್|লাইন|ओळ|લાઇન|ਲਾਈਨ|ଲାଇନ) (\d+)/i)?.[1]);
+  const line = side === "centre" && !confirming && !notebook.pending && lineWith(text.match(/(?:line|லைன்|लाइन|లైన్|ലൈൻ|ಲೈನ್|লাইন|ओळ|લાઇન|ਲਾਈਨ|ଲାଇନ) (\d+)/i)?.[1]);
   if (next === "left") { // "Line 3." comes just before its equation. In an example, the name of the step does
     spokenLine = line || undefined;
     if (line) raise(line, false);

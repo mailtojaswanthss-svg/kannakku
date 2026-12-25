@@ -146,7 +146,7 @@ class App:
 
 
 def try_clip(app: App, clip: dict) -> dict:
-    """Send one clip, get the first sound back, and see if the right equation was saved."""
+    """Send one clip, get the first sound back, and score the proposed equation before confirmation."""
     app.times.clear()
     start = time.perf_counter()
     reply = app.turn(clip=clip["file"])
@@ -159,6 +159,12 @@ def try_clip(app: App, clip: dict) -> dict:
     if reply["error"] or not spoken:
         return {**result, "outcome": FAILED}
     result["seconds"] = {"total": total, "Saaras": saaras, "our code": total - saaras - bulbul, "Bulbul": bulbul}
+    if reply["action"] == "confirm":
+        sides = [part["maths"] for part in reply["say"] if "maths" in part]
+        if len(sides) != 2:
+            return {**result, "outcome": REPEAT}
+        proposed = dict(left=sides[0], right=sides[1])
+        return {**result, "outcome": HEARD if same(proposed, clip["truth"]) else WRONG_LINE}
     lines = app.settle(reply, clip["truth"])["notebook"]["lines"]
     if not lines:
         return {**result, "outcome": REPEAT}
