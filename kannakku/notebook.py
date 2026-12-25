@@ -104,7 +104,9 @@ SMALL_WORDS = set("the a please me my to as of in that it this is line lines ல
                   "பண்ணு பண்ணுங்க பாரு பாருங்க இருந்து தடவை முறை ஐ உம் ஆ ல".split()) | _more("small", "line")
 # When a student is stuck. Each phrase is the words that must all be there, in any order
 ASKS = {
-    "help": "help; hello; hi; hey; thank you; thanks; m done; am done; all done; finished; vanakkam; nandri; mudinjudhu; mudichitten; "
+    "help": "now what; what do; enna pannanum; enna panradhu; என்ன பண்றது; என்ன பண்ணனும்; don t have question; dont have question; have no question; "
+            "teach algebra; teach maths; learn algebra; learn maths; did finish; is over; mudinjidha; mudinjudha; mudinjiducha; "
+            "முடிஞ்சுதா; முடிஞ்சதா; முடிஞ்சிடுச்சா; help; hello; hi; hey; thank you; thanks; m done; am done; all done; finished; vanakkam; nandri; mudinjudhu; mudichitten; "
             "வணக்கம்; ஹலோ; நன்றி; முடிஞ்சது; முடிஞ்சிடுச்சு; முடிச்சிட்டேன்; commands; what can say; what should say; what do say; what to say; what can do; what should do; how use; udhavi; "
             "enna sollanum; enna pesanum; உதவி; உதவுங்க; ஹெல்ப்; என்ன சொல்லணும்; என்ன சொல்லலாம்; என்ன பேசணும்; என்ன செய்யணும்; என்ன பண்ணணும்",
     "stuck": "stuck; confused; confusing; lost; don understand; dont understand; didn understand; didnt understand; not understand; "
@@ -120,7 +122,7 @@ ASKS = {
     "faster": "faster; too slow; normal speed; speak fast; talk fast; வேகமா பேசுங்க; வேகமா சொல்லுங்க; பழைய வேகத்துல",
 }
 AROUND_ASKS = SMALL_WORDS | AROUND | QUESTION | _more("read") | {tidy(word) for word in " ".join(ask_phrases("fill")).split()} | set(
-    "i am m im is s it an one some have can could you u now here too so very really at all with for and maths math say tell speak talk go be bit little "
+    "ipo ippo i am m im is s it an one some have can could you u now here too so very really at all with for and maths math say tell speak talk go be bit little "
     "what to do don t how did step steps let last app kannakku voice again romba konjam enna idhu enakku naan iruku irukku sollunga pesunga எனக்கு ரொம்ப கொஞ்சம் என்ன இது "
     "இந்த நான் இருக்கு இதுல ஒண்ணும் எதுவும் இப்போ எப்படி போடறதுன்னு சொல்லு சொல்லுங்க பேசு பேசுங்க".split())
 _PHRASES = [(frozenset(tidy(phrase).split()), kind) for kind, words in ASKS.items() for phrase in [*words.split(";"), *ask_phrases(kind)]]
@@ -137,6 +139,8 @@ LINE_NUMBER = set("no number".split())
 BEFORE_A_LINE = MINE | set("the and so ok okay then now".split())
 # Not "start this line again", which is about one line
 ENOUGH_TO_START_AGAIN = START | AGAIN | (SMALL_WORDS - LINE) | set("we can let lets s i want now".split())
+ENOUGH_TO_START = START | (SMALL_WORDS - LINE) | set("we can let lets s i want now ok okay".split())
+ENOUGH_FOR_NEXT = NEXT | (SMALL_WORDS - LINE) | set("ok okay and then now".split())
 LAST = set("last kadaisi கடைசி".split()) | _more("last")
 ORDINALS = {word: number for number, words in enumerate((
     "first 1st mudhal muthal முதல் முதலாவது", "second 2nd rendavadhu rendaavadhu ரெண்டாவது இரண்டாவது",
@@ -292,6 +296,8 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
     elif notebook.get("explain") and turn.words & CANCEL and turn.words <= CANCEL | SMALL_WORDS:  # never remove a line of their own
         turn.tell("not_changed")
         action = "cancel"
+    elif turn.asks_for_question():
+        action = turn.read_question()
     elif kind := turn.asks_for():
         action = turn.help_with(kind)
     elif choices and not notebook["pending"] and (number := turn.question_number(choices)):
@@ -674,7 +680,24 @@ class _Turn:
             around = AROUND_ASKS - GIVE if kind == "hard" else AROUND_ASKS | GIVE - ASKS_FOR_ANSWER  # "give me a hard one" is not "too hard"
             if phrase <= self.words and self.words - phrase <= around:
                 return kind
+        if self.words & START and self.words <= ENOUGH_TO_START or self.words & NEXT and self.words <= ENOUGH_FOR_NEXT:
+            return "help"  # "start", or "next" when no example is open
         return None
+
+    def asks_for_question(self) -> bool:
+        """"What is my question?", "read my question". Not "read a question", which asks for a new one."""
+        kinds = {KIND.get(word) for word in self.words}
+        mine = kinds & {"what", "repeat"} or "read" in kinds and self.words & (MINE | {"read", "the"})
+        return bool(self.words & QUESTION and mine) and not self.words & {"a", *GIVE} and \
+            self.words <= QUESTION | MINE | SMALL_WORDS | {"was", "s"} | {w for w in self.words if KIND.get(w) in ("what", "repeat", "read", "is_there")}
+
+    def read_question(self) -> str:
+        if not self.book["lines"]:
+            return self.help_with("help")
+        self.read(self.book["lines"][0])
+        if self.book["pending"]:
+            self.ask()
+        return "read_line"
 
     def help_with(self, kind: str) -> str:
         if kind in ("slower", "faster"):  # the page keeps the speed

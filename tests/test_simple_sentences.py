@@ -1,0 +1,60 @@
+"""What a new student really says. Every sentence must get a useful answer, and none may change a line."""
+
+import pytest
+
+from kannakku.replies import reply
+from tests.test_notebook import Session
+
+EMPTY, QUESTION, OPEN = (), ("2x+5=15",), ("2x+5=15", "2x=10")
+WRONG, DONE = ("5x+3=2x+24", "3x=27"), ("2x+5=15", "2x=10", "x=5")
+
+
+def ask(words, lines, **more):
+    """Say it, and check that no line changed."""
+    s = Session(*lines)
+    before, undos = s.notebook["lines"], len(s.notebook["history"])
+    said = s.hear(words, **more)
+    assert s.notebook["lines"] == before and len(s.notebook["history"]) == undos
+    return s.reply["action"], said
+
+
+@pytest.mark.parametrize("words", ["what is my question", "What's my question?", "read my question", "read the question", "repeat the question",
+                                   "what was the question?", "what is the question again", "en kelvi enna", "என் கேள்வி என்ன?", "मेरा सवाल क्या है"])
+def test_the_question_is_read(words):
+    assert ask(words, DONE) == ("read_line", "Line 1. 2 x plus 5 equals 15.")
+    assert ask(words, EMPTY)[1] == reply("help_start", "en-IN")
+
+
+@pytest.mark.parametrize("words", ["give me a question", "another question", "innoru kanakku sollunga", "ஒரு கணக்கு குடுங்க", "say question 1"])
+def test_asking_for_a_new_question_does_not_read_the_old_one(words):
+    s = Session(*OPEN)
+    s.hear(words)
+    assert s.reply["action"] != "read_line"
+
+
+@pytest.mark.parametrize("words", ["teach me algebra", "teach me maths", "start", "let's start", "ok start", "what do I do now", "what do I do?", "I don't have a question",
+                                   "i have no question", "enna pannanum", "ipo enna pannanum", "இப்போ என்ன பண்றது", "ஆரம்பிக்கலாம்", "now what", "next"])
+def test_a_new_student_gets_the_first_help(words):
+    assert ask(words, EMPTY) == ("help", reply("help_start", "en-IN"))
+    assert "I'm stuck" in ask(words, OPEN)[1]
+
+
+def test_start_again_is_still_a_new_question():
+    for words in ("start again", "start a new question", "start over"):
+        assert ask(words, EMPTY)[0] == "new"
+
+
+def test_next_after_an_example_ended():
+    s = Session("2x+5=15", "I'm stuck")
+    while s.notebook["example"]:
+        s.hear("next")
+    assert "I'm stuck" in s.hear("next") and s.lines == ["2x+5=15"]
+
+
+@pytest.mark.parametrize("words", ["did I finish", "did I finish?", "is it over", "is it over?", "mudinjidha", "முடிஞ்சுதா", "முடிஞ்சிடுச்சா?"])
+def test_am_i_done(words):
+    for lines in (EMPTY, OPEN, WRONG, DONE):
+        assert ask(words, lines) == ask("am I done?", lines)
+    assert "finished" in ask(words, DONE)[1]
+
+
