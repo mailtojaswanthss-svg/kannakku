@@ -24,7 +24,7 @@ UNKNOWN = "x ex eggs எக்ஸ்"
 SIGNS = {
     "+": "plus பிளஸ் ப்ளஸ் கூட்டல் koottal",
     "-": "minus negative மைனஸ் கழித்தல் kazhithal",
-    "*": "into times multiply multiple இன்டு இன்ட்டு பெருக்கல் perukkal",
+    "*": "into times multiply multiple cross க்ராஸ் கிராஸ் இன்டு இன்ட்டு பெருக்கல் perukkal",
     "/": "by over upon பை வகுத்தல் vaguthal",
     "=": "equals equal is ஈக்வல்ஸ் ஈக்வல் ஈக்குவல்ஸ் ஈக்குவல் சமம் samam",
     "whole": "whole ஹோல்",
@@ -45,9 +45,18 @@ SIGNS = {
 }
 
 # Words people say before a line, which carry no maths.
-STARTERS = set("so now okay ok and then therefore we get let i have got it that becomes gives means இப்போ இப்ப அப்போ அப்ப அடுத்து ippo ippa appo appa".split())
+STARTERS = set("so now okay ok and then therefore we get let i have got it that becomes gives means well the my linear equation சமன்பாடு ஆ இப்போ இப்ப அப்போ அப்ப அடுத்து ippo ippa appo appa".split())
+
+# Sounds people make while they think. They can be anywhere. Not "oh", because "two point oh five" is 2.05
+FILLERS = set("um umm uh uhh uhm ah ahh er err erm hm hmm mm mmm ம்ம் ம்ம்ம் அம்ம் உம்ம் ஆஹ் अं उम्म अम्म हम्म".split())
+
+# "one third", "two thirds", "half"
+PARTS = {word: bottom for bottom, words in {
+    2: "half halves", 3: "third thirds", 4: "quarter quarters fourth fourths", 5: "fifth fifths", 6: "sixth sixths", 7: "seventh sevenths",
+    8: "eighth eighths", 9: "ninth ninths", 10: "tenth tenths", 12: "twelfth twelfths", 100: "hundredth hundredths"}.items() for word in words.split()}
 
 PHRASES = {  # longer phrases first
+    "equation is": "equation", "twice of x": "2 x", "twice x": "2 x", "thrice of x": "3 x", "thrice x": "3 x", "double of x": "2 x", "double x": "2 x",
     "is equal to": "=", "is equals to": "=", "equals to": "=", "equal to": "=", "ஈக்வல் டு": "=", "ஈக்குவல் டு": "=",
     "ஈக்வல் டூ": "unclear", "ஈக்குவல் டூ": "unclear",  # "equal to" or "equals two"?
     "multiplied by": "*", "multiply by": "*", "divided by": "/", "divide by": "/",
@@ -172,7 +181,7 @@ _CASES = "|".join(sorted((word for word, sign in WORDS.items() if sign in ("with
 # ---------------------------------------------------------------- new speech
 
 _PIECES = re.compile(rf"\d+\.\d+|\d+|[a-z]+|[{LETTERS}]+|\S")
-_IGNORED = set(".,?!;:।")
+_IGNORED = set(".,?!;:।") | {tidy(word) for word in FILLERS}
 _SAME_SIGN = str.maketrans({"−": "-", "–": "-", "×": "*", "÷": "/"})
 
 _POWER_SIGN = re.compile(r"\^\s*\d*|[²³√]")
@@ -190,6 +199,7 @@ _POWERS = re.compile(f" (?:{_any_of('powers')})(?= )")
 _OTHER_LETTERS = re.compile(f"(?<= )(?:x?[a-wyz]|{_any_of('letters')})(?= )")
 
 _NUMBER = re.compile(r"\d+(\.\d+)?")
+_FRACTION = re.compile(r"\d+/\d+")  # said as "one third"
 _PERCENT = re.compile(r"\d+(\.\d+)?%")
 _COMMAS = re.compile(r"(?<![\d.,])(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?![\d,])")  # 1,000 and 1,00,000
 
@@ -268,7 +278,7 @@ def _to_items(text: str) -> list[str | int]:
         pieces.pop()
 
     items: list[str | int] = []
-    for piece in pieces:
+    for piece in _with_fractions(pieces):
         if piece.replace(".", "", 1).isdecimal():  # digits are already a finished number
             whole, point, after = piece.partition(".")
             after_point = items[-1:] == ["."]  # "2 point 05": the 0 counts
@@ -286,6 +296,32 @@ def _to_items(text: str) -> list[str | int]:
         else:
             raise _Unclear
     return items
+
+
+def _with_fractions(pieces: list[str]) -> list[str]:
+    """one, third becomes 1/3 in one piece, so "x plus one third" has one meaning. "Third" alone is not a number, but "half" is."""
+    joined: list[str] = []
+    for piece in pieces:
+        before, bottom = joined[-1] if joined else "", PARTS.get(piece)
+        top = _whole_number(before)
+        if piece == "of" and before.startswith("@#"):
+            joined.append("@*")  # half of x
+        elif bottom is None:
+            joined.append(piece)
+        elif piece == "half" and (joined[-1:] == ["and"] or joined[-2:] == ["and", "a"]):
+            joined[-1 if before == "and" else -2:] = ["point", "5"]  # two and a half
+        elif top is not None:
+            joined[-1] = f"@#{top}/{bottom}"
+        elif before == "a":
+            joined[-1] = f"@#1/{bottom}"
+        else:
+            joined.append("@#1/2" if piece == "half" else piece)
+    return joined
+
+
+def _whole_number(piece: str) -> int | None:
+    value = int(piece) if piece.isdecimal() else WORDS.get(piece)
+    return value if isinstance(value, int) else None
 
 
 def _digits(text: str) -> str:
@@ -543,6 +579,8 @@ def _write(items: list[str]) -> str:
         if item == "*" and _NUMBER.fullmatch(items[i - 1]) and items[i - 2:i - 1] != ["/"] \
                 and items[i + 1][0] in "x(" and not items[i + 1].startswith("(-"):
             continue
+        if _FRACTION.fullmatch(item) and (items[i - 1:i] not in ([], ["+"], ["-"]) or items[i + 1:i + 2] not in ([], ["+"], ["-"])):
+            item = f"({item})"  # one third times x, or 6 divided by one third
         text += "*" if item == "of" else item
     return text
 
@@ -577,6 +615,10 @@ def numbers_in(text: str, fractions: bool) -> set[tuple[Fraction, Fraction]]:
             below, end = _number_at(items, i + 1)
             if below:
                 value, i = value / below, end
+        if i < len(pieces) and pieces[i] in PARTS:  # one third
+            value, i = value / PARTS[pieces[i]], i + 1
+        elif pieces[i:i + 2] == ["and", "half"] or pieces[i:i + 3] == ["and", "a", "half"]:
+            value, i = value + Fraction(1, 2), pieces.index("half", i) + 1
         if items[i:i + 1] == ["%"]:
             value, i = value / 100, i + 1
         before, after = pieces[start - 1] if start else "", pieces[i] if i < len(pieces) else ""
