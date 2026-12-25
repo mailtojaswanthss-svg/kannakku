@@ -121,7 +121,7 @@ flowchart TD
 ```
 
 After local commands and equation parsing, you can ask “Why does line two match line one?” or “What should I consider next?”
-For unresolved multiword requests outside guided modes, Sarvam 105B receives the question, language, first equation and up to five recent equations with their checked statuses. It selects a topic and line references. SymPy checks comparisons and the app supplies the words. The model cannot write a line or supply an answer.
+For unresolved multiword requests outside guided modes, Prism first checks that it is a question about the maths. Then Sarvam 105B receives the question, language, first equation and up to five recent equations with their checked statuses. It selects a topic and line references. SymPy checks comparisons and the app supplies the words. The model cannot write a line or supply an answer.
 Supported topics include comparisons, mistakes, hints, coefficients, inverse operations and balance. This is not general chat. A shared IP budget limits calls.
 Other unrecognized requests still go to Prism for command selection and Sarvam 105B for line numbers.
 If Prism isn't sure, the app says "I didn't get that". After "let me explain", Prism also picks which move you described. It never says if the move is right.
@@ -262,7 +262,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 
 | Part | Where | Status |
 |---|---|---|
-| Follow-ups | [Conversation](kannakku/conversation.py) | Read-only. Eleven language templates need native-speaker review |
+| Follow-ups | [`kannakku/conversation.py`](kannakku/conversation.py) | Read-only. Tried only with typed sentences. Eleven language templates need native-speaker review |
 | App | [`app.py`](app.py) | ✅ Works with voice and typed lines |
 | Parser | [`kannakku/parser.py`](kannakku/parser.py) | ✅ 11 languages. No score yet on new people |
 | Checker | [`kannakku/checker.py`](kannakku/checker.py) | ✅ 100 of 100 made-up steps and 2,400 of 2,400 made-up sums judged right |
@@ -281,7 +281,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
 | Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,517 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 2,292 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 2,325 pass, and so do both scripts that test the page in Chrome. 14 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |
