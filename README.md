@@ -23,6 +23,11 @@ Close your eyes and solve 5x + 3 = 2x + 24.
 On paper you look back at your earlier lines all the time. Without paper or braille, you have to hold every line in your head,
 or ask someone to read it to you.
 
+A [2019 study from IIIT Bangalore](https://cags.iiitb.ac.in/wp/wp-content/uploads/publications/CreatinganAccessibilityTechnologyEcosystemforLearningScienceandMath_ACaseofVisuallyImpairedChildreninIndianSchools_MCHV-INAISWorkshop2019.pdf)
+looked at schools for the blind. Children had no textbook of their own, a maths teacher said they do not practise, and some teachers
+of maths and science had not studied them past class 7. In one school, a teacher copied a student's typed exam answers onto the answer sheet. So Kannakku
+takes a question from a photo, gives practice, explains the kind of mistake, and sends the lines to a teacher.
+
 Speaking maths is also unclear. "x plus one by two" can mean (x + 1)/2 or x + 1/2. If an app guesses, a blind student gets a
 wrong line and may never know.
 
@@ -34,6 +39,11 @@ wrong line and may never know.
 - **Reads every line back**, so you can catch a mistake. Say "no" and the line is gone.
 - **Asks when a line has two meanings.** It never guesses silently.
 - **Checks each step** with exact maths, and says which line to look at.
+- **Names the kind of mistake** when you ask "why?" or "ஏன்?". For example: "Look at the 5. When something moves across equals, its
+  sign changes." If two common mistakes could explain a line, it says it can't tell.
+- **Gives practice questions.** If you made a slip, the next question practises that slip.
+- **Takes questions from a photo** of a printed page. It leaves out a line it could read wrong.
+- **Sends your lines to a teacher** as plain text, through WhatsApp, mail or any other app on your phone.
 - **Puts the left side in your left ear** and the right side in your right ear. "Equals" is in the middle.
 - **Lets you** read, repeat, edit and undo lines by voice.
 
@@ -84,6 +94,7 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 | **Saaras** `saaras:v4` | Turns Tamil, English or mixed speech into text |
 | **Bulbul** `bulbul:v4-flash` | Speaks the replies, with a Tamil voice |
 | **Sarvam 105B** `sarvam-105b-conversations` | Understands an unusual command when our own rules can't. It can't add a line, remove a line or give an answer |
+| **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code then picks the equations |
 | **Prism** `sarvam-prism` | Ready in the code to compare two meanings, but not used in the app yet |
 
 ## Results
@@ -94,6 +105,8 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 | Right steps called wrong | **0 of 50** |
 | Our 10 test lines, said by the two of us | **19 of 20** right |
 | Time from sending a clip to the first sound, on our laptop | middle **1.7 s**, slowest **2.9 s** |
+| Made-up mistakes given another name | **171 of 23,607** (0.7%). All were adding mistakes that gave the same line as a more common one |
+| Photos of printed pages | 6 readings of **2 pages we made ourselves**: all 24 questions found. When a fraction lost its shape, the app asks which one it is. About 2 seconds each |
 | New equations from new people | Not measured yet |
 
 We built the parser with those 10 lines, so 19 of 20 is **not** our accuracy. The 100 steps are made up and typed in.
@@ -103,7 +116,9 @@ Details are in [RESULTS.md](experiments/RESULTS.md), written by [a script](exper
 
 - Only equations with one unknown, x. No powers, second unknown, geometry or graphs.
 - It can mishear. "Fifteen" was once heard as "fifty". That is why every line is read back.
-- It says which line to check, not what is wrong in it.
+- It can't name every mistake, and it tells you when it can't.
+- A photo of a real textbook, or of handwriting, is not tested yet. A flat "x + 1/2" in a photo may be (x + 1)/2, so it asks.
+- Photo questions are numbered 1, 2, 3 in the order it found them, not with the numbers in the book.
 - Noise hurts. When we added the sound of people talking to our 20 test clips, only 11 were right.
 - It needs the internet, because the speech models run at Sarvam.
 - **No blind student has tried it yet**, and nobody has tried it with TalkBack on a real phone.
@@ -118,8 +133,8 @@ Details are in [RESULTS.md](experiments/RESULTS.md), written by [a script](exper
 
 ## Privacy
 
-- **Sent to Sarvam:** the clip you record, the replies it speaks (they include your equations), and the text of a command our own rules don't know.
-- **On our server:** no audio, no text and no notebooks are saved. In memory only, it counts use for each internet address. Online, it also
+- **Sent to Sarvam:** the clip you record, a photo you choose, the replies it speaks (they include your equations), and the text of a command our own rules don't know.
+- **On our server:** no audio, no photos, no text and no notebooks are saved. In memory only, it counts use for each internet address. Online, it also
   remembers a random visitor code and a scrambled form of the last reply for 5 minutes, so nobody can use our voice for other text.
 - **In your browser:** your lines stay here.
 
@@ -178,12 +193,15 @@ Only `experiments/page_voice.py`, which records our fixed sentences, also needs 
 | Parser | [`kannakku/parser.py`](kannakku/parser.py) | ✅ English, Tamil and Tanglish. No score yet on new people |
 | Checker | [`kannakku/checker.py`](kannakku/checker.py) | ✅ 100 of 100 made-up steps judged right |
 | Notebook and commands | [`kannakku/notebook.py`](kannakku/notebook.py), [`speech.py`](kannakku/speech.py) | ✅ Works with voice, in both languages |
+| Kind of mistake | [`kannakku/slips.py`](kannakku/slips.py) | ✅ Tested with thousands of made-up mistakes, not with real students |
+| Practice questions | [`kannakku/practice.py`](kannakku/practice.py) | ✅ Five kinds, from easy to hard |
+| Textbook photos | [`kannakku/photo.py`](kannakku/photo.py) | ⏳ Works on pages we made. Needs real books |
 | Replies | [`kannakku/replies.py`](kannakku/replies.py) | ✅ One last look at the Tamil before we submit |
-| Sarvam calls | [`kannakku/sarvam.py`](kannakku/sarvam.py) | ✅ All four models tried live |
+| Sarvam calls | [`kannakku/sarvam.py`](kannakku/sarvam.py) | ✅ All of them tried live |
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
-| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 148 fixed sentences. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py) | ✅ 680 pass. 6 more use credits and run only when asked |
+| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 180 fixed sentences. Never a student's equation |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py) | ✅ 825 pass. 6 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |
@@ -202,7 +220,7 @@ We are not the first to work on this.
 - [Ezhuthu](https://github.com/devasahithiyan/ezhuthu) and [Apni Kalam](https://github.com/Astro907/apni-kalam) let blind students write exams by voice, in Tamil and other languages.
 
 Kannakku is for a smaller moment: a student doing their own algebra homework. It asks when a line has two meanings, and it checks
-each step without giving the answer.
+each step and names the kind of mistake, without giving the answer.
 
 ## Team
 
