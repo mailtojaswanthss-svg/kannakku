@@ -17,6 +17,8 @@
   <script src="/static/stage.js" defer></script>
   <script src="/static/app.js" defer></script>
   <script src="/static/story.js" defer></script>
+  <script src="/static/camera.js" defer></script>
+  <script src="/static/teacher.js" defer></script>
 </head>
 <body data-mode="story">
   <a class="skip" href="#talk" data-words="skip">Go to the Talk button</a>
@@ -68,6 +70,7 @@
 
     <section id="stage" aria-labelledby="reply-title" hidden>
       <h2 class="hidden" id="reply-title" data-words="reply">Last reply</h2>
+      <video id="view" muted playsinline aria-hidden="true" hidden></video>
       <p id="reply"></p>
       <div class="buttons" id="options" hidden></div>
     </section>
@@ -95,22 +98,39 @@
           </div>
         </form>
         <div class="buttons">
+          <button type="button" id="hands-free" aria-pressed="false" data-words="handsFree">Hands-free</button>
           <button type="button" data-say="teach me" data-words="teach">Teach me</button>
           <button type="button" data-say="give me a question" data-words="practise">Give me a question</button>
+          <button type="button" data-say="my progress" data-words="myProgress">My progress</button>
           <button type="button" id="take-photo" data-words="photo">Photo of a textbook</button>
+          <button type="button" id="guide" data-words="guide" hidden>Photo with voice help</button>
           <input type="file" id="photo" accept="image/*" hidden>
         </div>
         <details>
           <summary data-words="settings">Help and settings</summary>
           <h3 data-words="canSay">Things you can say</h3>
           <ul id="help"></ul>
-          <p data-words="keys">On a keyboard, press Space to talk and Space again to stop. Escape stops the voice.</p>
+          <p data-words="keys">On a keyboard, press Space to talk and Space again to stop. Escape stops the voice and hands-free.</p>
           <fieldset class="choice" id="voice">
             <legend data-words="whoReads">Who reads the replies?</legend>
             <label><input type="radio" name="voice" value="kannakku"><span data-words="ourVoice">Kannakku's voice</span></label>
             <label><input type="radio" name="voice" value="reader"><span data-words="theirVoice">My screen reader</span></label>
           </fieldset>
-          <p data-words="privacy">Your lines are saved only in this browser. Your voice and photos go to Sarvam AI to be turned into text. Kannakku does not keep them.</p>
+          <p id="no-hands-free" data-words="noHandsFree" hidden>Hands-free needs Kannakku's voice.</p>
+          <p data-words="privacy">Your lines and your progress are saved only in this browser. Your voice and photos go to Sarvam AI to be turned into text. Kannakku does not keep them.</p>
+        </details>
+        <details>
+          <summary data-words="forTeachers">For teachers</summary>
+          <form id="make-link">
+            <label for="questions" data-words="teacherHow">Send questions to your student as a link. Write one on each line, up to 8.</label>
+            <textarea id="questions" rows="4" maxlength="2000" autocapitalize="off" spellcheck="false" placeholder="2x + 5 = 15"></textarea>
+            <button data-words="makeLink">Make the link</button>
+          </form>
+          <p id="link-status" role="status"></p>
+          <div id="link" hidden>
+            <ol id="link-questions"></ol>
+            <button type="button" id="send-link" class="strong" data-words="sendLink">Send the link</button>
+          </div>
         </details>
         <p class="credits"><span data-words="credits">Made by a team of two for the Sarvam Year-End Hackathon. Voices by Sarvam AI.</span> <a href="https://github.com/mailtojaswanthss-svg/kannakku" data-words="code">See the code</a></p>
       </section>

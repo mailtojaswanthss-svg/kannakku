@@ -12,6 +12,7 @@ from math import gcd
 from kannakku import meaning, practice
 from kannakku.checker import check
 from kannakku.parser import WORDS, parse, read_side
+from kannakku.progress import OTHER, summary
 from kannakku.replies import ENGLISH, reply
 from kannakku.slips import find_slip
 from kannakku.speech import ask_which, say_side
@@ -57,6 +58,13 @@ TEACH = set("teach example examples solli kathu udharanam utharanam சொல்
             "கத்துக்குடு கத்துக்குடுங்க உதாரணம் உதாரணத்தை எக்ஸாம்பிள் எக்சாம்பிள்".split())
 ENOUGH_TO_TEACH = TEACH | QUESTION | (GIVE - ASKS_FOR_ANSWER) | set(
     "show an one i can you how do sollu sollunga kaattu kaattunga enakku எனக்கு சொல்லு சொல்லுங்க காட்டு காட்டுங்க".split())
+PROGRESS = set("progress doing improving munnetram முன்னேற்றம் முன்னேற்றத்தை ப்ராக்ரஸ் ப்ரோக்ரஸ் பண்றேன்".split())
+ENOUGH_FOR_PROGRESS = PROGRESS | set("how am i show what whats read tell en naan eppadi sollu sollunga enna என் என்னோட நான் "
+                                     "எப்படி சொல்லு சொல்லுங்க காட்டு காட்டுங்க என்ன".split())
+# Closes the microphone in hands-free
+STOP = set("stop enough niruthu niruthunga nippaatu nippaatunga podhum ஸ்டாப் நிறுத்து நிறுத்துங்க நிறுத்திடு நிறுத்திடுங்க "
+           "நிப்பாட்டு நிப்பாட்டுங்க போதும்".split())
+ENOUGH_TO_STOP = STOP | set("listening now ok okay s சரி".split())  # s: "that's enough"
 KIND = {word: kind for kind, words in COMMANDS.items() for word in words.split()}
 
 SMALL_WORDS = set("the a please me my to as of in that it this is line lines லைன் வரி வரியும் number pannu pannunga la ah "
@@ -163,14 +171,18 @@ def _is_plain(side) -> bool:
 # ---------------------------------------------------------------- one turn
 
 def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_command=None,
-              language: str = ENGLISH, choices: list[str] = ()) -> dict:
-    """Handle one spoken line. notebook must come from load() or empty(). choices are questions from a photo."""
+              language: str = ENGLISH, choices: list[str] = (), progress: list[list[str]] = ()) -> dict:
+    """Handle one spoken line. notebook must come from load() or empty(). choices are questions from a photo or a teacher.
+    slip in the answer is for the browser's progress list. We only say it when the student asks why."""
     text = heard.strip()
-    turn = _Turn(text, notebook, audio, language)
+    turn = _Turn(text, notebook, audio, language, progress)
     if not text:
         action = turn.unclear("heard_nothing")
     elif len(text) > MAX_TEXT:
         action = turn.unclear()
+    elif turn.words & STOP and turn.words <= ENOUGH_TO_STOP | SMALL_WORDS:
+        turn.tell("stopped")  # a question stays open. The page closes the microphone
+        action = "stop"
     elif notebook["pending"]:
         action = turn.answer_question()
     elif choices and (number := turn.question_number()):
@@ -183,14 +195,15 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
         action = turn.accept(meanings, text, replace_id=None)
     else:
         action = turn.command(read_command)
-    return {"heard": text, "action": action, "notebook": turn.book, "say": turn.say}
+    return {"heard": text, "action": action, "notebook": turn.book, "say": turn.say, "slip": turn.slip}
 
 
 class _Turn:
     """One turn. Each method changes the notebook, adds to what we say, and returns the action's name."""
 
-    def __init__(self, text: str, notebook: dict, audio: bytes | None, language: str):
-        self.text, self.book, self.audio, self.language = text, notebook, audio, language
+    def __init__(self, text: str, notebook: dict, audio: bytes | None, language: str, progress: list[list[str]]):
+        self.text, self.book, self.audio, self.language, self.progress = text, notebook, audio, language, progress
+        self.slip: str | None = None  # the kind of slip in the line just added or changed
         self.say: list[dict] = []
         self.tokens = list(_TOKEN.finditer(text.lower())) if len(text) <= MAX_TEXT else []
         self.words = {token[0] for token in self.tokens}
@@ -277,14 +290,24 @@ class _Turn:
                 self.tell("full", n=MAX_LINES)
                 return "full"
             self.change([*lines, _line(len(lines) + 1, heard, meanings[0])])
+            self.note_slip(len(lines) + 1)
             self.say_if_finished()
             return "add"
         same = lines[replace_id - 1]["meaning"] == meanings[0]
         self.change([_line(replace_id, heard, meanings[0]) if ln["id"] == replace_id else ln for ln in lines])
         if same:
             self.read(self.book["lines"][replace_id - 1])
+        else:
+            self.note_slip(replace_id)
         self.say_if_finished()
         return "edit"
+
+    def note_slip(self, number: int) -> None:
+        """Only a new slip counts, not a line that follows from a wrong one above."""
+        lines = self.book["lines"]
+        if number > 1 and lines[number - 1]["status"] == "check" and \
+                check(lines[number - 2]["meaning"], lines[number - 1]["meaning"]) == "check":
+            self.slip = (_slip(lines, number) or (OTHER,))[0]
 
     def say_if_finished(self) -> None:
         if self.book["lines"][0]["heard"] == MADE_BY_US and self.is_finished():
@@ -501,6 +524,10 @@ class _Turn:
     def command(self, read_command) -> str:
         if self.words & TEACH and self.words <= ENOUGH_TO_TEACH | SMALL_WORDS:
             return self.teach()
+        if self.words & PROGRESS and self.words <= ENOUGH_FOR_PROGRESS | SMALL_WORDS:
+            self.say += [{"text": text, "language": self.language, "side": "centre"}
+                         for text in summary(self.progress, self.language)]
+            return "progress"
         if self.wants_practice():
             return self.practice()
         if self.words & ASKS_FOR_ANSWER:

@@ -22,7 +22,8 @@ from kannakku.replies import ENGLISH, REPLIES, TAMIL
 STATIC = Path(__file__).resolve().parents[1] / "static"
 VOICE = STATIC / "voice"
 
-FROM_THE_PAGE = ("exampleDone", "copied", "noMic", "noInternet", "noVoice")  # their names in words.js
+FROM_THE_PAGE = ("exampleDone", "copied", "noMic", "noInternet", "noVoice", "handsFreeOn", "handsFreeOff", "cantHandsFree",
+                 "holdFlat", "moveHigher", "cameraGaveUp", "noCamera")  # their names in words.js
 WITH_A_NUMBER = ("line", "matches", "check", "removed")  # their names in replies.py
 LINES = 12  # most solutions are shorter. Higher line numbers are spoken live
 ENGLISH_ONLY = (

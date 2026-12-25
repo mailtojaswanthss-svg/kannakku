@@ -11,10 +11,13 @@ from kannakku.speech import SIGN_WORDS
 
 MAX_QUESTIONS = 8
 
-# The number of a question: (1) or 1. or 1) or (ii) or (a), and "4 ·" or "2.x", which Sarvam Vision sometimes writes
-_NUMBER = r"(?:(?:\((?:\d{1,2}|[ivx]+|[a-h])\)|(?:\d{1,2}|[iv]+)[.)])\s+|\d{1,2}\.(?=[x(])|\d{1,2} ·(?=\S))"
-# What a flat line can't tell us: 1/2x may be 1/(2x), 12/x+2 may be 12/(x+2), and 2 1/2 is not 2 times 1/2
-_UNSURE = re.compile(r"/\s*\d*\s*x|\d\s+\d", re.IGNORECASE)
+# The number of a question: (1) or 1. or 1) or (ii) or (a) or Q1, and "4 ·" or "2.x", which Sarvam Vision sometimes writes
+_NUMBER = r"(?:(?i:q(?:uestion)?)\.?\s*\d{1,2}(?:[.):]\s*|\s+)|(?:\((?:\d{1,2}|[ivx]+|[a-h])\)|(?:\d{1,2}|[iv]+)[.)])\s+|\d{1,2}\.(?=[x(])|\d{1,2} ·(?=\S))"
+# The marks for a question, at the end of its line: (2 marks) or [2]
+_MARKS = re.compile(r"[\[(]\s*\d{1,2}\s*(?:marks?|m)\s*[\])]\s*$|\s\[\d{1,2}\]\s*$", re.IGNORECASE)
+# What a flat line can't tell us: 1/2x may be 1/(2x), 12/x+2 may be 12/(x+2), 2 1/2 is not 2 times 1/2,
+# and the (2) at the end of "= 15 (2)" may be the marks
+_UNSURE = re.compile(r"/\s*\d*\s*x|\d\s+\d|\s\(\d{1,2}\)$", re.IGNORECASE)
 _NOT_ALONE = re.compile(r"(?:sin|cos|tan|sec|cot|csc|cosec|log|ln|sqrt|root|mod)$", re.IGNORECASE)
 _MATHS = r"[\dxX+\-*/()\s]"
 _EQUATION = re.compile(rf"{_MATHS}+={_MATHS}+")
@@ -31,7 +34,7 @@ def questions_in(page: str) -> list[str]:
     for line in re.sub(r"\s\((?:\d{1,2}|i{1,3}|iv|vi{0,3}|ix)\)\s", "\n", page).splitlines():
         if re.match(r"\s*-\s+[^(]", line):
             continue  # a list mark or a minus? We can't tell, so we leave it out
-        line = re.sub(rf"^[\s#>•\-]*{_NUMBER}+", "", line)
+        line = re.sub(rf"^[\s#>•\-]*{_NUMBER}+", "", _MARKS.sub("", line))
         for match in _EQUATION.finditer(line):
             text = " ".join(match[0].split())
             if "x" in text.lower() and _stands_alone(line, match) and text not in found and \

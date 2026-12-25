@@ -74,6 +74,16 @@ REPLIES = {
                      "x-க்கு முன்னாடி இருக்குற நம்பரால ரெண்டு பக்கமும் வகுங்க."),
     "teach_end": ("Now try one like it. Say, give me a question.",
                   "இப்போ இதே மாதிரி ஒண்ணு போடுங்க. ஒரு கணக்கு குடுங்கன்னு சொல்லுங்க."),
+    # progress
+    "progress_early": ("Do a few questions first. Then I can tell you how it is going.",
+                       "முதல்ல சில கணக்கு போடுங்க. அப்புறம், எப்படி போகுதுன்னு சொல்றேன்."),
+    "progress_none": ("I found no mistakes in your last {n} questions.", "உங்க கடைசி {n} கணக்குல, எனக்கு தப்பு எதுவும் தெரியல."),
+    "progress_recent": ("{what}: {now} in your last {n} questions.", "{what}: கடைசி {n} கணக்குல {now}."),
+    "progress_change": ("{what}: {now} in your last {n} questions, and {before} in the {m} before that.",
+                        "{what}: கடைசி {n} கணக்குல {now}, அதுக்கு முன்னாடி {m} கணக்குல {before}."),
+    # hands-free
+    "stopped": ("I have stopped listening. Press Talk to start again.",
+                "கேக்குறதை நிறுத்திட்டேன். திரும்ப ஆரம்பிக்க, “பேசுங்க” பட்டனை அழுத்துங்க."),
     # a photo of a textbook
     "found_one": ("I found one question I can use. Say question 1.", "எனக்கு தெரிஞ்ச கணக்கு ஒண்ணு இருக்கு. கணக்கு 1-ன்னு சொல்லுங்க."),
     "found": ("I found {n} questions I can use. Say a question number.", "எனக்கு தெரிஞ்ச கணக்கு {n} இருக்கு. எந்த கணக்கு வேணும்னு நம்பரை சொல்லுங்க."),
@@ -104,6 +114,12 @@ REPLIES = {
                   "இன்னைக்கு இந்த ஆப் பயன்படுத்துற அளவு முடிஞ்சிடுச்சு. நாளைக்கு திரும்ப முயற்சி பண்ணுங்க."),
 }
 
+MISTAKES = {  # their names in progress_recent and progress_change
+    "sign": ("Sign mistakes", "சைன் தப்பு"),
+    "bracket": ("Bracket mistakes", "பிராக்கெட் தப்பு"),
+    "divide": ("Dividing mistakes", "வகுத்தல் தப்பு"),
+    "other": ("Other mistakes", "மத்த தப்பு"),
+}
 
 TAMIL_FOR = dict(REPLIES.values())
 

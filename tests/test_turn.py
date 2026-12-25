@@ -27,7 +27,7 @@ def test_typed_text_adds_a_line():
     reply = post(text="2x + 5 = 15")
     body = reply.get_json()
     assert reply.status_code == 200
-    assert set(body) == {"heard", "action", "notebook", "say", "error"}
+    assert set(body) == {"heard", "action", "notebook", "say", "slip", "error"}
     assert body["heard"] == "2x + 5 = 15" and body["action"] == "add" and body["error"] is None
     assert body["notebook"]["lines"][0]["meaning"] == {"left": "2x+5", "right": "15"}
 
@@ -57,6 +57,17 @@ def test_a_sarvam_problem_is_spoken_and_sends_no_notebook(monkeypatch):
     assert body["error"] == body["say"][0]["text"] == "Sarvam is busy. Please try again."
     assert "notebook" not in body  # so the browser keeps the one it has
     assert post(text="banana").get_json()["action"] == "unclear"  # the AI command reader is only a bonus
+
+
+def test_a_silent_clip_is_no_problem_and_an_open_question_stays_open(monkeypatch):
+    def silent(*_):
+        raise SarvamError("I didn't hear anything. Please say it again.")
+
+    monkeypatch.setattr(web, "sarvam", SimpleNamespace(transcribe=silent, read_command=None, SarvamError=SarvamError))
+    asked = post(text="x plus one by two equals three").get_json()["notebook"]
+    reply = post(audio=clip(), notebook=json.dumps(asked))
+    assert reply.status_code == 200 and reply.get_json()["action"] == "unclear"
+    assert asked["pending"] and reply.get_json()["notebook"] == asked
 
 
 @pytest.mark.parametrize("form", [

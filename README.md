@@ -33,7 +33,7 @@ wrong line and may never know.
 
 ## What it does
 
-![The notebook after two lines. Line 1 is 5x + 3 = 2x + 24, marked "Question". Line 2 is 3x = 27, marked "Check" in red. The reply below says "Line 2. 3 x equals 27. Check line 2."](docs/notebook.jpg)
+![The notebook after two lines. Line 1 is 5x + 3 = 2x + 24, marked "Question". Line 2 is 3x = 27, marked "Check" in red. The reply says "Line 2. 3 x equals 27. Check line 2." Under the lines are buttons, such as "Why?", "Hands-free", "Teach me" and "My progress".](docs/notebook.jpg)
 
 - **Listens** to natural maths, such as "Rendu x kooda anju koottina pathinanju" for 2x + 5 = 15.
 - **Reads every line back**, so you can catch a mistake. Say "no" and the line is gone.
@@ -44,8 +44,13 @@ wrong line and may never know.
 - **Teaches with an example.** Say "teach me" or "சொல்லிக் குடுங்க", and it solves a question of the same kind, step by step. It is
   never your question, and the example never has the same answer as yours.
 - **Gives practice questions.** If you made a slip, the next question practises that slip.
-- **Takes questions from a photo** of a printed page. It leaves out a line it could read wrong.
+- **Tells you how you are doing.** Say "my progress" or "என் முன்னேற்றம்", and it compares your last 5 questions with the ones before.
+  For example: "Sign mistakes: 0 in your last 5 questions, and 3 in the 2 before that."
+- **Takes questions from a photo** of a printed page. It leaves out a line it could read wrong. On a phone, "Photo with voice help"
+  tells you how to hold the phone, and takes the photo by itself when your hand is still.
+- **Takes questions from a teacher.** The teacher types them and sends you a link. Nobody needs an account.
 - **Sends your lines to a teacher** as plain text, through WhatsApp, mail or any other app on your phone.
+- **Works hands-free.** After each reply there is a tone, and the microphone opens by itself. Say "stop" to finish.
 - **Puts the left side in your left ear** and the right side in your right ear. "Equals" is in the middle.
 - **Lets you** read, repeat, edit and undo lines by voice.
 
@@ -123,12 +128,18 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
 - A photo of a real textbook, or of handwriting, is not tested yet. A flat "x + 1/2" in a photo may be (x + 1)/2, so it asks.
 - Photo questions are numbered 1, 2, 3 in the order it found them, not with the numbers in the book.
 - Noise hurts. When we added the sound of people talking to our 20 test clips, only 11 were right.
+- Hands-free needs earphones and a room where nobody else is talking. It waits for 3 seconds of quiet, so a reply comes later than
+  with the button.
+- Hands-free and "Photo with voice help" are tested only in Chrome on a laptop, with a made-up microphone and camera.
+- "My progress" can count a line that we misheard. If you say "no" right after the line, it does not count.
 - It needs the internet, because the speech models run at Sarvam.
 - **No blind student has tried it yet**, and nobody has tried it with TalkBack on a real phone.
 
 ## Made to work without a screen
 
-- **One big Talk button.** On a keyboard, Space starts and stops, Escape stops the voice, and Ctrl+Z takes back the last change.
+- **One big Talk button.** On a keyboard, Space starts and stops, Escape stops the voice and hands-free, and Ctrl+Z takes back the last change.
+- **You can hear when it is listening.** One tone when the microphone opens, and another when it closes. Hands-free closes it by itself when
+  nobody has talked for about half a minute, after a problem, and when you leave the page.
 - **Two voices, never at once.** Choose Kannakku's voice or your own screen reader.
 - **Try it in the dark.** The screen goes black, and you use the notebook only by ear.
 - **Clear when something fails.** The "no internet" message is recorded, so you hear it even without internet.
@@ -136,10 +147,11 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
 
 ## Privacy
 
-- **Sent to Sarvam:** the clip you record, a photo you choose, the replies it speaks (they include your equations), and the text of a command our own rules don't know.
+- **Sent to Sarvam:** the clip you record, a photo you take or choose, the replies it speaks (they include your equations), and the text of a command our own rules don't know.
 - **On our server:** no audio, no photos, no text and no notebooks are saved. In memory only, it counts use for each internet address. Online, it also
   remembers a random visitor code and a scrambled form of the last reply for 5 minutes, so nobody can use our voice for other text.
-- **In your browser:** your lines stay here.
+- **In your browser:** your lines and your progress are saved only here. They go to our server with each turn, and it forgets them.
+- **In a teacher's link:** only the questions. There are no names and no accounts.
 
 ## Run it
 
@@ -173,7 +185,8 @@ winget install --id Git.Git -e
 winget install --id Python.Python.3.12 -e
 ```
 
-Only `experiments/page_voice.py`, which records our fixed sentences, also needs ffmpeg: `winget install --id Gyan.FFmpeg -e`.
+Two scripts also need ffmpeg: `page_voice.py`, which records our fixed sentences, and `browser_upgrades.py`, which tests the page.
+Install it with `winget install --id Gyan.FFmpeg -e`.
 
 **Run the tests.** They use no credits:
 
@@ -198,13 +211,17 @@ Only `experiments/page_voice.py`, which records our fixed sentences, also needs 
 | Notebook and commands | [`kannakku/notebook.py`](kannakku/notebook.py), [`speech.py`](kannakku/speech.py) | ✅ Works with voice, in both languages |
 | Kind of mistake | [`kannakku/slips.py`](kannakku/slips.py) | ✅ Tested with thousands of made-up mistakes, not with real students |
 | Practice questions and "teach me" | [`kannakku/practice.py`](kannakku/practice.py) | ✅ Five kinds, from easy to hard. Every example step passes our own checker |
+| My progress | [`kannakku/progress.py`](kannakku/progress.py) | ✅ Tested with made-up lines, not with a real student |
 | Textbook photos | [`kannakku/photo.py`](kannakku/photo.py) | ⏳ Works on pages we made. Needs real books |
+| Photo with voice help | [`static/camera.js`](static/camera.js) | ⏳ Works with a made-up camera. Needs a real phone and real books |
+| Hands-free | [`static/app.js`](static/app.js) | ⏳ Works in Chrome on a laptop, also with made-up fan noise. Needs a real phone |
+| A teacher's link | [`static/teacher.js`](static/teacher.js) | ⏳ Works on a laptop. Other people can open it once the app is online |
 | Replies | [`kannakku/replies.py`](kannakku/replies.py) | ✅ One last look at the Tamil before we submit |
 | Sarvam calls | [`kannakku/sarvam.py`](kannakku/sarvam.py) | ✅ All of them tried live |
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
-| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 194 fixed sentences. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py) | ✅ 887 pass. 6 more use credits and run only when asked |
+| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 212 fixed sentences. Never a student's equation |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 945 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |
