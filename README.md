@@ -7,7 +7,7 @@
 A maths notebook that blind students can talk to, in Tamil, English or both mixed.<br>
 It remembers every line and says which one to check. It never gives the answer.
 
-[How it works](#how-it-works) · [Results](#results) · [Run it](#run-it) · [Status](#where-things-are) · [Developer guide](docs/DEVELOPING.md)
+[Watch the demo](https://youtube.com/shorts/K0lu7-3Mm_E) · [How it works](#how-it-works) · [Results](#results) · [Run it](#run-it) · [Status](#where-things-are) · [Developer guide](docs/DEVELOPING.md)
 
 </div>
 
@@ -15,6 +15,10 @@ It remembers every line and says which one to check. It never gives the answer.
 
 Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a New Skill**.
 It runs on a laptop today. It is not online yet.
+
+- **Demo video:** [1 minute 39 seconds on YouTube](https://youtube.com/shorts/K0lu7-3Mm_E). It is the real app, shortened. The student and story voices are AI.
+- **Languages that work today:** Tamil and English, spoken alone or mixed.
+- **Set it up:** the steps are in [Run it](#run-it).
 
 ## Why
 
