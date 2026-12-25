@@ -57,6 +57,7 @@ wrong line and may never know.
 ![The notebook after two lines. Line 1 is 5x + 3 = 2x + 24, marked "Question". Line 2 is 3x = 27, marked "Check" in red. The reply says "Line 2. 3 x equals 27. Check line 2." Under the lines are buttons, such as "Why?", "Hands-free", "Teach me" and "My progress".](docs/notebook.jpg)
 
 - **Listens** to natural maths, such as "Rendu x kooda anju koottina pathinanju" for 2x + 5 = 15.
+- **Understands how people really talk:** "um" and "uh" anywhere, "3 cross 4", "one third", "two and a half", "half of x" and "line two, 2x = 10".
 - **Reads every line back**, so you can catch a mistake. Say "no" and the line is gone.
 - **Asks when a line has two meanings.** It never guesses silently.
 - **Checks each step** with exact maths, and says which line to look at.
@@ -154,13 +155,14 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 | Wrong sums without x called "equal" | **0 of 1,600**, made up by [a test](tests/test_sums.py) |
 | Right sums without x called wrong | **0 of 800**, from the same test |
 | Our 10 test lines, said by the two of us | **19 of 20** right |
+| 50 clips of 11 strangers from a [public voice set](https://huggingface.co/datasets/marsianin500/Speech2Latex) (CC BY 4.0) | **31 right** at first. Then we added the words we had missed, such as "um" and "one third", and **44** were right. We fixed it with these same clips, so 44 is not our score for new people. English only, and 12 clips have an x |
 | Time from sending a clip to the first sound, on our laptop | middle **1.7 s**, slowest **2.9 s** |
 | Made-up mistakes given another name | **171 of 23,607** (0.7%). All were adding mistakes that gave the same line as a more common one |
 | Unusual commands we made up and typed | Three runs, before Prism could also choose "stuck", "help" and "slower". With Prism: **18 or 19 of 26** right, and 3 or 4 did the wrong thing. With Sarvam 105B alone: 14 to 16 right, and 6 to 8 did the wrong thing. One run after that: 20 and 2 with Prism, 15 and 7 without |
 | What a stuck student might say, made up and typed | Our own word lists: **39 of 40**, in 6 languages. We wrote the sentences before the lists. It was 36 at first, and then we added the missing words. Prism, on 13 other sentences in 4 languages: 11 right, and "I didn't get that" for 2 |
 | What a student might say they did in a step, made up | Prism, typed: **53 of 53** in 11 languages. We wrote the sentences before the prompt. In the whole app, said by a computer voice: 18 of 18. Then 44 more typed, half of them with a wrong number: all 44 got the right reply. Not tried with people |
 | Photos of printed pages | 6 readings of **2 pages we made ourselves**: all 24 questions found. When a fraction lost its shape, the app asks which one it is. About 2 seconds each |
-| New equations from new people | Not measured yet |
+| New equations from new people, in our own app | Not measured yet |
 
 We built the parser with those 10 lines, so 19 of 20 is **not** our accuracy. The 100 steps are made up and typed in.
 Details are in [RESULTS.md](experiments/RESULTS.md), written by [a script](experiments/measure.py) and not by hand.
@@ -171,9 +173,10 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
 - Only sums, and equations with one unknown, x. No powers, second unknown, greater than or less than, geometry or graphs.
   Say "x squared equals nine" and it tells you that it can't do squares yet.
 - "200 plus 10 percent" can mean two things, so it asks you to say it again. Say "200 plus 10 percent of 200".
-- Say "into" or "times" to multiply. If you type "7 x 40", it can't tell that x from the unknown, so it asks again.
+- Say "into", "times" or "cross" to multiply. If you type "7 x 40", it can't tell that x from the unknown, so it asks again.
 - Sums must be exact. "1 by 3 equals 0.33" gets "check", because 0.33 is a little less.
 - Sums without x are new. We tested them with typed lines, not with voices or students.
+- "One third" and "half" work only in English words. In the other languages, say "1 by 3".
 - It can mishear. "Fifteen" was once heard as "fifty". That is why every line is read back.
 - It can't name every mistake, and it tells you when it can't.
 - A photo of a real textbook, or of handwriting, is not tested yet. A flat "x + 1/2" in a photo may be (x + 1)/2, so it asks.
@@ -274,7 +277,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
 | Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,517 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 2,233 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 2,292 pass, and so do both scripts that test the page in Chrome. 6 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |

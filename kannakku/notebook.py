@@ -13,7 +13,7 @@ from kannakku import meaning, practice
 from kannakku.checker import check, has_x, is_equal
 from kannakku.languages import MORE, ask_phrases, command_words
 from kannakku.moves import find_moves, fits
-from kannakku.parser import LETTERS, WORDS, beyond, parse, read_side, tidy
+from kannakku.parser import FILLERS, LETTERS, WORDS, beyond, parse, read_side, tidy
 from kannakku.progress import OTHER, summary
 from kannakku.replies import ENGLISH, reply
 from kannakku.slips import find_slip
@@ -133,6 +133,7 @@ KEEPS_EXPLAIN = KEEPS_EXAMPLE - {"example", "help"} | {"explain"}
 
 LINE = set("line லைன் லைனை vari வரி வரியை வரியும்".split()) | _more("line")
 LINE_NUMBER = set("no number".split())
+BEFORE_A_LINE = MINE | set("the and so ok okay then now".split())
 # Not "start this line again", which is about one line
 ENOUGH_TO_START_AGAIN = START | AGAIN | (SMALL_WORDS - LINE) | set("we can let lets s i want now".split())
 LAST = set("last kadaisi கடைசி".split()) | _more("last")
@@ -275,7 +276,7 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
     slip in the answer is for the browser's progress list. We only say it when the student asks why."""
     text = heard.strip()
     turn = _Turn(text, notebook, audio, language, progress)
-    if not text:
+    if not text or (not turn.tokens and FILLERS & set(_TOKEN.findall(tidy(text[:MAX_TEXT])))):  # only "um"
         action = turn.unclear("heard_nothing")
     elif len(text) > MAX_TEXT:
         action = turn.unclear()
@@ -303,7 +304,7 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
         action = turn.undo()
     elif turn.words & EDIT and not (notebook.get("explain") and turn.line_number()[0] is None):  # "I changed its sign"
         action = turn.edit()
-    elif meanings := parse(text) or turn.answer_line():
+    elif meanings := parse(text) or turn.answer_line() or turn.labelled_line():
         action = turn.accept(meanings, text, replace_id=None)
     elif turn.is_beyond(text) and not notebook.get("explain"):
         action = turn.unclear("only_x")
@@ -323,7 +324,7 @@ class _Turn:
         self.text, self.book, self.audio, self.language, self.progress = text, notebook, audio, language, progress
         self.slip: str | None = None  # the kind of slip in the line just added or changed
         self.say: list[dict] = []
-        self.tokens = list(_TOKEN.finditer(tidy(text))) if len(text) <= MAX_TEXT else []
+        self.tokens = [token for token in _TOKEN.finditer(tidy(text)) if token[0] not in FILLERS] if len(text) <= MAX_TEXT else []
         self.words = {token[0] for token in self.tokens}
 
     # ---- speaking
@@ -494,6 +495,23 @@ class _Turn:
     def answer_line(self) -> list[dict]:
         """"The answer is x equals 5" is a line of their own."""
         return parse(self.without_words(ANSWER | AROUND_EQUATION)) if self.words & ANSWER else []
+
+    def labelled_line(self, number: int | None = None) -> list[dict]:
+        """"Line two, 2x equals 10" or "my first line is 2x plus 5 equals 15". Only the line that comes next, so nothing is replaced by accident."""
+        following = {number} if number else {len(self.book["lines"]) + 1, *([1] if self.is_finished() else [])}
+        at = next((i for i, token in enumerate(self.tokens) if token[0] not in BEFORE_A_LINE), len(self.tokens))
+        first, second = [token[0] for token in self.tokens[at:at + 2]] if len(self.tokens) > at + 1 else ("", "")
+        if first in LINE:
+            said = self._number_at(at + 1)
+        else:
+            said = (min(following) if first in NEXT else ORDINALS.get(first)) if second in LINE else None
+        if said not in following:
+            return []
+        rest = tidy(self.text)[self.tokens[at + 1].end():]
+        clear = re.match(r"\s*(?:[,.:;-](?!\d)|is\b)", rest)  # "line 1.5" is not line 1
+        if not clear and (first in LINE and re.match(r"\s*(?:[.,]|x\b|எக்ஸ்)", rest)):
+            return []  # "line two x equals 10": is it line 2, or 2x?
+        return parse(re.sub(r"^[\s,.:;]*(?:is\b)?", " ", rest))
 
     def new_question(self, equation: str) -> str:
         """Ask once if there is work to lose. Asking for it twice also means yes."""
@@ -768,7 +786,7 @@ class _Turn:
             picked = {ANSWERS[word] for word in self.words if word in ANSWERS}
             if len(picked) == 1 and self.words <= ANSWERS.keys() | ANSWER_SMALL_WORDS:
                 return self.accept([pending["options"][picked.pop()]], pending["heard"], pending["replace_id"])
-        if meanings := parse(self.text):
+        if meanings := parse(self.text) or self.labelled_line(pending["replace_id"]):
             return self.accept(meanings, self.text, pending["replace_id"])
         if self.match_command()[0] == "repeat":
             self.ask()
