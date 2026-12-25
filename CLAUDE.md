@@ -9,7 +9,7 @@ Built for the Sarvam Year-End Hackathon, track "Learn a New Skill". Everything c
 2. If a line has two meanings, ask. Never guess silently.
 3. Code checks the maths. An AI model never decides whether a step is right.
 4. If the checker is not sure, it says "I can't verify that step". It never says "correct" when unsure.
-5. Never say the next step, the answer, or the corrected line, even if the student asks.
+5. Never say the next step, the answer, or the corrected line, even if the student asks. If they ask why, slips.py may name the kind of slip and where to look. If two slips fit, say you can't tell.
 6. Never choose a meaning because it makes the student's step correct. That would hide their mistake.
 7. Everything works without seeing the screen, by TalkBack and by keyboard.
 
@@ -37,6 +37,9 @@ kannakku/parser.py     words to equation meanings
 kannakku/checker.py    checks a step
 kannakku/notebook.py   lines, edits, undo, commands
 kannakku/speech.py     equation to spoken words
+kannakku/slips.py      names the kind of slip between two lines, only when the student asks why
+kannakku/practice.py   makes practice questions
+kannakku/photo.py      finds the questions in the text of a textbook photo
 kannakku/replies.py    every sentence we say, in English and Tamil
 kannakku/limits.py     use limit, so nobody can finish our credits
 kannakku/meaning.py    chooses between two meanings, or asks
@@ -55,13 +58,14 @@ Line: {"id": 2, "heard": "x plus one whole by two equals three", "meaning": Mean
 Notebook: {"lines": [Line], "pending": null or {"heard": "...", "options": [Meaning, Meaning], "replace_id": null or 2}, "history": [older copies of lines, at most 20]}
   pending.options is [] when waiting for the new text of line replace_id.
 
-POST /api/turn   form fields: audio (file) or text, notebook (JSON), language ("ta-IN" or "en-IN")
+POST /api/turn   form fields: audio (file) or text, notebook (JSON), language ("ta-IN" or "en-IN"), choices (JSON list of photo questions, may be left out)
   returns {"heard", "action", "notebook", "say": [{"text", "language", "side": "left|right|centre"}], "error": null or a short message}
 POST /api/speak  JSON {"text", "language"}   returns audio/wav
-  Both return status 429 when the use limit is reached. Count the cost before every new kind of Sarvam call in app.py.
+POST /api/photo  form fields: photo (JPG or PNG), language   returns {"questions": ["2x + 5 = 15"], "say", "error"}
+  All return status 429 when the use limit is reached. Count the cost before every new kind of Sarvam call in app.py.
 GET /health      returns {"ok": true}
 
-The notebook lives in the browser and is sent with each turn. The server saves no audio, no transcripts and no notebooks. Treat the notebook from the browser as untrusted: check its shape and size, and read each stored meaning again with our own strict function. It follows normal maths order and gives exactly one meaning, so a stored x+1/2 is never unclear. parse() is only for new speech.
+The notebook lives in the browser and is sent with each turn. The server saves no audio, no photos, no transcripts and no notebooks. Treat the notebook from the browser as untrusted: check its shape and size, and read each stored meaning again with our own strict function. It follows normal maths order and gives exactly one meaning, so a stored x+1/2 is never unclear. parse() is only for new speech.
 
 ## Parser
 - Rules only. No AI model here.

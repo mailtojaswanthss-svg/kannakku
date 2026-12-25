@@ -27,6 +27,8 @@ The client reads `SARVAM_API_KEY` on the server. Keep it in the ignored
 
 - `transcribe(audio, filename, language, mode)` sends a clip of up to 30 seconds to Saaras.
 - `speak(text, language)` returns Bulbul WAV bytes for app-written replies.
+- `read_page(photo, language)` sends a JPG or PNG to Document AI and returns the text of the page.
+  `kannakku/photo.py` picks the equations. A printed fraction can lose its shape, so treat that text like speech.
 - `choose_meaning(heard, options)` returns a Prism candidate and its probability.
   Ask the student when the grouping is unclear. Never use correctness to choose.
 - `read_command(heard, line_count)` uses 105B only as a fallback after the parser and
