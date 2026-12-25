@@ -34,6 +34,8 @@ The client reads `SARVAM_API_KEY` on the server. Keep it in the ignored
 - `read_command(heard, line_count)` is only a fallback after the parser and local command rules fail.
   Prism picks the action. Below 0.6 it returns None. Then 105B finds the line number.
   Validate the returned line against the notebook. `experiments/measure_commands.py` scores it.
+- `choose_move(heard)` returns which step the student describes, such as "subtract", or None. `kannakku/moves.py` finds the step
+  they really did. `experiments/measure_moves.py` scores Prism.
 
 `/api/turn` calls the client for audio and command fallback. `/api/speak` returns
 Bulbul WAV bytes, or a short JSON error with status 400, 429 or 502. 429 means the

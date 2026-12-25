@@ -22,7 +22,7 @@ UNKNOWN = "x ex eggs எக்ஸ்"
 
 SIGNS = {
     "+": "plus பிளஸ் ப்ளஸ் கூட்டல் koottal",
-    "-": "minus மைனஸ் கழித்தல் kazhithal",
+    "-": "minus negative மைனஸ் கழித்தல் kazhithal",
     "*": "into times multiply multiple இன்டு இன்ட்டு பெருக்கல் perukkal",
     "/": "by over upon பை வகுத்தல் vaguthal",
     "=": "equals equal is ஈக்வல்ஸ் ஈக்வல் ஈக்குவல்ஸ் ஈக்குவல் சமம் samam",
@@ -44,7 +44,7 @@ SIGNS = {
 }
 
 # Words people say before a line, which carry no maths.
-STARTERS = set("so now okay ok and then therefore we get இப்போ இப்ப அப்போ அப்ப அடுத்து ippo ippa appo appa".split())
+STARTERS = set("so now okay ok and then therefore we get let i have got it that becomes gives means இப்போ இப்ப அப்போ அப்ப அடுத்து ippo ippa appo appa".split())
 
 PHRASES = {  # longer phrases first
     "is equal to": "=", "is equals to": "=", "equals to": "=", "equal to": "=", "ஈக்வல் டு": "=", "ஈக்குவல் டு": "=",

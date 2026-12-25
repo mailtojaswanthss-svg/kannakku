@@ -83,6 +83,7 @@ const WORDS = {
   yes: ["Yes", "ஆமா"],
   next: ["Next", "அடுத்து"],
   stuck: ["I'm stuck", "புரியல"],
+  explain: ["Let me explain", "நான் விளக்குறேன்"],
   slowVoice: ["Slower voice", "மெதுவான குரல்"],
   no: ["No", "வேண்டாம்"],
   yourTurn: ["Your turn.", "இப்போ நீங்க."],
@@ -152,6 +153,7 @@ const HELP = [
   ["New question", "புது கேள்வி"],
   ["Help", "உதவி"],
   ["I'm stuck", "புரியல"],
+  ["Let me explain", "நான் விளக்குறேன்"],
   ["Slower", "மெதுவா பேசுங்க"],
   ["Give me a fraction question", "ஒரு பின்னம் கணக்கு குடுங்க"],
 ];

@@ -1,0 +1,22 @@
+[
+  ["en-IN", "subtract", "I subtracted 5 from both sides"], ["en-IN", "subtract", "minus 5 on both sides"], ["en-IN", "subtract", "I took away five"],
+  ["en-IN", "add", "I added 3 to both sides"], ["en-IN", "add", "plus three both sides"],
+  ["en-IN", "multiply", "I multiplied everything by 4"], ["en-IN", "divide", "divided by two"], ["en-IN", "divide", "I cut both sides in half"],
+  ["en-IN", "move", "I moved the 5 to the other side"], ["en-IN", "move", "the seven goes across and its sign changes"],
+  ["en-IN", "expand", "I opened the bracket"], ["en-IN", "expand", "I multiplied the 3 into the bracket"],
+  ["en-IN", "combine", "I just simplified it"], ["en-IN", "combine", "I worked out 15 minus 5"], ["en-IN", "swap", "I swapped the two sides"],
+  ["en-IN", "none", "what is the answer"], ["en-IN", "none", "I don't remember"], ["en-IN", "none", "my friend told me"], ["en-IN", "none", "should I divide now"],
+  ["ta-IN", "subtract", "ரெண்டு பக்கமும் 5 கழிச்சேன்"], ["ta-IN", "subtract", "rendu pakkamum anju kazhichen"], ["ta-IN", "add", "ரெண்டு பக்கமும் 3 கூட்டினேன்"],
+  ["ta-IN", "multiply", "ரெண்டு பக்கமும் 4 ஆல பெருக்கினேன்"], ["ta-IN", "divide", "ரெண்டால வகுத்தேன்"], ["ta-IN", "divide", "both sides-ஐயும் 2 ஆல divide பண்ணேன்"],
+  ["ta-IN", "move", "5-ஐ அந்த பக்கம் கொண்டு போனேன்"], ["ta-IN", "expand", "பிராக்கெட்டை பிரிச்சேன்"], ["ta-IN", "swap", "ரெண்டு பக்கத்தையும் மாத்தி போட்டேன்"],
+  ["ta-IN", "none", "விடை என்ன"], ["ta-IN", "none", "எனக்கு ஞாபகம் இல்ல"],
+  ["hi-IN", "subtract", "दोनों तरफ़ से 5 घटाया"], ["hi-IN", "divide", "दोनों तरफ़ 2 से भाग दिया"], ["hi-IN", "move", "5 को दूसरी तरफ़ ले गया"], ["hi-IN", "expand", "मैंने ब्रैकेट खोला"],
+  ["te-IN", "subtract", "రెండు వైపులా 5 తీసేశాను"], ["te-IN", "divide", "రెండు వైపులా 2 తో భాగించాను"], ["te-IN", "add", "రెండు వైపులా 3 కలిపాను"],
+  ["ml-IN", "subtract", "രണ്ട് വശത്തുനിന്നും 5 കുറച്ചു"], ["ml-IN", "divide", "2 കൊണ്ട് ഹരിച്ചു"], ["ml-IN", "multiply", "രണ്ട് വശവും 4 കൊണ്ട് ഗുണിച്ചു"],
+  ["kn-IN", "subtract", "ಎರಡೂ ಕಡೆ 5 ಕಳೆದೆ"], ["kn-IN", "divide", "ಎರಡರಿಂದ ಭಾಗಿಸಿದೆ"], ["kn-IN", "add", "ಎರಡೂ ಕಡೆ 3 ಕೂಡಿಸಿದೆ"],
+  ["bn-IN", "subtract", "দুই দিক থেকে ৫ বিয়োগ করেছি"], ["bn-IN", "divide", "দুই দিকেই ২ দিয়ে ভাগ করেছি"],
+  ["mr-IN", "subtract", "दोन्ही बाजूंमधून 5 वजा केले"], ["mr-IN", "divide", "दोन्ही बाजूंना 2 ने भागलं"],
+  ["gu-IN", "subtract", "બંને બાજુથી 5 બાદ કર્યા"], ["gu-IN", "divide", "બંને બાજુ 2 વડે ભાગ્યા"],
+  ["pa-IN", "subtract", "ਦੋਵੇਂ ਪਾਸਿਆਂ ਤੋਂ 5 ਘਟਾਏ"], ["pa-IN", "divide", "ਦੋਵੇਂ ਪਾਸੇ 2 ਨਾਲ ਭਾਗ ਕੀਤਾ"],
+  ["od-IN", "subtract", "ଦୁଇ ପଟରୁ 5 ଫେଡ଼ିଲି"], ["od-IN", "divide", "ଦୁଇ ପଟକୁ 2 ରେ ଭାଗ କଲି"]
+]

@@ -63,7 +63,7 @@ def turn():
             heard = ""  # nothing is broken. take_turn() asks again
     if heard is None:
         return _problem(reply("heard_nothing", language), 400, language)
-    return jsonify(**take_turn(heard, notebook, audio, _read_command, language, choices, progress), error=None)
+    return jsonify(**take_turn(heard, notebook, audio, _read_command, language, choices, progress, _read_move), error=None)
 
 
 @app.post("/api/photo")
@@ -137,6 +137,16 @@ def _read_command(heard: str, line_count: int) -> dict | None:
         return None
     try:
         return sarvam.read_command(heard, line_count)
+    except sarvam.SarvamError:
+        return None
+
+
+def _read_move(heard: str) -> str | None:
+    """Ask the AI which step the student describes. Our own code knows which step they did."""
+    if _spend(RUPEES_PER_COMMAND):
+        return None
+    try:
+        return sarvam.choose_move(heard)
     except sarvam.SarvamError:
         return None
 
