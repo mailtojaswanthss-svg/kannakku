@@ -150,7 +150,7 @@ def test_only_maths_questions_reach_105b(router, monkeypatch, kind, sure, asked)
     monkeypatch.undo()
     monkeypatch.setattr(sarvam, "_choose", lambda heard, criteria, _: (kind, sure) if criteria is sarvam.KINDS else ("none", 0.9))
     calls = []
-    monkeypatch.setattr(sarvam, "question_topic", lambda *_: calls.append(1) or {"topic": "coefficient", "line": None, "other": None})
+    monkeypatch.setattr(sarvam, "question_topic", lambda *_: calls.append(1) or {"topic": "balance", "line": None, "other": None})
     state = book("2x+5=15", "2x=20")
     result = ask("okay okay", state)
     assert len(calls) == asked and result["action"] == ("conversation" if asked else "unclear") and result["notebook"] == state
@@ -172,3 +172,15 @@ def test_explicit_reference_beats_guessed_index(router):
     router[0].update(topic="mistake", line=1)
     result = ask("What went wrong on line two?", book("2x+5=15", "2x=20"))
     assert "sign changes" in result["say"][-1]["text"]
+
+
+@pytest.mark.parametrize("question", ["what does the x mean in my equation", "what does constant mean", "எக்ஸ் என்றால் என்ன"])
+def test_other_words_do_not_get_the_coefficient_lesson(router, question):
+    """105B picks "coefficient" for these too, and that answers a different question."""
+    router[0]["topic"] = "coefficient"
+    assert ask(question, book("2x+5=15"))["action"] == "unclear"
+
+
+def test_the_coefficient_lesson_knows_its_word_in_every_language():
+    from kannakku.conversation import COEFFICIENT, LESSONS
+    assert [language for language, words in LESSONS["coefficient"].items() if not COEFFICIENT.search(words)] == []
