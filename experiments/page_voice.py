@@ -18,6 +18,7 @@ from pathlib import Path
 from kannakku import sarvam
 from kannakku.languages import MORE
 from kannakku.limits import RUPEES_PER_LETTER
+from kannakku.notebook import WHAT_IS_X
 from kannakku.replies import ENGLISH, LANGUAGES, REPLIES, TAMIL
 
 STATIC = Path(__file__).resolve().parents[1] / "static"
@@ -28,7 +29,7 @@ FROM_THE_PAGE = ("exampleDone", "copied", "noMic", "noInternet", "noVoice", "han
 WITH_A_NUMBER = ("line", "matches", "check", "removed")  # their names in replies.py
 LINES = 12  # most solutions are shorter. Higher line numbers are spoken live
 ENGLISH_ONLY = (
-    "equals", "3 x plus 1", "2 x plus 6.",  # the line in the story. Equations are always read in English
+    WHAT_IS_X, "equals", "3 x plus 1", "2 x plus 6.",  # the line in the story. Equations are always read in English
     "2 x plus 5", "15.", "2 x", "20.",  # the two lines of "Play an example"
     "The service took too long. Please try again.",  # from sarvam.py, which has no Tamil
     "I couldn't connect. Please check your internet.",

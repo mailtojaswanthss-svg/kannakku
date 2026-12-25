@@ -277,6 +277,7 @@ const RECORDED = {
     "The service is unavailable. Please try again later.": "0adc41ce32f3.mp3",
     "You have used Kannakku a lot this hour. Please wait a while, then try again.": "01c6ed1d4344.mp3",
     "Kannakku has reached its limit for today. Please try again tomorrow.": "f6ae22d0c9ee.mp3",
+    "x is a number we don't know yet. Your steps help you find it.": "d47833a19d92.mp3",
     "equals": "5ab971abd839.mp3",
     "3 x plus 1": "ba3aa8a48216.mp3",
     "2 x plus 6.": "dedf82714a76.mp3",

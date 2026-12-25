@@ -22,6 +22,7 @@ from kannakku.speech import ask_which, say_side
 MAX_LINES = 50
 MAX_HISTORY = 20
 MAX_TEXT = 200  # characters in one spoken line
+WHAT_IS_X = "x is a number we don't know yet. Your steps help you find it."  # English in every language, until a speaker writes the others
 MADE_BY_US = ""  # what we "heard" for a practice question
 PLAYED = ["2x+5=15", "2x=20"]  # the two lines of "Play an example". They are also in static/story.js
 
@@ -145,6 +146,10 @@ SIGN = set("sign signs சைன் சைனு குறி".split())
 CHANGES = EDIT | set("changes changed changing maaruthu maarudhu maarum மாறுது மாறும் மாறுச்சு".split())
 ENOUGH_ABOUT_SIGN = SIGN | CHANGES | (SMALL_WORDS - LINE) | set("did do does we you i is it when".split()) | {w for w, kind in KIND.items() if kind == "why"}
 HINT = {tidy(word) for word in "hint ஹிண்ட் हिंट হিন্ট હિન્ટ ಹಿಂಟ್ ഹിന്റ് ହିଣ୍ଟ ਹਿੰਟ హింట్".split()}  # all are also in "why"
+X = {word for word, value in WORDS.items() if value == "x"}
+MEANS = set("mean means meaning na endral endraal enral னா ன்னா என்றால் அப்படின்னா".split())
+X_MEANS = {word + "னா" for word in X}
+ENOUGH_ABOUT_X = X | X_MEANS | MEANS | QUESTION | (SMALL_WORDS - LINE) | set("is s does what whats enna என்ன".split())
 LAST = set("last kadaisi கடைசி".split()) | _more("last")
 ORDINALS = {word: number for number, words in enumerate((
     "first 1st mudhal muthal முதல் முதலாவது", "second 2nd rendavadhu rendaavadhu ரெண்டாவது இரண்டாவது",
@@ -304,6 +309,9 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
         action = turn.read_question()
     elif turn.words & SIGN and turn.words & CHANGES and turn.words <= ENOUGH_ABOUT_SIGN and "why" in map(KIND.get, turn.words):
         action = turn.why_the_sign()
+    elif turn.asks_what_x_is():
+        turn.maths(WHAT_IS_X, "centre")
+        action = "help"
     elif kind := turn.asks_for():
         action = turn.help_with(kind)
     elif choices and not notebook["pending"] and (number := turn.question_number(choices)):
@@ -690,6 +698,16 @@ class _Turn:
             return "help"  # "start", or "next" when no example is open
         return None
 
+    def asks_what_x_is(self) -> bool:
+        """"What is x?", "x na enna?". Not "x enna", which can ask for the answer."""
+        means = self.words & (MEANS | X_MEANS) or self.words & {"is", "s", "whats"}
+        return bool(self.words & (X | X_MEANS) and "what" in map(KIND.get, self.words) and means) and self.words <= ENOUGH_ABOUT_X
+
+    def asks_for_value(self) -> bool:
+        """"What is the value of x?", "find x". A line that was cut off, such as "x equals", is not that."""
+        return bool(self.words & X and (self.words & {"value", "find"} or
+                                        self.words & {"equal", "equals"} and "what" in map(KIND.get, self.words)))
+
     def asks_for_question(self) -> bool:
         """"What is my question?", "read my question". Not "read a question", which asks for a new one."""
         kinds = {KIND.get(word) for word in self.words}
@@ -969,7 +987,7 @@ class _Turn:
         if action is None and ask_question and not self.book.get("explain") and not self.book.get("example"):
             if ask_question(self):
                 return "conversation"
-        if self.words & ASKS_FOR_ANSWER:
+        if self.words & ASKS_FOR_ANSWER or self.asks_for_value():
             self.tell("no_answers")
             self.help_with("help")
             return "refuse"
