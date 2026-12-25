@@ -91,6 +91,11 @@ def main():
         page.evaluate("() => { navigator.share = async (data) => { window.shared = data.text } }")
         page.click("#share")
         assert page.evaluate("shared") == "1.  2x+5 = 15\n2.  2x = 20"
+        page.click("[data-say='teach me']")
+        wait_until("speaking")
+        page.keyboard.press("Escape")  # an example takes about 20 seconds to say
+        wait_until("ready")
+        assert page.locator("#lines li").count() == 2 and "It is not your question" in text("#reply")
         page.click("[data-say='give me a question']")
         wait_until("ready")
         assert page.locator("#lines li").count() == 1 and "Here is a question" in text("#reply")

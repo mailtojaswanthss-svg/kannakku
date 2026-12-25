@@ -41,6 +41,8 @@ wrong line and may never know.
 - **Checks each step** with exact maths, and says which line to look at.
 - **Names the kind of mistake** when you ask "why?" or "ஏன்?". For example: "Look at the 5. When something moves across equals, its
   sign changes." If two common mistakes could explain a line, it says it can't tell.
+- **Teaches with an example.** Say "teach me" or "சொல்லிக் குடுங்க", and it solves a question of the same kind, step by step. It is
+  never your question, and the example never has the same answer as yours.
 - **Gives practice questions.** If you made a slip, the next question practises that slip.
 - **Takes questions from a photo** of a printed page. It leaves out a line it could read wrong.
 - **Sends your lines to a teacher** as plain text, through WhatsApp, mail or any other app on your phone.
@@ -195,14 +197,14 @@ Only `experiments/page_voice.py`, which records our fixed sentences, also needs 
 | Checker | [`kannakku/checker.py`](kannakku/checker.py) | ✅ 100 of 100 made-up steps judged right |
 | Notebook and commands | [`kannakku/notebook.py`](kannakku/notebook.py), [`speech.py`](kannakku/speech.py) | ✅ Works with voice, in both languages |
 | Kind of mistake | [`kannakku/slips.py`](kannakku/slips.py) | ✅ Tested with thousands of made-up mistakes, not with real students |
-| Practice questions | [`kannakku/practice.py`](kannakku/practice.py) | ✅ Five kinds, from easy to hard |
+| Practice questions and "teach me" | [`kannakku/practice.py`](kannakku/practice.py) | ✅ Five kinds, from easy to hard. Every example step passes our own checker |
 | Textbook photos | [`kannakku/photo.py`](kannakku/photo.py) | ⏳ Works on pages we made. Needs real books |
 | Replies | [`kannakku/replies.py`](kannakku/replies.py) | ✅ One last look at the Tamil before we submit |
 | Sarvam calls | [`kannakku/sarvam.py`](kannakku/sarvam.py) | ✅ All of them tried live |
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
-| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 180 fixed sentences. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py) | ✅ 825 pass. 6 more use credits and run only when asked |
+| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 194 fixed sentences. Never a student's equation |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py) | ✅ 887 pass. 6 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |

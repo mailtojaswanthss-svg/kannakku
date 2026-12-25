@@ -38,7 +38,7 @@ kannakku/checker.py    checks a step
 kannakku/notebook.py   lines, edits, undo, commands
 kannakku/speech.py     equation to spoken words
 kannakku/slips.py      names the kind of slip between two lines, only when the student asks why
-kannakku/practice.py   makes practice questions
+kannakku/practice.py   makes practice questions, and solves an example with other numbers for "teach me"
 kannakku/photo.py      finds the questions in the text of a textbook photo
 kannakku/replies.py    every sentence we say, in English and Tamil
 kannakku/limits.py     use limit, so nobody can finish our credits

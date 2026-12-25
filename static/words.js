@@ -61,6 +61,7 @@ const WORDS = {
   share: ["Send to teacher", "டீச்சருக்கு அனுப்புங்க"],
   copied: ["Your lines are copied. Paste them in a message to your teacher.",
            "உங்க லைன்கள் காப்பி ஆயிடுச்சு. உங்க டீச்சருக்கு அனுப்புற மெசேஜ்ல பேஸ்ட் பண்ணுங்க."],
+  teach: ["Teach me", "சொல்லிக் குடுங்க"],
   practise: ["Give me a question", "ஒரு கணக்கு குடுங்க"],
   photo: ["Photo of a textbook", "புத்தகத்தை போட்டோ எடுங்க"],
   photoQuestion: ["Question", "கணக்கு"],
@@ -108,5 +109,6 @@ const HELP = [
   ["Why?", "ஏன்?"],
   ["Edit line 2", "லைன் 2 மாத்துங்க"],
   ["Undo", "பழையபடி மாத்துங்க"],
+  ["Teach me", "சொல்லிக் குடுங்க"],
   ["Give me a question", "ஒரு கணக்கு குடுங்க"],
 ];
