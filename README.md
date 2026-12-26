@@ -36,7 +36,8 @@ Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a N
 | `5x + 3 = 2x + 24` | "Line 1. 5 x plus 3 equals 2 x plus 24." |
 | `3x = 27` | "Line 2. 3 x equals 27. Check line 2." |
 | `why?` | "Line 2. Look at the 3. When something moves across equals, its sign changes." |
-| `edit line 2, 3x = 21` | "Line 2. 3 x equals 21. Matches line 1." |
+| `what changed?` | "From line 1 to line 2. Left side: 5 x plus 3, then 3 x. Right side: 2 x plus 24, then 27." |
+| `3x = 21` | "Line 2. 3 x equals 21. Matches line 1. Say undo to get your old lines back." |
 | `x = 7` | "Line 3. x equals 7. Matches line 2." |
 
 ## Why
@@ -64,6 +65,8 @@ wrong line and may never know.
 - **Reads every line back**, so you can catch a mistake. Say "no" and the line is gone.
 - **Lets you mend a line by just saying it again.** After "Check line 2", say the right line, and it takes the place of the wrong one. "Undo" brings the
   old one back.
+- **Reads one side at a time.** Say "read the left side" or "what is on the right of line 1?", and you hear only that side, in that ear. In English for now.
+- **Tells you what changed.** Say "what changed?", and it reads each side of your last two lines, before and after. It never says why, or what to do next. In English for now.
 - **Asks when a line has two meanings.** It never guesses silently.
 - **Takes all your steps in one go.** Say "2x plus 5 equals 15, then 2x equals 10, then x equals 5", and each step becomes its own line, read back and
   checked. You can begin with "My question is", "Solve" or "First". If any step is unclear, it adds nothing and asks again. A clip can be 30 seconds long.
@@ -82,6 +85,8 @@ wrong line and may never know.
 - **Understands everyday sentences**, such as "solve 2x + 5 = 15", "my answer is x = 5" or "is my answer right?". It checks your lines, and still never solves it for you.
 - **Gives practice questions.** If you made a slip, the next question practises that slip. "Too hard" gives you an easier one.
   "Give me a fraction question" and "give me a division question" work too.
+- **Brings a mistake back.** Say "practise my mistakes", and you get a question of the kind where you slipped, also from an earlier day in the same browser.
+  After two questions in a row without a slip, it stops. "Another one like this" gives you the same kind again. You say these two in English for now.
 - **Tells you how you are doing.** Say "my progress" or "என் முன்னேற்றம்", and it compares your last 5 questions with the ones before.
   For example: "Sign mistakes: 0 in your last 5 questions, and 3 in the 2 before that."
 - **Takes questions from a photo** of a printed page. It leaves out a line it could read wrong. On a phone, "Photo with voice help"
@@ -183,7 +188,8 @@ The calls are in [`kannakku/sarvam.py`](kannakku/sarvam.py), except the agent's 
 | Several steps said in one go | Computer voices, 23 workings in 11 languages, some with a wrong step: **21 right**, and no mistake was mended. In the other 2, "fifteen" was heard as "fifty" and read back that way. We mended the code with these same workings. Our own two voices, 20 clips made by joining single recorded lines: 9 added right, 11 asked again (8 of them hold a line with two meanings), **0 wrong lines**. A computer voice waited about 1.7 seconds, and our joined clips up to 6. Nobody has said a whole working in one breath yet |
 | When Sarvam 105B is switched off | The backup gave the right reply to **5 of 5** typed sentences, in 0.6 to 1.5 seconds. On 28 made-up commands and questions, one run each: 28 right, and 105B 26 |
 | Photos of printed pages | 6 readings of **2 pages we made ourselves**: all 24 questions found. When a fraction lost its shape, the app asks which one it is. About 2 seconds each |
-| New equations from new people, in our own app | Not measured yet |
+| 45 other clips from the same voice set: 14 people, 3 of them new to us, and 29 different sums | We chose them by their text, before listening, and ran them once, on 26 December. **0 wrong lines** were added. **24** were right at once. **15** had two meanings, so the app asked, and the right one was always a choice. For **6** it said "please say it again". English sums without x, so this is not a score for algebra |
+| Equations with x from new people, in our own app | Not measured yet |
 
 We built the parser with those 10 lines, so 19 of 20 is **not** our accuracy. The 100 steps are made up and typed in.
 Details are in [RESULTS.md](experiments/RESULTS.md), written by [a script](experiments/measure.py) and not by hand.
@@ -220,6 +226,7 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
   nobody has talked for about half a minute, after a problem, and when you leave the page.
 - **Two voices, never at once.** Choose Kannakku's voice or your own screen reader.
 - **Try it in the dark.** The screen goes black, and you use the notebook only by ear.
+- **Fixed sentences are recorded.** 1,518 of them, in 11 languages, such as "Check line 2". They play from our own site and use no Sarvam credits. Your equations, and sentences with your own numbers in them, are always spoken live.
 - **Clear when something fails.** The "no internet" message is recorded, so you hear it even without internet.
 - **The 3D floor is only for the eyes.** It is drawn with WebGL 2 and no library. It stays still with "reduce motion" on, and it is gone in high contrast.
 
@@ -309,7 +316,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
 | Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,517 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py), [`browser_navigation.py`](experiments/browser_navigation.py) | ✅ 2,706 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py), [`browser_navigation.py`](experiments/browser_navigation.py) | ✅ 2,777 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |

@@ -14,8 +14,8 @@ from kannakku.checker import check, has_x, is_equal
 from kannakku.languages import MORE, ask_phrases, command_words
 from kannakku.moves import find_moves, fits
 from kannakku.parser import FILLERS, LETTERS, WORDS, beyond, parse, read_side, tidy
-from kannakku.progress import OTHER, summary
-from kannakku.replies import ENGLISH, reply
+from kannakku.progress import KINDS, OTHER, slip_to_practise, summary
+from kannakku.replies import ENGLISH, mistake, reply
 from kannakku.slips import find_slip
 from kannakku.speech import ask_which, say_side
 
@@ -65,7 +65,7 @@ COMMANDS = {
     "no": "no nope illa illai vendam venam remove delete இல்ல இல்லை வேண்டாம் வேணாம் நீக்கு நீக்குங்க அழி அழிச்சிடு அழிச்சிடுங்க நோ",
 }
 # Asking for a practice question: "give me a question", "innoru kanakku", "practice"
-PRACTICE = set("skip practice practise payirchi பயிற்சி ப்ராக்டிஸ்".split()) | _more("practice")
+PRACTICE = set("quiz skip practice practise payirchi பயிற்சி ப்ராக்டிஸ்".split()) | _more("practice")
 QUESTION = set("question questions sum problem kanakku kelvi கணக்கு கணக்கை கேள்வி கொஸ்டின்".split()) | _more("question")
 GIVE = set("give want need another more next oru kudu kudunga kodu venum innoru adutha aduthu ஒரு குடு குடுங்க கொடு கொடுங்க "
            "தா தாங்க வேணும் இன்னொரு இன்னும் அடுத்த அடுத்து கேளு கேளுங்க".split()) | _more("give", "more")
@@ -118,6 +118,8 @@ ASKS = {
                "vilakkuren; vilakkaren; விளக்குறேன்; விளக்கறேன்; விளக்குகிறேன்",
     "hard": "too hard; so hard; very hard; really hard; is hard; s hard; too difficult; so difficult; very difficult; is difficult; s difficult; "
             "too tough; is tough; s tough; kashtama; கஷ்டமா; கஷ்டம்; கடினமா; கடினம்",
+    "mistakes": "my mistakes; practise mistakes; practice mistakes; practise mistake; practice mistake; keep mistakes; keep mistake; always mistakes",
+    "like_this": "another like this; more like this; one like this; question like this; another similar; similar question; similar one; same kind",
     "harder": "harder; tougher; hard one; hard question; difficult one; difficult question",
     "easier": "easier; simpler; easy please; easy one; easy question; easy sum; easy problem; ஈஸியான; சுலபமான; எளிதான; ஈஸியா குடுங்க",
     "slower": "slower; slowly; slow; too fast; so fast; medhuva; medhuvaa; மெதுவா; மெதுவாக; நிதானமா; ஸ்லோ; ஸ்லோவா; ரொம்ப வேகமா",
@@ -129,6 +131,16 @@ AROUND_ASKS = SMALL_WORDS | AROUND | QUESTION | _more("read") | {tidy(word) for 
     "இந்த நான் இருக்கு இதுல ஒண்ணும் எதுவும் இப்போ எப்படி போடறதுன்னு சொல்லு சொல்லுங்க பேசு பேசுங்க".split())
 _PHRASES = [(frozenset(tidy(phrase).split()), kind) for kind, words in ASKS.items() for phrase in [*words.split(";"), *ask_phrases(kind)]]
 _PHRASES.sort(key=lambda pair: -len(pair[0]))  # the longest first: "too slow" is not "slow"
+AROUND_MISTAKES = set("practise practice my i m keep always make making doing sign signs bracket brackets same the a me let s want to again now some on with "
+                      "question questions for from please ok okay can we".split())  # not "tell" or "what", which ask to hear them
+GREETING = set("hello hi hey vanakkam வணக்கம் ஹலோ".split())
+# English only: "read the left side", "what is on the right of line 1"
+SIDES = {"left": "left", "lhs": "left", "right": "right", "rhs": "right"}
+ASKS_TO_HEAR = set("read say tell repeat what whats hear".split())
+ENOUGH_FOR_SIDE = SIDES.keys() | ASKS_TO_HEAR | SMALL_WORDS | set("side hand on is s i want again now only just there".split())
+# "What changed?", "what is different from line 1", "what did I do"
+CHANGED = set("changed different difference".split())
+ENOUGH_FOR_CHANGED = CHANGED | SMALL_WORDS | set("what whats is s has have did do i change from between and last two lines tell now just".split())
 ON = NEXT | YES | set("continue ready then done ரெடி அப்புறம்".split())  # hear the next step of an example
 ENOUGH_TO_GO_ON = ON | SMALL_WORDS | AROUND | set("step on go s what i am and ஸ்டெப் படி என்ன சொல்லு சொல்லுங்க நான்".split())
 # An example stays open after these. After anything else the student is back at their own work
@@ -313,6 +325,10 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
         action = "cancel"
     elif turn.asks_for_question():
         action = turn.read_question()
+    elif side := turn.asks_for_side():
+        action = turn.read_one_side(side)
+    elif turn.asks_what_changed():
+        action = turn.what_changed()
     elif turn.words & SIGN and turn.words & CHANGES and turn.words <= ENOUGH_ABOUT_SIGN and "why" in map(KIND.get, turn.words):
         action = turn.why_the_sign()
     elif turn.asks_what_x_is():
@@ -655,14 +671,21 @@ class _Turn:
         """"Give me a fraction question" names the kind. None if they did not name one."""
         return next((kind for kind, words in SUM_KINDS.items() if self.words & words), None)
 
-    def practice(self, easier: bool = False, harder: bool = False) -> str:
-        """A new question. The last slip in this one decides what kind."""
+    def slip_to_practise(self, mistakes: bool) -> str | None:
+        """From this question. With an empty notebook, or when they ask for their mistakes, also from earlier ones."""
+        named = next((slip for slip in ("bracket", "sign") if self.words & {slip, slip + "s"}), None) if mistakes else None
+        return named or (self.last_slip() if self.book["lines"] else None) or \
+            (slip_to_practise(self.progress) if mistakes or not self.book["lines"] else None)
+
+    def practice(self, easier: bool = False, harder: bool = False, same: bool = False, mistakes: bool = False) -> str:
+        """A new question. The last slip decides what kind."""
         lines = self.book["lines"]
         question = lines[0]["meaning"] if lines else None
         finished = bool(lines) and self.is_finished()
         keep = self.has_open_lines()
-        slip = self.last_slip() if lines and not easier and not harder and not self.sum_kind() else None
-        kind = practice.one_easier(question) if easier else self.sum_kind() or practice.choose_kind(question, slip, finished or harder)
+        slip = None if easier or harder or same or self.sum_kind() else self.slip_to_practise(mistakes)
+        kind = practice.one_easier(question) if easier else self.sum_kind() or \
+            practice.choose_kind(None if mistakes and slip else question, slip, (finished or harder) and not same)
         new = question
         while new == question:
             new = practice.make(kind)
@@ -697,7 +720,7 @@ class _Turn:
     def asks_for(self) -> str | None:
         """"I'm stuck", "too hard", "slower". Every other word must be harmless, so "this is not hard" is left to the AI."""
         for phrase, kind in _PHRASES:
-            around = AROUND_ASKS - GIVE if kind == "hard" else AROUND_ASKS | GIVE - ASKS_FOR_ANSWER  # "give me a hard one" is not "too hard"
+            around = AROUND_MISTAKES if kind == "mistakes" else AROUND_ASKS - GIVE if kind == "hard" else AROUND_ASKS | GIVE - ASKS_FOR_ANSWER  # "give me a hard one" is not "too hard"
             if phrase <= self.words and self.words - phrase <= around:
                 return kind
         if self.words & START and self.words <= ENOUGH_TO_START or self.words & NEXT and self.words <= ENOUGH_FOR_NEXT:
@@ -729,6 +752,48 @@ class _Turn:
             self.ask()
         return "read_line"
 
+    def asks_for_side(self) -> str | None:
+        """"Read the left side", "what is on the right of line 1". Not "take 3 to the right side", which is a step they describe."""
+        number, used = self.line_number()
+        said = {token[0] for i, token in enumerate(self.tokens) if i not in used}
+        sides = {SIDES[word] for word in said & SIDES.keys()}
+        clear = said & {"side", "on", "lhs", "rhs"} and (said & ASKS_TO_HEAR or number is not None)
+        return sides.pop() if len(sides) == 1 and clear and said <= ENOUGH_FOR_SIDE else None
+
+    def read_one_side(self, side: str) -> str:
+        lines = self.book["lines"]
+        number = self.line_number()[0]
+        number = len(lines) if number is None else number
+        if not self.line_exists(number):
+            return "unclear"
+        line_side = lines[number - 1]["meaning"][side]
+        self.maths(f"Line {number}, {side} side.", "centre")
+        self.maths(say_side(read_side(line_side)) + ".", side)
+        self.say[-1]["maths"] = line_side
+        if self.book["pending"]:
+            self.ask()
+        return "read_line"
+
+    def asks_what_changed(self) -> bool:
+        did = {"did", "i"} <= self.words and self.words & {"do", "change"}
+        words = {word for word in self.words if not word.isdecimal() and not isinstance(WORDS.get(word), int)}
+        return bool(self.words & {"what", "whats"} and (self.words & CHANGED or did)) and words <= ENOUGH_FOR_CHANGED | ORDINALS.keys()
+
+    def what_changed(self) -> str:
+        """The last two lines, one side at a time. Never a reason, a verdict or the next step."""
+        lines = self.book["lines"]
+        if len(lines) < 2:
+            self.tell("no_steps" if lines else "empty")
+        else:
+            before, after = lines[-2:]
+            self.maths(f"From line {before['id']} to line {after['id']}.", "centre")
+            for side in ("left", "right"):
+                old, new = (say_side(read_side(line["meaning"][side])) for line in (before, after))
+                self.maths(f"{side.capitalize()} side did not change." if old == new else f"{side.capitalize()} side: {old}, then {new}.", side)
+        if self.book["pending"]:
+            self.ask()
+        return "read_line"
+
     def help_with(self, kind: str) -> str:
         if kind in ("slower", "faster"):  # the page keeps the speed
             self.tell(kind)
@@ -741,6 +806,8 @@ class _Turn:
             self.book["explain"] = bool(self.last_step())
             self.tell("explain_ask" if self.book["explain"] else "explain_none")
             return "explain"
+        if kind in ("mistakes", "like_this"):
+            return self.practice(mistakes=kind == "mistakes", same=kind == "like_this")
         if kind in ("hard", "easier", "harder"):
             return self.practice(easier=kind != "harder", harder=kind == "harder")
         if kind == "stuck" and lines and not self.is_finished():
@@ -748,6 +815,9 @@ class _Turn:
             move = practice.choose_kind(last_good["meaning"], self.last_slip(), False)
             self.book["example"] = {"question": self.example(move), "step": 0}
             return self.show_step()
+        if not lines and self.words & (GREETING | START) and (slip := slip_to_practise(self.progress)):
+            name = "mistake" if KINDS[slip] == OTHER else mistake(KINDS[slip], ENGLISH).lower().removesuffix("s")
+            self.maths(f"Earlier I marked a {name}. To work on it, say, practise my mistakes.", "centre")
         self.tell("help_example" if self.book.get("example") else "help_start" if not lines else "help_done" if self.is_finished()
                   else "help_check" if any(line["status"] == "check" for line in lines) else "help_open")
         return "help"
