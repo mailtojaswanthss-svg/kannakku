@@ -117,6 +117,8 @@ def respond(turn):
             topic = "compare"
     elif explicit is not None and topic in ("mistake", "hint", "compare") and other is None:
         number = explicit
+    if topic == "unknown" and {"why", "both", "sides"} <= turn.words:
+        topic = "balance"  # 105B misses "why do we do the same on both sides"
     if topic == "unknown" or topic == "coefficient" and not COEFFICIENT.search(turn.text):
         return False
     for ref in (number, other):

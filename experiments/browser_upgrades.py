@@ -277,6 +277,13 @@ def the_tamil_demo_plays_alone():
         assert page.get_by_label("The demo in Tamil. Dubbed by Sarvam.").count() == 1
 
 
+def talk_covers_no_button_on_a_phone():
+    for width, height in ((375, 812), (375, 667), (360, 640)):
+        with opened(viewport={"width": width, "height": height}) as (page, _, __):
+            gaps = page.evaluate("[$('example'), $('lights-off')].map((button) => $('talk').getBoundingClientRect().top - button.getBoundingClientRect().bottom)")
+            assert min(gaps) > 0, (width, height, gaps)
+
+
 def the_example_needs_no_live_voice():
     with opened() as (page, _, __):
         live = []
@@ -399,7 +406,7 @@ def progress_counts_the_mistakes():
 
 
 CHECKS = [silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
-          only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_tamil_demo_plays_alone, the_example_needs_no_live_voice, a_stuck_student_gets_help,
+          only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_tamil_demo_plays_alone, talk_covers_no_button_on_a_phone, the_example_needs_no_live_voice, a_stuck_student_gets_help,
           each_part_lights_up_as_it_is_read, they_explain_their_step, progress_counts_the_mistakes]
 
 
