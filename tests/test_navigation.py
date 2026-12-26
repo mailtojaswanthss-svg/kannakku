@@ -63,3 +63,20 @@ def test_precedes_math_only_for_opted_in_audio(monkeypatch):
     assert client.post("/api/turn", data=dict(data, audio=(io.BytesIO(b"clip"), "mic"))).json == {
         "action": "navigate", "intent": "start", "error": None}
     assert client.post("/api/turn", data=dict(data, text="x=5")).json["action"] == "add"
+
+
+
+@pytest.mark.parametrize("screen", ["notebook", "practice", "progress", "dark"])
+@pytest.mark.parametrize("text", ["Show me an example", "can you show me an example please",
+                                  "another example", "teach me", "உதாரணம் சொல்லுங்க", "udharanam sollunga",
+                                  "teach me the answer", "teach me the next step"])
+def test_teaching_and_refusals_keep_the_original_notebook_route(screen, text):
+    assert nav.navigate(text, screen, ["Teach me", "Play an example"], lambda: pytest.fail("model")) is None
+
+
+@pytest.mark.parametrize("text", ["play an example", "could you show me an example please",
+                                  "walk me through a similar example", "give me a worked example"])
+def test_implicit_lesson_never_plays_the_landing_demo(text):
+    assert nav.navigate(text, "notebook", [], lambda: True) == "teach"
+    assert nav.navigate("play an example", "home", [], lambda: True) == "example"
+    assert nav.navigate("show me an example", "home", [], lambda: True) is None

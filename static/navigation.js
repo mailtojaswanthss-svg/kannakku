@@ -57,6 +57,8 @@ window.pilot = (() => {
   function end() {
     if (!session) return;
     session = undefined;
+    // Teacher link creation also owns a thinking state outside the turn endpoint.
+    if (state === "thinking") setState("ready");
     $("link-status").removeAttribute("aria-live");
     pilot.demo = false;
     menu.setAttribute("aria-pressed", "false");
@@ -93,6 +95,7 @@ window.pilot = (() => {
   }
 
   function speak(...parts) {
+    misses = 0;
     last = parts;
     return tell(parts);
   }
@@ -190,6 +193,8 @@ window.pilot = (() => {
 
   function press(node) {
     if (!node || !controls().includes(node)) return retry();
+    if (node.tagName === "BUTTON" && node.form && !node.form.querySelector("input, textarea").value.trim()) return retry();
+    misses = 0;
     if (node.tagName === "OPTION") return choose(node.value);
     if (node === $("language")) return go("language");
     if (node.matches("summary")) return go(node.parentNode.open ? "back" : node.parentNode === settings ? "settings" : "teacher");
@@ -209,13 +214,11 @@ window.pilot = (() => {
         "ஒரு வரி சொல்லுங்கள். உரையை அழி, அனுப்பு அல்லது பின்னால் போ என்று சொல்லுங்கள்."));
     }
     if (node.form?.id === "typing" && node.tagName === "BUTTON") {
-      if (!$("typed").value.trim()) return retry();
       place("notebook");
       node.click();
       return false;
     }
     if (node.form?.id === "make-link" && node.tagName === "BUTTON") {
-      if (!$("questions").value.trim()) return retry();
       place("teacher");
       node.click();
       return false;
@@ -267,19 +270,24 @@ window.pilot = (() => {
       endHandsFree();
       return tellWords("stopped");
     }
-    return speak(guide("Please try again. Say Start, read options, go back or stop.",
-      "திரும்ப சொல்லுங்கள். தொடங்கு, விருப்பங்கள், பின்னால் போ அல்லது நிறுத்து என்று சொல்லலாம்."));
+    return tell([guide("Please try again. Say Start, read options, go back or stop.",
+      "திரும்ப சொல்லுங்கள். தொடங்கு, விருப்பங்கள், பின்னால் போ அல்லது நிறுத்து என்று சொல்லலாம்.")]);
   }
 
   function act(intent, items = controls()) {
     if (!session) return false;
-    if (intent === "unknown" || (intent === "select" && !items.includes(focus))) return retry();
-    misses = 0;
+    // A recognized intent can still name a hidden or nonexistent control.
+    // Only successful speech and available controls clear consecutive failures.
+    if (intent === "unknown") return retry();
     if (LANGUAGES.includes(intent)) return choose(intent);
     if (intent === "help") return speak(instructions());
     if (intent === "type") {
       place("notebook");
       return press($("typed"));
+    }
+    if (intent === "teach" || (intent === "example" && (screen !== "home" || $("story").hidden))) {
+      sendText("teach me", true);
+      return false;
     }
     if (intent === "example") return press($("example"));
     if (intent === "demo") return press($("lights-off"));

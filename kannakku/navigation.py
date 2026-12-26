@@ -2,13 +2,14 @@
 import re
 
 from kannakku import sarvam
+from kannakku.notebook import TEACH
 
 # Whole utterances only. In particular, "next step", "start a new question"
 # and "go back to line two" have meanings in the maths notebook.
 COMMANDS = {
     "type": "type|type a line|type an equation|text entry|dictate a line|டைப் பண்ணு",
     "reader": "my screen reader|screen reader|use screen reader|திரை வாசிப்பான்",
-    "example": "play an example|play example|show me an example|உதாரணம் கேளுங்க",
+    "example": "play an example|play example|உதாரணம் கேளுங்க",
     "demo": "lights off|try it in the dark|dark mode|லைட் ஆஃப்",
     "line": "play this line|play sample line|இந்த லைனை கேளுங்க",
     "start": "start|begin|start now|start please|let's begin|lets begin|let us begin|let's start|lets start|open kannakku|open kanakku|open kanaku|open kannak|open kanak|open கணக்கு|கணக்கை திற|start பண்ணுங்க|ஸ்டார்ட் பண்ணுங்க|தொடங்குங்க|start pannunga|arambikkalam|தொடங்கு|தொடங்குங்கள்|தொடங்கலாம்|ஆரம்பி|ஆரம்பிக்கலாம்|ஆரம்பிங்க|ஸ்டார்ட்|கணக்கு திற|शुरू करें|शुरू करो|आरंभ करें|ప్రారంభించు|ప్రారంభించండి|തുടങ്ങുക|ആരംഭിക്കുക|ಪ್ರಾರಂಭಿಸಿ|ಶುರು ಮಾಡಿ|শুরু করুন|শুরু করো|सुरू करा|શરૂ કરો|ਸ਼ੁਰੂ ਕਰੋ|ଆରମ୍ଭ କରନ୍ତୁ",
@@ -61,6 +62,16 @@ def navigate(heard, screen, labels, charge):
         return "unknown"
     short = re.sub(r"^(?:(?:can you|could you|would you|please|go to|open|take me to|switch to|"
                    r"change to|show me|move to|speak in|the) )+", "", text.removesuffix(" please"))
+    # Only an explicit request to play the landing demo may press its button.
+    # Preserve the original wording for notebook teaching, including refusals.
+    if screen != "typing" and TEACH.intersection(text.split()):
+        if LOOKUP.get(short) == "example":
+            return "example" if screen == "home" else "teach"
+        if re.fullmatch(r"(?:(?:can|could|would) you )?(?:please )?(?:show|give|walk|talk) me "
+                        r"(?:through )?(?:an?|another|one more) (?:worked |similar )?example(?: please)?", text):
+            if re.search(r"\b(could|would|through|worked|similar)\b", text):
+                return "teach"
+        return None
     direct = LOOKUP.get(text) or LOOKUP.get(short)
     if direct:
         return direct

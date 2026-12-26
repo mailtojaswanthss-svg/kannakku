@@ -31,6 +31,14 @@ Try saying 2x plus 5 equals 15, then 2x equals 20. Listen for the check prompt. 
 
 For a textbook, allow camera access and follow the spoken positioning instructions. Say the question number when choices arrive. For a teacher link, say **teacher**, move to the question field and select it. Dictate a line at a time. Say **clear field** to start over or **make the link** to prepare it. Sharing, external links and the native file picker pause at the focused control. Press Enter or double tap to proceed and follow the operating system prompts. Activate voice navigation again afterwards.
 
+## Lessons and interrupted turns
+
+Say "Show me an example" for a separate worked lesson. The notebook keeps your lines. "Play an example" on the empty home screen still runs the landing demo.
+
+Changing the language using the selector cancels the pending turn and stops listening. Activate Voice navigation again in the chosen language. Escape cancels a pending turn. Talk interrupts it and opens a fresh recording. Discarded replies cannot overwrite the next session. Cancellation cannot undo provider processing already in progress.
+
+After three consecutive recognition failures or unavailable choices, listening stops. A successful navigation command clears the count.
+
 ## Speech, privacy and recovery
 
 - Speech and recording alternate. The first stream is disabled throughout the greeting. Later recordings close before playback. The listening tone finishes before recording starts. Speak after the tone, then pause for about three seconds. After prolonged silence or repeated failed recognition, restart with Voice navigation.
@@ -44,7 +52,7 @@ For a textbook, allow camera access and follow the spoken positioning instructio
 
 Run from the repository root with the existing browser requirements, Chrome and FFmpeg on PATH.
 
-- `python -m pytest -q` passed 2,564 tests with 14 skips, including 49 navigation cases.
+- `python -m pytest -q` passed 2,600 tests with 14 skips, including 85 navigation cases.
 - `python -m experiments.browser_navigation` passed. Real Chrome used a fake microphone and camera, scripted transcription and simulated playback. A one-gesture sequence used actual silence detection through Start, language and stop. Longer workflows simulated phrase boundaries. English, Tamil and Tanglish scripts used the same math expressions and English edit wording with different startup and review requests. They exercised correction, reading and returning home. Additional checks included practice, progress, guided OCR, teacher links, settings, reader handoff, permission denial, offline behavior, cancellation and lights off.
 - `python -m experiments.browser_smoke` with AXE_JS set to axe.min.js passed. `python -m experiments.browser_upgrades` passed all 12 checks. Additional Chrome axe checks on home, language and settings with forced colors and reduced motion reported no violations after a contrast fix. All language choices fit at 360 CSS pixels in that check.
 - `python -m experiments.navigation_speech --live` requires Sarvam credentials and spends credits. The same 15 synthetic Bulbul to Saaras cases scored 12/15 initially, then 13/15, then 15/15 after alias fixes. This is a regression check with chosen language codes and no model fallback. Six additional typed navigation paraphrases routed correctly on retest, including three using the live model path. These results do not estimate accuracy for new speakers.
