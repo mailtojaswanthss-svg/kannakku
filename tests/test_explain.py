@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from kannakku import everyday
 from kannakku.checker import check
 from kannakku.languages import MORE
 from kannakku.moves import find_moves, fits
@@ -181,9 +182,9 @@ def test_the_ai_is_only_asked_while_it_waits():
 
 
 def test_a_step_without_an_equation_is_not_a_line():
-    for lines, name in ((LINES, "help_open"), ([], "help_start")):
+    for lines, said in ((LINES, everyday.DO_THE_STEP), ([], REPLIES["help_start"][0])):
         s = Session(*lines)
-        assert s.hear("minus 5 on both sides", read_command=lambda *_: {"action": "step", "line": None}) == REPLIES[name][0]
+        assert s.hear("minus 5 on both sides", read_command=lambda *_: {"action": "step", "line": None}) == said
         assert s.lines == lines
 
 
