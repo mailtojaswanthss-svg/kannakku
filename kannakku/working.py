@@ -13,7 +13,7 @@ from kannakku.replies import reply
 
 MAX_STEPS = 10  # more would not fit in a clip of 30 seconds
 # How a working may begin. The parser reads only the equation after it
-_OPENING = re.compile(r"\s*(?:(?P<question>(?:my|the) question is|solve)|first(?:ly)?)\b[\s,:]*", re.IGNORECASE)
+_OPENING = re.compile(r"\s*(?:(?P<question>(?:my|the) question is|solve)|first(?:ly)?|(?:(?:ok|okay|so|now|please)[\s,:]+)*(?:add|write)|(?:ok|okay)[\s,:]+so)\b[\s,:]*", re.IGNORECASE)
 # Typed steps need no Dictate: they have a comma, a full stop or a "then" between them. 2.5 and 1,000 are numbers
 _BETWEEN = re.compile(r"[,;](?!\d)|[.।](?=\s|$)|\b(?:then|so|next|therefore)\b", re.IGNORECASE)
 _CLOSES = {")", "close", "bracket", *ENDINGS}  # these belong to the step before them
@@ -30,12 +30,17 @@ def has_steps(heard: str, notebook: dict) -> bool:
 
 def typed_lines(text: str) -> str:
     """One step on each line, as Dictate gives them for a clip. split() checks them in the same way."""
-    return _BETWEEN.sub("\n", text)
+    return _BETWEEN.sub("\n", _after_opening(text))
+
+
+def _after_opening(text: str) -> str:
+    opening = _OPENING.match(text)
+    return text[opening.end():] if opening else text
 
 
 def split(heard: str, dictated: str) -> list[str]:
     """Cut the heard words where Dictate starts a new line. Returns [] unless every step has one meaning, the same in both."""
-    heard, dictated = (_OPENING.sub("", text, count=1) if _OPENING.match(text) else text for text in (heard, dictated))
+    heard, dictated = _after_opening(heard), _after_opening(dictated)
     words, steps, start, so_far = heard.split(), [], 0, []
     lines = [line for line in dictated.splitlines() if line.strip()]
     for line in lines:
