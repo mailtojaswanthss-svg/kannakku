@@ -11,6 +11,7 @@ COMMANDS = {
     "reader": "my screen reader|screen reader|use screen reader|திரை வாசிப்பான்",
     "example": "play an example|play example|உதாரணம் கேளுங்க",
     "demo": "lights off|try it in the dark|dark mode|லைட் ஆஃப்",
+    "dub": "tamil demo|play tamil demo|play the tamil demo|demo in tamil|play the demo in tamil|demo in tamil. dubbed by sarvam",
     "line": "play this line|play sample line|இந்த லைனை கேளுங்க",
     "start": "start|begin|start now|start please|let's begin|lets begin|let us begin|let's start|lets start|open kannakku|open kanakku|open kanaku|open kannak|open kanak|open கணக்கு|கணக்கை திற|start பண்ணுங்க|ஸ்டார்ட் பண்ணுங்க|தொடங்குங்க|start pannunga|arambikkalam|தொடங்கு|தொடங்குங்கள்|தொடங்கலாம்|ஆரம்பி|ஆரம்பிக்கலாம்|ஆரம்பிங்க|ஸ்டார்ட்|கணக்கு திற|शुरू करें|शुरू करो|आरंभ करें|ప్రారంభించు|ప్రారంభించండి|തുടങ്ങുക|ആരംഭിക്കുക|ಪ್ರಾರಂಭಿಸಿ|ಶುರು ಮಾಡಿ|শুরু করুন|শুরু করো|सुरू करा|શરૂ કરો|ਸ਼ੁਰੂ ਕਰੋ|ଆରମ୍ଭ କରନ୍ତୁ",
     "next": "next option|next button|move forward|go forward|next control|adutha option|அடுத்த விருப்பம்|அடுத்த பட்டன்|அடுத்த ஆப்ஷன்|अगला विकल्प|తదుపరి ఎంపిక|അടുത്ത ഓപ്ഷൻ|ಮುಂದಿನ ಆಯ್ಕೆ|পরের বিকল্প|पुढील पर्याय|આગલો વિકલ્પ|ਅਗਲਾ ਵਿਕਲਪ|ପରବର୍ତ୍ତୀ ବିକଳ୍ପ",
