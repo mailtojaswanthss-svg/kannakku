@@ -685,11 +685,19 @@ a { color: inherit; text-underline-offset: 0.2em; }
 [data-voice-focus] { outline: 4px solid var(--ink); outline-offset: 3px; }
 @media (max-width: 45rem) {
   :root { --top: 8.9rem; } /* these buttons are a second row */
-  .voice-tools { order: 1; flex-basis: 100%; justify-content: center; }
+  .voice-tools { order: 1; flex: 0 0 100%; flex-wrap: nowrap; justify-content: center; }
+  :root:not(:lang(en)) #hero p { margin-top: 0.5rem; font-size: 1.0625rem; line-height: 1.35; }
+  :root:not(:lang(en)) #hero .huge { font-size: clamp(1.75rem, min(9.8vw, 5svh), 3.3rem); }
+}
+@media (max-width: 60rem) { /* longer words, still one row */
+  :root:not(:lang(en)) .voice-tools button { padding: 0.25rem 0.8rem; font-size: 0.95rem; line-height: 1.2; }
 }
 @media (max-width: 45rem) and (max-height: 45rem) { /* a small phone: nothing hides behind the Talk button */
   #hero .huge { font-size: 12vw; }
   #hero p { margin-top: 0.6rem; font-size: 1.125rem; }
+  :root:not(:lang(en)) #hero .huge { font-size: 1.75rem; }
+  :root:not(:lang(en)) #hero p { font-size: 0.95rem; }
+  :root:not(:lang(en)) #hero p span + span { margin-top: 0.3rem; }
 }
 @media (forced-colors: active) {
   [data-voice-focus], :focus-visible { outline: 4px solid Highlight; }
