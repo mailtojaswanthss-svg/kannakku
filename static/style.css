@@ -377,6 +377,8 @@ main .check .line { border-color: var(--coral); background: #ff5a361f; }
 .top, .bottom { display: inline-flex; align-items: center; padding: 0 0.2em; }
 .top { border-bottom: 0.07em solid; }
 
+#more figure { margin: 1.25rem 0; color: var(--soft); }
+#more audio { display: block; width: 100%; margin-top: 0.6rem; color-scheme: dark; }
 #more label[for] { display: block; margin: 0.75rem 0 0.6rem; color: var(--soft); }
 [data-mode="notebook"] #typing label { margin-top: 0; }
 .row { display: flex; flex-wrap: wrap; gap: 0.6rem; }

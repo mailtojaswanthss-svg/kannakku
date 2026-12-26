@@ -25,6 +25,7 @@ def test_start(phrase):
     ("Please open practice", "practice"), ("change language", "language"), ("தமிழ்", "ta-IN"),
     ("slower", "slow"), ("go back", "back"), ("my progress", "progress"), ("scan textbook", "scan"),
     ("Please move focus to the button after this", "next"), ("take me to preferences", "settings"),
+    ("Tamil demo", "dub"), ("Play the demo in Tamil", "dub"), ("The demo in Tamil. Dubbed by Sarvam.", "dub"),
     ("choose option 12", "option:12"), ("show me all the controls", "options"),
 ])
 def test_controls(phrase, action):

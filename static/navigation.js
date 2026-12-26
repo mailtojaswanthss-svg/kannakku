@@ -71,7 +71,7 @@ window.pilot = (() => {
     if (screen === "language") return languages();
     if (screen === "typing") return [field, field.form.querySelector("button")];
     const root = screen === "settings" ? settings : screen === "teacher" ? teacher : document;
-    const nodes = Array.from(root.querySelectorAll("button, input, textarea, select, summary, a[href]"))
+    const nodes = Array.from(root.querySelectorAll("button, input, textarea, select, summary, audio, a[href]"))
       .filter(node => node !== menu && !node.matches(":disabled,.skip") && node.getClientRects().length &&
         !node.closest("[hidden]") && (!node.closest("details:not([open])") || node.matches("summary")));
     // Put unresolved choices first so they can be reviewed before moving elsewhere.
@@ -79,7 +79,7 @@ window.pilot = (() => {
   }
 
   function label(node) {
-    const text = node.getAttribute("aria-label") || node.labels?.[0]?.textContent ||
+    const text = node.getAttribute("aria-label") || node.closest("figure")?.textContent || node.labels?.[0]?.textContent ||
       node.querySelector(".hidden")?.textContent || node.textContent;
     return text.trim().replace(/\s+/g, " ");
   }
@@ -95,6 +95,7 @@ window.pilot = (() => {
     }
     const name = node.dataset.name ? words(node.dataset.name) : label(node);
     if (node.tagName === "OPTION") return [part(name, node.value)];
+    if (node.tagName === "AUDIO") return [part(name, ENGLISH)];
     const pressed = node.getAttribute("aria-pressed");
     const checked = node.matches("input[type=radio],input[type=checkbox]") ? node.checked :
       pressed === null ? null : pressed === "true";
@@ -239,6 +240,11 @@ window.pilot = (() => {
       return tell([part(label(node)), guide("Listening paused. Activate this control with Enter or double tap. Use voice navigation to resume.",
         "கேட்பது நிறுத்தப்பட்டது. என்டர் அழுத்துங்கள் அல்லது இருமுறை தட்டுங்கள். மீண்டும் குரல் வழிசெலுத்தலை இயக்குங்கள்.")]);
     }
+    if (node.matches("audio")) {
+      endHandsFree();
+      node.play().catch(error => error.name !== "AbortError" && tellWords("service"));
+      return false;
+    }
     if (node.matches("input")) {
       if (node.value === "reader") {
         node.click();
@@ -300,6 +306,10 @@ window.pilot = (() => {
     }
     if (intent === "example") return press($("example"));
     if (intent === "demo") return press($("lights-off"));
+    if (intent === "dub") {
+      place("notebook"); // settings and the teacher's part show only their own controls
+      return press($("demo-tamil"));
+    }
     if (intent === "line") return press($("play-line"));
     if (intent === "reader") {
       place("settings");
