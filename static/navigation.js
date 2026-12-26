@@ -20,7 +20,7 @@ window.pilot = (() => {
   const languages = () => Array.from($("language").options);
   const part = (text, lang = language) => ({ text, language: lang, side: "centre" });
   const guide = (en, ta) => language === TAMIL ? part(ta) : part(en, ENGLISH);
-  let session, focus, last = [], screen = "home", history = [];
+  let session, focus, last = [], isMaths = false, screen = "home", history = [];
   const instructions = () => guide(
     "Say Start, then your language. After each tone, say next option, previous option, select this, read options, more options, where am I, go back, home, repeat, slower, faster or stop. To interrupt, use Talk. Escape stops listening.",
     "தொடங்கு என்று சொல்லி உங்கள் மொழியைச் சொல்லுங்கள். ஒலிக்குப் பின் அடுத்த விருப்பம், முந்தைய விருப்பம், இதை தேர்வு செய், விருப்பங்கள், மேலும், நான் எங்க இருக்கேன், பின்னால் போ, முகப்பு, மீண்டும் சொல், மெதுவாக, வேகமாக அல்லது நிறுத்து என்று சொல்லலாம்.");
@@ -84,19 +84,28 @@ window.pilot = (() => {
     return text.trim().replace(/\s+/g, " ");
   }
 
+  // Only fixed words, each on its own, because the live server speaks nothing else (page_words in production.py).
+  // So an equation on a button is not read here. "Select this" reads it.
   function describe(node) {
-    const name = label(node);
-    if (node.tagName === "OPTION") return part(name, node.value);
+    const line = node.closest("#lines li");
+    if (line) return [part(words("line")), part(line.dataset.id + ".")];
+    if (node.closest("#options")) {
+      const [name, number] = node.firstChild.textContent.split(/ (?=\d+:$)/);
+      return number ? [part(name), part(parseInt(number, 10) + ".")] : [part(name)];
+    }
+    const name = node.dataset.name ? words(node.dataset.name) : label(node);
+    if (node.tagName === "OPTION") return [part(name, node.value)];
     const pressed = node.getAttribute("aria-pressed");
     const checked = node.matches("input[type=radio],input[type=checkbox]") ? node.checked :
       pressed === null ? null : pressed === "true";
-    if (checked === null) return part(name);
-    return part(name + ". " + (language === TAMIL ? (checked ? "இயக்கத்தில்" : "முடக்கத்தில்") : checked ? "On" : "Off"));
+    if (checked === null) return [part(name)];
+    return [part(name), checked ? guide("On", "இயக்கத்தில்") : guide("Off", "முடக்கத்தில்")];
   }
 
   function speak(...parts) {
     misses = 0;
     last = parts;
+    isMaths = false;
     return tell(parts);
   }
 
@@ -179,8 +188,8 @@ window.pilot = (() => {
       answer.action === "progress" ? "progress" : "notebook";
     const change = next !== screen;
     if (change) place(next);
-    last = change ? [part(title()), ...answer.say] : answer.say;
-    return last;
+    isMaths = true;
+    return change ? [part(title()), ...answer.say] : answer.say;
   }
 
   function choose(code) {
@@ -237,11 +246,11 @@ window.pilot = (() => {
         return false;
       }
       if (node.name === "slow") return act(slow ? "fast" : "slow");
-      return speak(describe(node));
+      return speak(...describe(node));
     }
     if (node === $("contrast")) {
       node.click();
-      return speak(describe(node));
+      return speak(...describe(node));
     }
     if (node === $("lights-off")) {
       place("dark");
@@ -301,7 +310,10 @@ window.pilot = (() => {
       field.value = intent === "clear" ? "" : (field.id === "questions" && field.value ?
         field.value + "\n" + line : line).slice(0, field.maxLength);
       point(field);
-      return speak(part(field.value ? line : label(field)), describe(field.form.querySelector("button")));
+      const button = describe(field.form.querySelector("button"));
+      const said = speak(part(field.value ? line : label(field)), ...button);
+      last = button; // the live server speaks a dictated line once
+      return said;
     }
     const [action, index] = intent.split(":");
     if (action === "control") return press(items[Number(index)]);
@@ -321,7 +333,11 @@ window.pilot = (() => {
     }
     if (intent === "cancel" || intent === "light") return go("back");
     if (["home", "back", "language", "settings", "teacher", "notebook"].includes(intent)) return go(intent);
-    if (intent === "where") return speak(part(title()), ...(items.includes(focus) ? [describe(focus)] : []));
+    if (intent === "where") return speak(part(title()), ...(items.includes(focus) ? describe(focus) : []));
+    if (intent === "repeat" && isMaths) {
+      sendText("repeat", true); // a reply with maths in it has to come from the notebook again
+      return false;
+    }
     if (intent === "repeat") return last.length ? speak(...last) : announce();
     if (intent === "options" || intent === "more") {
       // Keep each utterance small, and allow moving through long notebooks one line at a time.
@@ -330,28 +346,25 @@ window.pilot = (() => {
       const start = pageStart;
       const page = items.slice(start, start + 6);
       point(page[0]);
-      return speak(part(title()), ...page.map((node, i) => {
-        const item = describe(node);
-        return part((start + i + 1) + ". " + item.text, item.language);
-      }), guide("Say select this, option and its number, or more options.",
+      return speak(part(title()), ...page.flatMap((node, i) => [part((start + i + 1) + "."), ...describe(node)]), guide("Say select this, option and its number, or more options.",
         "அடுத்த விருப்பம் அல்லது இதை தேர்வு செய் என்று சொல்லுங்கள்."));
     }
     if (intent === "next" || intent === "previous") {
       const i = items.indexOf(focus);
       const offset = intent === "next" ? 1 : -1;
       point(items[((i < 0 ? (offset === 1 ? -1 : 0) : i) + offset + items.length) % items.length]);
-      return speak(describe(focus));
+      return speak(...describe(focus));
     }
     if (intent === "select") return press(focus);
     if (intent === "slow" || intent === "fast") {
       slow = intent === "slow";
       document.querySelector("[name=slow]").checked = slow;
       save();
-      return speak(describe(document.querySelector("[name=slow]")));
+      return speak(...describe(document.querySelector("[name=slow]")));
     }
     if (intent === "contrast") {
       $("contrast").click();
-      return speak(describe($("contrast")));
+      return speak(...describe($("contrast")));
     }
     if (intent === "scan") {
       $("guide").hidden = false;

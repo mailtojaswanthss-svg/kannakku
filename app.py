@@ -74,7 +74,9 @@ def turn():
         intent = navigation.navigate(heard, request.form["screen"], labels if isinstance(labels, list) else [],
                                      lambda: _spend(RUPEES_PER_COMMAND))
         if intent:
-            return jsonify(action="navigate", intent=intent, error=None)
+            line = intent.removeprefix("dictate:")  # read back to the student. The page has all the other words
+            say = [{"text": line, "language": language, "side": "centre"}] if line != intent and line.strip() else []
+            return jsonify(action="navigate", intent=intent, say=say, error=None)
     if audio and has_steps(heard, notebook):
         return jsonify(**take_steps(heard, _find_steps(audio, language), notebook, language), error=None)
     return jsonify(**take_turn(heard, notebook, audio, _read_command, language, choices, progress, _read_move,

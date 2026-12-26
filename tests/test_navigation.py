@@ -61,7 +61,11 @@ def test_precedes_math_only_for_opted_in_audio(monkeypatch):
     data = dict(notebook=json.dumps(empty()), language="en-IN", screen="home")
     client = app.app.test_client()
     assert client.post("/api/turn", data=dict(data, audio=(io.BytesIO(b"clip"), "mic"))).json == {
-        "action": "navigate", "intent": "start", "error": None}
+        "action": "navigate", "intent": "start", "say": [], "error": None}
+    # A dictated line is read back, so the live server has to know it.
+    monkeypatch.setattr(app.sarvam, "transcribe", lambda *_: "3x=12")
+    answer = client.post("/api/turn", data=dict(data, screen="typing", audio=(io.BytesIO(b"clip"), "mic"))).json
+    assert answer["say"] == [{"text": "3x=12", "language": "en-IN", "side": "centre"}]
     assert client.post("/api/turn", data=dict(data, text="x=5")).json["action"] == "add"
 
 

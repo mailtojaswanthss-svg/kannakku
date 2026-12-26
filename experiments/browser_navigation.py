@@ -1,6 +1,8 @@
 """Real Chrome, fake microphone/camera, scripted Saaras, silent Bulbul. No student data."""
 from unittest.mock import patch
 
+from app import app
+from production import protect
 from experiments.browser_upgrades import opened, reply, stays_ready, wait_until, PHONE
 
 
@@ -29,6 +31,28 @@ def turn(page):
     page.wait_for_function(f"seen.filter(([s]) => s === 'listening').length > {count} || !pilot.active", timeout=15000)
     print(page.evaluate("pilot.screen"), reply(page)[:90], flush=True)
     assert page.evaluate("pilot.active && going"), reply(page)
+
+
+def as_on_render(environ, start, inner=app.wsgi_app):
+    # The real site has https. This one is on this computer, so only that part is made up.
+    if "HTTP_ORIGIN" in environ:
+        environ["HTTP_ORIGIN"] = environ["HTTP_ORIGIN"].replace("http:", "https:")
+    return inner(environ, start)
+
+
+def every_word_is_spoken_on_the_live_site(commands, code):
+    """The live server speaks only our page's words and its own last reply. Nothing here may be refused."""
+    with opened(commands, **PHONE) as (page, clips, _):
+        refused = []
+        page.on("response", lambda r: "/api/" in r.url and r.status != 200 and
+                refused.append((r.url, r.status, r.request.post_data)))
+        page.click("#voice-nav")
+        for command in commands:
+            turn(page)
+            assert not refused, (command, refused)
+        assert page.evaluate("language") == code and clips.call_count == len(commands)
+        page.keyboard.press("Escape")
+        stays_ready(page)
 
 
 def solve(commands, language):
@@ -200,6 +224,13 @@ def recovery():
 
 if __name__ == "__main__":
     with patch("app._spend", return_value=None), patch("app.sarvam._post", side_effect=AssertionError("No live calls")):
+        protect(app)  # the same rules as on the live site
+        app.wsgi_app = as_on_render
+        every_word_is_spoken_on_the_live_site(
+            ["start", "English", "2x+5=15", "repeat", "2x=20", "read options", "next option", "repeat", "settings",
+             "next option", "high contrast", "slower", "faster", "go back", "type a line", "2x=10", "repeat", "home"], "en-IN")
+        every_word_is_spoken_on_the_live_site(
+            ["தொடங்கு", "விருப்பங்கள்", "தமிழ்", "2x+5=15", "விருப்பங்கள்", "மேலும்", "அடுத்த விருப்பம்", "குரல் உதவி", "முகப்பு"], "ta-IN")
         for start, lang, read, home, code in [
             ("Start", "English", "read line one", "go home", "en-IN"),
             ("தொடங்கு", "தமிழ்", "லைன் 1 படிங்க", "முகப்பு", "ta-IN"),
