@@ -104,6 +104,7 @@ function showPage() {
   $("no-hands-free").hidden = voice === "kannakku";
   $("ask-questions").hidden = language !== ENGLISH;
   $("teacher-guide").hidden = language !== ENGLISH;
+  $("voice-note").hidden = language !== ENGLISH;
   $("help-desk").hidden = language !== ENGLISH || !$("help-desk").dataset.ready;
   document.querySelector("[name=slow]").checked = slow;
   $("help").replaceChildren(...(MORE_WORDS[language]?.help ?? HELP.map((pair) => pair[language === TAMIL ? 1 : 0])).map((text) => element("li", "", text)));
@@ -191,6 +192,8 @@ function setState(next) {
   if (state !== "ready") { // never two sounds at once, and our microphone must not hear them
     $("demo-tamil").pause();
     window.helpDesk?.end();
+    window.voiceNote?.cancel();
+    $("note-sound").pause();
   }
   document.body.dataset.state = state;
   const waiting = state === "thinking" || state === "starting";
@@ -552,6 +555,7 @@ function stopHandsFree() {
 
 function cancelRecording() {
   window.helpDesk?.end();
+  window.voiceNote?.cancel();
   cancelPost();
   if (micRequest) {
     stopVoice();

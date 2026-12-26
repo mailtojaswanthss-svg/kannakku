@@ -21,6 +21,7 @@
   <script src="/static/camera.js" defer></script>
   <script src="/static/teacher.js" defer></script>
   <script src="/static/helpdesk.js" defer></script>
+  <script src="/static/voicenote.js" defer></script>
   <script src="/static/navigation.js" defer></script>
 </head>
 <body data-mode="story">
@@ -161,6 +162,35 @@
           <div id="link" hidden>
             <ol id="link-questions"></ol>
             <button type="button" id="send-link" class="strong" data-words="sendLink">Send the link</button>
+          </div>
+          <!-- In English only. -->
+          <div id="voice-note" hidden>
+            <p id="voice-note-how">Send a voice note in your student's language. Speak in English, for up to one minute. Sarvam AI translates it and says it in a ready-made voice, not in yours. Your recording goes to Sarvam AI. Kannakku can make two voice notes a day, for everybody together.</p>
+            <label for="note-language">The language of your student</label>
+            <div class="row">
+              <select id="note-language">
+                <option value="ta-IN">Tamil</option>
+                <option value="hi-IN">Hindi</option>
+                <option value="te-IN">Telugu</option>
+                <option value="ml-IN">Malayalam</option>
+                <option value="kn-IN">Kannada</option>
+                <option value="bn-IN">Bengali</option>
+                <option value="mr-IN">Marathi</option>
+                <option value="gu-IN">Gujarati</option>
+                <option value="pa-IN">Punjabi</option>
+                <option value="od-IN">Odia</option>
+              </select>
+              <!-- The name never changes, or a screen reader would speak into the open microphone. -->
+              <button type="button" id="record-note" aria-describedby="voice-note-how">Record. Press again to stop.</button>
+              <button type="button" id="make-note" hidden>Make the voice note</button>
+            </div>
+            <p id="note-status" role="status"></p>
+            <div id="note" hidden>
+              <audio id="note-sound" controls aria-label="Your voice note"></audio>
+              <p>An AI made this, and it can be wrong. Before you send it, listen to it, or ask somebody who speaks the language. Check every number.</p>
+              <ul id="note-words"></ul>
+              <a id="save-note" download="voice-note.mp3">Save the voice note</a>
+            </div>
           </div>
           <p id="teacher-guide" hidden><a href="https://github.com/mailtojaswanthss-svg/kannakku/blob/main/docs/TEACHER_GUIDE.md">A first 10-minute lesson, step by step</a></p>
           <!-- In English only. It shows when the server has a help desk. -->

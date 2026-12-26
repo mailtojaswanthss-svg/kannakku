@@ -323,6 +323,48 @@ def the_help_desk_is_a_call_of_its_own():
         assert page.evaluate(open_microphones) == 0
 
 
+def the_teacher_gets_a_voice_note():
+    sound = (VOICE / sentences()["en-IN", SPOKEN]).read_bytes()
+    looks = [{"state": "working", "progress": 10}, {"state": "done", "audio": "a", "srt": "s"}]
+    with patch.dict(os.environ, SARVAM_API_KEY="test"), patch("app.notes.spend", return_value=None) as paid, patch("app.dubbing.prepare", return_value="dub_1") as sent, \
+            patch("app.dubbing.start"), patch("app.dubbing.look", side_effect=looks), patch("app.dubbing.download", return_value="1\n0 --> 1\nவணக்கம்".encode()), \
+            patch("app.dubbing.as_mp3", return_value=sound), opened(mic=("talk", 60), viewport={"width": 390, "height": 844}) as (page, _, __):
+        page.click("#more details:last-of-type summary")
+        name = page.inner_text("#record-note")
+        page.click("#record-note")
+        page.wait_for_function("$('record-note').classList.contains('strong')")
+        page.wait_for_timeout(2500)
+        assert page.inner_text("#record-note") == name and page.inner_text("#note-status") == ""  # nothing talks into the microphone
+        page.click("#talk")  # the notebook comes first, and this recording is gone
+        wait_until(page, "listening")
+        assert "not kept" in page.inner_text("#note-status") and page.locator("#make-note").is_hidden()
+        page.keyboard.press("Escape")
+        page.click("#record-note")
+        page.wait_for_function("$('record-note').classList.contains('strong')")
+        page.wait_for_timeout(2500)
+        page.click("#record-note")
+        page.locator("#make-note").wait_for()
+        assert not paid.called  # until they press the next button
+        page.select_option("#note-language", "hi-IN")
+        page.click("#make-note")
+        page.wait_for_function("sessionStorage['voice-note']")
+        name, recording, kind, language = sent.call_args.args
+        assert 2 < len(recording) / 32000 < 4 and recording[:4] == b"RIFF" and language == "hi-IN" and paid.call_count == 1
+        page.reload()  # the note is paid, so it must come back
+        page.click("#more details:last-of-type summary")
+        page.locator("#note").wait_for()
+        assert page.inner_text("#note-words") == "வணக்கம்" and page.get_attribute("#note-words", "lang") == "hi-IN"
+        assert page.evaluate("$('note-sound').paused && !sessionStorage['voice-note'] && $('save-note').href === $('note-sound').src && !notebook.lines.length")
+        page.evaluate("() => $('note-sound').play()")
+        page.wait_for_function("$('note-sound').currentTime > 0")
+        page.click("#talk")
+        wait_until(page, "listening")
+        assert page.evaluate("$('note-sound').paused && document.documentElement.scrollWidth <= innerWidth")
+        page.keyboard.press("Escape")
+        page.select_option("#language", "ta-IN")
+        assert page.locator("#voice-note").is_hidden()
+
+
 def the_tamil_demo_plays_alone():
     with opened(["stop"], viewport={"width": 1280, "height": 800}) as (page, _, __):
         plays = "!$('demo-tamil').paused && $('demo-tamil').currentTime > 0"
@@ -485,7 +527,7 @@ def progress_counts_the_mistakes():
 
 
 CHECKS = [silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
-          only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_help_desk_is_a_call_of_its_own, the_tamil_demo_plays_alone, talk_covers_no_button_on_a_phone, the_example_needs_no_live_voice, a_stuck_student_gets_help,
+          only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_help_desk_is_a_call_of_its_own, the_teacher_gets_a_voice_note, the_tamil_demo_plays_alone, talk_covers_no_button_on_a_phone, the_example_needs_no_live_voice, a_stuck_student_gets_help,
           each_part_lights_up_as_it_is_read, they_explain_their_step, progress_counts_the_mistakes]
 
 
