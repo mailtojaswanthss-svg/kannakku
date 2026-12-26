@@ -67,6 +67,7 @@ def test_precedes_math_only_for_opted_in_audio(monkeypatch):
     monkeypatch.setattr(app.sarvam, "transcribe", lambda *_: "3x=12")
     answer = client.post("/api/turn", data=dict(data, screen="typing", audio=(io.BytesIO(b"clip"), "mic"))).json
     assert answer["say"] == [{"text": "3x=12", "language": "en-IN", "side": "centre"}]
+    monkeypatch.setattr(app, "has_steps", lambda *_: False)  # typed lines are never navigation
     assert client.post("/api/turn", data=dict(data, text="x=5")).json["action"] == "add"
 
 
