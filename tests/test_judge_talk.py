@@ -2,6 +2,8 @@
 import pytest
 
 from kannakku.notebook import empty, take_turn
+from kannakku.parser import parse, read_side
+from kannakku.speech import say_side
 
 TWO_MEANINGS = "x plus 1 by 2 equals 7"
 
@@ -18,7 +20,7 @@ def lines(turn):
     return [f"{line['meaning']['left']}={line['meaning']['right']}" for line in turn["notebook"]["lines"]]
 
 
-@pytest.mark.parametrize("reply", ["the whole thing", "whole of x plus 1", "the whole of x plus 1 by 2", "x plus 1 whole by 2", "the entire thing", "முழுசா", "पूरा"])
+@pytest.mark.parametrize("reply", ["the whole thing", "whole of x plus 1", "the whole of x plus 1 by 2", "x plus 1 whole by 2", "X plus one, the whole by two", "the entire thing", "முழுசா", "पूरा"])
 def test_the_whole_thing_is_the_first_meaning(reply):
     assert lines(talk(TWO_MEANINGS, reply)) == ["(x+1)/2=7"]
 
@@ -64,3 +66,23 @@ def test_harder_goes_up_and_hard_goes_down():
                                          ("samajh nahi aaya", "example"), ("madad karo", "help"), ("jawab batao", "refuse")])
 def test_hindi_typed_in_english_letters(text, action):
     assert talk("2x plus 5 equals 15", "2x equals 20", text, language="hi-IN")["action"] == action
+
+
+@pytest.mark.parametrize("text,left", [
+    ("the whole of x plus 1, by 2 equals 7", "(x+1)/2"), ("x plus 1, the whole by 2 equals 7", "(x+1)/2"), ("x plus 1 the whole thing divided by 2 equals 7", "(x+1)/2"),
+    ("3 into the whole of x plus 4 equals 19", "3(x+4)"), ("the whole of 2 x minus 3, by 5 equals 1", "(2x-3)/5"), ("the whole of x plus 1, by 2, plus 3 equals 7", "(x+1)/2+3"),
+])
+def test_they_can_say_the_whole_as_we_do(text, left):
+    assert [meaning["left"] for meaning in parse(text)] == [left]
+
+
+@pytest.mark.parametrize("text", ["2 into the whole of x plus 4 plus 3 equals 19", "x plus the whole of 1 by 2 equals 7", "the whole of x by 2 equals 7", "the whole equals 7"])
+def test_no_guess_where_the_whole_ends(text):
+    assert parse(text) == []
+
+
+def test_what_we_read_out_never_comes_back_as_something_else():
+    sides = [f"{a}{b}{c}" for a in ("x", "2x", "-x", "3(x+4)", "(x+1)/2", "(2x-3)/5", "x/3", "2(x-1)/3", "3/4x") for b in "+-" for c in ("1", "2x", "1/2", "(x+1)/2", "2(x-3)")]
+    back = {side: parse(f"{say_side(read_side(side))} equals 7") for side in sides}
+    wrong = {side: got for side, got in back.items() if got and read_side(side) not in [read_side(meaning["left"]) for meaning in got]}
+    assert not wrong
