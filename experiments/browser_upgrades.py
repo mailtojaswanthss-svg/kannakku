@@ -4,6 +4,8 @@ It costs nothing. Each check has its own Chrome, because Chrome gets its made-up
 They run at the same time and take about a minute. It needs ffmpeg, and the same setup as browser_smoke.py:
     python -m experiments.browser_upgrades
 """
+import base64
+import json
 import logging
 import os
 import subprocess
@@ -24,6 +26,7 @@ from werkzeug.serving import make_server
 from app import app
 from experiments.browser_smoke import short_silence
 from experiments.page_voice import VOICE, sentences
+from kannakku import helpdesk
 from kannakku.sarvam import SarvamError
 
 RATE = 48000
@@ -256,6 +259,70 @@ def the_agent_writes_for_the_teacher():
         assert page.locator("#ask-questions").is_hidden()
 
 
+def the_help_desk_is_a_call_of_its_own():
+    address, calls = f"wss://{helpdesk.HOST}/call?token=1", []
+
+    def sarvam_answers(socket):
+        got = []
+        calls.append((socket, got))
+
+        def heard(text):
+            message = json.loads(text)
+            got.append(message)
+            if message["type"] == "client.action.interaction_start":
+                socket.send(json.dumps({"type": "server.action.interaction_connected", "interaction_id": "1"}))
+                socket.send(json.dumps({"type": "server.system.ping", "event_id": "7"}))
+                sound = base64.b64encode(bytes(2 * 16000 * 2)).decode()  # 2 seconds
+                socket.send(json.dumps({"type": "server.media.audio_chunk", "audio_base64": sound}))
+
+        socket.on_message(heard)
+
+    with patch.dict(os.environ, HELPDESK_AGENT="o/w/a"), patch("app.helpdesk.call_address", return_value=address) as asked, \
+            patch("app.calls.spend", side_effect=[None] * 5 + ["day"]), \
+            opened(viewport={"width": 1280, "height": 800}) as (page, _, __):
+        page.route_web_socket(f"wss://{helpdesk.HOST}/**", sarvam_answers)
+        page.evaluate("""() => { const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.streams = [];
+            navigator.mediaDevices.getUserMedia = async (wish) => { const stream = await real(wish); streams.push(stream); return stream; }; }""")
+        open_microphones = "streams.filter((stream) => stream.getTracks().some((track) => track.readyState === 'live')).length"
+        page.click("#more details:last-of-type summary")
+        assert page.locator("#help-desk").is_visible() and asked.call_count == 0  # opening the page costs nothing
+
+        def start():
+            page.click("#call")
+            page.wait_for_function("$('call').textContent === 'End the call' && $('call-status').textContent === ''")
+            page.wait_for_timeout(400)
+            assert page.evaluate(open_microphones) == 1
+            return calls[-1]
+
+        page.click("#example")
+        page.wait_for_function("state === 'speaking'")
+        socket, got = start()
+        assert page.evaluate("state") == "ready"  # Kannakku stopped talking
+        kinds = {message["type"] for message in got}
+        assert {"client.system.pong", "client.media.audio_chunk"} <= kinds
+        piece = next(message for message in got if message["type"] == "client.media.audio_chunk")
+        assert len(base64.b64decode(piece["audio_base64"])) == 960 and piece["sample_rate"] == 16000
+        socket.send(json.dumps({"type": "server.action.interaction_end"}))  # it hangs up, and we hear its last words
+        page.wait_for_function(f"{open_microphones} === 0")
+        assert page.inner_text("#call") == "End the call"
+        page.wait_for_function("$('call').textContent === 'Talk to the help desk'", timeout=5000)
+
+        for stop in (lambda: page.click("#call"), lambda: page.keyboard.press("Escape"), lambda: page.click("#talk")):
+            start()
+            stop()
+            page.wait_for_function("$('call-status').textContent === 'The call has ended.'")
+        wait_until(page, "listening")
+        assert page.evaluate(open_microphones) == 1  # only the notebook's
+        start()  # and the other way: a call closes the notebook's microphone
+        assert page.evaluate("state") == "ready"
+        page.select_option("#language", "ta-IN")
+        assert page.locator("#help-desk").is_hidden() and page.evaluate(open_microphones) == 0
+        page.select_option("#language", "en-IN")
+        page.click("#call")
+        page.wait_for_function("$('call-status').textContent.includes('tomorrow')")
+        assert page.evaluate(open_microphones) == 0
+
+
 def the_tamil_demo_plays_alone():
     with opened(["stop"], viewport={"width": 1280, "height": 800}) as (page, _, __):
         plays = "!$('demo-tamil').paused && $('demo-tamil').currentTime > 0"
@@ -406,7 +473,7 @@ def progress_counts_the_mistakes():
 
 
 CHECKS = [silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
-          only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_tamil_demo_plays_alone, talk_covers_no_button_on_a_phone, the_example_needs_no_live_voice, a_stuck_student_gets_help,
+          only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_help_desk_is_a_call_of_its_own, the_tamil_demo_plays_alone, talk_covers_no_button_on_a_phone, the_example_needs_no_live_voice, a_stuck_student_gets_help,
           each_part_lights_up_as_it_is_read, they_explain_their_step, progress_counts_the_mistakes]
 
 

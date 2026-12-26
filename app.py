@@ -7,8 +7,8 @@ import re
 from flask import Flask, Response, jsonify, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from kannakku import conversation, drafts, navigation, sarvam
-from kannakku.limits import (RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_DICTATION, RUPEES_PER_DRAFT,
+from kannakku import conversation, drafts, helpdesk, navigation, sarvam
+from kannakku.limits import (RUPEES_PER_CALL, RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_DICTATION, RUPEES_PER_DRAFT,
                               RUPEES_PER_LETTER, RUPEES_PER_PHOTO, RUPEES_PER_TRANSLATED_LETTER, Budget)
 from kannakku.notebook import MAX_TEXT, load, take_turn
 from kannakku.photo import MAX_QUESTIONS, instruction_in, language_of, questions_in, say_question
@@ -22,12 +22,14 @@ SLOW = 0.8  # the speed after "slower", the same as in sound.js
 MAX_SPOKEN_TEXT = 2500  # characters, the most Bulbul accepts
 VISITOR_RUPEES_PER_HOUR = 20  # about 50 spoken lines. A whole class on one Wi-Fi counts as one visitor
 EVERYONE_RUPEES_PER_DAY = 200
+VISITOR_CALLS_PER_HOUR, EVERYONE_CALLS_PER_DAY = 2, 5  # to the help desk
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 # On a host, visitors reach us through its proxies. Set this to how many there are, or everyone looks like one visitor.
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=int(os.getenv("TRUSTED_PROXIES", "0")), x_proto=0, x_host=0)
 budget = Budget(VISITOR_RUPEES_PER_HOUR, EVERYONE_RUPEES_PER_DAY)
+calls = Budget(VISITOR_CALLS_PER_HOUR * RUPEES_PER_CALL, EVERYONE_CALLS_PER_DAY * RUPEES_PER_CALL)  # apart, so calls never use up the students' part
 
 
 @app.get("/")
@@ -135,6 +137,27 @@ def draft():
     try:
         return jsonify(questions=drafts.draft(text), say=[], error=None)
     except sarvam.SarvamError as error:
+        return _problem(str(error), 502)
+
+
+@app.get("/api/helpdesk")
+def has_help_desk():
+    return jsonify(ready=helpdesk.agent() is not None)
+
+
+@app.post("/api/helpdesk")
+def call_help_desk():
+    """The address of one call. The browser then talks to Sarvam directly."""
+    if not helpdesk.agent():
+        return _problem(helpdesk.UNAVAILABLE, 404)
+    visitor = request.remote_addr or "unknown"
+    if limit := calls.spend(visitor, RUPEES_PER_CALL):
+        return _problem("The help desk has had all its calls for today. Please try tomorrow." if limit == "day"
+                        else "That was many calls in one hour. Please try again later.", 429)
+    try:
+        return jsonify(address=helpdesk.call_address(), say=[])
+    except sarvam.SarvamError as error:
+        calls.spend(visitor, -RUPEES_PER_CALL)  # there was no call
         return _problem(str(error), 502)
 
 

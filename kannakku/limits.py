@@ -16,6 +16,8 @@ RUPEES_PER_COMMAND = 0.05  # our safe guess for one short chat model call, and f
 
 RUPEES_PER_DRAFT = 0.5  # our safe guess for one run of the question agent. We measured about 0.17, at the price of 105B
 
+RUPEES_PER_CALL = 10.5  # the help desk: 3 minutes, the longest call, at 3.50 a minute
+
 
 class Budget:
     """Counts what we may have spent. It guesses high, so the real cost is lower.
