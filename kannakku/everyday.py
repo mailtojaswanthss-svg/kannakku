@@ -13,8 +13,9 @@ _SOFT = rf"(?:(?:um|uh|uhm|umm|er|hmm|ok|okay|so|now|then|and|please|well|yes|ac
 _NEXT = r"(?:(?:my|the|this|a|new|next|another)\s+)*(?:line|step|one|equation)"
 _LEADS = re.compile(
     rf"{_SOFT}(?:(?:can|could|will) you\s+|(?:let me|i want to|i will|i'll)\s+)?(?:please\s+)?"
-    rf"(?:(?:add|write|put|type|enter)(?:\s+down)?(?:\s+{_NEXT}|\s+this)?(?:\s+is)?|{_NEXT} is|(?:i think|i said)(?:\s+(?:it is|it's|that))?|"
+    rf"(?:add (?:pannu|pannunga|பண்ணு|பண்ணுங்க)|(?:add|write|put|type|enter)(?:\s+down)?(?:\s+{_NEXT}|\s+this)?(?:\s+is)?|{_NEXT} is|(?:i think|i said)(?:\s+(?:it is|it's|that))?|"
     rf"(?:my |the )?final ?answer(?: is)?|(?:this|that|it|which) means|meaning|(?:we are|we're|i am|i'm) (?:left with|getting)|(?:that |which |this )?(?:leaves|leaving)(?: me| us)?|"
+    rf"(?:adutha|அடுத்த) (?:step|ஸ்டெப்)|adhu|idhu|அது|இது|"
     rf"step (?:one|two|three|four|five|[1-9]) ?(?=[,:.])|"
     rf"it is|it's|that is|that's|this is|here is my (?:question|line)|(?:that|this|it|which) (?:gives|becomes)(?: me)?|(?:actually|maybe|well|please|yes|sorry|wait)){_GAP}", re.IGNORECASE)
 # They take back the last line, so it changes. Not "sorry" alone: they also say that after "I didn't get that", when the last line is fine
@@ -24,8 +25,11 @@ _CORRECTS = re.compile(
     re.IGNORECASE)
 # "Subtracting 3 from both sides, we get 3x = 21". Only the equation is a line. Its start must be clear, so "take 3 3x = 21" is asked again
 _DESCRIBES = re.compile(rf"{_SOFT}(?:(?:if|after|by|when|i|we|let me|let's) )*(?:subtract|minus|add|divid|multipl|tak|took|mov|bring|shift|cancel|remov)", re.IGNORECASE)
+_BOTH_SIDES = re.compile(r"\s*(?:rendu|irandu|ரெண்டு|இரண்டு|2) (?:pakkamum|pakkathulayum|பக்கமும்|பக்கத்துலயும்)(?=\s)", re.IGNORECASE)
+_TAMIL_THEN = re.compile(r"\b(?:kazhich+a+|koot+ina+|vaguth+a+|vaguthaa|perukkina+)\b[\s,:]*|(?:கழிச்சா|கழித்தால்|கூட்டினா|கூட்டினால்|வகுத்தா|வகுத்தால்|பெருக்கினா|பெருக்கினால்)[\s,:]+", re.IGNORECASE)
 _THEN = re.compile(r"[,:]\s+(?=\w)|\b(?:so|then|gives?|(?:we|i) (?:get|have|got))\b\s*(?:me|us)?[\s,:]*", re.IGNORECASE)
-_TAIL = re.compile(r"(?:[\s,.:;?!]+(?:(?:is (?:that|this|it) )?(?:right|correct)|please|done|that's it|that is it|(?:is )?(?:my |the )?final answer|add (?:that|this|it)))+[\s?!.]*$", re.IGNORECASE)
+_TAIL = re.compile(r"(?:[\s,.:;?!]+(?:(?:is (?:that|this|it) )?(?:right|correct)|please|done|that's it|that is it|(?:is )?(?:my |the )?final answer|add (?:that|this|it)|(?:add |ஆட் )?(?:pannu|pannunga|பண்ணு|பண்ணுங்க)|podu|podunga|போடு|போடுங்க|(?:correct|right) ?ah|sariya|சரியா))+[\s?!.]*$", re.IGNORECASE)
+_TAIL_CORRECTS = re.compile(r"[\s,]+(?:nu |ன்னு |-?ன்னு )?(?:maathu|maathunga|maaththunga|மாத்து|மாத்துங்க|மாற்றுங்க)[\s?!.]*$", re.IGNORECASE)
 
 
 def _phrases(text: str) -> set[str]:
@@ -38,15 +42,18 @@ def _phrases(text: str) -> set[str]:
 SAID = {phrase: kind for kind, text in {
     "help": "hi there; hey there; hello there; who are you; what is this; what's this; what is this app; what can you do; how does this work; how does it work; "
             "how does this app work; ok; okay; can you hear me; are you there; done; i finished; i have finished; i've finished; i have a question; i have a sum; "
-            "i want to solve a sum; i want to solve a question; i want to solve a problem; i want to solve an equation; i want to do a sum; i want to do maths",
+            "i want to solve a sum; i want to solve a question; i want to solve a problem; i want to solve an equation; i want to do a sum; i want to do maths; "
+            "yaaru nee; nee yaaru; idhu eppadi work aagum; idhu epdi work aagum; நீ யாரு; நீங்க யாரு; இது எப்படி வேலை செய்யும்; இது எப்படி work ஆகும்",
     "no": "that's wrong; that is wrong; that was wrong; that's not right; that is not right; not that; that's not it; that's not what i said; that is not what i said; "
-          "i didn't say that; i did not say that; scratch that; you heard wrong; you heard it wrong; you heard me wrong; you got it wrong",
+          "i didn't say that; i did not say that; scratch that; you heard wrong; you heard it wrong; you heard me wrong; you got it wrong; "
+          "thappa ketta; thappa kettuta; தப்பா கேட்டுட்ட; தப்பா கேட்டுட்டீங்க",
     "new": "clear my notebook; clear the notebook; empty my notebook; delete everything; erase everything; remove everything",  # not "clear everything": teachers ask "everything clear?"
     "check": "was that right; was that correct; was it right; was it correct",
     "practice": "another one; give me another; give me another one; one more",
     "stop": "wait; hold on; pause; one second; one minute; one moment",
     "cancel": "never mind; nevermind; no thanks; no thank you",
-    "repeat": "did you get that; did you save it; did you save that; is it saved; is that saved; save; save it; save that; what did i say; what did i just say; what's my last line; what is my last line; what was my last line; what was that",
+    "repeat": "did you get that; did you save it; did you save that; is it saved; is that saved; save; save it; save that; what did i say; what did i just say; what's my last line; what is my last line; what was my last line; what was that; "
+              "naan enna sonnen; save aayiducha; நான் என்ன சொன்னேன்; save ஆயிடுச்சா; சேவ் ஆயிடுச்சா",
     "read_all": "read my work; read all my work; go through my lines; go through my work; what have i got so far; what do i have so far; how many lines; how many lines do i have; how many lines are there",
     "volume": "louder; speak louder; speak up; volume up; volume down; quieter; softer; too quiet; i can't hear you; i cannot hear you; i can't hear",
 }.items() for phrase in _phrases(text)}
@@ -63,11 +70,14 @@ def equation_in(text: str) -> tuple[str, bool]:
     text, whole = _TAIL.sub("", text), text
     if parse(text):
         return text, False
+    if parse(changed := _TAIL_CORRECTS.sub("", text)):
+        return changed, True
     for pattern in (_CORRECTS, _LEADS):
         found = pattern.match(text)
         if found and found.end() and parse(text[found.end():]):
             return text[found.end():], pattern is _CORRECTS
-    for found in _THEN.finditer(text) if _DESCRIBES.match(text) else ():
+    then = _TAMIL_THEN if _BOTH_SIDES.match(text) else _THEN if _DESCRIBES.match(text) else None  # "3x-ல இருந்து 4 கழிச்சா 11" is an equation
+    for found in then.finditer(text) if then else ():
         if "=" in map(WORDS.get, text[:found.start()].lower().split()) or "=" in text[:found.start()]:
             break
         if parse(text[found.end():]):
@@ -99,15 +109,16 @@ def answer(turn) -> str | None:
         return turn.new_question("")
     if kind:
         return turn.run(kind, None)
-    if turn.language != ENGLISH or not lines or turn.book.get("explain"):  # these two sentences are in English only
+    if not lines or turn.book.get("explain"):
         return None
+    in_english = turn.language == ENGLISH  # these two sentences are in English only. The others hear "say your next line"
     maths = [word for word in said if word.isdecimal() or word in WORDS]
-    if not maths or WORDS.get(said[-1]) == "=":  # "x equals" was cut off, so they have to say it again
+    if not any(word.isdecimal() or isinstance(WORDS[word], int) or WORDS[word] == "x" for word in maths) or WORDS.get(said[-1]) == "=":  # "x equals" was cut off, so they have to say it again
         return None
     if set(said) <= {*maths, *_AROUND_A_NUMBER}:  # "7", "the answer is 7", "3x plus 5"
-        turn.maths(NEEDS_EQUALS, "centre")
+        turn.maths(NEEDS_EQUALS, "centre") if in_english else turn.tell("help_open")
         return "help"
-    if _STEP.match(" ".join(said)):
-        turn.maths(DO_THE_STEP, "centre")
+    if _STEP.match(" ".join(said)) or _BOTH_SIDES.match(turn.text):
+        turn.maths(DO_THE_STEP, "centre") if in_english else turn.tell("help_open")
         return "help"
     return None
