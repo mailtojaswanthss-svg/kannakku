@@ -159,7 +159,7 @@ The calls are in [`kannakku/sarvam.py`](kannakku/sarvam.py), except the agent's 
 | **Sarvam 105B** `sarvam-105b-conversations` | Routes follow-up questions and identifies line references |
 | **Gemma 4** `gemma4`, an open-weight model in Sarvam's Token Factory | The backup when a call to Sarvam 105B fails. Same instructions, same closed list of choices, same checks |
 | **Dictate** `/v2/dictate` | When you say several steps in one go, it shows where each one ends. The words we store are the ones Saaras heard, and only if both give the same equation, so Dictate can't change a line or mend a mistake |
-| **Managed Agents**, with Sarvam 105B | Drafts questions when a teacher asks for them. It sees only that request, never a student or a notebook. Our own code keeps only equations with one whole-number answer |
+| **Managed Agents**, with Sarvam 105B | Drafts questions when a teacher asks for them. It sees only that request, never a student or a notebook. Our own code keeps only equations with one whole-number answer. If the agent can't answer, the same model writes them without it |
 | **Dubbing API** (Content Studio) | Made the Tamil sound of our demo, once. We compared its numbers with the English ones, and a Tamil speaker in our team said it is good enough. It uses a ready-made voice. Nobody's voice is cloned |
 | **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code then picks the equations |
 | **Translate** `sarvam-translate:v1` | Puts the printed words above the questions into the student's language. It never gets an equation. If a number changes on the way, we read the printed words instead |
@@ -299,7 +299,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Photo with voice help | [`static/camera.js`](static/camera.js) | ⏳ Works with a made-up camera. Needs a real phone and real books |
 | Hands-free | [`static/app.js`](static/app.js) | ⏳ Works in Chrome on a laptop, also with made-up fan noise. Needs a real phone |
 | The demo in Tamil, sound only | [`demo-tamil.mp3`](static/demo-tamil.mp3), [`dub_demo.py`](experiments/dub_demo.py) | ✅ At the bottom of the page. Dubbed once by Sarvam. Nobody outside our team has checked the Tamil |
-| Questions written for a teacher | [`kannakku/drafts.py`](kannakku/drafts.py), [`question_agent.py`](experiments/question_agent.py) | ✅ Works on our laptop with the real agent, 8 runs, about 5 to 10 seconds each. No teacher has used it yet |
+| Questions written for a teacher | [`kannakku/drafts.py`](kannakku/drafts.py), [`question_agent.py`](experiments/question_agent.py) | ✅ Works on our laptop with the real agent, about 5 to 10 seconds each. It makes its own agent in the account of the key. No teacher has used it yet |
 | A teacher's link | [`static/teacher.js`](static/teacher.js) | ✅ Works on the live site, tried in Chrome on a laptop. No teacher has used it yet |
 | Replies | [`kannakku/replies.py`](kannakku/replies.py) | ✅ One last look at the Tamil before we submit |
 | The nine newer languages | [`kannakku/languages`](kannakku/languages), [`static/more-words.js`](static/more-words.js) | ✅ 214 of 216 equations and 285 of 288 commands read right, with 2 computer voices for each language, whose clips also helped us fix the words. One equation was heard with a wrong number and read back that way. The other 4 times, the app asked again. Next: a speaker of each one checks the words |
@@ -307,7 +307,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
 | Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,517 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py), [`browser_navigation.py`](experiments/browser_navigation.py) | ✅ 2,638 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py), [`browser_navigation.py`](experiments/browser_navigation.py) | ✅ 2,689 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |

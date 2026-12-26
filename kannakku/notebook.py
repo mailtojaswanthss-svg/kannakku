@@ -46,7 +46,7 @@ ANSWER = set("answer answers solution vidai badhil விடை பதில்"
 MINE = set("my i is are am en ennoda sariya என் என்னோட சரியா".split()) | _more("mine")
 AROUND_EQUATION = MINE - {"is"} | _more("is_there")  # "my answer is x = 5", "मेरा जवाब है x = 5"
 # "Solve 2x + 5 = 15", "find the value of x if 2x + 5 = 15". The last part keeps the x of "find x + 3 = 9"
-SOLVE = re.compile(r"\b(?:solve|find|what is|what s)\b(?: out)?(?: for)?(?: the value of)?"
+SOLVE = re.compile(r"\b(?:(?:can|could|will) you )?(?:please )?(?:help me )?(?:solve|find|what is|what s)\b(?: this)?(?: equation| question| problem)?(?: out)?(?: for)?(?: the value of)?"
                    r"(?: x\b(?! *[-+*/=]| (?:plus|minus|equals?|into|by|is)\b))?(?:,| if\b| when\b| in\b| where\b)?")
 
 COMMANDS = {
@@ -65,7 +65,7 @@ COMMANDS = {
     "no": "no nope illa illai vendam venam remove delete இல்ல இல்லை வேண்டாம் வேணாம் நீக்கு நீக்குங்க அழி அழிச்சிடு அழிச்சிடுங்க நோ",
 }
 # Asking for a practice question: "give me a question", "innoru kanakku", "practice"
-PRACTICE = set("practice practise payirchi பயிற்சி ப்ராக்டிஸ்".split()) | _more("practice")
+PRACTICE = set("skip practice practise payirchi பயிற்சி ப்ராக்டிஸ்".split()) | _more("practice")
 QUESTION = set("question questions sum problem kanakku kelvi கணக்கு கணக்கை கேள்வி கொஸ்டின்".split()) | _more("question")
 GIVE = set("give want need another more next oru kudu kudunga kodu venum innoru adutha aduthu ஒரு குடு குடுங்க கொடு கொடுங்க "
            "தா தாங்க வேணும் இன்னொரு இன்னும் அடுத்த அடுத்து கேளு கேளுங்க".split()) | _more("give", "more")
@@ -93,7 +93,7 @@ PROGRESS = set("progress doing improving munnetram முன்னேற்ற�
 ENOUGH_FOR_PROGRESS = PROGRESS | AROUND | set("how am i show what whats read tell en naan eppadi sollu sollunga enna என் என்னோட நான் "
                                      "எப்படி சொல்லு சொல்லுங்க காட்டு காட்டுங்க என்ன".split())
 # Closes the microphone in hands-free
-STOP = set("stop enough niruthu niruthunga nippaatu nippaatunga podhum ஸ்டாப் நிறுத்து நிறுத்துங்க நிறுத்திடு நிறுத்திடுங்க "
+STOP = set("stop enough bye goodbye niruthu niruthunga nippaatu nippaatunga podhum ஸ்டாப் நிறுத்து நிறுத்துங்க நிறுத்திடு நிறுத்திடுங்க "
            "நிப்பாட்டு நிப்பாட்டுங்க போதும்".split()) | _more("stop")
 ENOUGH_TO_STOP = STOP | set("listening now ok okay s சரி".split())  # s: "that's enough"
 KIND = {word: kind for kind, words in COMMANDS.items() for word in {*words.split(), *_more(kind)}}
@@ -105,12 +105,12 @@ SMALL_WORDS = set("the a please me my to as of in that it this is line lines ல
                   "பண்ணு பண்ணுங்க பாரு பாருங்க இருந்து தடவை முறை ஐ உம் ஆ ல".split()) | _more("small", "line")
 # When a student is stuck. Each phrase is the words that must all be there, in any order
 ASKS = {
-    "help": "now what; what do; enna pannanum; enna panradhu; என்ன பண்றது; என்ன பண்ணனும்; don t have question; dont have question; have no question; "
+    "help": "how fix; how correct; how change; made mistake; now what; what do; enna pannanum; enna panradhu; என்ன பண்றது; என்ன பண்ணனும்; don t have question; dont have question; have no question; "
             "teach algebra; teach maths; learn algebra; learn maths; did finish; is over; mudinjidha; mudinjudha; mudinjiducha; "
             "முடிஞ்சுதா; முடிஞ்சதா; முடிஞ்சிடுச்சா; help; hello; hi; hey; thank you; thanks; m done; am done; all done; finished; vanakkam; nandri; mudinjudhu; mudichitten; "
             "வணக்கம்; ஹலோ; நன்றி; முடிஞ்சது; முடிஞ்சிடுச்சு; முடிச்சிட்டேன்; commands; what can say; what should say; what do say; what to say; what can do; what should do; how use; udhavi; "
             "enna sollanum; enna pesanum; உதவி; உதவுங்க; ஹெல்ப்; என்ன சொல்லணும்; என்ன சொல்லலாம்; என்ன பேசணும்; என்ன செய்யணும்; என்ன பண்ணணும்",
-    "stuck": "stuck; confused; confusing; lost; don understand; dont understand; didn understand; didnt understand; not understand; "
+    "stuck": "stuck; give up; confused; confusing; lost; don understand; dont understand; didn understand; didnt understand; not understand; "
              "not understanding; can t understand; cant understand; cannot understand; don know; dont know; no idea; explain; how do; "
              "puriyala; puriyalai; puriyavillai; theriyala; kuzhappama; புரியல; புரியலை; புரியவில்லை; புரியவே இல்ல; புரில; தெரியல; தெரியலை; "
              "தெரியவில்லை; குழப்பமா; குழப்பம்; மாட்டிக்கிட்டேன்; விளக்குங்க; ஸ்டக்",
@@ -118,7 +118,8 @@ ASKS = {
                "vilakkuren; vilakkaren; விளக்குறேன்; விளக்கறேன்; விளக்குகிறேன்",
     "hard": "too hard; so hard; very hard; really hard; is hard; s hard; too difficult; so difficult; very difficult; is difficult; s difficult; "
             "too tough; is tough; s tough; kashtama; கஷ்டமா; கஷ்டம்; கடினமா; கடினம்",
-    "easier": "easier; simpler; easy one; easy question; easy sum; easy problem; ஈஸியான; சுலபமான; எளிதான; ஈஸியா குடுங்க",
+    "harder": "harder; tougher; hard one; hard question; difficult one; difficult question",
+    "easier": "easier; simpler; easy please; easy one; easy question; easy sum; easy problem; ஈஸியான; சுலபமான; எளிதான; ஈஸியா குடுங்க",
     "slower": "slower; slowly; slow; too fast; so fast; medhuva; medhuvaa; மெதுவா; மெதுவாக; நிதானமா; ஸ்லோ; ஸ்லோவா; ரொம்ப வேகமா",
     "faster": "faster; too slow; normal speed; speak fast; talk fast; வேகமா பேசுங்க; வேகமா சொல்லுங்க; பழைய வேகத்துல",
 }
@@ -162,8 +163,9 @@ for _language in MORE.values():
 _ENDINGS = sorted((tidy(ending) for language in MORE.values() for ending in language.ORDINAL_ENDINGS.split()), key=len, reverse=True)
 ORDINALS |= {f"{n}{dash}{ending}": n for n in range(1, MAX_LINES + 1) for dash in ("", "-") for ending in ("வது", "ஆவது", *_ENDINGS)}
 
-ANSWERS = {**{word: n - 1 for word, n in ORDINALS.items() if n <= 2}, "1": 0, "2": 1, "whole": 0}
-ANSWER_SMALL_WORDS = set("the one i mean meant option meaning is it yes of தான் அது".split()) | _more("answer_small")
+WHOLE = set("whole entire muzhusa முழுசா पूरा".split())  # the first of the two meanings is always "the whole of ..."
+ANSWERS = {**{word: n - 1 for word, n in ORDINALS.items() if n <= 2}, "1": 0, "2": 1, **dict.fromkeys(WHOLE, 0)}
+ANSWER_SMALL_WORDS = set("the thing one i mean meant option meaning is it yes of தான் அது".split()) | _more("answer_small")
 
 # What the AI may ask for when our rules fail. Nothing here can remove or change a line by itself.
 AI_ACTIONS = {"read_all", "read_line", "repeat", "check", "edit", "help", "stuck", "slower", "step"}
@@ -262,9 +264,13 @@ def _above(lines: list[dict], number: int) -> dict | None:
 
 
 def _slip(lines: list[dict], number: int) -> tuple[str, str] | None:
-    """What went wrong between this line and the one above it?"""
-    above, line = _above(lines, number), lines[number - 1]["meaning"]
-    return find_slip(above["meaning"], line) if above and check(above["meaning"], line) == "check" else None
+    """What went wrong between this line and the last right one, or the one above it?"""
+    line = lines[number - 1]["meaning"]
+    right = [row for row in lines[:number - 1] if row["status"] in ("start", "ok")]
+    for above in (_above(right, len(right) + 1), _above(lines, number)):
+        if above and check(above["meaning"], line) == "check" and (slip := find_slip(above["meaning"], line)):
+            return slip
+    return None
 
 
 def _is_plain(side) -> bool:
@@ -649,14 +655,14 @@ class _Turn:
         """"Give me a fraction question" names the kind. None if they did not name one."""
         return next((kind for kind, words in SUM_KINDS.items() if self.words & words), None)
 
-    def practice(self, easier: bool = False) -> str:
+    def practice(self, easier: bool = False, harder: bool = False) -> str:
         """A new question. The last slip in this one decides what kind."""
         lines = self.book["lines"]
         question = lines[0]["meaning"] if lines else None
         finished = bool(lines) and self.is_finished()
         keep = self.has_open_lines()
-        slip = self.last_slip() if lines and not easier and not self.sum_kind() else None
-        kind = practice.one_easier(question) if easier else self.sum_kind() or practice.choose_kind(question, slip, finished)
+        slip = self.last_slip() if lines and not easier and not harder and not self.sum_kind() else None
+        kind = practice.one_easier(question) if easier else self.sum_kind() or practice.choose_kind(question, slip, finished or harder)
         new = question
         while new == question:
             new = practice.make(kind)
@@ -735,8 +741,8 @@ class _Turn:
             self.book["explain"] = bool(self.last_step())
             self.tell("explain_ask" if self.book["explain"] else "explain_none")
             return "explain"
-        if kind in ("hard", "easier"):
-            return self.practice(easier=True)
+        if kind in ("hard", "easier", "harder"):
+            return self.practice(easier=kind != "harder", harder=kind == "harder")
         if kind == "stuck" and lines and not self.is_finished():
             last_good = ([line for line in lines if line["status"] in ("start", "ok") and has_x(line["meaning"])] or lines[-1:])[-1]
             move = practice.choose_kind(last_good["meaning"], self.last_slip(), False)
@@ -832,7 +838,11 @@ class _Turn:
         if not wrong:
             self.say_check(lines if number is None else [lines[number - 1]], one=number is not None)
             return "why"
-        line, above = lines[wrong[0] - 1], _above(lines, wrong[0])
+        at = wrong[-1]  # what they just said. If it comes from a wrong line, that line is where to look
+        while number is None and has_x(lines[at - 1]["meaning"]) and (above := _above(lines, at)) and above["status"] == "check" and \
+                check(above["meaning"], lines[at - 1]["meaning"]) == "ok":
+            at = above["id"]
+        line, above = lines[at - 1], _above(lines, at)
         self.tell("line", n=line["id"])
         if not has_x(line["meaning"]):
             self.tell("not_equal")
@@ -896,12 +906,23 @@ class _Turn:
             picked = {ANSWERS[word] for word in self.words if word in ANSWERS}
             if len(picked) == 1 and self.words <= ANSWERS.keys() | ANSWER_SMALL_WORDS:
                 return self.accept([pending["options"][picked.pop()]], pending["heard"], pending["replace_id"])
+            if (said := self.said_one_of(pending)) is not None:
+                return self.accept([said], pending["heard"], pending["replace_id"])
         if meanings := parse(self.text) or self.labelled_line(pending["replace_id"]):
             return self.accept(meanings, self.text, pending["replace_id"])
         if self.match_command()[0] == "repeat":
             self.ask()
             return "ask"
         return self.not_clear(self.text)
+
+    def said_one_of(self, pending: dict) -> dict | None:
+        """"The whole of x plus 1", "x plus 1 whole by 2": they said the part itself, so there is no equals in it."""
+        said = [word for word in (token[0] for token in self.tokens) if word not in ANSWER_SMALL_WORDS]
+        if said and said[0] in WHOLE and set(said[1:]) <= set(tidy(pending["heard"]).split()):
+            return pending["options"][0]
+        part = [one["left"] for one in parse(f"{self.text} = 1")]
+        fits = [option for option in pending["options"] if len(part) == 1 and part[0] in (option["left"], option["right"])]
+        return fits[0] if len(fits) == 1 else None
 
     # ---- commands
 

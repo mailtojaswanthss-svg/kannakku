@@ -48,10 +48,10 @@ If the app does stop, it can't wake itself. The next visitor does. Before judgin
    render.yaml as a Blueprint. Check account eligibility, pricing and sleep limits
    before applying. Deploy manually from main. No automatic redeploys are required.
 2. Supply SARVAM_API_KEY as a secret in the dashboard. Keep FLASK_DEBUG off.
-   "Write questions" for teachers uses an agent that belongs to one Sarvam account. If this key is from another account, make the agent there with
-   `python -m experiments.question_agent create`, and set QUESTION_AGENT_ID to the id it prints. Without it, only that button says the service is unavailable.
-   Render provides PORT. Keep TRUSTED_PROXIES at 0 for initial isolated testing.
-   The proxy address may then share a single hourly allowance across visitors.
+   "Write questions" for teachers uses an agent in this key's Sarvam account. If our agent is not there, the first request makes it, so there is nothing to set.
+   If agents don't work at all, the log says "managed agents: used the backup", and the same model writes the questions without the agent.
+   Render provides PORT. Keep TRUSTED_PROXIES at 0 there: the app takes each visitor's address from Cloudflare's CF-Connecting-IP.
+   On another host, everyone shares one hourly allowance until step 3 is done.
 3. Before public use, verify the forwarded address chain with the host. Configure
    TRUSTED_PROXIES only for the exact number of trusted forwarding hops. Confirm
    distinct client networks have separate allowances. Do not add extra instances.

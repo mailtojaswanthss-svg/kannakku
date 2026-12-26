@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 import requests
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 
 from app import app as real_app
-from production import TURNS, keep_awake, page_words, protect
+from production import TURNS, keep_awake, page_words, protect, real_visitor
 
 BASE = "https://example.test"
 HEADERS = {"Origin": BASE, "Sec-Fetch-Site": "same-origin"}
@@ -81,6 +81,15 @@ def test_the_tamil_demo_can_play_online(site):
     assert "default-src 'self'" in rules and "media-src" not in rules
     assert "!static/*.mp3" in (page / ".dockerignore").read_text().split()  # or the online copy has no sound
     assert "The demo in Tamil. Dubbed by Sarvam." in page_words()
+
+
+def test_each_visitor_has_their_own_limit_on_render(monkeypatch):
+    app = Flask(__name__)
+    app.add_url_rule("/who", view_func=lambda: request.remote_addr)
+    app.wsgi_app = real_visitor(app.wsgi_app)
+    client = app.test_client()
+    assert client.get("/who", headers={"CF-Connecting-IP": "203.0.113.7"}).text == "203.0.113.7"
+    assert client.get("/who").text == "127.0.0.1"
 
 
 def test_expiry_and_limit(site):
