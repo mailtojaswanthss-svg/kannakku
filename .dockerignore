@@ -13,6 +13,7 @@
 !static/*.js
 !static/*.svg
 !static/*.mp3
+!static/share.jpg
 !static/fonts/
 !static/fonts/*
 !static/voice/

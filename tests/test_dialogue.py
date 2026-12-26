@@ -152,3 +152,23 @@ def test_every_topic_in_every_language_twice():
                     before = s.book["lines"]
                     assert s.say("say it another way") and s.reply["error"] is None and s.book["lines"] == before
                     s = Student(*lines, language=language)
+
+
+@pytest.mark.parametrize("language, asked, topic", [
+    ("en-IN", "What is a variable?", "variable"), ("en-IN", "what does constant mean", "constant"), ("ta-IN", "மாறின்னா என்ன?", "variable")])
+def test_a_word_inside_an_example(language, asked, topic):
+    s = Student(*WRONG, language=language)
+    s.say("I'm stuck")
+    open_example, lines = s.book["example"], s.book["lines"]
+    assert CONCEPTS[topic][language == "ta-IN"] in s.say(asked)
+    assert s.book["example"] == open_example and s.book["lines"] == lines
+    s.say("next")
+    assert s.reply["action"] == "example" and s.book["example"]["step"] == 1
+
+
+@pytest.mark.parametrize("asked", ["what is the answer to the equation", "delete the equation", "the variable", "who is the president"])
+def test_only_the_meaning_inside_an_example(asked):
+    s = Student(*WRONG)
+    s.say("I'm stuck")
+    said = s.say(asked)
+    assert not any(english in said for english, _ in CONCEPTS.values()) and s.book["lines"] == book(*WRONG)["lines"]

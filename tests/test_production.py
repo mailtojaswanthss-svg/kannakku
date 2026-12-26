@@ -1,4 +1,5 @@
 """Exercise the production guard with a local HTTPS test client and no provider."""
+import re
 from pathlib import Path
 
 import pytest
@@ -81,6 +82,16 @@ def test_the_tamil_demo_can_play_online(site):
     assert "media-src 'self' blob:" in rules
     assert "!static/*.mp3" in (page / ".dockerignore").read_text().split()  # or the online copy has no sound
     assert "The demo in Tamil. Dubbed by Sarvam." in page_words()
+
+
+def test_a_shared_link_has_a_picture():
+    root = Path(__file__).parents[1]
+    tags = dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]+)">', (root / "static/index.html").read_text(encoding="utf-8")))
+    assert tags["twitter:card"] == "summary_large_image" and tags["og:title"] and tags["og:description"] and tags["og:image:alt"]
+    assert tags["og:url"].startswith("https://") and tags["og:image"] == tags["og:url"] + "static/share.jpg"
+    picture = real_app.test_client().get("/static/share.jpg")
+    assert picture.status_code == 200 and picture.mimetype == "image/jpeg" and len(picture.data) < 300_000  # or WhatsApp may leave it out
+    assert "!static/share.jpg" in (root / ".dockerignore").read_text().split()  # or the online copy has no picture
 
 
 def test_each_visitor_has_their_own_limit_on_render(monkeypatch):
