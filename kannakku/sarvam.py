@@ -289,10 +289,10 @@ def interpret_command(heard: str) -> dict:
     return _validate_command(result)
 
 
-def _classify(prompt, heard, name, schema):
+def _classify(prompt, heard, name, schema, max_tokens=96):
     def ask(model, **options):
         return _post("/v2/chat/completions", bearer=True, **options, json={
-            "model": model, "temperature": 0, "max_tokens": 96,
+            "model": model, "temperature": 0, "max_tokens": max_tokens,
             "messages": [{"role": "system", "content": prompt},
                          {"role": "user", "content": _text(heard)}],
             "response_format": {"type": "json_schema", "json_schema": {
