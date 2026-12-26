@@ -27,32 +27,63 @@ readLink();
 
 // ---- the teacher's side
 
+// Says "Wait", and returns a function that shows the result. With voice navigation on, it is also spoken.
+function reporter(session) {
+  if (session) {
+    setState("thinking");
+    $("link-status").setAttribute("aria-live", "off");
+  }
+  $("link").hidden = true;
+  $("link-status").textContent = words("wait");
+  return async (message) => {
+    if (session && session !== pilot.session) return;
+    $("link-status").textContent = message;
+    if (session && await tell([{ text: message, language, side: "centre" }])) listenAgain();
+  };
+}
+
+async function questionsFrom(path, text, patience) {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+    signal: AbortSignal.timeout(patience),
+  });
+  if (!response.ok) throw new Error(`questions: ${response.status}`);
+  return (await response.json()).questions.filter((question) => EQUATION.test(question));
+}
+
+// The agent's questions go into the box, below what is there. The teacher reads them before anybody else does.
+$("ask-questions").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const wanted = $("wanted").value.trim();
+  const button = event.target.querySelector("button");
+  if (!wanted || button.getAttribute("aria-disabled")) return;
+  button.setAttribute("aria-disabled", "true"); // each run costs money. "disabled" would lose the keyboard focus
+  const report = reporter(window.pilot?.session);
+  try {
+    const questions = await questionsFrom("/api/draft", wanted, 70_000);
+    const box = $("questions");
+    box.value = [...new Set([...box.value.split("\n").filter((line) => line.trim()), ...questions])].join("\n").slice(0, box.maxLength);
+    await report(questions.length
+      ? "The questions are in the box. Read them, change what you like, then make the link."
+      : "I couldn't get questions for that. Say how many and what kind, such as 5 easy questions.");
+  } catch (error) {
+    await report(words(error instanceof TypeError ? "noInternet" : "service"));
+  } finally {
+    button.removeAttribute("aria-disabled");
+  }
+});
+
 $("make-link").addEventListener("submit", async (event) => {
   event.preventDefault();
   const typed = $("questions").value;
   if (!typed.trim()) return;
   const session = window.pilot?.session;
-  if (session) {
-    setState("thinking");
-    $("link-status").setAttribute("aria-live", "off");
-  }
-  async function report(message) {
-    if (session && session !== pilot.session) return;
-    $("link-status").textContent = message;
-    if (session && await tell([{ text: message, language, side: "centre" }])) listenAgain();
-  }
+  const report = reporter(session);
   let questions;
-  $("link").hidden = true;
-  $("link-status").textContent = words("wait");
   try {
-    const response = await fetch("/api/questions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: typed }),
-      signal: AbortSignal.timeout(20_000),
-    });
-    if (!response.ok) throw new Error(`questions: ${response.status}`);
-    questions = (await response.json()).questions.filter((text) => EQUATION.test(text));
+    questions = await questionsFrom("/api/questions", typed, 20_000);
   } catch (error) {
     await report(words(error instanceof TypeError ? "noInternet" : "service"));
     return;
