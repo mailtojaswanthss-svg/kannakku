@@ -16,6 +16,7 @@ from kannakku import helpdesk
 
 COOKIE = "__Host-kannakku"
 TURNS = ("/api/turn", "/api/photo", "/api/questions", "/api/draft", "/api/helpdesk")  # these make a reply, and /api/speak may only say that reply
+NOTES = ("/api/voice-note", "/api/voice-note/look")  # these make no reply for Kannakku to say, so they must not end the student's
 LIFETIME = 300
 MAX_SESSIONS = 256
 AWAKE_EVERY = 600  # seconds. Render stops a free app after 15 minutes without visitors
@@ -47,7 +48,7 @@ def protect(app, clock=monotonic):
     @app.before_request
     def check_request():
         nonlocal window
-        if request.method != "POST" or request.path not in (*TURNS, "/api/speak"):
+        if request.method != "POST" or request.path not in (*TURNS, *NOTES, "/api/speak"):
             return
         # Browser signals deter cross-site calls. They are not caller authentication.
         if request.headers.get("Sec-Fetch-Site") != "same-origin":
@@ -88,7 +89,7 @@ def protect(app, clock=monotonic):
     @app.after_request
     def secure(response):
         response.headers["Content-Security-Policy"] = (
-            f"default-src 'self'; connect-src 'self' wss://{helpdesk.HOST}; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'")
+            f"default-src 'self'; connect-src 'self' wss://{helpdesk.HOST}; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'")
         response.headers["Permissions-Policy"] = "microphone=(self), camera=(self), geolocation=()"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"

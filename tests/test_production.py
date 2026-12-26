@@ -6,7 +6,7 @@ import requests
 from flask import Flask, jsonify, request
 
 from app import app as real_app
-from production import TURNS, keep_awake, page_words, protect, real_visitor
+from production import NOTES, TURNS, keep_awake, page_words, protect, real_visitor
 
 BASE = "https://example.test"
 HEADERS = {"Origin": BASE, "Sec-Fetch-Site": "same-origin"}
@@ -78,7 +78,7 @@ def test_the_tamil_demo_can_play_online(site):
     answer = real_app.test_client().get("/static/demo-tamil.mp3", headers={"Range": "bytes=0-99"})
     assert answer.status_code == 206 and answer.mimetype == "audio/mpeg" and len(answer.data) == 100
     rules = site[0].get("/", base_url=BASE).headers["Content-Security-Policy"]
-    assert "default-src 'self'" in rules and "media-src" not in rules
+    assert "media-src 'self' blob:" in rules
     assert "!static/*.mp3" in (page / ".dockerignore").read_text().split()  # or the online copy has no sound
     assert "The demo in Tamil. Dubbed by Sarvam." in page_words()
 
@@ -104,7 +104,8 @@ def test_expiry_and_limit(site):
 
 
 def test_every_route_that_takes_data_is_protected():
-    assert {rule.rule for rule in real_app.url_map.iter_rules() if "POST" in rule.methods} == {*TURNS, "/api/speak"}
+    assert {rule.rule for rule in real_app.url_map.iter_rules() if "POST" in rule.methods} == {*TURNS, *NOTES, "/api/speak"}
+    assert not set(NOTES) & set(TURNS)  # a turn replaces what Kannakku may say next, and looking for a voice note must not
 
 
 def test_keep_awake_visits_in_time_and_survives_a_failure(monkeypatch):

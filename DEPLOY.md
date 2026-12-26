@@ -54,6 +54,8 @@ If the app does stop, it can't wake itself. The next visitor does. Before judgin
    VOICE_AGENTS_API_KEY is a secret, from that dashboard's own settings: Voice Agents refuses SARVAM_API_KEY.
    Set "Max call length" to 3 minutes in that agent first: our page has the same limit, but only Sarvam's can't be got around. The agent needs a committed version.
    We allow 5 calls a day. A restart starts the count again.
+   Voice notes for teachers need nothing new: they use SARVAM_API_KEY and ffmpeg, which the image has. A note of one minute costs 40 rupees,
+   so we allow 2 a day for everybody and 1 an hour for each visitor. A restart starts that count again too, so watch the balance.
    Render provides PORT. Keep TRUSTED_PROXIES at 0 there: the app takes each visitor's address from Cloudflare's CF-Connecting-IP.
    On another host, everyone shares one hourly allowance until step 3 is done.
 3. Before public use, verify the forwarded address chain with the host. Configure
