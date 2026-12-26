@@ -8,25 +8,29 @@ from urllib.parse import urlencode, urlsplit
 
 import requests
 
-from kannakku.sarvam import SarvamError, api_key
+from kannakku.sarvam import SarvamError
 
 HOST = "apps.sarvam.ai"  # production.py lets our page connect only to this one
 UNAVAILABLE = "The help desk is unavailable. Please try again later."
 
 
 def agent() -> tuple[str, ...] | None:
-    """HELPDESK_AGENT is organisation/workspace/app. Without it there is no help desk, and the page doesn't show one."""
+    """HELPDESK_AGENT is organisation/workspace/app, and Voice Agents has a key of its own: it refuses SARVAM_API_KEY.
+    Without both there is no help desk, and the page doesn't show one."""
     parts = re.fullmatch(r"([\w.-]+)/([\w.-]+)/([\w.-]+)", os.getenv("HELPDESK_AGENT", "").strip())
-    return parts.groups() if parts else None
+    return parts.groups() if parts and _key() else None
+
+
+def _key() -> str:
+    return os.getenv("VOICE_AGENTS_API_KEY", "").strip()
 
 
 def call_address() -> str:
     organisation, workspace, app = agent()
-    key = api_key()
     try:
         answer = requests.get(f"https://{HOST}/api/app-runtime/orgs/{organisation}/workspaces/{workspace}/apps/{app}/url",
                               params={"interaction_type": "call"}, timeout=15,
-                              headers={"X-API-Key": os.getenv("VOICE_AGENTS_API_KEY", "").strip() or key})
+                              headers={"X-API-Key": _key()})
         address = answer.json()["url"] if answer.status_code == 200 else None
     except (requests.RequestException, ValueError, KeyError, TypeError):
         address = None

@@ -277,7 +277,7 @@ def the_help_desk_is_a_call_of_its_own():
 
         socket.on_message(heard)
 
-    with patch.dict(os.environ, HELPDESK_AGENT="o/w/a"), patch("app.helpdesk.call_address", return_value=address) as asked, \
+    with patch.dict(os.environ, HELPDESK_AGENT="o/w/a", VOICE_AGENTS_API_KEY="test"), patch("app.helpdesk.call_address", return_value=address) as asked, \
             patch("app.calls.spend", side_effect=[None] * 5 + ["day"]), \
             opened(viewport={"width": 1280, "height": 800}) as (page, _, __):
         page.route_web_socket(f"wss://{helpdesk.HOST}/**", sarvam_answers)
