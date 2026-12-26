@@ -311,7 +311,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Photo with voice help | [`static/camera.js`](static/camera.js) | ⏳ Works with a made-up camera. Needs a real phone and real books |
 | Hands-free | [`static/app.js`](static/app.js) | ⏳ Works in Chrome on a laptop, also with made-up fan noise. Needs a real phone |
 | The demo in Tamil, sound only | [`demo-tamil.mp3`](static/demo-tamil.mp3), [`dub_demo.py`](experiments/dub_demo.py) | ✅ At the bottom of the page. Dubbed once by Sarvam. Nobody outside our team has checked the Tamil |
-| Questions written for a teacher | [`kannakku/drafts.py`](kannakku/drafts.py), [`question_agent.py`](experiments/question_agent.py) | ✅ Works on our laptop with the real agent, about 5 to 10 seconds each. It makes its own agent in the account of the key. No teacher has used it yet |
+| Questions written for a teacher | [`kannakku/drafts.py`](kannakku/drafts.py), [`question_agent.py`](experiments/question_agent.py) | ✅ Works on the live site: it wrote five equations there on 26 December. On our laptop it took about 5 to 10 seconds each time. It makes its own agent in the account of the key. No teacher has used it yet |
 | A teacher's voice note in the student's language | [`kannakku/dubbing.py`](kannakku/dubbing.py), [`static/voicenote.js`](static/voicenote.js) | ✅ On the live site. Two real notes so far, 11 and 7 seconds long, in a computer voice: Tamil after about 1 minute, with every number right. No teacher has used it yet. Two notes a day for everybody together, because one minute costs 40 rupees |
 | A voice help desk for teachers and parents | [`kannakku/helpdesk.py`](kannakku/helpdesk.py), [`static/helpdesk.js`](static/helpdesk.js) | ⏳ Our side is built, and tested in Chrome with a made-up agent. It has not had a real call yet, so the page hides it until the agent is set up. It is for questions about using Kannakku, never for maths |
 | A teacher's link | [`static/teacher.js`](static/teacher.js) | ✅ Works on the live site, tried in Chrome on a laptop. No teacher has used it yet |
@@ -320,7 +320,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Sarvam calls | [`kannakku/sarvam.py`](kannakku/sarvam.py) | ✅ All of them tried live |
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
-| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,517 fixed sentences in 11 languages. Never a student's equation |
+| Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,518 fixed sentences in 11 languages. Never a student's equation |
 | Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py), [`browser_navigation.py`](experiments/browser_navigation.py) | ✅ 2,778 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
