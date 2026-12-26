@@ -133,10 +133,12 @@ _PHRASES = [(frozenset(tidy(phrase).split()), kind) for kind, words in ASKS.item
 _PHRASES.sort(key=lambda pair: -len(pair[0]))  # the longest first: "too slow" is not "slow"
 AROUND_MISTAKES = set("practise practice my i m keep always make making doing sign signs bracket brackets same the a me let s want to again now some on with "
                       "question questions for from please ok okay can we".split())  # not "tell" or "what", which ask to hear them
+FINISHED = set("finish finished done over mudinjidha mudinjudha mudinjiducha mudinjudhu mudichitten முடிஞ்சுதா முடிஞ்சதா முடிஞ்சிடுச்சா முடிஞ்சது முடிஞ்சிடுச்சு முடிச்சிட்டேன்".split())
 GREETING = set("hello hi hey vanakkam வணக்கம் ஹலோ".split())
 # English only: "read the left side", "what is on the right of line 1"
 SIDES = {"left": "left", "lhs": "left", "right": "right", "rhs": "right"}
 ASKS_TO_HEAR = set("read say tell repeat what whats hear".split())
+ONLY_A_SIDE = SIDES.keys() | {"side", "the", "and", "now", "what", "about"}  # "right side", after they heard the left one
 ENOUGH_FOR_SIDE = SIDES.keys() | ASKS_TO_HEAR | SMALL_WORDS | set("side hand on is s i want again now only just there".split())
 # "What changed?", "what is different from line 1", "what did I do"
 CHANGED = set("changed different difference".split())
@@ -147,6 +149,8 @@ ENOUGH_TO_GO_ON = ON | SMALL_WORDS | AROUND | set("step on go s what i am and �
 KEEPS_EXAMPLE = {"example", "help", "repeat", "read_line", "read_all", "check", "why", "slower", "faster", "progress", "refuse", "unclear", "stop"}
 # "What did you do to get your last line?" stays open after these
 KEEPS_EXPLAIN = KEEPS_EXAMPLE - {"example", "help"} | {"explain"}
+
+KEEPS_TOPIC = {"unclear", "slower", "faster"}  # after these, "say it another way" still has something to explain
 
 LINE = set("line லைன் லைனை vari வரி வரியை வரியும்".split()) | _more("line")
 LINE_NUMBER = set("no number".split())
@@ -304,13 +308,14 @@ def _is_answer(line_meaning: dict) -> bool:
 
 def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_command=None,
               language: str = ENGLISH, choices: list[str] = (), progress: list[list[str]] = (), read_move=None,
-              ask_question=None, mends: bool = True) -> dict:
+              ask_question=None, mends: bool = True, last: dict | None = None) -> dict:
     """Handle one spoken line. notebook must come from load() or empty(). choices are questions from a photo or a teacher.
     mends: a right line may take the place of the wrong one above it. Not in the middle of a working said in one go.
+    last: what we explained just before, from load_topic(). topic in the answer is the same for the next turn.
     slip in the answer is for the browser's progress list. We only say it when the student asks why."""
     text = heard.strip()
     turn = _Turn(text, notebook, audio, language, progress)
-    turn.mends = mends
+    turn.mends, turn.last = mends, last
     if not text or (not turn.tokens and FILLERS & set(_TOKEN.findall(tidy(text[:MAX_TEXT])))):  # only "um"
         action = turn.unclear("heard_nothing")
     elif len(text) > MAX_TEXT:
@@ -323,6 +328,8 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
     elif notebook.get("explain") and turn.words & CANCEL and turn.words <= CANCEL | SMALL_WORDS:  # never remove a line of their own
         turn.tell("not_changed")
         action = "cancel"
+    elif turn.asks_differently():
+        action = turn.differently()
     elif turn.asks_for_question():
         action = turn.read_question()
     elif side := turn.asks_for_side():
@@ -333,6 +340,7 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
         action = turn.why_the_sign()
     elif turn.asks_what_x_is():
         turn.maths(WHAT_IS_X, "centre")
+        turn.topic = {"topic": "variable", "line": None, "other": None, "times": 2}  # this is the second way to say it
         action = "help"
     elif kind := turn.asks_for():
         action = turn.help_with(kind)
@@ -360,7 +368,8 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
         turn.book["example"] = None
     if action not in KEEPS_EXPLAIN:
         turn.book["explain"] = False
-    return {"heard": text, "action": action, "notebook": turn.book, "say": turn.say, "slip": turn.slip}
+    topic = last if action in KEEPS_TOPIC and not turn.topic else turn.topic
+    return {"heard": text, "action": action, "notebook": turn.book, "say": turn.say, "slip": turn.slip, "topic": topic}
 
 
 class _Turn:
@@ -369,6 +378,7 @@ class _Turn:
     def __init__(self, text: str, notebook: dict, audio: bytes | None, language: str, progress: list[list[str]]):
         self.text, self.book, self.audio, self.language, self.progress = text, notebook, audio, language, progress
         self.mends = True
+        self.last = self.topic = None  # what we explained in the last turn, and in this one
         self.slip: str | None = None  # the kind of slip in the line just added or changed
         self.say: list[dict] = []
         self.tokens = [token for token in _TOKEN.finditer(tidy(text)) if token[0] not in FILLERS] if len(text) <= MAX_TEXT else []
@@ -757,8 +767,8 @@ class _Turn:
         number, used = self.line_number()
         said = {token[0] for i, token in enumerate(self.tokens) if i not in used}
         sides = {SIDES[word] for word in said & SIDES.keys()}
-        clear = said & {"side", "on", "lhs", "rhs"} and (said & ASKS_TO_HEAR or number is not None)
-        return sides.pop() if len(sides) == 1 and clear and said <= ENOUGH_FOR_SIDE else None
+        clear = said & {"side", "on", "lhs", "rhs"} and (said & ASKS_TO_HEAR or number is not None or said <= ONLY_A_SIDE)
+        return sides.pop() if len(sides) == 1 and clear and said <= ENOUGH_FOR_SIDE | ONLY_A_SIDE else None
 
     def read_one_side(self, side: str) -> str:
         lines = self.book["lines"]
@@ -815,11 +825,14 @@ class _Turn:
             move = practice.choose_kind(last_good["meaning"], self.last_slip(), False)
             self.book["example"] = {"question": self.example(move), "step": 0}
             return self.show_step()
+        wrong = [line["id"] for line in lines if line["status"] == "check"]
         if not lines and self.words & (GREETING | START) and (slip := slip_to_practise(self.progress)):
             name = "mistake" if KINDS[slip] == OTHER else mistake(KINDS[slip], ENGLISH).lower().removesuffix("s")
             self.maths(f"Earlier I marked a {name}. To work on it, say, practise my mistakes.", "centre")
+        if self.words & FINISHED and wrong and not self.book.get("example"):  # "am I finished?" needs a real answer first
+            self.tell("check", n=wrong[0])
         self.tell("help_example" if self.book.get("example") else "help_start" if not lines else "help_done" if self.is_finished()
-                  else "help_check" if any(line["status"] == "check" for line in lines) else "help_open")
+                  else "help_check" if wrong else "help_open")
         return "help"
 
     def last_step(self) -> tuple[dict, dict] | None:
@@ -902,16 +915,19 @@ class _Turn:
         wrong = [line["id"] for line in lines if line["status"] == "check" and number in (None, line["id"])]
         last = lines[-1]
         if not wrong and number is None and self.words & HINT and has_x(last["meaning"]) and last["status"] in ("start", "ok") and not self.is_finished():
+            self.explained_topic("hint", last["id"])
             self.tell("line", n=last["id"])
             self.lesson("hint")
             return "why"
         if not wrong:
+            self.explained_topic("compare", number or len(lines))
             self.say_check(lines if number is None else [lines[number - 1]], one=number is not None)
             return "why"
         at = wrong[-1]  # what they just said. If it comes from a wrong line, that line is where to look
         while number is None and has_x(lines[at - 1]["meaning"]) and (above := _above(lines, at)) and above["status"] == "check" and \
                 check(above["meaning"], lines[at - 1]["meaning"]) == "ok":
             at = above["id"]
+        self.explained_topic("mistake", at)
         line, above = lines[at - 1], _above(lines, at)
         self.tell("line", n=line["id"])
         if not has_x(line["meaning"]):
@@ -929,10 +945,28 @@ class _Turn:
         if any(line["status"] == "check" for line in self.book["lines"]):
             self.why(None)
         else:
+            self.explained_topic("inverse")
             self.lesson("inverse")
         if self.book["pending"]:
             self.ask()
         return "why"
+
+    def explained_topic(self, topic: str, line: int | None = None, other: int | None = None, times: int = 1) -> None:
+        self.topic = {"topic": topic, "line": line, "other": other, "times": times}
+
+    def asks_differently(self) -> bool:
+        """"Say it another way", or "why?" again. Only after an explanation."""
+        if not self.last or not self.last["times"] or self.book.get("example") or self.book.get("explain"):
+            return False
+        from kannakku.dialogue import asks_differently
+        return asks_differently(self) or self.asks_why_again()
+
+    def asks_why_again(self) -> bool:
+        return self.match_command() == ("why", None) and (not self.words & HINT or self.last["topic"] == "hint")
+
+    def differently(self) -> str:
+        from kannakku.dialogue import differently
+        return differently(self, keep=self.asks_why_again())
 
     def lesson(self, topic: str) -> None:
         from kannakku.conversation import lesson  # here, because it imports from this file
@@ -1076,7 +1110,8 @@ class _Turn:
             return self.run("check", None)
         action, number = self.match_command()
         if action is None and ask_question and not self.book.get("explain") and not self.book.get("example"):
-            if ask_question(self):
+            from kannakku.dialogue import follow_up
+            if follow_up(self) or ask_question(self):  # clear cues first, they need no AI
                 return "conversation"
         if self.words & ASKS_FOR_ANSWER or self.asks_for_value():
             self.tell("no_answers")
@@ -1153,14 +1188,17 @@ class _Turn:
             self.ask()
             return "ask"
         elif action == "why":
-            return self.why(number)
+            heard = self.last and self.last["times"] == 0 and self.last["line"]  # "read line 2", then "why?"
+            return self.why(heard if number is None and heard and lines[heard - 1]["status"] == "check" else number)
         elif action == "check":
             self.say_check(lines if number is None else [lines[number - 1]], one=number is not None)
         elif action == "read_all":
             for line in lines:
                 self.read(line)
         else:
-            self.read(lines[-1] if action == "repeat" else lines[number - 1])
+            line = lines[-1] if action == "repeat" else lines[number - 1]
+            self.explained_topic("mistake", line["id"], times=0)
+            self.read(line)
         return action
 
     def say_check(self, lines: list[dict], one: bool) -> None:

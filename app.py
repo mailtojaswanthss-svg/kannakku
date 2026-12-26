@@ -7,7 +7,7 @@ import re
 from flask import Flask, Response, jsonify, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from kannakku import conversation, drafts, helpdesk, navigation, sarvam
+from kannakku import conversation, dialogue, drafts, helpdesk, navigation, sarvam
 from kannakku.limits import (RUPEES_PER_CALL, RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_DICTATION, RUPEES_PER_DRAFT,
                               RUPEES_PER_LETTER, RUPEES_PER_PHOTO, RUPEES_PER_TRANSLATED_LETTER, Budget)
 from kannakku.notebook import MAX_TEXT, load, take_turn
@@ -51,6 +51,7 @@ def turn():
         notebook = load(json.loads(request.form.get("notebook", "")))
         choices = _load_choices(json.loads(request.form.get("choices", "[]")))
         progress = load_progress(json.loads(request.form.get("progress", "[]")))
+        last = dialogue.load_topic(json.loads(request.form.get("topic", "null")), len(notebook["lines"]))
     except (ValueError, RecursionError):
         return _problem(reply("bad_notebook", language), 400, language)
 
@@ -84,7 +85,7 @@ def turn():
         if audio or answer["action"] == "add":
             return jsonify(**answer, error=None)
     return jsonify(**take_turn(heard, notebook, audio, _read_command, language, choices, progress, _read_move,
-                               _ask_question), error=None)
+                               _ask_question, last=last), error=None)
 
 
 @app.post("/api/photo")

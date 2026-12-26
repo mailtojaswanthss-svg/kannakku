@@ -30,6 +30,7 @@ let micRequest = null;
 let pendingPost = null; // only its owner may apply a response or finish a turn
 let limit; // the timer that ends a recording before it is too long
 let choices = []; // the questions in the last photo, or from a teacher
+let topic = null; // what Kannakku explained last, so "say it another way" works. Never saved
 let choosing = false; // true until the student starts one of them
 let slippedNow = false; // the last turn had a slip in it
 let going = false; // hands-free is running: after this reply, the microphone opens by itself
@@ -241,6 +242,7 @@ async function send(name, value, filename) {
   form.append("notebook", JSON.stringify(notebook));
   form.append("choices", JSON.stringify(choices));
   form.append("progress", JSON.stringify(progress.map(({ slips }) => slips)));
+  form.append("topic", JSON.stringify(topic));
   const controls = filename && window.pilot?.active ? pilot.attach(form) : [];
   if (filename) form.append(name, value, filename);
   else form.append(name, value);
@@ -313,6 +315,7 @@ function useNotebook(answer) {
   const wasEmpty = notebook.lines.length === 0;
   const before = new Map(notebook.lines.map((line) => [line.id, nameOf(line.meaning)]));
   notebook = answer.notebook;
+  topic = answer.topic ?? null;
   reply = answer.say;
   const allChanged = notebook.lines.filter((line) => before.get(line.id) !== nameOf(line.meaning)); // more than one when they said all their steps
   const [changed] = allChanged;

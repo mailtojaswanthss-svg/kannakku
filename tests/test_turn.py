@@ -27,7 +27,7 @@ def test_typed_text_adds_a_line():
     reply = post(text="2x + 5 = 15")
     body = reply.get_json()
     assert reply.status_code == 200
-    assert set(body) == {"heard", "action", "notebook", "say", "slip", "error"}
+    assert set(body) == {"heard", "action", "notebook", "say", "slip", "topic", "error"}
     assert body["heard"] == "2x + 5 = 15" and body["action"] == "add" and body["error"] is None
     assert body["notebook"]["lines"][0]["meaning"] == {"left": "2x+5", "right": "15"}
 
