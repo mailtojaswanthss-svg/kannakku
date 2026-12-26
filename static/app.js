@@ -102,6 +102,7 @@ function showPage() {
   $("no-hands-free").hidden = voice === "kannakku";
   document.querySelector("[name=slow]").checked = slow;
   $("help").replaceChildren(...(MORE_WORDS[language]?.help ?? HELP.map((pair) => pair[language === TAMIL ? 1 : 0])).map((text) => element("li", "", text)));
+  window.pilot?.translate();
   setState(state);
   showNotebook();
   showReply(reply);
@@ -232,10 +233,16 @@ async function send(name, value, filename) {
   form.append("notebook", JSON.stringify(notebook));
   form.append("choices", JSON.stringify(choices));
   form.append("progress", JSON.stringify(progress.map(({ slips }) => slips)));
+  const controls = filename && window.pilot?.active ? pilot.attach(form) : [];
   if (filename) form.append(name, value, filename);
   else form.append(name, value);
   const answer = await post("/api/turn", form);
   if (!answer) return false;
+  if (answer.action === "navigate") {
+    setState("ready");
+    return pilot.act(answer.intent, controls);
+  }
+  if (controls.length && !pilot.active) return false;
   if ($("typed").value === value) $("typed").value = ""; // until now, so nothing typed is lost
   if (["add", "ask", "practice"].includes(answer.action)) choosing = false;
   if (["slower", "faster"].includes(answer.action)) document.querySelector("[name=slow]").checked = slow = answer.action === "slower";
@@ -243,13 +250,18 @@ async function send(name, value, filename) {
   misses = answer.action === "unclear" ? misses + 1 : 0;
   const isLost = going && misses === MISSES;
   if (isLost || answer.action === "stop") endHandsFree();
-  return tell(isLost ? [...answer.say, ours("stopped")] : answer.say);
+  const parts = window.pilot?.active ? pilot.mathReply(answer) : answer.say;
+  return tell(isLost ? [...parts, ours("stopped")] : parts);
 }
 
 // Returns the server's answer. If something went wrong, it says so and returns nothing.
 async function post(path, form) {
   setState("thinking");
-  const waiting = setInterval(sound.working, 1500); // a soft tick, so silence never means "is it broken?"
+  const session = window.pilot?.session;
+  const waiting = setInterval(() => {
+    if (session && session !== pilot.session) clearInterval(waiting);
+    else sound.working();
+  }, 1500); // a soft tick, so silence never means "is it broken?"
   form.append("language", language);
   let answer;
   let problem;
@@ -260,6 +272,7 @@ async function post(path, form) {
     problem = [ours(error instanceof TypeError ? "noInternet" : "service")];
   }
   clearInterval(waiting);
+  if (session && session !== pilot.session) return undefined;
   if (!problem && answer.error !== null) {
     // Online, the server speaks only good replies, so say a sentence that has a recording.
     const recorded = answer.say?.every((part) => RECORDED[part.language][part.text]);
@@ -320,19 +333,26 @@ const isBusy = () => state === "starting" || state === "listening" || state === 
 // listenAfter: when hands-free is on, open the microphone after the reply. Not for somebody who is typing
 async function sendText(text, listenAfter = false) {
   if (isBusy() || !text.trim()) return false;
-  if (listenAfter) startHandsFree();
+  if (listenAfter || window.pilot?.active) startHandsFree();
   else endHandsFree();
   setState("starting");
   sound.stop();
   await sound.wake();
   const finished = await send("text", text);
-  if (finished) listenAgain();
+  if (finished && !window.pilot?.demo) listenAgain();
   return finished;
 }
 
 // ---------------------------------------------------------------- the microphone
 
 function pressTalk() {
+  if (micRequest && state === "speaking") {
+    const resume = window.pilot?.active;
+    stopVoice();
+    micRequest.stream?.getTracks().forEach(track => track.stop());
+    micRequest = null;
+    if (resume) return openMicrophone();
+  }
   if (state === "listening") {
     endLine();
     return;
@@ -342,13 +362,23 @@ function pressTalk() {
   openMicrophone();
 }
 
-async function openMicrophone() {
+async function openMicrophone(intro) {
   const request = {};
   micRequest = request;
   const isHandsFree = going;
   setState("starting");
   sound.stop();
-  await sound.wake();
+  try {
+    await sound.wake();
+  } catch {
+    if (request !== micRequest) return;
+    micRequest = null;
+    endHandsFree();
+    setState("ready");
+    showReply([ours("noVoice")]);
+    $("announcer").textContent = words("noVoice");
+    return;
+  }
   if (request !== micRequest) return;
   let microphone;
   try {
@@ -365,6 +395,19 @@ async function openMicrophone() {
   if (request !== micRequest) {
     microphone.getTracks().forEach(track => track.stop());
     return;
+  }
+  if (intro) {
+    // Permission came from a real gesture. Disable every track until playback ends.
+    for (const track of microphone.getTracks()) track.enabled = false;
+    request.stream = microphone;
+    const done = await intro();
+    if (!done || request !== micRequest || !going) {
+      microphone.getTracks().forEach(track => track.stop());
+      if (request === micRequest) micRequest = null;
+      return;
+    }
+    setState("starting");
+    for (const track of microphone.getTracks()) track.enabled = true;
   }
   navigator.vibrate?.(40);
   await sound.listening(); // finish the tone first, so it is not in the recording
@@ -455,22 +498,23 @@ function closeMicrophone(microphone) {
 
 // Only a press starts it, even when the setting is on.
 function startHandsFree() {
-  endHandsFree();
-  if (!handsFree || voice !== "kannakku") return;
+  endHandsFree(true);
+  if ((!handsFree && !window.pilot?.active) || voice !== "kannakku") return;
   going = true;
   misses = 0;
   room = 1;
   awake = navigator.wakeLock?.request("screen").catch(() => undefined);
 }
 
-function endHandsFree() {
+function endHandsFree(restarting = false) {
+  if (!restarting) window.pilot?.end();
   going = false;
   awake?.then((lock) => lock?.release());
   awake = undefined;
 }
 
 function listenAgain() {
-  if (going && state === "ready") openMicrophone();
+  if (going && state === "ready" && !document.hidden && !micRequest) openMicrophone();
 }
 
 // Ends it at once. A recording that is still open is thrown away.
@@ -481,6 +525,8 @@ function stopHandsFree() {
 
 function cancelRecording() {
   if (micRequest) {
+    stopVoice();
+    micRequest.stream?.getTracks().forEach(track => track.stop());
     micRequest = null;
     setState("ready");
   }
@@ -537,13 +583,15 @@ $("hands-free").addEventListener("click", async () => {
 for (const event of ["focusin", "click"]) {
   document.addEventListener(event, ({ target }) => {
     const isOther = target.closest("button, a, input, textarea, label, summary") && !target.closest("#talk, #dark-talk");
-    if (state === "listening" && !spoke && isOther) stopHandsFree();
+    if (state === "listening" && !spoke && isOther && !target.closest("#voice-nav, #begin")) stopHandsFree();
   }, true); // before the button does its own work
 }
 
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) return;
+  const leaving = window.pilot?.active;
   cancelRecording();
+  if (leaving && state === "thinking") setState("ready");
   stopGuide();
   stopVoice();
 });
@@ -580,7 +628,7 @@ async function usePhoto(answer) {
   scrollTo({ top: 0, behavior: "instant" }); // the reply is at the top
   $("talk").focus({ preventScroll: true });
   startHandsFree();
-  if (await tell(answer.say)) listenAgain();
+  if (await tell(window.pilot?.active ? pilot.mathReply(answer) : answer.say)) listenAgain();
 }
 
 // A phone photo can be 10 MB. This also turns it the right way up, and leaves out the place where it was taken.

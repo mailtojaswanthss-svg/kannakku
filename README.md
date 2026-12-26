@@ -276,6 +276,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 
 | Part | Where | Status |
 |---|---|---|
+| Voice navigation | [Operating by ear](docs/VOICE_NAVIGATION.md) | Opt-in from the landing page. Automated Chrome and synthetic speech checks passed. Real-user and physical screen-reader testing pending |
 | Follow-ups | [`kannakku/conversation.py`](kannakku/conversation.py) | Read-only. Tried only with typed sentences. Eleven language templates need native-speaker review |
 | App | [`app.py`](app.py) | ✅ Works with voice and typed lines |
 | Parser | [`kannakku/parser.py`](kannakku/parser.py) | ✅ 11 languages. No score yet on new people |
