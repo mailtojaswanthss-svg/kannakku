@@ -214,12 +214,12 @@ window.pilot = (() => {
       node.click();
       return false;
     }
-    if (node.matches("textarea,#typed")) {
+    if (node.matches("textarea,#typed,#wanted")) {
       if (screen !== "typing") history.push(screen);
       field = node;
       screen = "typing";
       point(node);
-      return speak(guide("Dictate a line. Say clear field, send, make the link or go back.",
+      return speak(guide("Dictate a line. Say clear field, select this, or go back.",
         "ஒரு வரி சொல்லுங்கள். உரையை அழி, அனுப்பு அல்லது பின்னால் போ என்று சொல்லுங்கள்."));
     }
     if (node.form?.id === "typing" && node.tagName === "BUTTON") {
@@ -227,7 +227,7 @@ window.pilot = (() => {
       node.click();
       return false;
     }
-    if (node.form?.id === "make-link" && node.tagName === "BUTTON") {
+    if (node.matches("#make-link button, #ask-questions button")) {
       place("teacher");
       node.click();
       return false;

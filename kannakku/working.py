@@ -4,6 +4,7 @@ Sarvam Dictate only tells us where one step ends. We store the words that Saaras
 and only if both mean the same equation. So Dictate can't change a line, add one or mend a mistake.
 """
 
+import re
 from copy import deepcopy
 
 from kannakku.notebook import take_turn
@@ -11,6 +12,8 @@ from kannakku.parser import ENDINGS, VERBS, maths_in, parse
 from kannakku.replies import reply
 
 MAX_STEPS = 10  # more would not fit in a clip of 30 seconds
+# How a working may begin. The parser reads only the equation after it
+_OPENING = re.compile(r"\s*(?:(?P<question>(?:my|the) question is|solve)|first(?:ly)?)\b[\s,:]*", re.IGNORECASE)
 _CLOSES = {")", "close", "bracket", *ENDINGS}  # these belong to the step before them
 
 
@@ -25,6 +28,7 @@ def has_steps(heard: str, notebook: dict) -> bool:
 
 def split(heard: str, dictated: str) -> list[str]:
     """Cut the heard words where Dictate starts a new line. Returns [] unless every step has one meaning, the same in both."""
+    heard, dictated = (_OPENING.sub("", text, count=1) if _OPENING.match(text) else text for text in (heard, dictated))
     words, steps, start, so_far = heard.split(), [], 0, []
     lines = [line for line in dictated.splitlines() if line.strip()]
     for line in lines:
@@ -44,7 +48,10 @@ def split(heard: str, dictated: str) -> list[str]:
 def take_steps(heard: str, dictated: str, notebook: dict, language: str) -> dict:
     """Add every step as its own line, or none of them. The answer looks like the one from take_turn()."""
     book, say, slip = deepcopy(notebook), [], None  # take_turn() changes it, and a later step may fail
-    for step in split(heard, dictated):
+    steps, opening = split(heard, dictated), _OPENING.match(heard)
+    if steps and opening and opening["question"]:
+        steps[0] = f"my question is {steps[0]}"  # it starts a new question. If lines would be lost, we have to ask, so nothing is added
+    for step in steps:
         turn = take_turn(step, book, language=language, mends=not say)  # a wrong step in what they just said must stay
         if turn["action"] not in ("add", "edit"):
             say = []

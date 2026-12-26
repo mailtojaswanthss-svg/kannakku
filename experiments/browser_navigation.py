@@ -1,4 +1,5 @@
 """Real Chrome, fake microphone/camera, scripted Saaras, silent Bulbul. No student data."""
+from time import monotonic
 from unittest.mock import patch
 
 from app import app
@@ -110,6 +111,22 @@ def cursor():
         page.evaluate("() => pilot.act('select')")
         stays_ready(page)
         assert page.evaluate("voice === 'reader' && !$('no-hands-free').hidden && $('voice-nav').hidden")
+
+
+def the_agent_by_voice():
+    commands = ["start", "English", "teacher", "next option", "next option", "next option", "select this",
+                "2 easy questions", "write questions", "home"]
+    with opened(commands, voice=False) as (page, _, _), \
+            patch("app.drafts.ask", return_value=(["2x + 3 = x + 7", "x = 4"], {})) as agent:
+        page.click("#voice-nav")
+        for command in commands:
+            turn(page)
+            if command == "write questions":
+                assert page.input_value("#questions") == "2x + 3 = x + 7" and "in the box" in reply(page)
+        agent.assert_called_once_with("2 easy questions")
+        assert not page.evaluate("notebook.lines.length")
+        page.keyboard.press("Escape")
+        stays_ready(page)
 
 
 def interrupt():
@@ -224,7 +241,8 @@ def recovery():
 
 if __name__ == "__main__":
     with patch("app._spend", return_value=None), patch("app.sarvam._post", side_effect=AssertionError("No live calls")):
-        protect(app)  # the same rules as on the live site
+        # The same rules as on the live site. Without the voice this robot talks 4 times faster than a student, so its minutes are shorter
+        protect(app, clock=lambda: monotonic() * 4)
         app.wsgi_app = as_on_render
         every_word_is_spoken_on_the_live_site(
             ["start", "English", "2x+5=15", "repeat", "2x=20", "read options", "next option", "repeat", "settings",
@@ -239,6 +257,7 @@ if __name__ == "__main__":
             solve([start, lang, "2x+5=15", "2x=20", "edit line two 2x=10", "x=5", read, home], code)
         features()
         cursor()
+        the_agent_by_voice()
         interrupt()
         recovery()
         pending_requests()

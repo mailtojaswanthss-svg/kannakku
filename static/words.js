@@ -31,7 +31,7 @@ const WORDS = {
 
   // lights off
   darkName: ["Lights off", "லைட் ஆஃப்"],
-  darkHint: ["Close your eyes. Tap anywhere, or press Space, to talk and to stop.",
+  darkHint: ["The screen is dark now. Tap anywhere, or press Space, to talk and to stop.",
              "கண்ணை மூடுங்க. பேசவும் நிறுத்தவும், எங்க வேணும்னாலும் தொடுங்க, இல்லனா Space அழுத்துங்க."],
   lightsOn: ["Lights on", "லைட் போடுங்க"],
 
