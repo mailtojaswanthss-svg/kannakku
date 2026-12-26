@@ -15,6 +15,7 @@ const pause = (time) => new Promise((done) => { setTimeout(done, time); });
 $("guide").hidden = !(navigator.mediaDevices && matchMedia("(any-pointer: coarse)").matches); // you can't hold a laptop above a page
 $("guide").addEventListener("click", async () => {
   if (isBusy()) return;
+  const session = window.pilot?.session;
   guiding = true;
   setState("starting");
   sound.stop();
@@ -22,19 +23,20 @@ $("guide").addEventListener("click", async () => {
   scrollTo({ top: 0, behavior: "instant" }); // the picture and the words are at the top
   for (let attempt = 1; attempt <= TRIES; attempt += 1) {
     const photo = await takePhoto(attempt);
-    if (!photo) return;
+    if (!photo || (session && session !== pilot.session)) return;
     navigator.vibrate?.(40);
     sound.stopped(); // the student hears that the photo is taken
     const form = new FormData();
     form.append("photo", photo, "page.jpg");
     const answer = await post("/api/photo", form);
-    if (!answer) return;
+    if (!answer || (session && session !== pilot.session)) return;
     if (answer.questions.length) {
       usePhoto(answer);
       return;
     }
   }
   $("take-photo").focus({ preventScroll: true }); // a browser opens the phone's own camera only after a tap
+  endHandsFree();
   tellWords("cameraGaveUp");
 });
 
@@ -50,6 +52,7 @@ async function takePhoto(attempt) {
     if (guiding) return await smaller($("view"));
     setState("ready");
   } catch {
+    endHandsFree();
     tellWords("noCamera"); // it is not allowed, there is none, or another app has it
   } finally {
     closeCamera();
