@@ -14,7 +14,7 @@ from kannakku.notebook import MAX_TEXT, load, take_turn
 from kannakku.photo import MAX_QUESTIONS, instruction_in, language_of, questions_in, say_question
 from kannakku.progress import load_progress
 from kannakku.replies import ENGLISH, LANGUAGES, reply, service_error
-from kannakku.working import has_steps, take_steps
+from kannakku.working import has_steps, take_steps, typed_lines
 
 SPEECH_MODE = "codemix"  # writes "2x plus 5 equals 15", which our parser reads best
 MAX_TYPED_QUESTIONS = 2000  # characters, from a teacher
@@ -77,8 +77,10 @@ def turn():
             line = intent.removeprefix("dictate:")  # read back to the student. The page has all the other words
             say = [{"text": line, "language": language, "side": "centre"}] if line != intent and line.strip() else []
             return jsonify(action="navigate", intent=intent, say=say, error=None)
-    if audio and has_steps(heard, notebook):
-        return jsonify(**take_steps(heard, _find_steps(audio, language), notebook, language), error=None)
+    if has_steps(heard, notebook):
+        answer = take_steps(heard, _find_steps(audio, language) if audio else typed_lines(heard), notebook, language)
+        if audio or answer["action"] == "add":
+            return jsonify(**answer, error=None)
     return jsonify(**take_turn(heard, notebook, audio, _read_command, language, choices, progress, _read_move,
                                _ask_question), error=None)
 

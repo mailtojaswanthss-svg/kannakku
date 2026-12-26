@@ -86,6 +86,24 @@ def test_only_two_equations_need_dictate(heard, more):
     assert not has_steps(heard, {**empty(), "explain": True})
 
 
+@pytest.mark.parametrize("text,lines", [
+    ("2x plus 5 equals 15, then 2x equals 10, then x equals 5", ["2x+5=15", "2x=10", "x=5"]),  # from our README
+    ("2x + 5 = 15, 2x = 20, x = 10", ["2x+5=15", "2x=20", "x=10"]),
+    ("My question is 3x - 4 = 11. So, 3x = 15. So, x = 5.", ["3x-4=11", "3x=15", "x=5"]),
+    ("2.5x = 5, x = 2", ["2.5x=5", "x=2"]),
+    ("x plus 1 by 2 equals 7, x equals 13", []),  # two meanings
+    ("2x = 10, blah x = 5", []), ("2x = 10 x = 5", []), ("2x + 5 = 15,2x = 10", []),  # 15,2 could be one number
+])
+def test_typed_steps_need_no_dictate(monkeypatch, text, lines):
+    monkeypatch.setattr(sarvam, "_post", lambda *_, **__: pytest.fail("typed steps are free"))
+    monkeypatch.setattr(web, "_read_command", lambda *_: None)
+    monkeypatch.setattr(web, "_ask_question", lambda *_, **__: None)
+    answer = web.app.test_client().post("/api/turn", data={"language": "en-IN", "text": text, "notebook": json.dumps(empty())}).json
+    assert lines_of(answer) == lines and answer["error"] is None
+    if "2x = 20" in text:
+        assert [line["status"] for line in answer["notebook"]["lines"]] == ["start", "check", "check"]
+
+
 @pytest.fixture
 def say(monkeypatch):
     """Say one clip. dictated is what the made-up Dictate returns."""

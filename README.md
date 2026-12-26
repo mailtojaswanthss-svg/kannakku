@@ -67,6 +67,7 @@ wrong line and may never know.
 - **Asks when a line has two meanings.** It never guesses silently.
 - **Takes all your steps in one go.** Say "2x plus 5 equals 15, then 2x equals 10, then x equals 5", and each step becomes its own line, read back and
   checked. You can begin with "My question is", "Solve" or "First". If any step is unclear, it adds nothing and asks again. A clip can be 30 seconds long.
+  You can type them too, with a comma or "then" between the steps.
 - **Checks each step** with exact maths, and says which line to look at.
 - **Checks sums without x too:** adding, taking away, multiplying, division, fractions, decimals and percent. It says "Both sides are equal" or
   "Check line 1". So you can do a long division by voice, one line at a time: "7 into 40 equals 280", then "346 minus 280 equals 66".
@@ -203,7 +204,7 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
 - Photo questions are numbered 1, 2, 3 in the order it found them, not with the numbers in the book.
 - From a photo, it reads only the words above the first question. It can't tell printed Hindi from printed Marathi, so a student who chose one of them hears the other as it is.
   We tried the translations on 5 pages we made. No speaker has checked them yet.
-- It can explain "coefficient", but not other maths words yet, such as "what is x". Then it says that it didn't get that, or shows an example.
+- It can explain "coefficient" and "what is x", but not other maths words yet. Then it says that it didn't get that, or shows an example.
 - Noise hurts. When we added the sound of people talking to our 20 test clips, only 11 were right.
 - Hands-free needs earphones and a room where nobody else is talking. It waits for 3 seconds of quiet, so a reply comes later than
   with the button.
@@ -306,7 +307,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
 | Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,517 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py), [`browser_navigation.py`](experiments/browser_navigation.py) | ✅ 2,630 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py), [`browser_navigation.py`](experiments/browser_navigation.py) | ✅ 2,638 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |
