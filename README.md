@@ -83,6 +83,8 @@ wrong line and may never know.
 - **Lets you explain your step.** Say "let me explain", and it asks what you did to get your last line. Answer in your own words, such as "I took 5 from
   both sides". Sarvam Prism hears which move you described, and our own maths knows which move you made. It checks the number you say too. If they differ, it reads both lines to you again, and never says the right move or number.
 - **Understands everyday sentences**, such as "solve 2x + 5 = 15", "my answer is x = 5" or "is my answer right?". It checks your lines, and still never solves it for you.
+- **Takes a line the way you say it:** "add 3x = 21", "I think it's 3x = 21", "3x = 21, right?" or "subtracting 3 from both sides, we get 3x = 21". "No, I meant 3x = 21"
+  changes your last line, and "that's wrong" takes it back. If you say only a step, such as "subtract 3 from both sides", or only "7", it asks for the whole line. In English for now.
 - **Gives practice questions.** If you made a slip, the next question practises that slip. "Too hard" gives you an easier one.
   "Give me a fraction question" and "give me a division question" work too.
 - **Brings a mistake back.** Say "practise my mistakes", and you get a question of the kind where you slipped, also from an earlier day in the same browser.
@@ -321,7 +323,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
 | Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,518 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py), [`browser_navigation.py`](experiments/browser_navigation.py) | ✅ 2,778 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py), [`browser_navigation.py`](experiments/browser_navigation.py) | ✅ 3,013 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |
