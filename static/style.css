@@ -381,7 +381,7 @@ main .check .line { border-color: var(--coral); background: #ff5a361f; }
 [data-mode="notebook"] #typing label { margin-top: 0; }
 .row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 #typed { flex: 1 1 9.5rem; border-radius: 99rem; }
-#questions { display: block; width: 100%; margin-bottom: 0.6rem; border-radius: 1.5rem; resize: vertical; }
+:is(#questions, #wanted) { display: block; width: 100%; margin-bottom: 0.6rem; border-radius: 1.5rem; resize: vertical; }
 #typed, #questions, #wanted {
   min-width: 0;
   min-height: 3.5rem;
