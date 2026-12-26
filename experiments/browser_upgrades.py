@@ -383,6 +383,9 @@ def a_stuck_student_gets_help():
         for line in ("2x + 7 = 19", "2x = 12", "slower"):
             say(line)
         assert page.evaluate("slow && document.querySelector('[name=slow]').checked")
+        say("why?")
+        say("say it another way")  # the page sends back what was explained
+        assert "level scale" in reply(page) and page.evaluate("!localStorage.kannakku.includes('times')")
         page.click("#notebook [data-say=\"I'm stuck\"]")
         page.wait_for_function("state === 'ready' && notebook.example")
         assert "It is not your question" in reply(page) and page.evaluate("speeds.length && speeds.every(([rate, pitch]) => rate === 0.8 && pitch)")

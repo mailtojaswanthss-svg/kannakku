@@ -6,6 +6,7 @@ from kannakku.checker import check, has_x
 from kannakku.moves import find_moves
 from kannakku.notebook import ORDINALS
 from kannakku.parser import WORDS
+from kannakku.replies import ENGLISH, TAMIL
 
 # Never interpolate generated prose.
 LESSONS = {
@@ -89,6 +90,17 @@ LESSONS = {
     },
 }
 
+CONCEPTS = {  # what a maths word means, in English and Tamil
+    "variable": ("A variable is a symbol for a value that can vary or may be unknown.",
+                 "மாறி என்பது மாறக்கூடிய அல்லது தெரியாத மதிப்பைக் குறிக்கும் குறியீடு."),
+    "constant": ("A constant term stays the same when the variable changes.",
+                 "மாறியின் மதிப்பு மாறினாலும் மாறிலியின் மதிப்பு மாறாது."),
+    "equation": ("An equation says the expressions on either side of the equals sign have equal values.",
+                 "சமன்பாடு என்பது சமக்குறியின் இரு புறமும் உள்ள கோவைகளின் மதிப்புகள் சமம் என்று சொல்கிறது."),
+    "fraction": ("A fraction represents division. The numerator is divided by the denominator, which must be nonzero.",
+                 "பின்னத்தில் தொகுதியை பகுதியால் வகுக்கிறோம். பகுதி பூஜ்ஜியமாக இருக்கக் கூடாது."),
+}
+
 
 # 105B also picks "coefficient" for "what does x mean" and "what is a constant", so the student must really ask about one
 COEFFICIENT = re.compile("co-?efficient|number (?:in front|before)|குணக|கெழு|गुणांक|गुणक|గుణక|ಗುಣಾಂಕ|ಗುಣಕ|ഗുണക|ഗുണാങ്ക|সহগ|গুণাঙ্ক|"
@@ -104,30 +116,52 @@ def lesson(turn, topic):
 def respond(turn):
     # load() already recomputed statuses. Send only canonical sides, never raw transcripts or undo snapshots.
     lines = turn.book["lines"]
-    recent = lines[:1] + lines[max(1, len(lines) - 5):]
-    context = [{"line": row["id"], **row["meaning"], "status": row["status"]} for row in recent]
-    route = sarvam.question_topic(turn.text, turn.language, context)
+    asked = turn.line_number()[0]
+    shown = {1, *range(len(lines) - 4, len(lines) + 1), *((asked - 1, asked) if asked else ())}
+    context = [{"line": row["id"], **row["meaning"], "status": row["status"]} for row in lines if row["id"] in shown]
+    last = turn.last if turn.last and turn.last["times"] else None
+    route = sarvam.question_topic(turn.text, turn.language, context, last and last["topic"])
     topic, number, other = route["topic"], route["line"], route["other"]
+    if topic == "follow":
+        if not last:
+            return False
+        from kannakku.dialogue import differently  # here, because it imports from this file
+        differently(turn)
+        return True
     # Implicit references point to the latest step. Do not let a guessed index redirect them.
-    explicit, _ = turn.line_number()
     numbered = any(w.isdecimal() or w in ORDINALS or isinstance(WORDS.get(w), int) for w in turn.words)
-    if explicit is None and not numbered:
+    if asked is None and not numbered and not turn.words & {"earlier", "previous", "middle", "last", "original", "final"}:
         number, other = None, None
         if topic in ("hint", "compare") and {"this", "step"} <= turn.words:
             topic = "compare"
-    elif explicit is not None and topic in ("mistake", "hint", "compare") and other is None:
-        number = explicit
+    elif asked is not None and topic in ("mistake", "hint", "compare") and other is None:
+        number = asked
+    if topic == "walk" and not numbered:
+        number, other = None, None
     if topic == "unknown" and {"why", "both", "sides"} <= turn.words:
         topic = "balance"  # 105B misses "why do we do the same on both sides"
     if topic == "unknown" or topic == "coefficient" and not COEFFICIENT.search(turn.text):
         return False
+    return explain(turn, topic, number, other)
+
+
+def explain(turn, topic: str, number: int | None = None, other: int | None = None) -> bool:
+    """Say our own sentences about this topic. turn.topic lets the student ask for it in another way."""
+    lines = turn.book["lines"]
     for ref in (number, other):
         if ref is not None and not turn.line_exists(ref):
             return True
-    if topic in ("inverse", "coefficient", "balance"):
+    turn.explained_topic(topic, number, other)
+    if topic in CONCEPTS:
+        in_tamil = turn.language == TAMIL
+        turn.say.append({"text": CONCEPTS[topic][in_tamil], "language": TAMIL if in_tamil else ENGLISH, "side": "centre"})
+    elif topic in ("inverse", "coefficient", "balance", "scale"):
         lesson(turn, topic)
     elif not lines:
+        turn.topic = None
         turn.tell("empty")
+    elif topic == "walk":
+        walk(turn, number or 1, other or len(lines))
     elif topic == "mistake":
         turn.why(number)
     else:
@@ -146,6 +180,25 @@ def respond(turn):
         else:
             compare(turn, lines, index, other)
     return True
+
+
+def walk(turn, start: int, end: int) -> None:
+    """Every line, what our checker says about it, and the rule behind it. Each rule only once."""
+    told = set()
+    for line in turn.book["lines"][min(start, end) - 1:max(start, end)]:
+        turn.read(line)
+        if line["status"] == "check":
+            turn.why(line["id"])
+        elif line["status"] == "ok" and has_x(line["meaning"]):
+            topic = rule(turn.book["lines"][turn.compared_with(line) - 1]["meaning"], line["meaning"])
+            if topic not in told:
+                lesson(turn, topic)
+            told.add(topic)
+    turn.explained_topic("walk", start, end)
+
+
+def rule(before: dict, after: dict) -> str:
+    return "scale" if find_moves(before, after) & {"multiply", "divide"} else "balance"
 
 
 def compare(turn, lines, index, other):
@@ -169,5 +222,4 @@ def compare(turn, lines, index, other):
         lesson(turn, "different")
     else:
         turn.tell("line_matches", n=second, other=first)
-        moves = find_moves(before, after)
-        lesson(turn, "scale" if moves & {"multiply", "divide"} else "balance")
+        lesson(turn, rule(before, after))

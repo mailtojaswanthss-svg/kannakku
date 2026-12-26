@@ -5,6 +5,7 @@ import pytest
 
 import app as web
 from kannakku import sarvam
+from kannakku.conversation import CONCEPTS
 from kannakku.notebook import empty, load, take_turn
 
 
@@ -58,7 +59,7 @@ def test_follow_up(router, question, topic, last, expected):
     assert result["action"] == "conversation"
     assert result["notebook"] == state
     assert expected in " ".join(part["text"] for part in result["say"])
-    assert calls[0]["lines"][-1]["status"] == state["lines"][-1]["status"]
+    assert bool(calls) == (question in ("Why do these have the same answer?", "How does that follow?"))  # clear words need no 105B
 
 
 @pytest.mark.parametrize("lang,text,expected", [
@@ -77,7 +78,7 @@ def test_previous_pair_and_privacy(router):
     route.update(line=2, other=1)
     state = book("2x+5=15", "2x=20")
     state["lines"][1].update(status="ok", heard="private transcript")
-    result = ask("Can you compare my first two lines?", state)
+    result = ask("What is going on between 1 and 2?", state)
     assert "different solutions" in result["say"][-1]["text"]
     assert calls[0]["lines"][1]["status"] == "check"
     assert "private" not in str(calls) and "history" not in str(calls)
@@ -125,16 +126,16 @@ def test_every_language_has_all_lessons():
 
 
 def test_context_is_bounded(router):
-    ask("Can you explain this transformation?", book("2x=10", *["x=5"] * 8))
+    ask("What is going on here?", book("2x=10", *["x=5"] * 8))
     assert [item["line"] for item in router[1][0]["lines"]] == [1, 5, 6, 7, 8, 9]
 
 
 def test_budget_and_provider_failures(router, monkeypatch):
     state = book("2x+5=15")
-    question = "What should I consider next?"
+    question = "What is going on here?"
     with monkeypatch.context() as m:
         m.setattr(web, "_spend", lambda cost: "hour")
-        assert ask(question, state)["action"] == "refuse"
+        assert ask(question, state)["action"] == "unclear"
         assert not router[1]
 
     def timeout(*args):
@@ -178,7 +179,8 @@ def test_explicit_reference_beats_guessed_index(router):
 def test_other_words_do_not_get_the_coefficient_lesson(router, question):
     """105B picks "coefficient" for these too, and that answers a different question."""
     router[0]["topic"] = "coefficient"
-    assert ask(question, book("2x+5=15"))["action"] == "unclear"
+    assert ask(question, book("2x+5=15"))["say"][0]["text"] == CONCEPTS["constant"][0]
+    assert ask("what does the sum mean", book("2x+5=15"))["action"] == "unclear"
 
 
 def test_the_coefficient_lesson_knows_its_word_in_every_language():
