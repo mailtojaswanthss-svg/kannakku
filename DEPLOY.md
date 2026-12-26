@@ -50,6 +50,9 @@ If the app does stop, it can't wake itself. The next visitor does. Before judgin
 2. Supply SARVAM_API_KEY as a secret in the dashboard. Keep FLASK_DEBUG off.
    "Write questions" for teachers uses an agent in this key's Sarvam account. If our agent is not there, the first request makes it, so there is nothing to set.
    If agents don't work at all, the log says "managed agents: used the backup", and the same model writes the questions without the agent.
+   The voice help desk for teachers is off until HELPDESK_AGENT is set to organisation/workspace/agent, three ids from Sarvam Voice Agents that are not secret.
+   Set "Max call length" to 3 minutes in that agent first: our page has the same limit, but only Sarvam's can't be got around. The agent needs a committed version.
+   If SARVAM_API_KEY is refused there, put that dashboard's key in VOICE_AGENTS_API_KEY. We allow 5 calls a day. A restart starts the count again.
    Render provides PORT. Keep TRUSTED_PROXIES at 0 there: the app takes each visitor's address from Cloudflare's CF-Connecting-IP.
    On another host, everyone shares one hourly allowance until step 3 is done.
 3. Before public use, verify the forwarded address chain with the host. Configure
