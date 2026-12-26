@@ -1,4 +1,5 @@
 """Real Chrome, fake microphone/camera, scripted Saaras, silent Bulbul. No student data."""
+from time import monotonic
 from unittest.mock import patch
 
 from app import app
@@ -224,7 +225,8 @@ def recovery():
 
 if __name__ == "__main__":
     with patch("app._spend", return_value=None), patch("app.sarvam._post", side_effect=AssertionError("No live calls")):
-        protect(app)  # the same rules as on the live site
+        # The same rules as on the live site. Without the voice this robot talks 4 times faster than a student, so its minutes are shorter
+        protect(app, clock=lambda: monotonic() * 4)
         app.wsgi_app = as_on_render
         every_word_is_spoken_on_the_live_site(
             ["start", "English", "2x+5=15", "repeat", "2x=20", "read options", "next option", "repeat", "settings",
