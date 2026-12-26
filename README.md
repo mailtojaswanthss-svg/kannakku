@@ -36,7 +36,8 @@ Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a N
 | `5x + 3 = 2x + 24` | "Line 1. 5 x plus 3 equals 2 x plus 24." |
 | `3x = 27` | "Line 2. 3 x equals 27. Check line 2." |
 | `why?` | "Line 2. Look at the 3. When something moves across equals, its sign changes." |
-| `edit line 2, 3x = 21` | "Line 2. 3 x equals 21. Matches line 1." |
+| `what changed?` | "From line 1 to line 2. Left side: 5 x plus 3, then 3 x. Right side: 2 x plus 24, then 27." |
+| `3x = 21` | "Line 2. 3 x equals 21. Matches line 1. Say undo to get your old lines back." |
 | `x = 7` | "Line 3. x equals 7. Matches line 2." |
 
 ## Why
@@ -64,6 +65,8 @@ wrong line and may never know.
 - **Reads every line back**, so you can catch a mistake. Say "no" and the line is gone.
 - **Lets you mend a line by just saying it again.** After "Check line 2", say the right line, and it takes the place of the wrong one. "Undo" brings the
   old one back.
+- **Reads one side at a time.** Say "read the left side" or "what is on the right of line 1?", and you hear only that side, in that ear. In English for now.
+- **Tells you what changed.** Say "what changed?", and it reads each side of your last two lines, before and after. It never says why, or what to do next. In English for now.
 - **Asks when a line has two meanings.** It never guesses silently.
 - **Takes all your steps in one go.** Say "2x plus 5 equals 15, then 2x equals 10, then x equals 5", and each step becomes its own line, read back and
   checked. You can begin with "My question is", "Solve" or "First". If any step is unclear, it adds nothing and asks again. A clip can be 30 seconds long.
@@ -82,12 +85,14 @@ wrong line and may never know.
 - **Understands everyday sentences**, such as "solve 2x + 5 = 15", "my answer is x = 5" or "is my answer right?". It checks your lines, and still never solves it for you.
 - **Gives practice questions.** If you made a slip, the next question practises that slip. "Too hard" gives you an easier one.
   "Give me a fraction question" and "give me a division question" work too.
+- **Brings a mistake back.** Say "practise my mistakes", and you get a question of the kind where you slipped, also from an earlier day in the same browser.
+  After two questions in a row without a slip, it stops. "Another one like this" gives you the same kind again. You say these two in English for now.
 - **Tells you how you are doing.** Say "my progress" or "என் முன்னேற்றம்", and it compares your last 5 questions with the ones before.
   For example: "Sign mistakes: 0 in your last 5 questions, and 3 in the 2 before that."
 - **Takes questions from a photo** of a printed page. It leaves out a line it could read wrong. On a phone, "Photo with voice help"
   tells you how to hold the phone, and takes the photo by itself when your hand is still.
   It also reads the printed words above the first question, such as "Solve for x and check your answers", in your language.
-- **Takes questions from a teacher.** The teacher types them and sends you a link. Nobody needs an account.
+- **Takes questions from a teacher.** The teacher types them and sends you a link. Nobody needs an account. There is a [first 10-minute lesson](docs/TEACHER_GUIDE.md) for teachers.
   On the English page, an AI agent can write a first draft, such as "5 easy questions with x on both sides". Our own checker drops every
   question that it can't solve, and the teacher reads the rest before the link is made.
 - **Sends your lines to a teacher** as plain text, through WhatsApp, mail or any other app on your phone.
@@ -160,6 +165,7 @@ The calls are in [`kannakku/sarvam.py`](kannakku/sarvam.py), except the agent's 
 | **Gemma 4** `gemma4`, an open-weight model in Sarvam's Token Factory | The backup when a call to Sarvam 105B fails. Same instructions, same closed list of choices, same checks |
 | **Dictate** `/v2/dictate` | When you say several steps in one go, it shows where each one ends. The words we store are the ones Saaras heard, and only if both give the same equation, so Dictate can't change a line or mend a mistake |
 | **Managed Agents**, with Sarvam 105B | Drafts questions when a teacher asks for them. It sees only that request, never a student or a notebook. Our own code keeps only equations with one whole-number answer. If the agent can't answer, the same model writes them without it |
+| **Cowork** | Wrote our [guide for a first lesson](docs/TEACHER_GUIDE.md), once, from facts we gave it. We checked every step and changed one word. Students' lines and voices never go there |
 | **Dubbing API** (Content Studio) | Made the Tamil sound of our demo, once. We compared its numbers with the English ones, and a Tamil speaker in our team said it is good enough. It uses a ready-made voice. Nobody's voice is cloned |
 | **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code then picks the equations |
 | **Translate** `sarvam-translate:v1` | Puts the printed words above the questions into the student's language. It never gets an equation. If a number changes on the way, we read the printed words instead |
@@ -183,7 +189,8 @@ The calls are in [`kannakku/sarvam.py`](kannakku/sarvam.py), except the agent's 
 | Several steps said in one go | Computer voices, 23 workings in 11 languages, some with a wrong step: **21 right**, and no mistake was mended. In the other 2, "fifteen" was heard as "fifty" and read back that way. We mended the code with these same workings. Our own two voices, 20 clips made by joining single recorded lines: 9 added right, 11 asked again (8 of them hold a line with two meanings), **0 wrong lines**. A computer voice waited about 1.7 seconds, and our joined clips up to 6. Nobody has said a whole working in one breath yet |
 | When Sarvam 105B is switched off | The backup gave the right reply to **5 of 5** typed sentences, in 0.6 to 1.5 seconds. On 28 made-up commands and questions, one run each: 28 right, and 105B 26 |
 | Photos of printed pages | 6 readings of **2 pages we made ourselves**: all 24 questions found. When a fraction lost its shape, the app asks which one it is. About 2 seconds each |
-| New equations from new people, in our own app | Not measured yet |
+| 45 other clips from the same voice set: 14 people, 3 of them new to us, and 29 different sums | We chose them by their text, before listening, and ran them once, on 26 December. **0 wrong lines** were added. **24** were right at once. **15** had two meanings, so the app asked, and the right one was always a choice. For **6** it said "please say it again". English sums without x, so this is not a score for algebra |
+| Equations with x from new people, in our own app | Not measured yet |
 
 We built the parser with those 10 lines, so 19 of 20 is **not** our accuracy. The 100 steps are made up and typed in.
 Details are in [RESULTS.md](experiments/RESULTS.md), written by [a script](experiments/measure.py) and not by hand.
@@ -220,6 +227,7 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
   nobody has talked for about half a minute, after a problem, and when you leave the page.
 - **Two voices, never at once.** Choose Kannakku's voice or your own screen reader.
 - **Try it in the dark.** The screen goes black, and you use the notebook only by ear.
+- **Fixed sentences are recorded.** 1,518 of them, in 11 languages, such as "Check line 2". They play from our own site and use no Sarvam credits. Your equations, and sentences with your own numbers in them, are always spoken live.
 - **Clear when something fails.** The "no internet" message is recorded, so you hear it even without internet.
 - **The 3D floor is only for the eyes.** It is drawn with WebGL 2 and no library. It stays still with "reduce motion" on, and it is gone in high contrast.
 
@@ -230,6 +238,7 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
   remembers a random visitor code and a scrambled form of the last reply for 5 minutes, so nobody can use our voice for other text.
 - **In your browser:** your lines and your progress are saved only here. They go to our server with each turn, and it forgets them.
 - **From a teacher who asks for questions:** only that one request goes to Sarvam.
+- **From a teacher or parent who calls the help desk:** their voice goes from the browser straight to Sarvam, and an AI answers. It never gets a notebook.
 - **In a teacher's link:** only the questions. There are no names and no accounts.
 
 ## Run it
@@ -300,6 +309,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Hands-free | [`static/app.js`](static/app.js) | ⏳ Works in Chrome on a laptop, also with made-up fan noise. Needs a real phone |
 | The demo in Tamil, sound only | [`demo-tamil.mp3`](static/demo-tamil.mp3), [`dub_demo.py`](experiments/dub_demo.py) | ✅ At the bottom of the page. Dubbed once by Sarvam. Nobody outside our team has checked the Tamil |
 | Questions written for a teacher | [`kannakku/drafts.py`](kannakku/drafts.py), [`question_agent.py`](experiments/question_agent.py) | ✅ Works on our laptop with the real agent, about 5 to 10 seconds each. It makes its own agent in the account of the key. No teacher has used it yet |
+| A voice help desk for teachers and parents | [`kannakku/helpdesk.py`](kannakku/helpdesk.py), [`static/helpdesk.js`](static/helpdesk.js) | ⏳ Our side is built, and tested in Chrome with a made-up agent. It has not had a real call yet, so the page hides it until the agent is set up. It is for questions about using Kannakku, never for maths |
 | A teacher's link | [`static/teacher.js`](static/teacher.js) | ✅ Works on the live site, tried in Chrome on a laptop. No teacher has used it yet |
 | Replies | [`kannakku/replies.py`](kannakku/replies.py) | ✅ One last look at the Tamil before we submit |
 | The nine newer languages | [`kannakku/languages`](kannakku/languages), [`static/more-words.js`](static/more-words.js) | ✅ 214 of 216 equations and 285 of 288 commands read right, with 2 computer voices for each language, whose clips also helped us fix the words. One equation was heard with a wrong number and read back that way. The other 4 times, the app asked again. Next: a speaker of each one checks the words |
@@ -307,7 +317,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
 | Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,517 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py), [`browser_navigation.py`](experiments/browser_navigation.py) | ✅ 2,689 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py), [`browser_navigation.py`](experiments/browser_navigation.py) | ✅ 2,778 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |
