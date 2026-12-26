@@ -12,6 +12,7 @@
 !static/*.css
 !static/*.js
 !static/*.svg
+!static/*.mp3
 !static/fonts/
 !static/fonts/*
 !static/voice/
