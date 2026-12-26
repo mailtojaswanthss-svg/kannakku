@@ -137,8 +137,9 @@ flowchart TD
 ```
 
 After local commands and equation parsing, you can ask “Why does line two match line one?” or “What should I consider next?”
-For unresolved multiword requests outside guided modes, Prism first checks that it is a question about the maths. Then Sarvam 105B receives the question, language, first equation and up to five recent equations with their checked statuses. It selects a topic and line references. SymPy checks comparisons and the app supplies the words. The model cannot write a line or supply an answer.
-Supported topics include comparisons, mistakes, hints, coefficients, inverse operations and balance. This is not general chat. A shared IP budget limits calls.
+You can also ask “Walk me through all my work” or “What is a variable?”. If an explanation did not help, say “another way” or “I don't understand”: you hear a picture from daily life, and after that an example with other numbers.
+Clear words are answered by our own rules. For the rest, outside guided modes, Prism first checks that it is a question about the maths. Then Sarvam 105B receives the question, language, first equation and up to five recent equations with their checked statuses, and the topic we explained last. It selects a topic and line references. SymPy checks comparisons and the app supplies the words. The model cannot write a line or supply an answer.
+Supported topics are comparisons, mistakes, hints, a walk through the lines, what a maths word means, inverse operations and balance. More in [CONVERSATION.md](docs/CONVERSATION.md). This is not general chat. A shared IP budget limits calls.
 Other unrecognized requests still go to Prism for command selection and Sarvam 105B for line numbers.
 If Prism isn't sure, the app says "I didn't get that". After "let me explain", Prism also picks which move you described. It never says if the move is right.
 
@@ -188,6 +189,7 @@ The calls are in [`kannakku/sarvam.py`](kannakku/sarvam.py), except the agent's 
 | What a student might say they did in a step, made up | Prism, typed: **53 of 53** in 11 languages. We wrote the sentences before the prompt. In the whole app, said by a computer voice: 18 of 18. Then 44 more typed, half of them with a wrong number: all 44 got the right reply. Not tried with people |
 | Several steps said in one go | Computer voices, 23 workings in 11 languages, some with a wrong step: **21 right**, and no mistake was mended. In the other 2, "fifteen" was heard as "fifty" and read back that way. We mended the code with these same workings. Our own two voices, 20 clips made by joining single recorded lines: 9 added right, 11 asked again (8 of them hold a line with two meanings), **0 wrong lines**. A computer voice waited about 1.7 seconds, and our joined clips up to 6. Nobody has said a whole working in one breath yet |
 | When Sarvam 105B is switched off | The backup gave the right reply to **5 of 5** typed sentences, in 0.6 to 1.5 seconds. On 28 made-up commands and questions, one run each: 28 right, and 105B 26 |
+| Questions about the maths, typed in English, Tamil and a mix | Sarvam 105B wrote 142 of them for us, 30 about other things. **107** got the right topic the first time. We then added missing words with these same questions, so **110** now is not a score for new people. Of the 30, 27 were turned away. **0 lines** were changed |
 | Photos of printed pages | 6 readings of **2 pages we made ourselves**: all 24 questions found. When a fraction lost its shape, the app asks which one it is. About 2 seconds each |
 | 45 other clips from the same voice set: 14 people, 3 of them new to us, and 29 different sums | We chose them by their text, before listening, and ran them once, on 26 December. **0 wrong lines** were added. **24** were right at once. **15** had two meanings, so the app asked, and the right one was always a choice. For **6** it said "please say it again". English sums without x, so this is not a score for algebra |
 | Equations with x from new people, in our own app | Not measured yet |
@@ -233,7 +235,7 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
 
 ## Privacy
 
-- **Sent to Sarvam:** the clip you record, a photo you take or choose, the printed words above its questions, the replies it speaks (they include your equations), and requests our rules cannot interpret. For follow-ups this includes your selected language, first equation and up to five recent equations with their check results.
+- **Sent to Sarvam:** the clip you record, a photo you take or choose, the printed words above its questions, the replies it speaks (they include your equations), and requests our rules cannot interpret. For follow-ups this includes your selected language, first equation up to five recent equations with their check results, and the topic we explained last.
 - **On our server:** no audio, no photos, no text and no notebooks are saved. In memory only, it counts use for each internet address. Online, it also
   remembers a random visitor code and a scrambled form of the last reply for 5 minutes, so nobody can use our voice for other text.
 - **In your browser:** your lines and your progress are saved only here. They go to our server with each turn, and it forgets them.
@@ -294,7 +296,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Part | Where | Status |
 |---|---|---|
 | Voice navigation | [Operating by ear](docs/VOICE_NAVIGATION.md) | Opt-in from the landing page. Automated Chrome checks passed, also with the live site's rules. Real-user and physical screen-reader testing pending |
-| Follow-ups | [`kannakku/conversation.py`](kannakku/conversation.py) | Read-only. Tried only with typed sentences. Eleven language templates need native-speaker review |
+| Questions about the maths, and "say it another way" | [`kannakku/conversation.py`](kannakku/conversation.py), [`dialogue.py`](kannakku/dialogue.py) | ✅ It never changes a line, and never makes up a sentence. Tried only with typed sentences. The sentences need a check by native speakers. The pictures are in English and Tamil only |
 | App | [`app.py`](app.py) | ✅ Works with voice and typed lines |
 | Parser | [`kannakku/parser.py`](kannakku/parser.py) | ✅ 11 languages. No score yet on new people |
 | Checker | [`kannakku/checker.py`](kannakku/checker.py) | ✅ 100 of 100 made-up steps and 2,400 of 2,400 made-up sums judged right |

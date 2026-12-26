@@ -78,7 +78,7 @@ def test_hello(words):
 
 def test_i_am_done():
     assert Session(*LINES, "x=5").hear("I'm done").startswith("This question is finished")
-    assert Session(*WRONG).hear("I am done").startswith("To hear where to look, say, why.")
+    assert Session(*WRONG).hear("I am done").startswith("Check line 2. To hear where to look, say, why.")
 
 
 @pytest.mark.parametrize("language", MORE)
