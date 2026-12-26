@@ -25,6 +25,10 @@ def lines_of(answer):
     ("Open Bracket X Plus One Close Bracket By 2 Equals 3, XEquals 5", "(X + 1) / 2 = 3,\nX = 5", ["(x+1)/2=3", "x=5"]),
     ("2x கூட 5 கூட்டினா 15. 3x-ல இருந்து 4 கழிச்சா 11.", "2x + 5 = 15\n3x - 4 = 11", ["2x+5=15", "3x-4=11"]),
     ("x plus 1 whole by 2 equals 3. x equals 5", "(x + 1)/2 = 3\nx = 5", ["(x+1)/2=3", "x=5"]),
+    ("My question is 3x - 4 = 11. So, 3x = 15. So, x = 5.", "My question is 3x - 4 = 11.\nSo, 3x = 15.\nSo, x = 5.", ["3x-4=11", "3x=15", "x=5"]),
+    ("The question is 2x + 5 = 15, then 2x = 10", "2x + 5 = 15\n2x = 10", ["2x+5=15", "2x=10"]),  # Dictate left the words out
+    ("Solve 3x - 4 = 11, 3x = 7", "Solve: 3x - 4 = 11\n3x = 7", ["3x-4=11", "3x=7"]),  # a mistake stays a mistake
+    ("First, 2x + 5 = 15. Next, 2x = 10. Finally, x = 5.", "First, 2x + 5 = 15.\nNext, 2x = 10.\nFinally, x = 5.", ["2x+5=15", "2x=10", "x=5"]),
     ("10 equals 2 open bracket x plus 1 close bracket, x equals 4", "10 = 2(x + 1)\nx = 4", ["10=2(x+1)", "x=4"]),
 ])
 def test_each_step_is_its_own_line(heard, dictated, lines):
@@ -42,12 +46,29 @@ def test_each_step_is_its_own_line(heard, dictated, lines):
     ("x plus 1 by 2 equals 7, x equals 13", "(x+1)/2 = 7\nx = 13"),  # two meanings, so ask about that line alone
     ("2x = 10, blah x = 5", "2x = 10\nblah x = 5"),
     ("2x = 10, x = 5", ""),
+    ("My question is 2x + 5 = 15, 2x = 20", "My question is 2x + 5 = 15\n2x = 10"),
+    ("Solve x plus 1 by 2 equals 7, x equals 13", "Solve (x+1)/2 = 7\nx = 13"),  # two meanings
 ])
 def test_when_anything_is_unclear_no_line_is_added(heard, dictated):
     before = take_turn("2x + 5 = 15", empty())["notebook"]
     copy = json.loads(json.dumps(before))
     answer = take_steps(heard, dictated, before, "en-IN")
     assert answer["action"] == "unclear" and answer["notebook"] == before == copy
+
+
+@pytest.mark.parametrize("opening", ["My question is", "Solve"])
+def test_an_opening_starts_a_new_question(opening):
+    book = take_turn("2x + 5 = 15", empty())["notebook"]
+    said = f"{opening} 3x = 9, x = 3", f"{opening} 3x = 9\nx = 3"
+    assert lines_of(take_steps(*said, book, "en-IN")) == ["3x=9", "x=3"]  # only a question was there, so nothing is lost
+    book = take_turn("2x = 10", book)["notebook"]
+    answer = take_steps(*said, book, "en-IN")
+    assert answer["action"] == "unclear" and answer["notebook"] == book  # their work stays
+
+
+def test_a_wrong_step_after_an_opening_is_still_marked():
+    answer = take_steps("My question is 2x + 5 = 15, 2x = 20, x = 10", "My question is 2x + 5 = 15\n2x = 20\nx = 10", empty(), "en-IN")
+    assert [line["status"] for line in answer["notebook"]["lines"]] == ["start", "check", "check"]
 
 
 def test_a_step_never_gets_words_that_were_not_heard():
