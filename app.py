@@ -7,7 +7,7 @@ import re
 from flask import Flask, Response, jsonify, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from kannakku import conversation, sarvam
+from kannakku import conversation, navigation, sarvam
 from kannakku.limits import (RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_DICTATION, RUPEES_PER_LETTER,
                               RUPEES_PER_PHOTO, RUPEES_PER_TRANSLATED_LETTER, Budget)
 from kannakku.notebook import MAX_TEXT, load, take_turn
@@ -66,6 +66,15 @@ def turn():
             heard = ""  # nothing is broken. take_turn() asks again
     if heard is None:
         return _problem(reply("heard_nothing", language), 400, language)
+    if audio and "screen" in request.form:
+        try:
+            labels = json.loads(request.form.get("controls", "[]"))
+        except (ValueError, RecursionError):
+            labels = []
+        intent = navigation.navigate(heard, request.form["screen"], labels if isinstance(labels, list) else [],
+                                     lambda: _spend(RUPEES_PER_COMMAND))
+        if intent:
+            return jsonify(action="navigate", intent=intent, error=None)
     if audio and has_steps(heard, notebook):
         return jsonify(**take_steps(heard, _find_steps(audio, language), notebook, language), error=None)
     return jsonify(**take_turn(heard, notebook, audio, _read_command, language, choices, progress, _read_move,

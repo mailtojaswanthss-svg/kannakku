@@ -676,3 +676,23 @@ a { color: inherit; text-underline-offset: 0.2em; }
   #reply .now, .line .now .maths, .line .equals.now { forced-color-adjust: none; box-shadow: none; background: Highlight; color: HighlightText; }
   .choice label:has(:checked) { outline: 3px solid Highlight; }
 }
+
+.voice-tools { display: flex; gap: .5rem; flex-wrap: wrap; }
+.voice-tools button { padding: .5rem .85rem; min-height: 44px; font-size: 1rem; }
+#voice-nav[aria-pressed=true] { outline: 2px solid currentColor; }
+[data-voice-focus] { outline: 4px solid var(--ink); outline-offset: 3px; }
+@media (max-width: 45rem) {
+  .voice-tools { order: 1; flex-basis: 100%; justify-content: center; }
+}
+@media (forced-colors: active) {
+  [data-voice-focus], :focus-visible { outline: 4px solid Highlight; }
+  .part p, #more label[for], .credits {
+    background: Canvas;
+    color: CanvasText;
+    text-shadow: none;
+  }
+  .credits a { color: LinkText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-voice-focus] { scroll-behavior: auto; transition: none; }
+}
