@@ -27,6 +27,18 @@ def load_progress(data) -> list[list[str]]:
     return [[slip if slip in KINDS else OTHER for slip in slips] for slips in data]  # an old page may know other names
 
 
+def slip_to_practise(progress: list[list[str]]) -> str | None:
+    """The newest slip that we can practise. It is gone after two questions in a row without a slip."""
+    clean = 0
+    for slips in reversed(progress):
+        if known := [slip for slip in slips if slip in FOR_SLIP]:
+            return known[-1]
+        clean = 0 if slips else clean + 1
+        if clean == 2:
+            break
+    return None
+
+
 def summary(progress: list[list[str]], language: str) -> list[str]:
     """Only counts of what was marked "check". It never says that the rest is correct."""
     if len(progress) < ENOUGH:

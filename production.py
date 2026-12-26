@@ -12,8 +12,10 @@ from time import monotonic, sleep
 import requests
 from flask import jsonify, request
 
+from kannakku import helpdesk
+
 COOKIE = "__Host-kannakku"
-TURNS = ("/api/turn", "/api/photo", "/api/questions", "/api/draft")  # these make a reply, and /api/speak may only say that reply
+TURNS = ("/api/turn", "/api/photo", "/api/questions", "/api/draft", "/api/helpdesk")  # these make a reply, and /api/speak may only say that reply
 LIFETIME = 300
 MAX_SESSIONS = 256
 AWAKE_EVERY = 600  # seconds. Render stops a free app after 15 minutes without visitors
@@ -86,7 +88,7 @@ def protect(app, clock=monotonic):
     @app.after_request
     def secure(response):
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'")
+            f"default-src 'self'; connect-src 'self' wss://{helpdesk.HOST}; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'")
         response.headers["Permissions-Policy"] = "microphone=(self), camera=(self), geolocation=()"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"

@@ -79,3 +79,8 @@ def test_every_sentence_the_page_says_itself_has_a_recording():
     for name in said:
         assert (ENGLISH, texts[name][0]) in recorded and (TAMIL, texts[name][1]) in recorded, name
         assert all((language, words[name]) in recorded for language, words in more_words().items()), name
+
+
+def test_every_id_is_used_once():
+    ids = re.findall(r'\sid="([^"]+)"', PAGE)
+    assert len(ids) == len(set(ids))
