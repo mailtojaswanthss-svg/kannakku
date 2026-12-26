@@ -101,6 +101,7 @@ function showPage() {
   $("hands-free").classList.toggle("strong", handsFree);
   $("hands-free").hidden = voice !== "kannakku"; // we can't know when a screen reader has finished talking
   $("no-hands-free").hidden = voice === "kannakku";
+  $("ask-questions").hidden = language !== ENGLISH;
   document.querySelector("[name=slow]").checked = slow;
   $("help").replaceChildren(...(MORE_WORDS[language]?.help ?? HELP.map((pair) => pair[language === TAMIL ? 1 : 0])).map((text) => element("li", "", text)));
   window.pilot?.translate();

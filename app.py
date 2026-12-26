@@ -7,9 +7,9 @@ import re
 from flask import Flask, Response, jsonify, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from kannakku import conversation, navigation, sarvam
-from kannakku.limits import (RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_DICTATION, RUPEES_PER_LETTER,
-                              RUPEES_PER_PHOTO, RUPEES_PER_TRANSLATED_LETTER, Budget)
+from kannakku import conversation, drafts, navigation, sarvam
+from kannakku.limits import (RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_DICTATION, RUPEES_PER_DRAFT,
+                              RUPEES_PER_LETTER, RUPEES_PER_PHOTO, RUPEES_PER_TRANSLATED_LETTER, Budget)
 from kannakku.notebook import MAX_TEXT, load, take_turn
 from kannakku.photo import MAX_QUESTIONS, instruction_in, language_of, questions_in, say_question
 from kannakku.progress import load_progress
@@ -119,6 +119,21 @@ def questions():
     if not isinstance(text, str) or len(text) > MAX_TYPED_QUESTIONS:
         return _problem("Please type fewer questions.", 400)
     return jsonify(questions=questions_in(text), say=[], error=None)
+
+
+@app.post("/api/draft")
+def draft():
+    """Questions that an agent wrote for a teacher, and that our own checker could solve. The teacher reads them first."""
+    body = request.get_json(silent=True)
+    text = body.get("text") if isinstance(body, dict) else None
+    if not isinstance(text, str) or not text.strip() or len(text) > drafts.MAX_REQUEST:
+        return _problem("Please say in one short line what you need.", 400)
+    if limit := _spend(RUPEES_PER_DRAFT):
+        return _problem(reply(f"limit_{limit}", ENGLISH), 429)
+    try:
+        return jsonify(questions=drafts.draft(text), say=[], error=None)
+    except sarvam.SarvamError as error:
+        return _problem(str(error), 502)
 
 
 @app.post("/api/speak")

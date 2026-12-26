@@ -13,7 +13,7 @@ import requests
 from flask import jsonify, request
 
 COOKIE = "__Host-kannakku"
-TURNS = ("/api/turn", "/api/photo", "/api/questions")  # these make a reply, and /api/speak may only say that reply
+TURNS = ("/api/turn", "/api/photo", "/api/questions", "/api/draft")  # these make a reply, and /api/speak may only say that reply
 LIFETIME = 300
 MAX_SESSIONS = 256
 AWAKE_EVERY = 600  # seconds. Render stops a free app after 15 minutes without visitors
@@ -27,7 +27,7 @@ def page_words():
     """Every fixed text of our own page. Voice navigation reads these out, and no reply has them."""
     static = Path(__file__).parent / "static"
     found = re.findall(r">([^<>]+)<", (static / "index.html").read_text(encoding="utf-8"))
-    for name in ("words.js", "more-words.js", "navigation.js"):
+    for name in ("words.js", "more-words.js", "navigation.js", "teacher.js"):
         found += map(json.loads, re.findall(r'"(?:[^"\\\n]|\\.)*"', (static / name).read_text(encoding="utf-8")))
     return {" ".join(text.split()) for text in found if text.strip()} | {f"{number}." for number in range(1, 100)}
 

@@ -48,6 +48,12 @@ After three consecutive recognition failures or unavailable choices, listening s
 - Saaras processes microphone clips. The browser sends the screen name and public labels with opted-in audio turns. Sensitive field contents are excluded from control labels. Spoken dictation may be read back through Bulbul. The existing Sarvam classifier can suggest a limited movement for unfamiliar navigation requests. It receives the screen and utterance, cannot click or edit, and uses the existing budget hook. Exact commands and localized labels take precedence. Ambiguous utterances on notebook screens can still be misrecognized.
 - The normal Talk, typing and hands-free paths remain available. The new mode is opt-in. Its state is in memory. Start and language prompts cover all eleven languages. Extended guidance is in English and Tamil, with English fallback for other locales. Native speaker review is pending.
 
+## On the live site
+
+The live server speaks only its own last reply and the fixed words of our page (`page_words()` in `production.py`). So the voice cursor names a line or a
+photo question by its number, and **select this** reads the maths. After a maths reply, **repeat** asks the notebook to read the line again. A dictated line is
+read back once. A new sentence in `navigation.js` needs nothing else, but it must be one whole string between double quotes.
+
 ## Review and reproduction
 
 Run from the repository root with the existing browser requirements, Chrome and FFmpeg on PATH.

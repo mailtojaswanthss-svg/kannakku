@@ -29,13 +29,14 @@ Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a N
 
 | You | Kannakku |
 |---|---|
+| `x plus one by two equals three` | "Did you mean the whole of x plus 1, by 2? Or x, plus 1 by 2? Say first, second, or no." |
+| `first` | "Line 1. the whole of x plus 1, by 2 equals 3." |
+| `new question` | "Say your new question." |
 | `5x + 3 = 2x + 24` | "Line 1. 5 x plus 3 equals 2 x plus 24." |
 | `3x = 27` | "Line 2. 3 x equals 27. Check line 2." |
 | `why?` | "Line 2. Look at the 3. When something moves across equals, its sign changes." |
 | `edit line 2, 3x = 21` | "Line 2. 3 x equals 21. Matches line 1." |
 | `x = 7` | "Line 3. x equals 7. Matches line 2." |
-| `new question` | "Say your new question." |
-| `x plus one by two equals three` | "Did you mean the whole of x plus 1, by 2? Or x, plus 1 by 2? Say first, second, or no." |
 
 ## Why
 
@@ -64,7 +65,7 @@ wrong line and may never know.
   old one back.
 - **Asks when a line has two meanings.** It never guesses silently.
 - **Takes all your steps in one go.** Say "2x plus 5 equals 15, then 2x equals 10, then x equals 5", and each step becomes its own line, read back and
-  checked. If any step is unclear, it adds nothing and asks again. A clip can be 30 seconds long.
+  checked. You can begin with "My question is", "Solve" or "First". If any step is unclear, it adds nothing and asks again. A clip can be 30 seconds long.
 - **Checks each step** with exact maths, and says which line to look at.
 - **Checks sums without x too:** adding, taking away, multiplying, division, fractions, decimals and percent. It says "Both sides are equal" or
   "Check line 1". So you can do a long division by voice, one line at a time: "7 into 40 equals 280", then "346 minus 280 equals 66".
@@ -85,6 +86,8 @@ wrong line and may never know.
   tells you how to hold the phone, and takes the photo by itself when your hand is still.
   It also reads the printed words above the first question, such as "Solve for x and check your answers", in your language.
 - **Takes questions from a teacher.** The teacher types them and sends you a link. Nobody needs an account.
+  On the English page, an AI agent can write a first draft, such as "5 easy questions with x on both sides". Our own checker drops every
+  question that it can't solve, and the teacher reads the rest before the link is made.
 - **Sends your lines to a teacher** as plain text, through WhatsApp, mail or any other app on your phone.
 - **Works hands-free.** After each reply there is a tone, and the microphone opens by itself. Say "stop" to finish.
 - **Puts the left side in your left ear** and the right side in your right ear. "Equals" is in the middle.
@@ -154,6 +157,7 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 | **Sarvam 105B** `sarvam-105b-conversations` | Routes follow-up questions and identifies line references |
 | **Gemma 4** `gemma4`, an open-weight model in Sarvam's Token Factory | The backup when a call to Sarvam 105B fails. Same instructions, same closed list of choices, same checks |
 | **Dictate** `/v2/dictate` | When you say several steps in one go, it shows where each one ends. The words we store are the ones Saaras heard, and only if both give the same equation, so Dictate can't change a line or mend a mistake |
+| **Managed Agents**, with Sarvam 105B | Drafts questions when a teacher asks for them. It sees only that request, never a student or a notebook. Our own code keeps only equations with one whole-number answer |
 | **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code then picks the equations |
 | **Translate** `sarvam-translate:v1` | Puts the printed words above the questions into the student's language. It never gets an equation. If a number changes on the way, we read the printed words instead |
 | **Prism** `sarvam-prism` | Picks what an unusual command means, such as "I'm stuck", and how sure it is. Also hears which step you describe after "let me explain". It can't add a line, remove a line or give an answer |
@@ -222,6 +226,7 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
 - **On our server:** no audio, no photos, no text and no notebooks are saved. In memory only, it counts use for each internet address. Online, it also
   remembers a random visitor code and a scrambled form of the last reply for 5 minutes, so nobody can use our voice for other text.
 - **In your browser:** your lines and your progress are saved only here. They go to our server with each turn, and it forgets them.
+- **From a teacher who asks for questions:** only that one request goes to Sarvam.
 - **In a teacher's link:** only the questions. There are no names and no accounts.
 
 ## Run it
@@ -276,7 +281,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 
 | Part | Where | Status |
 |---|---|---|
-| Voice navigation | [Operating by ear](docs/VOICE_NAVIGATION.md) | Opt-in from the landing page. Automated Chrome and synthetic speech checks passed. Real-user and physical screen-reader testing pending |
+| Voice navigation | [Operating by ear](docs/VOICE_NAVIGATION.md) | Opt-in from the landing page. Automated Chrome checks passed, also with the live site's rules. Real-user and physical screen-reader testing pending |
 | Follow-ups | [`kannakku/conversation.py`](kannakku/conversation.py) | Read-only. Tried only with typed sentences. Eleven language templates need native-speaker review |
 | App | [`app.py`](app.py) | ✅ Works with voice and typed lines |
 | Parser | [`kannakku/parser.py`](kannakku/parser.py) | ✅ 11 languages. No score yet on new people |
@@ -290,6 +295,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Textbook photos, with the printed words translated | [`kannakku/photo.py`](kannakku/photo.py) | ⏳ Works on pages we made. Needs real books |
 | Photo with voice help | [`static/camera.js`](static/camera.js) | ⏳ Works with a made-up camera. Needs a real phone and real books |
 | Hands-free | [`static/app.js`](static/app.js) | ⏳ Works in Chrome on a laptop, also with made-up fan noise. Needs a real phone |
+| Questions written for a teacher | [`kannakku/drafts.py`](kannakku/drafts.py), [`question_agent.py`](experiments/question_agent.py) | ✅ Works on our laptop with the real agent, 8 runs, about 5 to 10 seconds each. No teacher has used it yet |
 | A teacher's link | [`static/teacher.js`](static/teacher.js) | ✅ Works on the live site, tried in Chrome on a laptop. No teacher has used it yet |
 | Replies | [`kannakku/replies.py`](kannakku/replies.py) | ✅ One last look at the Tamil before we submit |
 | The nine newer languages | [`kannakku/languages`](kannakku/languages), [`static/more-words.js`](static/more-words.js) | ✅ 214 of 216 equations and 285 of 288 commands read right, with 2 computer voices for each language, whose clips also helped us fix the words. One equation was heard with a wrong number and read back that way. The other 4 times, the app asked again. Next: a speaker of each one checks the words |
@@ -297,7 +303,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
 | Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,517 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py) | ✅ 2,514 pass, and so do both scripts that test the page in Chrome. 14 more use credits and run only when asked |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py), [`browser_navigation.py`](experiments/browser_navigation.py) | ✅ 2,625 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |

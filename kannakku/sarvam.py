@@ -35,12 +35,17 @@ def _post(path, *, bearer=False, **kwargs):
     return _call(requests.post, path, bearer, **kwargs)
 
 
-def _call(method, path, bearer=False, waits=(1, 3), **kwargs):
+def api_key():
     if "SARVAM_API_KEY" not in os.environ:
         load_dotenv(Path(__file__).resolve().parents[1] / ".env", interpolate=False)
     key = os.getenv("SARVAM_API_KEY", "").strip()
     if not key or not key.isascii() or not key.isprintable():
         raise SarvamError("The speech service key is missing or invalid.")
+    return key
+
+
+def _call(method, path, bearer=False, waits=(1, 3), **kwargs):
+    key = api_key()
     headers = {"Authorization": f"Bearer {key}"} if bearer else {"api-subscription-key": key}
     for delay in (*waits, None):
         try:
