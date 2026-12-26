@@ -188,6 +188,10 @@ _POWER_SIGN = re.compile(r"\^\s*\d*|[²³√]")
 _COMPARE_SIGN = re.compile(r"[<>]\s*=?|[≤≥≠]")
 
 
+WHOLE_OF = "whole of"
+_WHOLE = {"the whole": "whole", "whole thing": "whole", "whole of": "@whole_of"}
+
+
 def _any_of(name: str) -> str:
     phrases = [phrase for source in (OUTSIDE, *(language.OUTSIDE for language in MORE.values())) for phrase in source[name].split(";")]
     phrases = {" ".join(_PIECES.findall(tidy(phrase))) for phrase in phrases}
@@ -213,7 +217,7 @@ def parse(text: str) -> list[dict[str, str]]:
     if not isinstance(text, str) or len(text) > MAX_LENGTH:
         return []
     try:
-        items = _spoken_order(_percents(_join_numbers(_to_items(text))))
+        items = _whole_of(_spoken_order(_percents(_join_numbers(_to_items(text)))))
         if items.count("=") != 1:
             return []
         middle = items.index("=")
@@ -278,6 +282,8 @@ def _to_items(text: str, every_word: bool = True) -> list[str | int]:
         raise _Unclear  # 2,5 or 1.2.3
     pieces = [p for p in _PIECES.findall(text) if p not in _IGNORED]
     line = f" {' '.join(pieces)} "
+    for phrase, sign in _WHOLE.items():
+        line = line.replace(f" {phrase} ", f" {sign} ")
     for phrase, sign in PHRASES.items():
         line = line.replace(f" {phrase} ", f" {sign} ")
 
@@ -300,7 +306,7 @@ def _to_items(text: str, every_word: bool = True) -> list[str | int]:
         elif piece in "+-*/=()%" or piece in ("from", "at"):
             items.append(piece)
         elif piece[0] == "@" and len(piece) > 1:
-            items.append(piece[1:])
+            items.append(WHOLE_OF if piece == "@whole_of" else piece[1:])
         elif piece == "and" and items and items[-1] == 100:
             continue  # one hundred and five
         elif every_word:
@@ -308,6 +314,18 @@ def _to_items(text: str, every_word: bool = True) -> list[str | int]:
         else:
             items.append(",")  # numbers on both sides of this word are never joined
     return items
+
+
+def _whole_of(items: list[str]) -> list[str]:
+    """"The whole of x plus 1, by 2", as we say it ourselves: put brackets around one plus or minus, up to "by", "into" or the end."""
+    if WHOLE_OF not in items:
+        return items
+    start = items.index(WHOLE_OF)
+    end = next((i for i in range(start + 1, len(items)) if items[i] in ("*", "/", "=", WHOLE_OF)), len(items))
+    inside = items[start + 1:end]
+    if sum(item in ("+", "-") for item in inside[1:]) != 1 or {"(", ")", "whole", "of"} & {*inside} or items[end:end + 1] == [WHOLE_OF]:
+        raise _Unclear  # "the whole of x plus 1 plus 2": where does it end?
+    return [*items[:start], "(", *inside, ")", *_whole_of(items[end:])]
 
 
 def _with_fractions(pieces: list[str]) -> list[str]:
