@@ -1,13 +1,15 @@
 """Flask routes only. The real work lives in the kannakku/ package."""
 
+import base64
 import json
 import os
 import re
 
 from flask import Flask, Response, jsonify, request
+from itsdangerous import BadData, URLSafeTimedSerializer
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from kannakku import conversation, dialogue, drafts, helpdesk, navigation, sarvam
+from kannakku import conversation, dialogue, drafts, dubbing, helpdesk, navigation, sarvam
 from kannakku.limits import (RUPEES_PER_CALL, RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_DICTATION, RUPEES_PER_DRAFT,
                               RUPEES_PER_LETTER, RUPEES_PER_PHOTO, RUPEES_PER_TRANSLATED_LETTER, Budget)
 from kannakku.notebook import MAX_TEXT, load, take_turn
@@ -23,6 +25,8 @@ MAX_SPOKEN_TEXT = 2500  # characters, the most Bulbul accepts
 VISITOR_RUPEES_PER_HOUR = 20  # about 50 spoken lines. A whole class on one Wi-Fi counts as one visitor
 EVERYONE_RUPEES_PER_DAY = 200
 VISITOR_CALLS_PER_HOUR, EVERYONE_CALLS_PER_DAY = 2, 5  # to the help desk
+VISITOR_NOTES_PER_HOUR, EVERYONE_NOTES_PER_DAY = 1, 2  # a voice note of one minute costs 40 rupees
+NOTE_LIFETIME = 24 * 3600  # seconds in which a teacher can come back for a voice note
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
@@ -30,6 +34,7 @@ app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=int(os.getenv("TRUSTED_PROXIES", "0")), x_proto=0, x_host=0)
 budget = Budget(VISITOR_RUPEES_PER_HOUR, EVERYONE_RUPEES_PER_DAY)
 calls = Budget(VISITOR_CALLS_PER_HOUR * RUPEES_PER_CALL, EVERYONE_CALLS_PER_DAY * RUPEES_PER_CALL)  # apart, so calls never use up the students' part
+notes = Budget(VISITOR_NOTES_PER_HOUR, EVERYONE_NOTES_PER_DAY)  # counts notes, not rupees
 
 
 @app.get("/")
@@ -160,6 +165,54 @@ def call_help_desk():
     except sarvam.SarvamError as error:
         calls.spend(visitor, -RUPEES_PER_CALL)  # there was no call
         return _problem(str(error), 502)
+
+
+@app.post("/api/voice-note")
+def make_voice_note():
+    """A teacher's recording in English, to be dubbed. It takes minutes, so the page gets a ticket and asks again."""
+    language = request.form.get("language")
+    if language not in LANGUAGES or language == ENGLISH or "sound" not in request.files:
+        return _problem("Please choose a language and record your voice note.", 400)
+    try:
+        recording = dubbing.as_wav(request.files["sound"].read())
+    except ValueError:
+        return _problem("I didn't hear a voice note. Please record it again, for up to one minute.", 400)
+    visitor = request.remote_addr or "unknown"
+    if limit := notes.spend(visitor, 1):
+        return _problem("The two voice notes for today are used up. Please try tomorrow." if limit == "day"
+                        else "That was one voice note this hour. Please try again later.", 429)
+    try:
+        job = dubbing.prepare("voice note", recording, "audio/wav", language)
+    except sarvam.SarvamError as error:
+        notes.spend(visitor, -1)  # nothing was paid
+        return _problem(str(error), 502)
+    try:
+        dubbing.start(job)
+    except sarvam.SarvamError as error:
+        return _problem(str(error), 502)  # it may have started, so it still counts
+    return jsonify(note=_tickets().dumps([job, language]), error=None)
+
+
+@app.post("/api/voice-note/look")
+def look_at_voice_note():
+    body = request.get_json(silent=True)
+    try:
+        job, language = _tickets().loads(body.get("note") if isinstance(body, dict) else "", max_age=NOTE_LIFETIME)
+    except (BadData, TypeError):
+        return _problem("That voice note is not here any more.", 404)
+    try:
+        found = dubbing.look(job)
+        if found["state"] != "done":
+            return jsonify(**found, error=None)
+        sound = base64.b64encode(dubbing.as_mp3(dubbing.download(found["audio"]))).decode()
+        return jsonify(state="done", language=language, sound=sound, words=dubbing.words_in(dubbing.download(found["srt"])), error=None)
+    except sarvam.SarvamError as error:
+        return _problem(str(error), 502)
+
+
+def _tickets() -> URLSafeTimedSerializer:
+    """Signed with our key, so a restart does not lose a note that is already paid, and nobody can look at another job."""
+    return URLSafeTimedSerializer(sarvam.api_key(), salt="voice-note")
 
 
 @app.post("/api/speak")

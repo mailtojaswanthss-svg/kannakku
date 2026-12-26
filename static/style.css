@@ -384,7 +384,7 @@ main .check .line { border-color: var(--coral); background: #ff5a361f; }
 .row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 #typed { flex: 1 1 9.5rem; border-radius: 99rem; }
 :is(#questions, #wanted) { display: block; width: 100%; margin-bottom: 0.6rem; border-radius: 1.5rem; resize: vertical; }
-#typed, #questions, #wanted {
+#typed, #questions, #wanted, #note-language {
   min-width: 0;
   min-height: 3.5rem;
   padding: 0.5rem 1.4rem;
@@ -395,6 +395,9 @@ main .check .line { border-color: var(--coral); background: #ff5a361f; }
 }
 :is(#typed, #questions, #wanted)::placeholder { color: var(--soft); opacity: 0.75; }
 #link-questions { margin: 0 0 1rem; }
+#note-language { border-radius: 99rem; }
+#note-language option { color: #000; background: #fff; }
+#note-words { margin: 0.6rem 0 1rem; color: var(--soft); }
 
 details { margin-top: 0.75rem; }
 summary { display: flex; align-items: center; justify-content: space-between; list-style: none; }
