@@ -241,7 +241,7 @@ main { overflow-x: clip; }
 
 /* ---- buttons ---- */
 
-main button, summary {
+main button, .voice-tools button, summary {
   min-height: 3.5rem;
   padding: 0.6rem 1.6rem;
   border: 2px solid var(--line);
@@ -253,11 +253,11 @@ main button, summary {
   cursor: pointer;
   transition: background-color 180ms, transform 180ms var(--ease);
 }
-main .strong { border-color: transparent; background: var(--ink); color: var(--gold-ink); font-weight: 700; }
-main button:active { transform: scale(0.97); }
+main .strong, .voice-tools .strong { border-color: transparent; background: var(--ink); color: var(--gold-ink); font-weight: 700; }
+:is(main, .voice-tools) button:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) {
-  main button:hover, summary:hover { background: #2c2570; }
-  main .strong:hover { background: var(--gold); }
+  main button:hover, .voice-tools button:hover, summary:hover { background: #2c2570; }
+  main .strong:hover, .voice-tools .strong:hover { background: var(--gold); }
 }
 .buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
 #notebook .buttons button { flex: 1 1 calc(50% - 0.3rem); padding-inline: 0.75rem; } /* two in a row. A long word gets its own row */
@@ -680,11 +680,16 @@ a { color: inherit; text-underline-offset: 0.2em; }
 }
 
 .voice-tools { display: flex; gap: .5rem; flex-wrap: wrap; }
-.voice-tools button { padding: .5rem .85rem; min-height: 44px; font-size: 1rem; }
-#voice-nav[aria-pressed=true] { outline: 2px solid currentColor; }
+.voice-tools button { padding: .5rem 1.15rem; min-height: 3rem; font-size: 1.0625rem; }
+#voice-nav[aria-pressed=true] { background: var(--gold); color: var(--gold-ink); outline: 2px solid currentColor; }
 [data-voice-focus] { outline: 4px solid var(--ink); outline-offset: 3px; }
 @media (max-width: 45rem) {
+  :root { --top: 8.9rem; } /* these buttons are a second row */
   .voice-tools { order: 1; flex-basis: 100%; justify-content: center; }
+}
+@media (max-width: 45rem) and (max-height: 45rem) { /* a small phone: nothing hides behind the Talk button */
+  #hero .huge { font-size: 12vw; }
+  #hero p { margin-top: 0.6rem; font-size: 1.125rem; }
 }
 @media (forced-colors: active) {
   [data-voice-focus], :focus-visible { outline: 4px solid Highlight; }
