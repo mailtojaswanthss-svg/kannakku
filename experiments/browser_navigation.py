@@ -113,6 +113,22 @@ def cursor():
         assert page.evaluate("voice === 'reader' && !$('no-hands-free').hidden && $('voice-nav').hidden")
 
 
+def the_agent_by_voice():
+    commands = ["start", "English", "teacher", "next option", "next option", "next option", "select this",
+                "2 easy questions", "write questions", "home"]
+    with opened(commands, voice=False) as (page, _, _), \
+            patch("app.drafts.ask", return_value=(["2x + 3 = x + 7", "x = 4"], {})) as agent:
+        page.click("#voice-nav")
+        for command in commands:
+            turn(page)
+            if command == "write questions":
+                assert page.input_value("#questions") == "2x + 3 = x + 7" and "in the box" in reply(page)
+        agent.assert_called_once_with("2 easy questions")
+        assert not page.evaluate("notebook.lines.length")
+        page.keyboard.press("Escape")
+        stays_ready(page)
+
+
 def interrupt():
     with opened(["try it in the dark", "lights on", "where am I"], voice=False) as (page, _, _):
         page.click("#voice-nav")
@@ -241,6 +257,7 @@ if __name__ == "__main__":
             solve([start, lang, "2x+5=15", "2x=20", "edit line two 2x=10", "x=5", read, home], code)
         features()
         cursor()
+        the_agent_by_voice()
         interrupt()
         recovery()
         pending_requests()

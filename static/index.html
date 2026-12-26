@@ -143,6 +143,11 @@
         </details>
         <details>
           <summary data-words="forTeachers">For teachers</summary>
+          <form id="make-link">
+            <label for="questions" data-words="teacherHow">Send questions to your student as a link. Write one on each line, up to 8.</label>
+            <textarea id="questions" rows="4" maxlength="2000" autocapitalize="off" spellcheck="false" placeholder="2x + 5 = 15"></textarea>
+            <button data-words="makeLink">Make the link</button>
+          </form>
           <!-- In English only, so it is hidden in the other languages. -->
           <form id="ask-questions">
             <label for="wanted">Need questions? Say how many and what kind. An AI agent writes them, and Kannakku's own checker tests each one.</label>
@@ -150,11 +155,6 @@
               <input id="wanted" type="text" maxlength="200" autocomplete="off" placeholder="5 easy questions with x on both sides">
               <button>Write questions</button>
             </div>
-          </form>
-          <form id="make-link">
-            <label for="questions" data-words="teacherHow">Send questions to your student as a link. Write one on each line, up to 8.</label>
-            <textarea id="questions" rows="4" maxlength="2000" autocapitalize="off" spellcheck="false" placeholder="2x + 5 = 15"></textarea>
-            <button data-words="makeLink">Make the link</button>
           </form>
           <p id="link-status" role="status"></p>
           <div id="link" hidden>
