@@ -107,6 +107,79 @@ def interrupt():
         assert page.evaluate("!pilot.active && !micRequest && !going") and not clips.call_count
 
 
+def pending_requests():
+    # Hold a real Flask response during decoding. Even if abort cannot prevent
+    # delivery, the old turn must not overwrite a newer session or its notebook.
+    with opened(["English", "2x=10", "start", "start", "முகப்பு"], voice=False) as (page, clips, _):
+        page.click("#begin")
+        turn(page)
+        page.evaluate("""() => {
+          const original = window.fetch;
+          window.fetch = async (url, options) => {
+            const response = await original(url, options);
+            if (url !== '/api/turn' || !window.hold) return response;
+            window.hold = false;
+            const result = await response.json();
+            return {json: () => new Promise(resolve => {
+              window.held = {signal: options.signal, finish: () => resolve(result)};
+            })};
+          };
+        }""")
+
+        def hold():
+            wait_until(page, "listening")
+            page.evaluate("window.hold = true; window.held = null")
+            page.wait_for_timeout(550)
+            page.evaluate("spoke = true; endLine()")
+            page.wait_for_function("window.held && state === 'thinking'")
+
+        hold()
+        for code in ["ta-IN", "hi-IN", "en-IN", "ta-IN"]:
+            page.select_option("#language", code)
+            assert page.evaluate("state === 'ready' && !going && !pilot.active && !pendingPost")
+        assert page.evaluate("held.signal.aborted && language === 'ta-IN'")
+        page.click("#voice-nav")
+        wait_until(page, "listening")
+        page.evaluate("held.finish()")
+        assert page.evaluate("pilot.active && state === 'listening' && !notebook.lines.length")
+        hold()
+        page.keyboard.press("Escape")
+        assert page.evaluate("held.signal.aborted && state === 'ready' && !pilot.active")
+        page.evaluate("held.finish()")
+        page.click("#voice-nav")
+        hold()
+        page.click("#talk")
+        wait_until(page, "listening")
+        assert page.evaluate("held.signal.aborted && pilot.active && going")
+        page.evaluate("held.finish()")
+        turn(page)
+        assert page.evaluate("pilot.screen === 'home' && language === 'ta-IN' && !notebook.lines.length")
+        assert clips.call_count == 5
+        page.keyboard.press("Escape")
+        stays_ready(page)
+
+
+def lessons_and_misses():
+    commands = ["English", "2x=10", "show me an example", "could you show me an example please",
+                "தமிழ்", "உதாரணம் சொல்லுங்க", "udharanam sollunga", "option 99", "option 98",
+                "முகப்பு", "option 99", "option 98", "option 97"]
+    with opened(commands, voice=False) as (page, clips, _):
+        page.click("#begin")
+        for index, command in enumerate(commands[:-1]):
+            turn(page)
+            if index in (2, 3, 5, 6):
+                assert "example" in reply(page).lower() or "உதாரண" in reply(page), command
+                assert page.evaluate("notebook.lines.length === 1 && notebook.lines[0].meaning.right === '10'")
+            if index >= 7:
+                assert page.evaluate("misses") == [1, 2, 0, 1, 2][index - 7]
+        page.wait_for_timeout(550)
+        page.evaluate("spoke = true; endLine()")
+        page.wait_for_function("!pilot.active")
+        stays_ready(page)
+        assert clips.call_count == len(commands) and page.evaluate("misses === MISSES")
+        assert page.evaluate("$('reply').textContent.trim() === words('stopped')")
+
+
 def recovery():
     with opened(voice=False) as (page, clips, _):
         page.evaluate("() => {navigator.mediaDevices.getUserMedia = async () => {throw new DOMException('Denied','NotAllowedError')}}")
@@ -137,5 +210,7 @@ if __name__ == "__main__":
         cursor()
         interrupt()
         recovery()
+        pending_requests()
+        lessons_and_misses()
         loop()
     print("Navigation checks passed")

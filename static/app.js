@@ -27,6 +27,7 @@ let { notebook, spoken, reply, language, voice, look, handsFree, slow, progress 
 let state = "ready"; // ready, starting, listening, thinking or speaking
 let recorder;
 let micRequest = null;
+let pendingPost = null; // only its owner may apply a response or finish a turn
 let limit; // the timer that ends a recording before it is too long
 let choices = []; // the questions in the last photo, or from a teacher
 let choosing = false; // true until the student starts one of them
@@ -248,30 +249,45 @@ async function send(name, value, filename) {
   if (["slower", "faster"].includes(answer.action)) document.querySelector("[name=slow]").checked = slow = answer.action === "slower";
   useNotebook(answer);
   misses = answer.action === "unclear" ? misses + 1 : 0;
-  const isLost = going && misses === MISSES;
+  const isLost = going && misses >= MISSES;
   if (isLost || answer.action === "stop") endHandsFree();
   const parts = window.pilot?.active ? pilot.mathReply(answer) : answer.say;
   return tell(isLost ? [...parts, ours("stopped")] : parts);
+}
+
+// Invalidate before aborting. A response already being decoded can still arrive.
+function cancelPost() {
+  const pending = pendingPost;
+  if (!pending) return;
+  pendingPost = null;
+  pending.abort();
+  if (state === "thinking") setState("ready");
 }
 
 // Returns the server's answer. If something went wrong, it says so and returns nothing.
 async function post(path, form) {
   setState("thinking");
   const session = window.pilot?.session;
+  const request = new AbortController();
+  pendingPost = request;
+  const timeout = setTimeout(() => request.abort(), 60_000);
   const waiting = setInterval(() => {
-    if (session && session !== pilot.session) clearInterval(waiting);
-    else sound.working();
+    if (pendingPost === request) sound.working();
   }, 1500); // a soft tick, so silence never means "is it broken?"
   form.append("language", language);
   let answer;
   let problem;
   try {
-    const response = await fetch(path, { method: "POST", body: form, signal: AbortSignal.timeout(60_000) });
+    const response = await fetch(path, { method: "POST", body: form, signal: request.signal });
     answer = await response.json();
   } catch (error) {
     problem = [ours(error instanceof TypeError ? "noInternet" : "service")];
+  } finally {
+    clearInterval(waiting);
+    clearTimeout(timeout);
   }
-  clearInterval(waiting);
+  if (pendingPost !== request) return undefined;
+  pendingPost = null;
   if (session && session !== pilot.session) return undefined;
   if (!problem && answer.error !== null) {
     // Online, the server speaks only good replies, so say a sentence that has a recording.
@@ -346,6 +362,7 @@ async function sendText(text, listenAfter = false) {
 // ---------------------------------------------------------------- the microphone
 
 function pressTalk() {
+  if (state === "thinking" && pendingPost) cancelPost();
   if (micRequest && state === "speaking") {
     const resume = window.pilot?.active;
     stopVoice();
@@ -524,6 +541,7 @@ function stopHandsFree() {
 }
 
 function cancelRecording() {
+  cancelPost();
   if (micRequest) {
     stopVoice();
     micRequest.stream?.getTracks().forEach(track => track.stop());
@@ -589,9 +607,7 @@ for (const event of ["focusin", "click"]) {
 
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) return;
-  const leaving = window.pilot?.active;
   cancelRecording();
-  if (leaving && state === "thinking") setState("ready");
   stopGuide();
   stopVoice();
 });
@@ -707,7 +723,8 @@ $("typing").addEventListener("submit", (event) => {
 
 document.addEventListener("change", ({ target }) => {
   if (!["language", "voice", "slow"].includes(target.name)) return;
-  stopHandsFree();
+  cancelRecording();
+  stopGuide();
   stopVoice();
   if (target.name === "language") language = target.value;
   if (target.name === "voice") voice = target.value;
