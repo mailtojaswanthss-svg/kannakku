@@ -120,8 +120,18 @@ def keep_awake(url, wait=sleep):
             pass  # try again next time
 
 
+def real_visitor(site):
+    """Render is behind Cloudflare, which names the visitor and refuses a request that brings this header itself.
+    Without it, every visitor comes from the same address and all of them share one hourly limit."""
+    def named(environ, start_response):
+        environ["REMOTE_ADDR"] = environ.get("HTTP_CF_CONNECTING_IP") or environ.get("REMOTE_ADDR", "")
+        return site(environ, start_response)
+    return named
+
+
 def create_app():
     from app import app
     if url := os.getenv("RENDER_EXTERNAL_URL"):  # Render sets this by itself
         Thread(target=keep_awake, args=(url,), daemon=True).start()
+        app.wsgi_app = real_visitor(app.wsgi_app)
     return protect(app)
