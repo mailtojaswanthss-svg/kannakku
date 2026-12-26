@@ -102,6 +102,7 @@ function showPage() {
   $("hands-free").hidden = voice !== "kannakku"; // we can't know when a screen reader has finished talking
   $("no-hands-free").hidden = voice === "kannakku";
   $("ask-questions").hidden = language !== ENGLISH;
+  $("teacher-guide").hidden = language !== ENGLISH;
   $("help-desk").hidden = language !== ENGLISH || !$("help-desk").dataset.ready;
   document.querySelector("[name=slow]").checked = slow;
   $("help").replaceChildren(...(MORE_WORDS[language]?.help ?? HELP.map((pair) => pair[language === TAMIL ? 1 : 0])).map((text) => element("li", "", text)));
