@@ -31,6 +31,10 @@ class Answer:
         return False
 
 
+def no_backup(*_, **__):
+    raise SarvamError("The service is unavailable. Please try again later.")
+
+
 def sarvam_says(monkeypatch, *events, status=200):
     sent = []
 
@@ -63,8 +67,38 @@ def test_a_draft_from_start_to_end(monkeypatch):
                                     [{"no": "type"}], [{"type": "data-output", "data": {"output": {"questions": "2x = 4"}}}]])
 def test_a_broken_answer_is_one_clear_message(monkeypatch, events):
     sarvam_says(monkeypatch, *events)
+    monkeypatch.setattr(drafts, "_classify", no_backup)
     answer = client.post("/api/draft", json={"text": "5 questions"})
     assert answer.status_code == 502 and answer.json["error"] and "questions" not in answer.json
+
+
+@pytest.mark.parametrize("there", [True, False])
+def test_a_key_from_another_account_uses_its_own_agent(monkeypatch, there):
+    sent = []
+
+    def request(method, url, **options):
+        path, body = url.removeprefix(drafts.BASE), options["json"]
+        sent.append((method, path))
+        if path == "/v1/conversations" and body["agentId"] == drafts.AGENT:
+            return Answer(404)
+        if method == "GET":
+            return Answer(200, {"data": [{"id": "draft", "name": drafts.NAME, "liveVersion": None}, {"id": "other", "name": "travel", "liveVersion": 1},
+                                         *([{"id": "mine", "name": drafts.NAME, "liveVersion": 1}] if there else [])]})
+        assert path != "/v1/responses" or body["agentId"] == "mine"
+        return Answer(200, {"id": "mine"}, [{"type": "data-output", "data": {"output": {"questions": GOOD}}}])
+
+    monkeypatch.setenv("SARVAM_API_KEY", "test")
+    monkeypatch.setattr(drafts.requests, "request", request)
+    monkeypatch.setattr(drafts, "_classify", lambda *_, **__: pytest.fail("the agent works"))
+    assert drafts.draft("3 easy ones") == GOOD
+    made = [("POST", "/v2/agents"), ("POST", "/v2/agents/mine/versions"), ("POST", "/v2/agents/mine/deploy")]
+    assert [call for call in sent if call in made] == ([] if there else made)
+
+
+def test_the_same_model_helps_when_the_agent_cannot(monkeypatch):
+    sarvam_says(monkeypatch, status=401)
+    monkeypatch.setattr(drafts, "_classify", lambda *_, **__: {"questions": [*GOOD, "x = 5"]})
+    assert client.post("/api/draft", json={"text": "3 easy ones"}).json["questions"] == GOOD
 
 
 def test_problems_with_the_service(monkeypatch):
