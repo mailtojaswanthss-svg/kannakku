@@ -1109,6 +1109,11 @@ class _Turn:
                 self.words <= ENOUGH_TO_ASK_IF_RIGHT | SMALL_WORDS:
             return self.run("check", None)
         action, number = self.match_command()
+        if action is None and self.book.get("example"):  # only what a word means. Other questions would be about their own lines
+            from kannakku.dialogue import meaning_of_word
+            if meaning_of_word(self):
+                self.tell("help_example")
+                return "help"  # the example stays open
         if action is None and ask_question and not self.book.get("explain") and not self.book.get("example"):
             from kannakku.dialogue import follow_up
             if follow_up(self) or ask_question(self):  # clear cues first, they need no AI
