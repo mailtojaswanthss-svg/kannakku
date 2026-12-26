@@ -3,6 +3,7 @@ import pytest
 
 from kannakku.everyday import DO_THE_STEP, NEEDS_EQUALS, VOLUME, equation_in
 from kannakku.parser import parse
+from kannakku.replies import reply
 from tests.test_notebook import Session
 
 OPEN = ["5x+3=2x+24", "3x=21"]
@@ -56,6 +57,25 @@ def test_short_requests(words, action):
     s = Session(OPEN[0])
     s.hear(words)
     assert s.reply["action"] == action
+
+
+@pytest.mark.parametrize("words", [
+    "3x = 21 add pannunga", "add pannu 3x = 21", "3x = 21 podunga", "adutha step 3x = 21", "adhu 3x = 21", "3x = 21 correct ah", "3x = 21 sariya", "3x = 21 சரியா",
+    "rendu pakkamum 3 kazhicha 3x = 21", "2 பக்கமும் 3 கழிச்சா, 3x equals 21.", "ரெண்டு பக்கமும் 3 கழிச்சா 3x = 21", "அடுத்த ஸ்டெப் 3x = 21", "add பண்ணுங்க 3x = 21", "3x = 21 add பண்ணுங்க"])
+def test_a_line_in_everyday_tamil(words):
+    s = Session(OPEN[0])
+    s.hear(words, language="ta-IN")
+    assert s.lines == OPEN and s.statuses == ["start", "ok"]
+
+
+def test_corrections_and_steps_in_tamil():
+    s = Session(OPEN[0], "3x=27")
+    s.hear("3x = 21 nu maathunga", language="ta-IN")
+    assert s.lines == OPEN
+    s.hear("தப்பா கேட்டுட்டீங்க", language="ta-IN")
+    assert s.lines == [OPEN[0], "3x=27"]  # an edit goes back
+    assert s.hear("rendu pakkamum 3 kazhikanum", language="ta-IN") == reply("help_open", "ta-IN")
+    assert parse("3x-ல இருந்து 4 கழிச்சா 11") == [{"left": "3x-4", "right": "11"}] and equation_in("3x-ல இருந்து 4 கழிச்சா 11") == ("3x-ல இருந்து 4 கழிச்சா 11", False)
 
 
 def test_a_correction_never_replaces_a_question_we_gave():
