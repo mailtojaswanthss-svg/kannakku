@@ -2,8 +2,10 @@
 import hashlib
 import json
 import os
+import re
 import secrets
 from collections import Counter, OrderedDict
+from pathlib import Path
 from threading import Lock, Thread
 from time import monotonic, sleep
 
@@ -21,7 +23,17 @@ def fingerprint(text, language):
     return hashlib.sha256(json.dumps([text, language]).encode()).digest()
 
 
+def page_words():
+    """Every fixed text of our own page. Voice navigation reads these out, and no reply has them."""
+    static = Path(__file__).parent / "static"
+    found = re.findall(r">([^<>]+)<", (static / "index.html").read_text(encoding="utf-8"))
+    for name in ("words.js", "more-words.js", "navigation.js"):
+        found += map(json.loads, re.findall(r'"(?:[^"\\\n]|\\.)*"', (static / name).read_text(encoding="utf-8")))
+    return {" ".join(text.split()) for text in found if text.strip()} | {f"{number}." for number in range(1, 100)}
+
+
 def protect(app, clock=monotonic):
+    fixed = page_words()
     lock = Lock()
     grants = OrderedDict()
     counts = Counter()
@@ -60,6 +72,8 @@ def protect(app, clock=monotonic):
         data = request.get_json(silent=True)
         if not isinstance(data, dict) or not all(isinstance(data.get(k), str) for k in ("text", "language")):
             return denied("Invalid speech request.", 400)
+        if data["text"] in fixed:
+            return
         key = fingerprint(data["text"], data["language"])
         session = request.cookies.get(COOKIE)
         with lock:

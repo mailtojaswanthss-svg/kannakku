@@ -1,0 +1,28 @@
+name: Browser checks
+# Real Chrome with a made-up Sarvam: no key and no credits. Push a branch called check/... or start it by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["check/**"]
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [browser_smoke, browser_upgrades, browser_navigation]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt playwright
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: npm pack axe-core@4 && tar -xf axe-core-*.tgz
+      - run: python -m experiments.${{ matrix.check }}
+        env:
+          AXE_JS: package/axe.min.js
