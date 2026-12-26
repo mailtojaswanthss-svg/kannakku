@@ -9,7 +9,7 @@ import re
 from fractions import Fraction
 from math import gcd
 
-from kannakku import meaning, practice
+from kannakku import everyday, meaning, practice
 from kannakku.checker import check, has_x, is_equal
 from kannakku.languages import MORE, ask_phrases, command_words
 from kannakku.moves import find_moves, fits
@@ -313,7 +313,9 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
     mends: a right line may take the place of the wrong one above it. Not in the middle of a working said in one go.
     last: what we explained just before, from load_topic(). topic in the answer is the same for the next turn.
     slip in the answer is for the browser's progress list. We only say it when the student asks why."""
-    text = heard.strip()
+    text, corrects = heard.strip(), False
+    if len(text) <= MAX_TEXT:
+        text, corrects = everyday.equation_in(text)
     turn = _Turn(text, notebook, audio, language, progress)
     turn.mends, turn.last = mends, last
     if not text or (not turn.tokens and FILLERS & set(_TOKEN.findall(tidy(text[:MAX_TEXT])))):  # only "um"
@@ -359,7 +361,8 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
     elif turn.words & EDIT and not (notebook.get("explain") and turn.line_number()[0] is None):  # "I changed its sign"
         action = turn.edit()
     elif meanings := parse(text) or turn.answer_line() or turn.labelled_line():
-        action = turn.accept(meanings, text, replace_id=None)
+        own = notebook["lines"] and notebook["lines"][-1]["heard"] not in (MADE_BY_US, *choices)  # a question we gave them stays
+        action = turn.accept(meanings, text, replace_id=len(notebook["lines"]) if corrects and own else None)
     elif turn.is_beyond(text) and not notebook.get("explain"):
         action = turn.unclear("only_x")
     else:
@@ -369,7 +372,7 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
     if action not in KEEPS_EXPLAIN:
         turn.book["explain"] = False
     topic = last if action in KEEPS_TOPIC and not turn.topic else turn.topic
-    return {"heard": text, "action": action, "notebook": turn.book, "say": turn.say, "slip": turn.slip, "topic": topic}
+    return {"heard": heard.strip(), "action": action, "notebook": turn.book, "say": turn.say, "slip": turn.slip, "topic": topic}
 
 
 class _Turn:
@@ -996,7 +999,7 @@ class _Turn:
 
     def answer_question(self) -> str:
         pending = self.book["pending"]
-        if self.words and self.words <= CANCEL:
+        if self.words and self.words <= CANCEL or everyday.SAID.get(" ".join(token[0] for token in self.tokens)) == "no":
             self.book["pending"] = None
             self.tell("not_added" if pending["options"] and pending["replace_id"] is None else "not_changed")
             return "cancel"
@@ -1095,6 +1098,8 @@ class _Turn:
         return " ".join(rest.split()).strip(" ,.:") if kept else ""
 
     def command(self, read_command, read_move=None, ask_question=None) -> str:
+        if understood := everyday.answer(self):
+            return understood
         if self.words & TEACH and self.words <= ENOUGH_TO_TEACH | SUM_WORDS | SMALL_WORDS:
             return self.teach()
         if self.words & PROGRESS and self.words <= ENOUGH_FOR_PROGRESS | SMALL_WORDS:
