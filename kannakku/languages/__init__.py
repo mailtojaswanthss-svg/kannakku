@@ -28,4 +28,4 @@ def command_words(name: str) -> set[str]:
 
 def ask_phrases(name: str) -> list[str]:
     """The phrases for one kind of help, in all of these languages."""
-    return [phrase for language in MORE.values() for phrase in language.ASKS[name].split(";")]
+    return [phrase for language in MORE.values() for phrase in language.ASKS.get(name, "").split(";") if phrase.strip()]
