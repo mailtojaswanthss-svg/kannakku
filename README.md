@@ -156,7 +156,7 @@ Five rules we never break:
 
 ### Sarvam models
 
-The calls are in [`kannakku/sarvam.py`](kannakku/sarvam.py), except the agent's in [`drafts.py`](kannakku/drafts.py) and the dubbing in [`dub_demo.py`](experiments/dub_demo.py).
+The calls are in [`kannakku/sarvam.py`](kannakku/sarvam.py), except the agent's in [`drafts.py`](kannakku/drafts.py) and the dubbing in [`dubbing.py`](kannakku/dubbing.py).
 
 | Model | Job |
 |---|---|
@@ -167,7 +167,7 @@ The calls are in [`kannakku/sarvam.py`](kannakku/sarvam.py), except the agent's 
 | **Dictate** `/v2/dictate` | When you say several steps in one go, it shows where each one ends. The words we store are the ones Saaras heard, and only if both give the same equation, so Dictate can't change a line or mend a mistake |
 | **Managed Agents**, with Sarvam 105B | Drafts questions when a teacher asks for them. It sees only that request, never a student or a notebook. Our own code keeps only equations with one whole-number answer. If the agent can't answer, the same model writes them without it |
 | **Cowork** | Wrote our [guide for a first lesson](docs/TEACHER_GUIDE.md), once, from facts we gave it. We checked every step and changed one word. Students' lines and voices never go there |
-| **Dubbing API** (Content Studio) | Made the Tamil sound of our demo, once. We compared its numbers with the English ones, and a Tamil speaker in our team said it is good enough. It uses a ready-made voice. Nobody's voice is cloned |
+| **Dubbing API** (Content Studio) | A teacher records a voice note in English, and the app gives it back in the student's language: [`dubbing.py`](kannakku/dubbing.py). It also made the Tamil sound of our demo, once. We compared its numbers with the English ones, and a Tamil speaker in our team said it is good enough. It uses a ready-made voice. Nobody's voice is cloned |
 | **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code then picks the equations |
 | **Translate** `sarvam-translate:v1` | Puts the printed words above the questions into the student's language. It never gets an equation. If a number changes on the way, we read the printed words instead |
 | **Prism** `sarvam-prism` | Picks what an unusual command means, such as "I'm stuck", and how sure it is. Also hears which step you describe after "let me explain". It can't add a line, remove a line or give an answer |
@@ -240,6 +240,7 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
   remembers a random visitor code and a scrambled form of the last reply for 5 minutes, so nobody can use our voice for other text.
 - **In your browser:** your lines and your progress are saved only here. They go to our server with each turn, and it forgets them.
 - **From a teacher who asks for questions:** only that one request goes to Sarvam.
+- **From a teacher who makes a voice note:** the recording goes to Sarvam, which keeps it for as long as our account there says. Our server keeps neither the recording nor the result.
 - **From a teacher or parent who calls the help desk:** their voice goes from the browser straight to Sarvam, and an AI answers. It never gets a notebook.
 - **In a teacher's link:** only the questions. There are no names and no accounts.
 
@@ -311,6 +312,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Hands-free | [`static/app.js`](static/app.js) | ⏳ Works in Chrome on a laptop, also with made-up fan noise. Needs a real phone |
 | The demo in Tamil, sound only | [`demo-tamil.mp3`](static/demo-tamil.mp3), [`dub_demo.py`](experiments/dub_demo.py) | ✅ At the bottom of the page. Dubbed once by Sarvam. Nobody outside our team has checked the Tamil |
 | Questions written for a teacher | [`kannakku/drafts.py`](kannakku/drafts.py), [`question_agent.py`](experiments/question_agent.py) | ✅ Works on our laptop with the real agent, about 5 to 10 seconds each. It makes its own agent in the account of the key. No teacher has used it yet |
+| A teacher's voice note in the student's language | [`kannakku/dubbing.py`](kannakku/dubbing.py), [`static/voicenote.js`](static/voicenote.js) | ⏳ One real note so far, 11 seconds in a computer voice: Tamil after about 1 minute, with every number right. No teacher has used it yet. Two notes a day for everybody together, because one minute costs 40 rupees |
 | A voice help desk for teachers and parents | [`kannakku/helpdesk.py`](kannakku/helpdesk.py), [`static/helpdesk.js`](static/helpdesk.js) | ⏳ Our side is built, and tested in Chrome with a made-up agent. It has not had a real call yet, so the page hides it until the agent is set up. It is for questions about using Kannakku, never for maths |
 | A teacher's link | [`static/teacher.js`](static/teacher.js) | ✅ Works on the live site, tried in Chrome on a laptop. No teacher has used it yet |
 | Replies | [`kannakku/replies.py`](kannakku/replies.py) | ✅ One last look at the Tamil before we submit |
