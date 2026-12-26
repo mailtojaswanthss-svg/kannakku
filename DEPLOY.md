@@ -46,7 +46,9 @@ If the app does stop, it can't wake itself. The next visitor does. Before judgin
 
 1. Review and merge the chosen PRs. Connect this repository to Render and review
    render.yaml as a Blueprint. Check account eligibility, pricing and sleep limits
-   before applying. Deploy manually from main. No automatic redeploys are required.
+   before applying. render.yaml asks for deploys by hand, but late on
+   26 December two pushes to main seem to have gone live by themselves. So treat every push to main as a deploy,
+   and look at the service's own Auto-Deploy setting in Render.
 2. Supply SARVAM_API_KEY as a secret in the dashboard. Keep FLASK_DEBUG off.
    "Write questions" for teachers uses an agent in this key's Sarvam account. If our agent is not there, the first request makes it, so there is nothing to set.
    If agents don't work at all, the log says "managed agents: used the backup", and the same model writes the questions without the agent.
