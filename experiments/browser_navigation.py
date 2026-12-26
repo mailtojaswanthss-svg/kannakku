@@ -129,6 +129,19 @@ def the_agent_by_voice():
         stays_ready(page)
 
 
+def the_tamil_demo_by_voice():
+    with opened(["start", "English", "Tamil demo"], voice=False) as (page, clips, _):
+        page.click("#voice-nav")
+        turn(page)
+        turn(page)
+        wait_until(page, "listening")
+        page.wait_for_timeout(550)
+        page.evaluate("spoke = true; endLine()")
+        page.wait_for_function("$('demo-tamil').currentTime > 0 && !$('demo-tamil').paused")
+        stays_ready(page)  # the microphone is closed, so it can't hear the demo
+        assert clips.call_count == 3
+
+
 def interrupt():
     with opened(["try it in the dark", "lights on", "where am I"], voice=False) as (page, _, _):
         page.click("#voice-nav")
@@ -258,6 +271,7 @@ if __name__ == "__main__":
         features()
         cursor()
         the_agent_by_voice()
+        the_tamil_demo_by_voice()
         interrupt()
         recovery()
         pending_requests()

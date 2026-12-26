@@ -256,6 +256,27 @@ def the_agent_writes_for_the_teacher():
         assert page.locator("#ask-questions").is_hidden()
 
 
+def the_tamil_demo_plays_alone():
+    with opened(["stop"], viewport={"width": 1280, "height": 800}) as (page, _, __):
+        plays = "!$('demo-tamil').paused && $('demo-tamil').currentTime > 0"
+        page.click("#example")
+        page.wait_for_function("state === 'speaking'")
+        page.focus("#demo-tamil")
+        page.keyboard.press("Space")  # the browser's own player
+        page.wait_for_function(plays)
+        page.wait_for_timeout(1500)
+        assert page.evaluate(f"state === 'ready' && {plays}")  # the example has stopped, and does not come back
+        page.keyboard.press("Escape")
+        assert page.evaluate("$('demo-tamil').paused")
+        page.evaluate("() => $('demo-tamil').play()")
+        page.click("#talk")
+        page.wait_for_function("state === 'listening'")
+        assert page.evaluate("$('demo-tamil').paused")
+        page.evaluate("() => $('demo-tamil').play()")  # and the other way: playing closes the microphone
+        page.wait_for_function("state === 'ready' && !recorder.stream.getTracks().some((track) => track.readyState === 'live')")
+        assert page.get_by_label("The demo in Tamil. Dubbed by Sarvam.").count() == 1
+
+
 def the_example_needs_no_live_voice():
     with opened() as (page, _, __):
         live = []
@@ -378,7 +399,7 @@ def progress_counts_the_mistakes():
 
 
 CHECKS = [silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
-          only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_example_needs_no_live_voice, a_stuck_student_gets_help,
+          only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_tamil_demo_plays_alone, the_example_needs_no_live_voice, a_stuck_student_gets_help,
           each_part_lights_up_as_it_is_read, they_explain_their_step, progress_counts_the_mistakes]
 
 

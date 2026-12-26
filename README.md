@@ -20,6 +20,7 @@ Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a N
 **Try it now: [kannakku-preview.onrender.com](https://kannakku-preview.onrender.com/)**. Nothing to install and no account. The newest changes here can reach it a little later.
 
 - **Demo video:** [1 minute 39 seconds on YouTube](https://youtube.com/shorts/K0lu7-3Mm_E). It is the real app, shortened. The student and story voices are AI.
+- **The demo in Tamil:** [listen to it](static/demo-tamil.mp3), sound only. Dubbed by Sarvam.
 - **Languages that work today:** Tamil, Hindi, Telugu, Malayalam, Kannada, Bengali, Marathi, Gujarati, Punjabi, Odia and English, spoken alone or mixed with English maths words. All except Tamil and English are new. We tested the new ones with computer voices, and no speaker has checked them yet.
 - **Set it up:** the steps are in [Run it](#run-it).
 
@@ -66,6 +67,7 @@ wrong line and may never know.
 - **Asks when a line has two meanings.** It never guesses silently.
 - **Takes all your steps in one go.** Say "2x plus 5 equals 15, then 2x equals 10, then x equals 5", and each step becomes its own line, read back and
   checked. You can begin with "My question is", "Solve" or "First". If any step is unclear, it adds nothing and asks again. A clip can be 30 seconds long.
+  You can type them too, with a comma or "then" between the steps.
 - **Checks each step** with exact maths, and says which line to look at.
 - **Checks sums without x too:** adding, taking away, multiplying, division, fractions, decimals and percent. It says "Both sides are equal" or
   "Check line 1". So you can do a long division by voice, one line at a time: "7 into 40 equals 280", then "346 minus 280 equals 66".
@@ -148,7 +150,7 @@ Five rules we never break:
 
 ### Sarvam models
 
-Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
+The calls are in [`kannakku/sarvam.py`](kannakku/sarvam.py), except the agent's in [`drafts.py`](kannakku/drafts.py) and the dubbing in [`dub_demo.py`](experiments/dub_demo.py).
 
 | Model | Job |
 |---|---|
@@ -158,6 +160,7 @@ Every call is in [`kannakku/sarvam.py`](kannakku/sarvam.py).
 | **Gemma 4** `gemma4`, an open-weight model in Sarvam's Token Factory | The backup when a call to Sarvam 105B fails. Same instructions, same closed list of choices, same checks |
 | **Dictate** `/v2/dictate` | When you say several steps in one go, it shows where each one ends. The words we store are the ones Saaras heard, and only if both give the same equation, so Dictate can't change a line or mend a mistake |
 | **Managed Agents**, with Sarvam 105B | Drafts questions when a teacher asks for them. It sees only that request, never a student or a notebook. Our own code keeps only equations with one whole-number answer |
+| **Dubbing API** (Content Studio) | Made the Tamil sound of our demo, once. We compared its numbers with the English ones, and a Tamil speaker in our team said it is good enough. It uses a ready-made voice. Nobody's voice is cloned |
 | **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code then picks the equations |
 | **Translate** `sarvam-translate:v1` | Puts the printed words above the questions into the student's language. It never gets an equation. If a number changes on the way, we read the printed words instead |
 | **Prism** `sarvam-prism` | Picks what an unusual command means, such as "I'm stuck", and how sure it is. Also hears which step you describe after "let me explain". It can't add a line, remove a line or give an answer |
@@ -201,7 +204,7 @@ The made-up mistakes are counted by [another script](experiments/count_slips.py)
 - Photo questions are numbered 1, 2, 3 in the order it found them, not with the numbers in the book.
 - From a photo, it reads only the words above the first question. It can't tell printed Hindi from printed Marathi, so a student who chose one of them hears the other as it is.
   We tried the translations on 5 pages we made. No speaker has checked them yet.
-- It can explain "coefficient", but not other maths words yet, such as "what is x". Then it says that it didn't get that, or shows an example.
+- It can explain "coefficient" and "what is x", but not other maths words yet. Then it says that it didn't get that, or shows an example.
 - Noise hurts. When we added the sound of people talking to our 20 test clips, only 11 were right.
 - Hands-free needs earphones and a room where nobody else is talking. It waits for 3 seconds of quiet, so a reply comes later than
   with the button.
@@ -295,6 +298,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Textbook photos, with the printed words translated | [`kannakku/photo.py`](kannakku/photo.py) | ⏳ Works on pages we made. Needs real books |
 | Photo with voice help | [`static/camera.js`](static/camera.js) | ⏳ Works with a made-up camera. Needs a real phone and real books |
 | Hands-free | [`static/app.js`](static/app.js) | ⏳ Works in Chrome on a laptop, also with made-up fan noise. Needs a real phone |
+| The demo in Tamil, sound only | [`demo-tamil.mp3`](static/demo-tamil.mp3), [`dub_demo.py`](experiments/dub_demo.py) | ✅ At the bottom of the page. Dubbed once by Sarvam. Nobody outside our team has checked the Tamil |
 | Questions written for a teacher | [`kannakku/drafts.py`](kannakku/drafts.py), [`question_agent.py`](experiments/question_agent.py) | ✅ Works on our laptop with the real agent, 8 runs, about 5 to 10 seconds each. No teacher has used it yet |
 | A teacher's link | [`static/teacher.js`](static/teacher.js) | ✅ Works on the live site, tried in Chrome on a laptop. No teacher has used it yet |
 | Replies | [`kannakku/replies.py`](kannakku/replies.py) | ✅ One last look at the Tamil before we submit |
@@ -303,7 +307,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 | Use limit | [`kannakku/limits.py`](kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
 | Recorded sentences | [`static/voice/`](static/voice), [`page_voice.py`](experiments/page_voice.py) | ✅ 1,517 fixed sentences in 11 languages. Never a student's equation |
-| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py), [`browser_navigation.py`](experiments/browser_navigation.py) | ✅ 2,625 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
+| Tests | [`tests/`](tests), [`browser_smoke.py`](experiments/browser_smoke.py), [`browser_upgrades.py`](experiments/browser_upgrades.py), [`browser_navigation.py`](experiments/browser_navigation.py) | ✅ 2,638 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](docs/recording-card.pdf), [`card.txt`](experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](docs/phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](experiments/measure.py) | ⏳ Waiting for voices |

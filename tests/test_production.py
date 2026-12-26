@@ -1,4 +1,6 @@
 """Exercise the production guard with a local HTTPS test client and no provider."""
+from pathlib import Path
+
 import pytest
 import requests
 from flask import Flask, jsonify
@@ -69,6 +71,16 @@ def test_speech_is_bound_to_reply_and_count(site):
         assert send(client, "speak").status_code == 200
     assert send(client, "speak").status_code == 403
     assert calls == ["turn", "speak", "speak"]
+
+
+def test_the_tamil_demo_can_play_online(site):
+    page = Path(__file__).parents[1]
+    answer = real_app.test_client().get("/static/demo-tamil.mp3", headers={"Range": "bytes=0-99"})
+    assert answer.status_code == 206 and answer.mimetype == "audio/mpeg" and len(answer.data) == 100
+    rules = site[0].get("/", base_url=BASE).headers["Content-Security-Policy"]
+    assert "default-src 'self'" in rules and "media-src" not in rules
+    assert "!static/*.mp3" in (page / ".dockerignore").read_text().split()  # or the online copy has no sound
+    assert "The demo in Tamil. Dubbed by Sarvam." in page_words()
 
 
 def test_expiry_and_limit(site):

@@ -185,6 +185,7 @@ function replyWords(parts) {
 
 function setState(next) {
   state = next;
+  if (state !== "ready") $("demo-tamil").pause(); // never two sounds at once, and our microphone must not hear it
   document.body.dataset.state = state;
   const waiting = state === "thinking" || state === "starting";
   const word = words(state === "listening" ? "stop" : waiting ? "wait" : "talk");
@@ -702,11 +703,12 @@ document.addEventListener("click", ({ target }) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
+    $("demo-tamil").pause();
     cancelRecording();
     stopGuide();
     stopVoice();
   }
-  const isTyping = document.activeElement.matches("#typed, #questions") && document.activeElement.value; // then the browser undoes the letters
+  const isTyping = document.activeElement.matches("#typed, #questions, #wanted") && document.activeElement.value; // then the browser undoes the letters
   if (event.key === "z" && (event.ctrlKey || event.metaKey) && !isTyping && notebook.lines.length) {
     event.preventDefault();
     sendText("undo");
@@ -715,6 +717,12 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault(); // do not scroll
     if (!event.repeat) pressTalk();
   }
+});
+
+$("demo-tamil").addEventListener("play", () => {
+  cancelRecording();
+  stopGuide();
+  stopVoice();
 });
 
 $("typing").addEventListener("submit", (event) => {

@@ -22,6 +22,7 @@ Kannakku is one page. Home goes to the header without erasing the notebook. To r
 | Study | Notebook, practice, my progress | கணக்கு நோட்டு, பயிற்சி, முன்னேற்றம் |
 | Camera | Scan textbook | கேமரா, scan pannunga |
 | Change settings | Settings, language, high contrast | அமைப்புகள், மொழி, அதிக கான்ட்ராஸ்ட் |
+| Hear our demo | Tamil demo | Tamil demo |
 | Playback | Repeat, slower, faster | மீண்டும் சொல், மெதுவாக, வேகமாக |
 | End | Cancel, stop listening | ரத்து, நிறுத்து |
 
