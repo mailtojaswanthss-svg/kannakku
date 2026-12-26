@@ -260,7 +260,7 @@ const RECORDED = {
     "Cancelled. Nothing changed.": "4d4b0a47905d.mp3",
     "I didn't get that. Please say it again, or say, help.": "8d67f93efaf8.mp3",
     "For now, I can do sums, and equations with x. I can't do squares, other letters, or greater than and less than yet.": "671e00023237.mp3",
-    "Say your question. Or say, give me a question. Or say, teach me.": "5e2e185bc279.mp3",
+    "Say your question. Or say, give me a question. Or say, teach me. You can also say all your steps in one go.": "6507018c752e.mp3",
     "Say your next line. To hear your lines, say, read all. To hear an example, say, I'm stuck.": "3b7d7896f751.mp3",
     "To hear where to look, say, why. To hear your lines, say, read all. To hear an example, say, I'm stuck.": "dd6788b8b988.mp3",
     "This question is finished. For more, say, another question. For your own, say, new question. Or say, my progress.": "f6d6f4d8647f.mp3",
