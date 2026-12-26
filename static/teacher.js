@@ -31,6 +31,16 @@ $("make-link").addEventListener("submit", async (event) => {
   event.preventDefault();
   const typed = $("questions").value;
   if (!typed.trim()) return;
+  const session = window.pilot?.session;
+  if (session) {
+    setState("thinking");
+    $("link-status").setAttribute("aria-live", "off");
+  }
+  async function report(message) {
+    if (session && session !== pilot.session) return;
+    $("link-status").textContent = message;
+    if (session && await tell([{ text: message, language, side: "centre" }])) listenAgain();
+  }
   let questions;
   $("link").hidden = true;
   $("link-status").textContent = words("wait");
@@ -44,11 +54,12 @@ $("make-link").addEventListener("submit", async (event) => {
     if (!response.ok) throw new Error(`questions: ${response.status}`);
     questions = (await response.json()).questions.filter((text) => EQUATION.test(text));
   } catch (error) {
-    $("link-status").textContent = words(error instanceof TypeError ? "noInternet" : "service");
+    await report(words(error instanceof TypeError ? "noInternet" : "service"));
     return;
   }
   const lines = typed.split("\n").filter((line) => line.trim()).length;
-  $("link-status").textContent = words(questions.length === 0 ? "linkNone" : questions.length < lines ? "linkSome" : "linkReady");
+  await report(words(questions.length === 0 ? "linkNone" : questions.length < lines ? "linkSome" : "linkReady"));
+  if (session && session !== pilot.session) return;
   if (questions.length === 0) return;
   const query = new URLSearchParams({ q: questions.join("\n") }).toString().replaceAll("*", "%2A"); // or WhatsApp may make it bold
   link = `${location.origin}/#${query}`;

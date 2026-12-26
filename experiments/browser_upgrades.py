@@ -79,7 +79,7 @@ def opened(heard=(), read=(), mic=(), fan=0.0, voice=True, **options):
             make_server("127.0.0.1", 0, app, threaded=True) as server, sync_playwright() as pw:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(channel="chrome", args=["--use-fake-device-for-media-stream", *microphone(folder, mic, fan)])
-        page = browser.new_page(permissions=["microphone", "camera"], locale="en-IN", **options)
+        page = browser.new_page(permissions=["microphone", "camera"], locale="en-IN", bypass_csp=True, **options)
         page.set_default_timeout(40000)
         failures = []
         page.on("pageerror", lambda error: failures.append(str(error)))

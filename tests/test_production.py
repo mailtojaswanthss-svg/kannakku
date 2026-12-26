@@ -4,7 +4,7 @@ import requests
 from flask import Flask, jsonify
 
 from app import app as real_app
-from production import TURNS, keep_awake, protect
+from production import TURNS, keep_awake, page_words, protect
 
 BASE = "https://example.test"
 HEADERS = {"Origin": BASE, "Sec-Fetch-Site": "same-origin"}
@@ -44,6 +44,16 @@ def test_cross_origin_blocked(site, headers):
     client, calls, _ = site
     assert send(client, headers=headers).status_code == 403
     assert not calls
+
+
+def test_the_words_of_our_own_page_need_no_reply_first(site):
+    client, calls, _ = site
+    for text in ["Welcome to Kannakku. Say Start to begin.", "Kannakku", "Give me a question", "On", "12.", "தமிழ்",
+                 "கணக்குக்கு வரவேற்கிறோம். தொடங்கு என்று சொல்லுங்கள்."]:
+        assert send(client, "speak", dict(PART, text=text)).status_code == 200, text
+    for text in ["Welcome to my shop.", "x equals 5", "", "100."]:
+        assert send(client, "speak", dict(PART, text=text)).status_code == 403, text
+    assert not page_words() & {"", " "}
 
 
 def test_speech_is_bound_to_reply_and_count(site):
