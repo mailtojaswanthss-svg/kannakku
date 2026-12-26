@@ -102,6 +102,7 @@ function showPage() {
   $("hands-free").hidden = voice !== "kannakku"; // we can't know when a screen reader has finished talking
   $("no-hands-free").hidden = voice === "kannakku";
   $("ask-questions").hidden = language !== ENGLISH;
+  $("help-desk").hidden = language !== ENGLISH || !$("help-desk").dataset.ready;
   document.querySelector("[name=slow]").checked = slow;
   $("help").replaceChildren(...(MORE_WORDS[language]?.help ?? HELP.map((pair) => pair[language === TAMIL ? 1 : 0])).map((text) => element("li", "", text)));
   window.pilot?.translate();
@@ -185,7 +186,10 @@ function replyWords(parts) {
 
 function setState(next) {
   state = next;
-  if (state !== "ready") $("demo-tamil").pause(); // never two sounds at once, and our microphone must not hear it
+  if (state !== "ready") { // never two sounds at once, and our microphone must not hear them
+    $("demo-tamil").pause();
+    window.helpDesk?.end();
+  }
   document.body.dataset.state = state;
   const waiting = state === "thinking" || state === "starting";
   const word = words(state === "listening" ? "stop" : waiting ? "wait" : "talk");
@@ -543,6 +547,7 @@ function stopHandsFree() {
 }
 
 function cancelRecording() {
+  window.helpDesk?.end();
   cancelPost();
   if (micRequest) {
     stopVoice();
