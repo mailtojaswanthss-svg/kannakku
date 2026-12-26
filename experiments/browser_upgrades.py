@@ -5,6 +5,7 @@ They run at the same time and take about a minute. It needs ffmpeg, and the same
     python -m experiments.browser_upgrades
 """
 import logging
+import os
 import subprocess
 import sys
 import tempfile
@@ -78,7 +79,9 @@ def opened(heard=(), read=(), mic=(), fan=0.0, voice=True, **options):
             patch("app.sarvam.read_page", side_effect=list(read)) as photos, \
             make_server("127.0.0.1", 0, app, threaded=True) as server, sync_playwright() as pw:
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        browser = pw.chromium.launch(channel="chrome", args=["--use-fake-device-for-media-stream", *microphone(folder, mic, fan)])
+        # GitHub has no graphics card, and there our 3D floor makes everything too slow. browser_smoke.py checks the page with it
+        flat = ["--disable-3d-apis"] if os.getenv("CI") else []
+        browser = pw.chromium.launch(channel="chrome", args=["--use-fake-device-for-media-stream", *flat, *microphone(folder, mic, fan)])
         page = browser.new_page(permissions=["microphone", "camera"], locale="en-IN", bypass_csp=True, **options)
         page.set_default_timeout(40000)
         failures = []
