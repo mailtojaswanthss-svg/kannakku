@@ -14,6 +14,8 @@ from kannakku.replies import reply
 MAX_STEPS = 10  # more would not fit in a clip of 30 seconds
 # How a working may begin. The parser reads only the equation after it
 _OPENING = re.compile(r"\s*(?:(?P<question>(?:my|the) question is|solve)|first(?:ly)?)\b[\s,:]*", re.IGNORECASE)
+# Typed steps need no Dictate: they have a comma, a full stop or a "then" between them. 2.5 and 1,000 are numbers
+_BETWEEN = re.compile(r"[,;](?!\d)|[.।](?=\s|$)|\b(?:then|so|next|therefore)\b", re.IGNORECASE)
 _CLOSES = {")", "close", "bracket", *ENDINGS}  # these belong to the step before them
 
 
@@ -24,6 +26,11 @@ def has_steps(heard: str, notebook: dict) -> bool:
             notebook["pending"] or notebook.get("example") or notebook.get("explain"):
         return False
     return take_turn(heard, deepcopy(notebook))["action"] not in ("add", "edit", "ask")  # "my question is 2x = 10" is one
+
+
+def typed_lines(text: str) -> str:
+    """One step on each line, as Dictate gives them for a clip. split() checks them in the same way."""
+    return _BETWEEN.sub("\n", text)
 
 
 def split(heard: str, dictated: str) -> list[str]:
