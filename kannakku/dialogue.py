@@ -51,6 +51,7 @@ CONCEPT = {
     "balance": r"equivalen|balanc|same solution",
     "equation": r"\bequation\b|சமன்பாடு",
 }
+WHAT_IT_MEANS = re.compile(r"\b(what (is|are) an?|what.s an?|what does|define|meaning|means?)\b|என்ன|என்றால்|ன்னா")
 REFERENCE = re.compile(
     r"\b(?:lines?|rows?|steps?|earlier|latest|previous|last|original|first|final|second|third|middle|"
     r"starting|those|these|transition|transformation)\b|லைன்|வரி|படி|நிலை")
@@ -88,6 +89,14 @@ def references(turn, text):
     if "before" in turn.words and "last" in turn.words:
         return [count - 1]
     return found
+
+
+def meaning_of_word(turn) -> bool:
+    """Answer "what is a variable?". False if it is anything else."""
+    text = turn.text.lower()
+    if UNSAFE.search(text) or OUTSIDE.search(text) or NOT_A_QUESTION.search(text) or not WHAT_IT_MEANS.search(text):
+        return False
+    return any(re.search(CONCEPT[topic], text) and conversation.explain(turn, topic) for topic in conversation.CONCEPTS)
 
 
 def follow_up(turn) -> bool:
