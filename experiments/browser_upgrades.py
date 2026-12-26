@@ -345,10 +345,13 @@ def the_tamil_demo_plays_alone():
 
 
 def talk_covers_no_button_on_a_phone():
-    for width, height in ((375, 812), (375, 667), (360, 640)):
+    for width, height in ((375, 812), (375, 667), (360, 640), (768, 1024)):
         with opened(viewport={"width": width, "height": height}) as (page, _, __):
-            gaps = page.evaluate("[$('example'), $('lights-off')].map((button) => $('talk').getBoundingClientRect().top - button.getBoundingClientRect().bottom)")
-            assert min(gaps) > 0, (width, height, gaps)
+            for code in ("en-IN", "ta-IN", "ml-IN"):  # Malayalam has the longest words
+                page.select_option("#language", code)
+                page.evaluate("document.fonts.ready")
+                gaps = page.evaluate("[$('example'), $('lights-off')].map((button) => $('talk').getBoundingClientRect().top - button.getBoundingClientRect().bottom)")
+                assert min(gaps) > 0, (width, height, code, gaps)
 
 
 def the_example_needs_no_live_voice():
@@ -411,6 +414,12 @@ def each_part_lights_up_as_it_is_read():
         lit, floor, left_over = say("2x + 7 = 19")
         assert lit == [nothing, ["2 x plus 7", "2x + 7"], ["equals", "="], ["19.", "19"]] and floor[0] == "2x+7=19" and not left_over
         assert say("2x = 12")[0][-1] == nothing  # "Matches line 1." is not part of the equation
+        for side, words, maths in (("left", "2 x plus 7.", "2x + 7"), ("right", "19.", "19")):  # only the side they asked for
+            assert say(f"read the {side} side of line 1")[0] == [nothing, [words, maths]]
+        assert len(say("what changed")[0]) == 3
+        say("x plus 1 by 2 equals 3")  # a question that is open must not stop the page
+        assert say("read the left side")[0][1][0] == "2 x." and page.evaluate("notebook.pending !== null")
+        say("no")
         lit, floor, left_over = say("I'm stuck")
         example = page.evaluate("notebook.example.question")
         # the example is on the floor, and stays there. The student's own lines stay dark

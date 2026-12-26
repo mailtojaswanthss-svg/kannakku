@@ -59,15 +59,16 @@ function restFloor() {
 function follow(parts, index) {
   const { side, text } = parts[index];
   const next = parts[index + 1]?.side;
-  const inEquation = side !== "centre" || next === "right";
+  const named = text.match(/(?:line|லைன்|लाइन|లైన్|ലൈൻ|ಲೈನ್|লাইন|ओळ|લાઇન|ਲਾਈਨ|ଲାଇନ) (\d+)/i)?.[1];
+  const inEquation = side !== "centre" || (next === "right" && !named);
   putOut();
   $("reply").children[index].classList.add("now", ...(inEquation ? ["lit"] : []));
 
-  const line = side === "centre" && !notebook.pending && lineWith(text.match(/(?:line|லைன்|लाइन|లైన్|ലൈൻ|ಲೈನ್|লাইন|ओळ|લાઇન|ਲਾਈਨ|ଲାଇନ) (\d+)/i)?.[1]);
-  if (next === "left") { // "Line 3." comes just before its equation. In an example, the name of the step does
+  const line = side === "centre" && !notebook.pending && lineWith(named);
+  if (next === "left" || (next === "right" && named)) { // "Line 3." comes just before its equation. In an example, the name of the step does
     spokenLine = line || undefined;
     if (line) raise(line, false);
-    else field.show([{ left: parts[index + 1].maths, right: parts[index + 3].maths }]);
+    else if (parts[index + 3]?.maths) field.show([{ left: parts[index + 1].maths, right: parts[index + 3].maths }]);
   } else if (line) { // "Check line 3." or "Matches line 1."
     if (line.status === "check") spokenLine = line;
     if (spokenLine) raise(spokenLine, true);
