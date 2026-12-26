@@ -73,7 +73,7 @@ def test_negative():
 
 @pytest.mark.parametrize("words", ["hello", "Hi Kannakku", "வணக்கம்", "thank you", "नमस्ते", "హలో"])
 def test_hello(words):
-    assert Session().hear(words) == "Say your question. Or say, give me a question. Or say, teach me."
+    assert Session().hear(words) == "Say your question. Or say, give me a question. Or say, teach me. You can also say all your steps in one go."
 
 
 def test_i_am_done():

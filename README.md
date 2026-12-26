@@ -29,13 +29,14 @@ Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a N
 
 | You | Kannakku |
 |---|---|
+| `x plus one by two equals three` | "Did you mean the whole of x plus 1, by 2? Or x, plus 1 by 2? Say first, second, or no." |
+| `first` | "Line 1. the whole of x plus 1, by 2 equals 3." |
+| `new question` | "Say your new question." |
 | `5x + 3 = 2x + 24` | "Line 1. 5 x plus 3 equals 2 x plus 24." |
 | `3x = 27` | "Line 2. 3 x equals 27. Check line 2." |
 | `why?` | "Line 2. Look at the 3. When something moves across equals, its sign changes." |
 | `edit line 2, 3x = 21` | "Line 2. 3 x equals 21. Matches line 1." |
 | `x = 7` | "Line 3. x equals 7. Matches line 2." |
-| `new question` | "Say your new question." |
-| `x plus one by two equals three` | "Did you mean the whole of x plus 1, by 2? Or x, plus 1 by 2? Say first, second, or no." |
 
 ## Why
 
