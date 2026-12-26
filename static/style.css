@@ -382,7 +382,7 @@ main .check .line { border-color: var(--coral); background: #ff5a361f; }
 .row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 #typed { flex: 1 1 9.5rem; border-radius: 99rem; }
 #questions { display: block; width: 100%; margin-bottom: 0.6rem; border-radius: 1.5rem; resize: vertical; }
-#typed, #questions {
+#typed, #questions, #wanted {
   min-width: 0;
   min-height: 3.5rem;
   padding: 0.5rem 1.4rem;
@@ -391,7 +391,7 @@ main .check .line { border-color: var(--coral); background: #ff5a361f; }
   color: var(--ink);
   font: inherit;
 }
-:is(#typed, #questions)::placeholder { color: var(--soft); opacity: 0.75; }
+:is(#typed, #questions, #wanted)::placeholder { color: var(--soft); opacity: 0.75; }
 #link-questions { margin: 0 0 1rem; }
 
 details { margin-top: 0.75rem; }
@@ -642,7 +642,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   --line: #fff;
 }
 [data-look="plain"] :is(.backdrop, .dots), [data-look="plain"] .text::before { display: none; }
-[data-look="plain"] :is(main button:not(.strong), summary, #typed, #questions, #contrast) { border-color: var(--line); background: var(--night); }
+[data-look="plain"] :is(main button:not(.strong), summary, #typed, #questions, #wanted, #contrast) { border-color: var(--line); background: var(--night); }
 [data-look="plain"] .check .line { border-width: 5px; }
 [data-look="plain"] :is(#desk, #more, #talk) { box-shadow: none; }
 [data-look="plain"] #hero { min-height: 0; }

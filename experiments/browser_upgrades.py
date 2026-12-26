@@ -235,6 +235,24 @@ def the_teacher_sends_a_link():
         assert student.locator("#options").is_hidden() and "Call" not in student.locator("main").inner_text()
 
 
+def the_agent_writes_for_the_teacher():
+    with opened(viewport={"width": 1280, "height": 800}) as (page, _, __), \
+            patch("app.drafts.ask", side_effect=[(["2x + 3 = x + 7", "The answer is x = 4", "x = 4"], {}), ([], {}), BROKEN]) as agent:
+        page.click("#more details:last-of-type summary")
+        page.fill("#questions", "3x = 12")
+        for wanted, said in [("easy ones", "in the box"), ("solve it", "couldn't get questions"), ("more", "unavailable")]:
+            page.fill("#wanted", wanted)
+            page.press("#wanted", "Enter")
+            page.wait_for_function("said => $('link-status').textContent.includes(said)", arg=said)
+            assert page.input_value("#questions") == "3x = 12\n2x + 3 = x + 7"  # the teacher's own line stays, and no answer comes in
+        assert agent.call_count == 3 and not page.evaluate("notebook.lines.length")
+        page.click("#make-link button")
+        page.locator("#send-link").wait_for()
+        assert page.locator("#link-questions li").count() == 2
+        page.select_option("#language", "ta-IN")
+        assert page.locator("#ask-questions").is_hidden()
+
+
 def the_example_needs_no_live_voice():
     with opened() as (page, _, __):
         live = []
@@ -357,7 +375,7 @@ def progress_counts_the_mistakes():
 
 
 CHECKS = [silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
-          only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_example_needs_no_live_voice, a_stuck_student_gets_help,
+          only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_example_needs_no_live_voice, a_stuck_student_gets_help,
           each_part_lights_up_as_it_is_read, they_explain_their_step, progress_counts_the_mistakes]
 
 

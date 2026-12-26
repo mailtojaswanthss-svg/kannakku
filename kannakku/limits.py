@@ -14,6 +14,8 @@ RUPEES_PER_TRANSLATED_LETTER = 0.002  # Translate, 2 per 1,000 characters
 RUPEES_PER_PHOTO = 0.5  # Document AI, for one page
 RUPEES_PER_COMMAND = 0.05  # our safe guess for one short chat model call, and for its backup when it fails
 
+RUPEES_PER_DRAFT = 0.5  # our safe guess for one run of the question agent. We measured about 0.17, at the price of 105B
+
 
 class Budget:
     """Counts what we may have spent. It guesses high, so the real cost is lower.
