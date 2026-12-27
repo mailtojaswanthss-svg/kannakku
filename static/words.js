@@ -15,7 +15,7 @@ const WORDS = {
           "கேட்டே அல்ஜீப்ரா கத்துக்கோங்க. ஒரு உதாரணம் கேளுங்க, ஒண்ணு போட்டு பாருங்க, ஏன்னு கேளுங்க."],
   playExample: ["Play an example", "உதாரணம் கேளுங்க"],
   tryDark: ["Try it in the dark", "இருட்டுல கேளுங்க"],
-  linesTitle: ["It remembers every line.", "ஒவ்வொரு லைனையும் ஞாபகம் வெச்சுக்கும்."],
+  linesTitle: ["What was on line one? Just ask.", "ஒவ்வொரு லைனையும் ஞாபகம் வெச்சுக்கும்."],
   linesText: ["On paper, you can look back. Without paper or braille, you hold every line in your head. Kannakku holds them for you. Say “read line 2” at any time.",
               "பேப்பர்ல திரும்பி பார்க்கலாம். பேப்பரும் பிரெய்லும் இல்லனா, எல்லா லைனையும் மனசுல வெச்சுக்கணும். அதை Kannakku உங்களுக்காக வெச்சுக்கும். எப்ப வேணும்னாலும் “லைன் 2 படிங்க”ன்னு சொல்லுங்க."],
   earsLeft: ["Left side on your left.", "இடது பக்கம் உங்க இடதுல."],
