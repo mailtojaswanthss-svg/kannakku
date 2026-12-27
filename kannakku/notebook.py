@@ -94,7 +94,7 @@ PROGRESS = set("progress doing improving munnetram முன்னேற்ற�
 ENOUGH_FOR_PROGRESS = PROGRESS | AROUND | set("how am i show what whats read tell en naan eppadi sollu sollunga enna என் என்னோட நான் "
                                      "எப்படி சொல்லு சொல்லுங்க காட்டு காட்டுங்க என்ன".split())
 # Closes the microphone in hands-free
-STOP = set("stop enough bye goodbye niruthu niruthunga nippaatu nippaatunga podhum ஸ்டாப் நிறுத்து நிறுத்துங்க நிறுத்திடு நிறுத்திடுங்க "
+STOP = set("stop exit quit enough bye goodbye niruthu niruthunga nippaatu nippaatunga podhum ஸ்டாப் நிறுத்து நிறுத்துங்க நிறுத்திடு நிறுத்திடுங்க "
            "நிப்பாட்டு நிப்பாட்டுங்க போதும்".split()) | _more("stop")
 ENOUGH_TO_STOP = STOP | set("listening now ok okay s சரி".split())  # s: "that's enough"
 KIND = {word: kind for kind, words in COMMANDS.items() for word in {*words.split(), *_more(kind)}}
@@ -787,8 +787,9 @@ class _Turn:
         return bool(self.words & (X | X_MEANS) and "what" in map(KIND.get, self.words) and means) and self.words <= ENOUGH_ABOUT_X
 
     def asks_for_value(self) -> bool:
-        """"What is the value of x?", "find x". A line that was cut off, such as "x equals", is not that."""
+        """"What is the value of x?", "find x", "just tell me x". A line that was cut off, such as "x equals", is not that."""
         return bool(self.words & X and (self.words & {"value", "find"} or
+                                        self.words & {"tell", "give"} and self.words <= X | {"just", "tell", "give"} | SMALL_WORDS or
                                         self.words & {"equal", "equals"} and "what" in map(KIND.get, self.words)))
 
     def asks_for_question(self) -> bool:
