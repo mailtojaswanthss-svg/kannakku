@@ -100,7 +100,7 @@ Five rules we never break:
 
 ### Sarvam models
 
-The calls are in [`kannakku/sarvam.py`](kannakku/sarvam.py), except the agent's in [`drafts.py`](kannakku/drafts.py) and the dubbing in [`dubbing.py`](kannakku/dubbing.py).
+The calls are in [`kannakku/sarvam.py`](kannakku/sarvam.py), except the agent's in [`drafts.py`](kannakku/drafts.py), the dubbing in [`dubbing.py`](kannakku/dubbing.py) and the help desk in [`helpdesk.py`](kannakku/helpdesk.py).
 
 | Model | Job |
 |---|---|
@@ -114,6 +114,7 @@ The calls are in [`kannakku/sarvam.py`](kannakku/sarvam.py), except the agent's 
 | **Translate** `sarvam-translate:v1` | Puts the printed words above the questions into the student's language. It never gets an equation |
 | **Managed Agents**, with Sarvam 105B | Drafts questions for a teacher. Our own code keeps only the ones it can solve |
 | **Dubbing API** (Content Studio) | Gives a teacher's English voice note back in the student's language. It also made the Tamil sound of our demo |
+| **Voice Agents** | Answers when a teacher or parent calls the help desk from the page, in English. It is for questions about using Kannakku and never sees the notebook. In our test it refused to solve an equation, twice. No teacher or parent has tried it yet |
 | **Cowork** | Wrote our [guide for a first lesson](docs/TEACHER_GUIDE.md), once, from facts we gave it. We checked every step |
 
 ## Results
@@ -142,7 +143,7 @@ Every number, with the ones that are less good, is in [MEASURED.md](docs/MEASURE
 ## Privacy
 
 Our server saves no audio, photos, text or notebooks. Your lines and your progress stay in your own browser. Your voice, your photos and
-the replies go to Sarvam, because its models hear, read and speak them. Nobody needs an account. More in [PRIVACY.md](docs/PRIVACY.md).
+the replies go to Sarvam, because its models hear, read and speak them. A help desk call goes straight from the browser to Sarvam. Nobody needs an account. More in [PRIVACY.md](docs/PRIVACY.md).
 
 ## Run it
 
