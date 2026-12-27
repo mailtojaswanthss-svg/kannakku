@@ -13,7 +13,7 @@ It remembers every line and says which one to check. It never gives the answer.
 
 </div>
 
-![The first screen of Kannakku. It says "Say your algebra. Hear it back." Below, 2x + 5 = 15 stands up in gold light from a dark floor made of thousands of small round pins. At the bottom are a big yellow Talk button, "Play an example" and "Try it in the dark".](docs/page.jpg)
+![Kannakku after its example. The computer screen in a warm study shows 2x + 5 = 15 marked "Question", then 2x = 10 and x + 1 over 2 = 3 as a real fraction, both marked "Matches". The reply is in big letters beside it: "Line 3. the whole of x plus 1, by 2 equals 3. Matches line 2." Below are "Try your own equation", "Try with your voice", "Hear an example" and "Type instead".](docs/page.jpg)
 
 Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a New Skill**.
 The skill: solving an equation on your own, by ear. You hear an example, try one, and ask why a line needs checking.
@@ -26,9 +26,9 @@ The skill: solving an equation on your own, by ear. You hear an example, try one
 
 ## Try it in 60 seconds
 
-**No microphone?** [Open the app](https://kannakku-preview.onrender.com/) and press **Play an example**. In 38 seconds you hear a wrong step, why it is wrong, the mended line, and an equation with two meanings. Then you choose which one was meant.
+**No microphone?** [Open the app](https://kannakku-preview.onrender.com/) and press **Hear an example**. In about 40 seconds you hear a wrong step, why it is wrong, the mended line, and an equation with two meanings. Then you choose which one was meant.
 
-Or type these lines, or press Talk and say them. These are its real replies.
+Or press **Type instead** and type these lines, or press **Try with your voice** and say them. These are its real replies.
 
 | You | Kannakku |
 |---|---|
