@@ -25,7 +25,7 @@ Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a N
 
 ## Try it in 60 seconds
 
-**No microphone?** [Open the app](https://kannakku-preview.onrender.com/) and press **Play an example**. In 38 seconds you hear a wrong step, why it is wrong, the mended line, and an equation with two meanings. Then you press the answer.
+**No microphone?** [Open the app](https://kannakku-preview.onrender.com/) and press **Play an example**. In 38 seconds you hear a wrong step, why it is wrong, the mended line, and an equation with two meanings. Then you choose which one was meant.
 
 Or type these lines, or press Talk and say them. These are its real replies.
 
