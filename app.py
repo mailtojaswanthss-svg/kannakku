@@ -24,7 +24,7 @@ SLOW = 0.8  # the speed after "slower", the same as in sound.js
 MAX_SPOKEN_TEXT = 2500  # characters, the most Bulbul accepts
 VISITOR_RUPEES_PER_HOUR = 20  # about 50 spoken lines. A whole class on one Wi-Fi counts as one visitor
 EVERYONE_RUPEES_PER_DAY = 200
-VISITOR_CALLS_PER_HOUR, EVERYONE_CALLS_PER_DAY = 2, 5  # to the help desk
+VISITOR_CALLS_PER_HOUR, EVERYONE_CALLS_PER_DAY = 2, 20  # to the help desk
 VISITOR_NOTES_PER_HOUR, EVERYONE_NOTES_PER_DAY = 1, 2  # a voice note of one minute costs 40 rupees
 NOTE_LIFETIME = 24 * 3600  # seconds in which a teacher can come back for a voice note
 
