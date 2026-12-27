@@ -91,7 +91,7 @@ window.pilot = (() => {
     if ($("dark").open) return [$("dark-talk"), $("lights-on")];
     if (screen === "language") return languages();
     if (screen === "typing") return [field, field.form.querySelector("button")];
-    const root = screen === "settings" ? settings : screen === "teacher" ? teacher : document;
+    const root = screen === "settings" ? settings : screen === "teacher" ? teacher : $("native");
     const nodes = Array.from(root.querySelectorAll("button, input, textarea, select, summary, audio, a[href]"))
       .filter(node => node !== menu && !node.matches(":disabled,.skip") && node.getClientRects().length &&
         !node.closest("[hidden]") && (!node.closest("details:not([open])") || node.matches("summary")));
