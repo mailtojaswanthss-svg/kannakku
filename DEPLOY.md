@@ -55,7 +55,7 @@ If the app does stop, it can't wake itself. The next visitor does. Before judgin
    The voice help desk for teachers is off until two values are set. HELPDESK_AGENT is organisation/workspace/agent, three ids from Sarvam Voice Agents that are not secret.
    VOICE_AGENTS_API_KEY is a secret, from that dashboard's own settings: Voice Agents refuses SARVAM_API_KEY.
    Set "Max call length" to 3 minutes in that agent first: our page has the same limit, but only Sarvam's can't be got around. The agent needs a committed version.
-   We allow 5 calls a day. A restart starts the count again.
+   We allow 20 calls a day, at most about 210 rupees. A restart starts the count again.
    Voice notes for teachers need nothing new: they use SARVAM_API_KEY and ffmpeg, which the image has. A note of one minute costs 40 rupees,
    so we allow 2 a day for everybody and 1 an hour for each visitor. A restart starts that count again too, so watch the balance.
    Render provides PORT. Keep TRUSTED_PROXIES at 0 there: the app takes each visitor's address from Cloudflare's CF-Connecting-IP.
