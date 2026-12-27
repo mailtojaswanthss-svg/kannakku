@@ -12,7 +12,7 @@ X = "x"
 USABLE = "bcdfghjkmnpqrstuvwyz"  # e, i, l and o look or sound like something else
 _ONE = r"(?<![A-Za-z'’]){}(?![A-Za-z'’])"
 _ANY = re.compile(_ONE.format("([A-Za-z])"))
-_A = r"(?<=\d)a(?![A-Za-z'’])|(?<=\d )a(?![A-Za-z'’])|(?<![A-Za-z'’])a(?=\s*[-+*/=)])"  # "a" is also a word: "give me a question"
+_A = r"(?<=\d)a(?![A-Za-z'’])|(?<=\d )a(?![A-Za-z'’])|(?<=what is )a(?=\W*$)|(?<![A-Za-z'’])a(?=\s*(?:[-+*/=)]|(?:plus|minus|by|into|times|equals)\b))"  # "a" is also a word: "give me a question"
 
 
 def change(text: str, old: str, new: str) -> str:
