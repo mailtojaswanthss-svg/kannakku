@@ -524,17 +524,6 @@ def progress_counts_the_mistakes():
             page.click("#options [data-say='yes']")
             page.wait_for_function("state === 'ready' && !notebook.lines.length && document.activeElement.id === 'talk'")
 
-        enter("2x + 5 = 19", "3x + 1 = 10")  # an equation from nowhere: a line, or a new question?
-        assert "3 x plus 1 equals 10. Put these lines away" in reply(page) and page.locator("#options button").count() == 2
-        page.click("#options [data-say='no']")
-        page.wait_for_function("state === 'ready' && notebook.lines.length === 2 && !notebook.pending")
-        enter("undo", "3x + 1 = 10")
-        page.click("#options [data-say='yes']")
-        page.wait_for_function("state === 'ready' && notebook.lines.length === 1 && notebook.lines[0].meaning.left === '3x+1'")
-        page.evaluate("localStorage.removeItem('kannakku')")
-        page.reload()
-        page.evaluate("sound.play = async () => 'done'")
-
         enter("2x + 5 = 15", "2x = 20", "x = 10", "undo", "undo", "2x = 10")  # the slip was not taken back at once
         new_question()
         enter("3x + 1 = 10", "3x = 11", "no", "3x = 9")  # this one was, so it was only misheard
@@ -567,7 +556,24 @@ def the_first_screen_is_not_empty_without_3d():
         assert not page.is_visible("#flat")
 
 
-CHECKS = [the_first_screen_is_not_empty_without_3d, silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
+def an_equation_from_nowhere_asks_if_it_is_new():
+    with opened(voice=False) as (page, _, __):
+        def enter(line):
+            page.fill("#typed", line)
+            page.press("#typed", "Enter")
+            page.wait_for_function("state === 'ready' && $('typed').value === ''")
+
+        enter("2x + 5 = 19")
+        for answer, lines in (("no", "2x+5,3x+1"), ("yes", "3x+1")):
+            enter("3x + 1 = 10")
+            assert "3 x plus 1 equals 10. Put these lines away" in reply(page) and page.locator("#options button").count() == 2
+            page.click(f"#options [data-say='{answer}']")
+            page.wait_for_function(f"state === 'ready' && notebook.lines.map((line) => line.meaning.left).join() === '{lines}'")
+            if answer == "no":
+                enter("undo")
+
+
+CHECKS = [an_equation_from_nowhere_asks_if_it_is_new, the_first_screen_is_not_empty_without_3d, silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
           only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_help_desk_is_a_call_of_its_own, the_teacher_gets_a_voice_note, the_tamil_demo_plays_alone, talk_covers_no_button_on_a_phone, the_example_needs_no_live_voice, a_stuck_student_gets_help,
           each_part_lights_up_as_it_is_read, they_explain_their_step, progress_counts_the_mistakes]
 
