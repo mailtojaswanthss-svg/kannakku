@@ -67,9 +67,28 @@ def test_anything_else_asks_again():
 def test_in_one_breath(words, line):
     s = Session(*DONE)
     assert s.hear(words).startswith("Line 1.") and s.lines == [line]
+    s = Session(*OPEN)  # they said it clearly, so it does not ask: a next step in place of "yes" would take the question's place
+    assert s.hear(words).endswith(KEPT) and s.lines == [line] and s.reply["slip"] is None
+    s.hear("undo")
+    assert s.lines == OPEN
+
+
+def test_the_next_step_after_a_new_question_is_a_step():
+    s = Session(*OPEN, "another question. 2x + 3 = 5")
+    assert s.hear("2x = 2") == "Line 2. 2 x equals 2. Matches line 1." and s.lines == ["2x+3=5", "2x=2"]
+
+
+def test_with_two_meanings_it_still_asks_before_it_puts_lines_away():
     s = Session(*OPEN)
-    assert s.hear(words) == SURE and s.lines == OPEN
-    assert s.hear("yes").endswith(KEPT) and s.lines == [line]
+    assert s.hear("new question, x plus one by two equals three") == SURE and s.lines == OPEN
+    s.hear("no")
+    assert s.lines == OPEN
+
+
+def test_my_question_is_may_only_repeat_this_one_so_it_asks():
+    s = Session(*OPEN)
+    assert s.hear("my question is 2x + 5 = 15") == SURE and s.lines == OPEN
+    assert s.hear("yes").endswith(KEPT) and s.lines == ["2x+5=15"]
 
 
 @pytest.mark.parametrize("language", MORE)

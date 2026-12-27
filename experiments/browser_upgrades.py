@@ -676,17 +676,18 @@ def cinematic_entry():
         page.click("#hear")
         for _ in range(4):
             page.locator("#answers button").first.click()
-        page.wait_for_function("study.lines.length === 2 && study.lines[1].status === 'ok'")
-        assert page.evaluate("notebook.lines.length") == 1
-        # One sentence, two meanings: both are drawn as fractions, named, and on the screen.
-        page.locator("#answers button").first.click()
-        page.wait_for_function("study.options.length === 2 && !document.querySelector('#answers').hidden")
+        page.wait_for_function("study.options.length === 2")  # "x plus 1 by 2" has two meanings
+        assert page.evaluate("study.lines.map((line) => line.status).join()") == "start,ok"
+        page.wait_for_selector("#answers .option")  # both are drawn as fractions, named, and on the screen
         labels = page.locator("#answers .option").evaluate_all("all => all.map(b => b.getAttribute('aria-label'))")
         assert labels == ["First. the whole of x plus 1, by 2 equals 3", "Second. x, plus 1 by 2 equals 3"], labels
         assert page.evaluate("""[...document.querySelectorAll('#cinema button')].filter(b => b.offsetParent)
             .every(b => b.getBoundingClientRect().bottom <= innerHeight && b.getBoundingClientRect().right <= innerWidth)""")
         if os.getenv("AXE_JS"):
             assert not page.evaluate("async () => (await axe.run()).violations.map(v => v.id)")
+        page.locator("#answers button").nth(1).click()
+        page.wait_for_function("!study.options.length && study.lines.length === 1")
+        assert page.evaluate("notebook.lines.length") == 1  # the student's own line is untouched
         page.click("#restore")
         page.select_option("#studioLanguage", "ta-IN")
         assert page.locator("#cinema").get_attribute("lang") == "ta"
@@ -694,8 +695,27 @@ def cinematic_entry():
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+def the_front_page_example_plays_by_itself():
+    with opened() as (page, _, __):
+        live = []
+        page.on("request", lambda request: live.append(request.post_data) if request.url.endswith("/api/speak") else None)
+        page.goto(page.url.split("?")[0])
+        page.click("#hear")
+        page.wait_for_function("study.state === 'speaking' && study.lines[1]?.status === 'check'", timeout=60000)
+        page.click("#cancelTurn")
+        page.wait_for_timeout(1500)
+        assert page.evaluate("study.state === 'ready'") and page.locator("#liveText").inner_text().startswith("Stopped")
+        page.click("#hear")
+        page.wait_for_function("study.state === 'ready' && study.options.length === 2", timeout=60000)  # one press, no more
+        assert "Did you mean" in page.locator("#liveText").inner_text() and page.locator("#answers button").count() == 3
+        page.locator("#answers button").first.click()
+        page.wait_for_function("study.state === 'ready' && study.lines.length === 3 && !study.options.length")
+        assert "Matches line 2" in page.locator("#liveText").inner_text()  # x is 5 in both
+        assert not page.evaluate("notebook.lines.length") and not live, live
 
-CHECKS = [cinematic_entry, android_audio_and_labels, language_and_control_names, an_equation_from_nowhere_asks_if_it_is_new, the_first_screen_is_not_empty_without_3d, silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
+
+
+CHECKS = [cinematic_entry, the_front_page_example_plays_by_itself, android_audio_and_labels, language_and_control_names, an_equation_from_nowhere_asks_if_it_is_new, the_first_screen_is_not_empty_without_3d, silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
           only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_help_desk_is_a_call_of_its_own, the_teacher_gets_a_voice_note, the_tamil_demo_plays_alone, talk_covers_no_button_on_a_phone, the_example_needs_no_live_voice, a_stuck_student_gets_help,
           each_part_lights_up_as_it_is_read, they_explain_their_step, progress_counts_the_mistakes]
 
