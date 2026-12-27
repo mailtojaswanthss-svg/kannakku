@@ -401,8 +401,22 @@ def the_example_needs_no_live_voice():
         live = []
         page.on("request", lambda request: live.append(request.post_data) if request.url.endswith("/api/speak") else None)
         page.click("#example")
-        page.wait_for_function("state === 'ready' && notebook.lines.length === 2", timeout=60000)
+        page.wait_for_function("state === 'speaking' && $('reply').textContent.includes('“Why?”')", timeout=60000)
+        page.keyboard.press("Escape")  # the student's voice stops too, and the example does not go on by itself
+        page.wait_for_timeout(1500)
+        assert page.evaluate("state === 'ready' && notebook.lines[1].status === 'check'")
+        for left in (1, 0):
+            page.click("[data-say=undo]")
+            page.wait_for_function(f"state === 'ready' && notebook.lines.length === {left}")
+        page.click("#example")
+        page.wait_for_function("state === 'ready' && notebook.pending", timeout=60000)
+        assert page.evaluate("notebook.lines.map((line) => line.status).join()") == "start,ok" and "Did you mean" in reply(page)
+        page.click("#options button:nth-child(2)")  # no microphone and no typing
+        page.wait_for_function("state === 'ready' && !notebook.pending")
+        assert page.locator("#lines li").count() == 1 and "New question. Line 1." in reply(page)
         assert not live, live
+        page.click("[data-say=undo]")
+        page.wait_for_function("state === 'ready' && notebook.lines.length === 2")
         for line in ("5x + 3 = 2x + 24", "3x = 27", "why?"):  # their own question, right after ours
             page.fill("#typed", line)
             page.press("#typed", "Enter")
@@ -537,7 +551,23 @@ def progress_counts_the_mistakes():
         wait_until(page, "ready")
 
 
-CHECKS = [silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
+def the_first_screen_is_not_empty_without_3d():
+    with opened(voice=False) as (page, _, _):
+        no_3d = page.evaluate("!document.createElement('canvas').getContext('webgl2')")
+        assert no_3d or not os.getenv("CI")  # there 3D is off, so this check means something
+        for width, height in ((390, 844), (768, 1024), (1440, 900)):
+            page.set_viewport_size({"width": width, "height": height})
+            for language in ("en-IN", "ta-IN"):
+                page.select_option("#language", language)
+                assert page.is_visible("#flat") == no_3d
+                assert not no_3d or page.evaluate("""() => { const at = (node) => node.getBoundingClientRect(), flat = at($("flat"));
+                    return ["#hero h2", "#hero p", "#example", "#lights-off", "#talk"].every((name) => { const box = at(document.querySelector(name));
+                        return flat.bottom <= box.top || flat.top >= box.bottom || flat.right <= box.left || flat.left >= box.right; }); }"""), (width, language)
+        page.click("#contrast")
+        assert not page.is_visible("#flat")
+
+
+CHECKS = [the_first_screen_is_not_empty_without_3d, silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
           only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_help_desk_is_a_call_of_its_own, the_teacher_gets_a_voice_note, the_tamil_demo_plays_alone, talk_covers_no_button_on_a_phone, the_example_needs_no_live_voice, a_stuck_student_gets_help,
           each_part_lights_up_as_it_is_read, they_explain_their_step, progress_counts_the_mistakes]
 

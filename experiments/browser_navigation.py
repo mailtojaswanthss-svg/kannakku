@@ -97,7 +97,7 @@ def features():
 
 def cursor():
     commands = ["begin", "read options", "more options", "English", "teacher", "next option",
-                "select this", "3x=12", "make the link", "home", "play an example", "where am I",
+                "select this", "3x=12", "make the link", "home", "play an example", "first", "where am I",
                 "settings", "next option", "next option"]
     with opened(commands, voice=False) as (page, _, _):
         page.click("#voice-nav")
@@ -106,7 +106,9 @@ def cursor():
             if command == "make the link":
                 assert page.locator("#link").is_visible()
             if command == "play an example":
-                assert page.evaluate("notebook.lines.length === 2 && notebook.lines[1].status === 'check'")
+                assert page.evaluate("notebook.lines.length === 2 && notebook.pending !== null"), reply(page)
+            if command == "first":
+                assert page.evaluate("notebook.lines.length === 3 && notebook.pending === null"), reply(page)
         assert page.evaluate("document.activeElement.value === 'reader'")
         page.evaluate("() => pilot.act('select')")
         stays_ready(page)

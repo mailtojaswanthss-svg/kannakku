@@ -58,13 +58,19 @@ def test_the_app_understands_every_command_in_the_help():
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_the_example_needs_no_live_voice(language):
     """A judge presses "Play an example" first. It must work when Sarvam is slow, down, or over our limit."""
-    book = empty()
-    example = json.loads(re.search(r"^const EXAMPLE = (\[.+?\]);", read("/static/story.js"), re.MULTILINE)[1])
-    assert len(example) == 2
-    for line in example:
+    book, recorded, actions = empty(), sentences(), []
+    first, then = (json.loads(re.search(rf"^const {name} = (\[.+?\]);", read("/static/story.js"), re.MULTILINE)[1])
+                   for name in ("EXAMPLE", "AND_THEN"))
+    assert all(("student", line) in recorded for line in then)
+    for line in first + then:
         turn = take_turn(line, load(book), language=language)
         book = turn["notebook"]
-        assert not [part for part in turn["say"] if (part["language"], part["text"]) not in sentences()]
+        actions.append(turn["action"])
+        assert not [part for part in turn["say"] if (part["language"], part["text"]) not in recorded]
+    assert actions == ["add", "add", "why", "edit", "ask"] and [line["status"] for line in book["lines"]] == ["start", "ok"]
+    for answer in ("first", "second"):  # a judge can press one of the two buttons
+        turn = take_turn(answer, load(book), language=language)
+        assert turn["action"] == "add" and all((part["language"], part["text"]) in recorded for part in turn["say"])
 
 
 def test_every_sentence_the_page_says_itself_has_a_recording():

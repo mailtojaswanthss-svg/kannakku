@@ -190,7 +190,7 @@ def main():
         # When things go wrong, the words are always there
         choose("voice", "kannakku")
         tts.side_effect = SarvamError("Speech unavailable.")
-        enter("repeat")
+        enter("x = 87")  # a number with no recording, so it needs the voice that has just failed
         assert text("#announcer") == text("#reply")
         choose("language", "en-IN")
         stt.side_effect = SarvamError("I didn't hear anything. Please say it again.")
