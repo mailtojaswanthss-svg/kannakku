@@ -17,6 +17,7 @@ Every part of the project, where its code is, and how far it is.
 | My progress | [`kannakku/progress.py`](../kannakku/progress.py) | ✅ Tested with made-up lines, not with a real student |
 | Textbook photos, with the printed words translated | [`kannakku/photo.py`](../kannakku/photo.py) | ⏳ Works on pages we made. Needs real books |
 | Photo with voice help | [`static/camera.js`](../static/camera.js) | ⏳ Works with a made-up camera. Needs a real phone and real books |
+| Front page (3D study) | [`static/studio/`](../static/studio) | ✅ In 11 languages, checked at 10 screen sizes in Chrome. Needs a real phone |
 | Hands-free | [`static/app.js`](../static/app.js) | ⏳ Works in Chrome on a laptop, also with made-up fan noise. Needs a real phone |
 | The demo in Tamil, sound only | [`demo-tamil.mp3`](../static/demo-tamil.mp3), [`dub_demo.py`](../experiments/dub_demo.py) | ✅ At the bottom of the page. Dubbed once by Sarvam. Nobody outside our team has checked the Tamil |
 | Questions written for a teacher | [`kannakku/drafts.py`](../kannakku/drafts.py), [`question_agent.py`](../experiments/question_agent.py) | ✅ Works on the live site: it wrote five equations there on 26 December. On our laptop it took about 5 to 10 seconds each time. It makes its own agent in the account of the key. No teacher has used it yet |
