@@ -613,6 +613,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   #hero p { font-size: 1.1rem; }
 }
 @media (min-width: 40rem) and (max-width: 60rem) and (max-height: 30rem) { /* a phone on its side */
+  #flat { display: none; } /* no free space there */
   #hero { grid-template: auto 1fr auto / auto minmax(0, 1fr); padding-block: 0 1.25rem; }
   #hero .huge { font-size: 17svh; white-space: nowrap; }
   :root:not(:lang(en)) #hero .huge { font-size: 9.5svh; }

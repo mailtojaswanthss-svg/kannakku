@@ -552,6 +552,9 @@ def the_first_screen_is_not_empty_without_3d():
                 assert not no_3d or page.evaluate("""() => { const at = (node) => node.getBoundingClientRect(), flat = at($("flat"));
                     return ["#hero h2", "#hero p", "#example", "#lights-off", "#talk"].every((name) => { const box = at(document.querySelector(name));
                         return flat.bottom <= box.top || flat.top >= box.bottom || flat.right <= box.left || flat.left >= box.right; }); }"""), (width, language)
+        page.set_viewport_size({"width": 740, "height": 360})  # a phone on its side has no room for it
+        assert not page.is_visible("#flat")
+        page.set_viewport_size({"width": 1440, "height": 900})
         page.click("#contrast")
         assert not page.is_visible("#flat")
 
