@@ -34,6 +34,37 @@ def find_slip(above: dict, line: dict) -> tuple[str, str] | None:
     return kind, re.sub(r"(\d+) by (\d+)", _as_decimal, part) if "." in text else part
 
 
+def is_unrelated(above: dict, line: dict) -> bool:
+    """Nothing in this line comes from the one above. It is as long as a question, and no part is the same, or the one above was already short."""
+    try:
+        old, new = ([part for side in ("left", "right") for part in _parts(read_side(row[side]))] for row in (above, line))
+        was_long, is_long = _is_long(above), _is_long(line)
+    except ValueError:
+        return False
+    return is_long and not (was_long and {_size(part) for part in old} & {_size(part) for part in new})
+
+
+def _is_long(line: dict) -> bool:
+    """2x + 5 = 15 and 5x = 3x + 4 are long. 2x = 10 is short, and no step makes it longer again."""
+    sides = [amount(read_side(line[side])) for side in ("left", "right")]
+    return any(x and number for x, number in sides) or all(x for x, _ in sides)
+
+
+def _parts(tree) -> list[Amount]:
+    """The terms, and also what stands in a bracket and in front of it. 3(x + 4) gives 3x, 12, 3, x and 4."""
+    if isinstance(tree, tuple) and len(tree) == 2:
+        return _parts(tree[1])
+    if not isinstance(tree, tuple):
+        return [amount(tree)]
+    x, number = amount(tree)
+    inside = [part for branch in tree[1:] for part in _parts(branch)] if _is_sum(tree) or (x and number) else []
+    return [part for part in ((x, Fraction(0)), (Fraction(0), number)) if any(part)] + inside
+
+
+def _size(part: Amount) -> Amount:
+    return abs(part[0]), abs(part[1])
+
+
 # ---------------------------------------------------------------- the slips
 
 def _moved(left, right, new_left: Amount, new_right: Amount):

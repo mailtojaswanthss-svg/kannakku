@@ -64,7 +64,7 @@ def take_steps(heard: str, dictated: str, notebook: dict, language: str) -> dict
     if steps and opening and opening["question"]:
         steps[0] = f"my question is {steps[0]}"  # it starts a new question. If lines would be lost, we have to ask, so nothing is added
     for step in steps:
-        turn = take_turn(step, book, language=language, mends=not say)  # a wrong step in what they just said must stay
+        turn = take_turn(step, book, language=language, mends=not say, asks_new=False)  # a wrong step in what they just said must stay
         if turn["action"] not in ("add", "edit"):
             say = []
             break
