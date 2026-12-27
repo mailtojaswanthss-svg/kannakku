@@ -128,13 +128,25 @@ def dictate_steps(audio: bytes, language: str) -> str:
     return _text(body.get("text"))
 
 
+KANNADA_HUNDREDS = "ನೂರ ಇನ್ನೂರ ಮುನ್ನೂರ ನಾನೂರ ಐನೂರ ಆರುನೂರ ಏಳುನೂರ ಎಂಟುನೂರ ಒಂಬೈನೂರ".split()
+KANNADA_TENS = "ಹತ್ತು ಇಪ್ಪತ್ತು ಮೂವತ್ತು ನಲವತ್ತು ಐವತ್ತು ಅರವತ್ತು ಎಪ್ಪತ್ತು ಎಂಬತ್ತು ತೊಂಬತ್ತು".split()
+
+
+def _numbers_it_can_say(text: str, language: str) -> str:
+    """In Kannada, Bulbul reads 150 as 100: it drops the tens of 110, 120 ... 990. Written as words, it says them."""
+    if language != "kn-IN":
+        return text
+    return re.sub(r"(?<![\d.,])([1-9])([1-9])0(?![\d]|[.,]\d)",
+                  lambda number: f"{KANNADA_HUNDREDS[int(number[1]) - 1]} {KANNADA_TENS[int(number[2]) - 1]}", text)
+
+
 def speak(text: str, language: str, pace: float = 1.0, speaker: str | None = None) -> bytes:
     """Return WAV bytes for a single application-written reply."""
     text = _text(text)
     if language not in LANGUAGES or len(text) > 2500:
         raise SarvamError("Please check the language and use a shorter phrase.")
     body = _post("/text-to-speech", json={
-        "text": text, "language_code": language, "model": "bulbul:v4-flash",
+        "text": _numbers_it_can_say(text, language), "language_code": language, "model": "bulbul:v4-flash",
         "speaker": speaker or VOICES[language], "pace": pace, "output_audio_codec": "wav",
     })
     items = body.get("audios")

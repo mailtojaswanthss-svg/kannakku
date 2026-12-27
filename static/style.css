@@ -187,6 +187,15 @@ main { overflow-x: clip; }
 :root:not(:lang(en)) .rise { margin-block: -0.35em; padding-block: 0.35em; } /* room for the marks above and below the letters */
 .rise > span { display: block; }
 
+#flat { /* only where the 3D floor can't run */
+  grid-area: 2 / 1 / 3 / -1;
+  place-self: center;
+  color: var(--gold);
+  font-size: clamp(2.5rem, min(11vw, 20svh), 9rem);
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
 .starts { /* on both sides of the Talk button */
   grid-area: 3 / 1 / 4 / -1;
   display: flex;
@@ -565,6 +574,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   #hero .huge { font-size: 15vw; white-space: normal; }
   :root:not(:lang(en)) #hero .huge { font-size: clamp(2.1rem, 9.8vw, 3.3rem); }
   #hero p { grid-area: 2 / 1; margin-top: 1rem; max-width: 34rem; font-size: 1.25rem; }
+  #flat { grid-area: 3 / 1; }
   .starts { grid-area: 4 / 1; flex-wrap: wrap; justify-content: center; gap: 0.6rem; height: auto; }
   .starts button { flex: 1 1 9rem; max-width: 20rem; padding-inline: 0.5rem; }
 
@@ -646,7 +656,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   --raised: #000;
   --line: #fff;
 }
-[data-look="plain"] :is(.backdrop, .dots), [data-look="plain"] .text::before { display: none; }
+[data-look="plain"] :is(.backdrop, .dots, #flat), [data-look="plain"] .text::before { display: none; }
 [data-look="plain"] :is(main button:not(.strong), summary, #typed, #questions, #wanted, #contrast) { border-color: var(--line); background: var(--night); }
 [data-look="plain"] .check .line { border-width: 5px; }
 [data-look="plain"] :is(#desk, #more, #talk) { box-shadow: none; }
@@ -675,7 +685,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 
 /* Windows contrast themes pick their own colours. */
 @media (forced-colors: active) {
-  .backdrop, .dots { display: none; }
+  .backdrop, .dots, #flat { display: none; }
   #talk, .cap, .equals, .status { border: 2px solid; }
   .equals { color: CanvasText; text-align: center; }
   #reply .now, .line .now .maths, .line .equals.now { forced-color-adjust: none; box-shadow: none; background: Highlight; color: HighlightText; }

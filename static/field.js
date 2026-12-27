@@ -28,7 +28,10 @@ const field = (() => {
   const FONT = '800 100px "Anek Tamil", system-ui, sans-serif';
 
   const gl = canvas.getContext("webgl2", { antialias: true, powerPreference: "high-performance" });
-  if (!gl) return { works: false, show() {}, say() {}, look() {}, listen() {}, splash() {} };
+  if (!gl) {
+    document.getElementById("flat").hidden = false; // the equation of the first screen, in plain letters
+    return { show() {}, say() {}, look() {}, listen() {}, splash() {} };
+  }
 
   // ---------------------------------------------------------------- what the graphics card runs
 
@@ -552,7 +555,6 @@ const field = (() => {
   document.fonts.load(FONT, "2x+5=").then(() => { if (columns) stamp(); });
 
   return {
-    works: true,
     // Raise these equations from the floor: [{ left: "2x+5", right: "15", tone: "check" }]
     show(equations) {
       const pretty = (text) => text.replace(/\*/g, "×").replace(/([+\-×])/g, " $1 ").replace(/-/g, "−").replace(/^ − /, "−").replace(/\( − /g, "(−");
