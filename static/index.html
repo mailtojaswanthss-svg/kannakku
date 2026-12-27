@@ -196,7 +196,10 @@
             </div>
             <p id="note-status" role="status"></p>
             <div id="note" hidden>
-              <audio id="note-sound" controls aria-label="Your voice note"></audio>
+              <figure>
+                <figcaption id="note-name">Your voice note</figcaption>
+                <audio id="note-sound" controls aria-labelledby="note-name"></audio>
+              </figure>
               <p>An AI made this, and it can be wrong. Before you send it, listen to it, or ask somebody who speaks the language. Check every number.</p>
               <ul id="note-words"></ul>
               <a id="save-note" download="voice-note.mp3">Save the voice note</a>

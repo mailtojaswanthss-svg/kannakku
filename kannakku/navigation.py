@@ -91,7 +91,8 @@ def navigate(heard, screen, labels, charge):
         # Dictation updates a local text field only. A second, explicit selection submits.
         return "dictate:" + heard[:200]
     restricted = screen in {"home", "language", "settings", "teacher"}
-    if re.search(r"[=+*/%0-9]|\b(x|plus|minus|times|equals?|line|step|question|undo|edit|read all|why|hint)\b|லைன்|சமம்", text):
+    # "I open the brackets" and "I move to the other side" explain a step. They do not move around the page.
+    if re.search(r"[=+*/%0-9]|\b(x|plus|minus|times|equals?|line|step|brackets?|sides?|terms?|question|undo|edit|read all|why|hint)\b|லைன்|சமம்", text):
         return "unknown" if restricted else None
     movement = re.search(r"\b(navigate|open|menu|screen|page|button|option|options|controls?|take me|"
                          r"move to|go to|settings|notebook|language|focus|go back|take us|move forward|return to|switch to)\b|பக்கம்|திரை|பட்டன்|மொழி|விருப்ப", text)
