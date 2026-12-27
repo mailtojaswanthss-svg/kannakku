@@ -696,7 +696,7 @@ def cinematic_entry():
         assert page.evaluate("notebook.lines.length") == 1  # the student's own line is untouched
         page.click("#restore")
         page.select_option("#studioLanguage", "ta-IN")
-        assert page.locator("#cinema").get_attribute("lang") == "ta"
+        assert page.locator("#cinema").get_attribute("lang") == "ta-IN"
         assert "Open notebook" not in page.locator("#cinema").inner_text()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
