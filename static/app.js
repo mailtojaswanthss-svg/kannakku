@@ -92,11 +92,19 @@ function showPage() {
   document.documentElement.lang = webName(language);
   document.documentElement.dataset.look = look;
   $("contrast").setAttribute("aria-pressed", look === "plain");
-  for (const item of document.querySelectorAll("[data-words]")) item.textContent = words(item.dataset.words);
+  for (const item of document.querySelectorAll("[data-words]")) {
+    const text = words(item.dataset.words);
+    if (item.textContent !== text) item.textContent = text;
+  }
   for (const item of document.querySelectorAll("[data-name]")) {
     const label = words(item.dataset.name);
     const visible = item.querySelector("[data-words]")?.textContent.replace(/\u200b/g, "").trim();
-    item.setAttribute("aria-label", visible && !label.includes(visible) ? visible + ". " + label : label);
+    const name = visible && !label.includes(visible) ? visible + ". " + label : label;
+    if (item.getAttribute("aria-label") !== name) item.setAttribute("aria-label", name);
+  }
+  for (const button of document.querySelectorAll("button[data-words]:not([data-name])")) {
+    const name = button.textContent.trim();
+    if (button.getAttribute("aria-label") !== name) button.setAttribute("aria-label", name);
   }
   $("hands-free").setAttribute("aria-pressed", handsFree);
   $("hands-free").classList.toggle("strong", handsFree);
@@ -140,7 +148,11 @@ function choice(say, name, maths) {
   const button = element("button", "", name);
   button.type = "button";
   button.dataset.say = say;
+  if (maths && typeof maths !== "string") {
+    button.setAttribute("aria-label", name + ". " + (spoken[nameOf(maths)] ?? nameOf(maths)));
+  }
   if (maths) button.append(" ", typeof maths === "string" ? maths : equation(maths));
+  if (!button.hasAttribute("aria-label")) button.setAttribute("aria-label", button.textContent.trim());
   return button;
 }
 
@@ -169,6 +181,8 @@ function showLine({ id, meaning, status }) {
   forEyes.setAttribute("aria-hidden", "true");
   const button = element("button", "line", forEars, forEyes);
   button.type = "button";
+  forEars.id = `spoken-line-${id}`;
+  button.setAttribute("aria-labelledby", forEars.id);
   button.dataset.say = `read line ${id}`;
   const row = element("li", status, button);
   row.dataset.id = id;
@@ -521,7 +535,7 @@ function closeMicrophone(microphone) {
   sound.stopMeasuring();
   for (const track of microphone.getTracks()) track.stop(); // an open microphone turns many earphones to mono
   navigator.vibrate?.([30, 60, 30]);
-  sound.stopped();
+  sound.recordingStopped();
 }
 
 // ---------------------------------------------------------------- hands-free
@@ -755,6 +769,7 @@ document.addEventListener("change", ({ target }) => {
   if (target.name === "slow") slow = target.checked;
   save();
   showPage();
+  if (target === $("language")) $("announcer").textContent = window.pilot.selection();
 });
 
 $("contrast").addEventListener("click", () => {

@@ -27,8 +27,15 @@ const sound = (() => {
     return context.resume();
   }
 
-  function tone(frequency, seconds, volume = 0.2) {
-    const start = context.currentTime;
+  const android = /Android/i.test(navigator.userAgent);
+  let speechAfter = 0;
+  // Android does not report when TalkBack finishes. Leave space for a newly focused control.
+  if (android) document.addEventListener("focusin", () => {
+    speechAfter = Math.max(speechAfter, performance.now() + 750);
+  });
+
+  function tone(frequency, seconds, volume = 0.2, delay = 0) {
+    const start = context.currentTime + delay;
     const oscillator = new OscillatorNode(context, { frequency });
     const gain = new GainNode(context, { gain: volume });
     gain.gain.setTargetAtTime(0, start + seconds * 0.7, 0.02); // fade out, so it does not click
@@ -36,6 +43,21 @@ const sound = (() => {
     oscillator.start(start);
     oscillator.stop(start + seconds + 0.1);
     return new Promise((done) => { oscillator.onended = done; });
+  }
+
+  // Release the mic immediately. Android Bluetooth can mute output during the route switch.
+  // Schedule in audio time and hold the next sound, never the network request.
+  let stopUntil = 0;
+  function recordingStopped() {
+    if (!android) return tone(440, 0.12);
+    const delay = 0.30, duration = 0.23;
+    stopUntil = context.currentTime + delay + duration + 0.1;
+    return tone(440, duration, 0.24, delay);
+  }
+
+  async function waitForCue() {
+    const remaining = stopUntil - context.currentTime;
+    if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining * 1000));
   }
 
   // ---- how loud is it, from 0 to 1 ----
@@ -146,6 +168,11 @@ const sound = (() => {
           audios[next].catch(() => {}); // the "await" below deals with it
         }
         const audio = await audios[index];
+        if (android && index === 0 && mine === current) {
+          await waitForCue();
+          const remaining = speechAfter - performance.now();
+          if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+        }
         if (mine !== current) return "stopped";
         side = part.side;
         onPart(index);
@@ -170,8 +197,12 @@ const sound = (() => {
   return {
     wake, play, prepare, stop, level, measure, stopMeasuring,
     side: () => side,
-    listening: () => tone(880, 0.12),
+    recordingStopped,
+    listening: async () => {
+      if (android) await waitForCue();
+      return tone(880, 0.12);
+    },
     stopped: () => tone(440, 0.12),
-    working: () => tone(330, 0.05, 0.06),
+    working: () => context.currentTime >= stopUntil && tone(330, 0.05, 0.06),
   };
 })();
