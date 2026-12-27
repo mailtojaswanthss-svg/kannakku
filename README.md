@@ -131,7 +131,7 @@ Every number, with the ones that are less good, is in [MEASURED.md](docs/MEASURE
 
 ### What it can't do
 
-- **No blind student has tried it yet**, and nobody has tried it with TalkBack on a real phone.
+- **No blind student has tried it yet.** Monith, from our team, tried it with TalkBack on one Android phone. [Two of the six tests found problems](https://github.com/mailtojaswanthss-svg/kannakku/pull/8). They are changed now, but not tried on that phone again yet.
 - Only sums, and equations with one unknown, x. No powers, geometry or graphs.
 - It can mishear. "Fifteen" was once heard as "fifty". That is why every line is read back. Noise makes this worse: with people talking behind our 20 test clips, only 11 were right.
 - No speaker has checked the nine newer languages yet.

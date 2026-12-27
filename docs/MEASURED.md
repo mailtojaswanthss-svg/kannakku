@@ -51,4 +51,5 @@ The made-up mistakes are counted by [another script](../experiments/count_slips.
 - Hands-free and "Photo with voice help" are tested only in Chrome on a laptop, with a made-up microphone and camera.
 - "My progress" can count a line that we misheard. If you say "no" right after the line, it does not count.
 - It needs the internet, because the speech models run at Sarvam.
-- **No blind student has tried it yet**, and nobody has tried it with TalkBack on a real phone.
+- **No blind student has tried it yet.**
+- **TalkBack on a real phone:** one try, on 27 December, by Monith from our team, on a Samsung Galaxy S23 FE with Chrome and Bluetooth stereo earphones. 4 of 6 tests passed. Some controls were read only as "button", and the beep when recording stops was not heard. Voices also talked over each other at times. [All three were changed](https://github.com/mailtojaswanthss-svg/kannakku/pull/8) after that, and are not tried on that phone again yet.
