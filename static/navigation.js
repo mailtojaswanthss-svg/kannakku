@@ -264,6 +264,7 @@ window.pilot = (() => {
       return false;
     }
     if (node === $("guide")) place("scan");
+    if (node === $("example")) place("notebook"); // it ends with a question for them
     if (node.dataset.say) {
       if (screen === "home") place("notebook");
       sendText(node.dataset.say, true);

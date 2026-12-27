@@ -1,21 +1,32 @@
 // The first screen, for people who are new: the example, one line to hear, and lights off.
 
 const EXAMPLE = ["2x+5=15", "2x=20"]; // the second line is wrong on purpose, to show what "check" means
+const AND_THEN = ["Why?", "Edit line 2. 2 x equals 10.", "x plus 1 by 2 equals 3."]; // the last one has two meanings
+
+// The student in the example has a voice of its own. Returns false if somebody stopped it.
+async function studentSays(text) {
+  setState("speaking");
+  showReply([{ text: `“${text}”`, language: ENGLISH, side: "centre" }]);
+  return (await sound.play([{ text, language: "student", side: "centre" }], false, () => {})) !== "stopped";
+}
 
 async function playExample() {
   const session = window.pilot?.session;
+  const isLong = voice === "kannakku"; // a screen reader would talk over so many replies
   if (session) pilot.demo = true;
   try {
     for (const line of EXAMPLE) {
       if (!(await sendText(line))) return; // the student stopped it, or something went wrong
     }
+    for (const line of isLong ? AND_THEN : []) {
+      if (!(await studentSays(line)) || !(await sendText(line))) return;
+    }
   } finally {
     if (session && session === pilot.session) pilot.demo = false;
   }
   if (session && session !== pilot.session) return;
-  if (session) {
-    if (await tellWords("handsFreeOn")) listenAgain();
-  } else await tellWords("exampleDone");
+  if (session) listenAgain();
+  else if (!isLong) await tellWords("exampleDone"); // the long one ends with a question, "did you mean...?"
 }
 
 $("example").addEventListener("click", () => {
