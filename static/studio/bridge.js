@@ -26,7 +26,7 @@ function icon(b,name){
 }
 el.querySelectorAll('[data-icon]').forEach(b=>icon(b,b.dataset.icon))
 let demo=null,controller,serial=0,held='home',navWas=false,lastBook,exampleIndex=0,previous='',roomPromise,latest=[],playID=0
-const inputs=['2x + 5 = 15','2x = 20','why','undo','2x = 10']
+const inputs=[...EXAMPLE,...AND_THEN] // the same example as in the notebook, from story.js
 const text=parts=>parts?.map(x=>x.text).join(' ')||''
 function sync(book,msg){
  lastBook=book
@@ -35,7 +35,7 @@ function sync(book,msg){
  d.options=(book.pending?.options||[]).map((x,i)=>eq(i+1,x,'ask'))
  d.msg=msg
  if(output.textContent!==msg){output.lang=document.documentElement.lang;output.textContent=msg;output.scrollTop=0}
- $('doc').textContent=demo?'Example · '+(exampleIndex+1)+' / 5':d.options.length?'Choose a meaning':d.lines.length+' '+(d.lines.length===1?'line':'lines')
+ $('doc').textContent=demo?'Example · '+(exampleIndex+1)+' / '+inputs.length:d.options.length?'Choose a meaning':d.lines.length+' '+(d.lines.length===1?'line':'lines')
 }
 // Follow the same audio boundaries as the existing notebook, including "read all".
 const play=sound.play
@@ -125,24 +125,32 @@ form.onsubmit=e=>{
  entry.value=''
 }
 $('hear').onclick=()=>{if(busy())return;halt();demo=emptyNotebook();exampleIndex=0;typing(false);show();lock('monitor');example()}
-let snapshot
-async function example(replay=false){
+let snapshot,said
+async function example(replay=false,line=inputs[exampleIndex]){
  const token=++serial,idx=exampleIndex
- if(!replay)snapshot=demo
- buttons.replaceChildren();sound.stop();sound.wake();sync(snapshot,'Checking “'+inputs[idx]+'”…')
- const f=new FormData();f.set('text',inputs[idx]);f.set('language',language);f.set('notebook',JSON.stringify(snapshot))
+ if(!replay){snapshot=demo;said=line}
+ buttons.replaceChildren();sound.stop();sound.wake();sync(snapshot,'Checking “'+said+'”…')
+ const f=new FormData();f.set('text',said);f.set('language',language);f.set('notebook',JSON.stringify(snapshot))
  controller=new AbortController();let abort=controller
  const timer=setTimeout(()=>abort.abort(),25000)
  d.state='thinking';tick()
  try{
+ // The student has a voice of its own, so you can tell who is talking.
+ if(voice==='kannakku'&&AND_THEN.includes(said)){d.state='speaking';await sound.play([{text:said,language:'student',side:'centre'}],false,()=>{})
+ if(token!==serial)return
+ d.state='thinking'}
  const r=await fetch('/api/turn',{method:'POST',body:f,signal:abort.signal}),a=await r.json()
  if(token!==serial)return
  if(!r.ok||!a.notebook)throw Error(a.error||'Could not check the example.')
  demo=a.notebook;sync(demo,text(a.say));latest=a.say
- if(voice==='kannakku'){d.state='speaking';let result=await sound.play(a.say,!!demo.pending,()=>{})
+ let result
+ if(voice==='kannakku'){d.state='speaking';result=await sound.play(a.say,!!demo.pending,()=>{})
  if(token!==serial)return
  if(result==='failed')output.textContent+=' Audio unavailable. Read the reply above.'}
- if(idx<inputs.length-1)add(['Try a mistaken step','Ask why','Undo this step','Try the correction'][idx],()=>{exampleIndex++;example()},['next','why','undo','next'][idx],true)
+ const next=()=>{exampleIndex++;example()}
+ if(d.options.length)[...d.options.map(v=>v.line),'Neither'].forEach((label,i)=>add(label,()=>example(false,['first','second','no'][i])))
+ // It plays by itself. With a screen reader, or without sound, each step waits for a button.
+ else if(idx<inputs.length-1){if(result==='done')return next();add(['Try a mistaken step','Ask why','Correct line 2','Hear two meanings'][idx],next,['next','why','next','next'][idx],true)}
  else add('Try your own equation',()=>$('typeBtn').click(),'keys',true)
 
  }catch(e){if(token===serial){sync(demo,e.name==='AbortError'?'Timed out. Please retry.':e.message);add('Retry',()=>example(true),'repeat')}}
