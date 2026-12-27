@@ -1,4 +1,4 @@
-/* The look: a station platform at night. The 3D floor is behind everything (field.js).
+/* The look: the same night and lamp as the study (studio/look.css). The 3D floor is behind everything (field.js).
    The words and the notebook float above it. The Talk button is one big pin that you can press. */
 
 @font-face {
@@ -17,17 +17,17 @@
 }
 
 :root {
-  --night: #070516;
-  --ink: #ffffff;
-  --soft: #cfcbf2;
-  --bright: #ffc93c; /* what Kannakku is saying now */
+  --night: #09141c;
+  --ink: #fffaf0;
+  --soft: #d3dbd9;
+  --bright: #ffd19a; /* what Kannakku is saying now */
   --coral: #ff9a85;
   --mint: #8ef0c6;
-  --panel: #0f0b2de6;
+  --panel: #0e1b23e8;
   --raised: #ffffff14;
-  --line: #ffffff3d;
-  --gold: #ffc21a;
-  --gold-ink: #160e38;
+  --line: #fff4da52;
+  --gold: #ffcb8c;
+  --gold-ink: #191710;
   --edge: clamp(1.25rem, 4.5vw, 4.5rem);
   --top: 5.5rem; /* how high the header is */
   --talk: 6rem; /* how high the Talk button is */
@@ -87,7 +87,7 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 62%, #070516d9);
+  background: linear-gradient(transparent 62%, #09141cd9);
 }
 .backdrop canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #shine { mix-blend-mode: screen; filter: contrast(1.7) brightness(0.8) blur(18px); opacity: 0.75; }
@@ -165,6 +165,12 @@ h1 span { color: var(--soft); font-weight: 500; letter-spacing: 0; }
 h2 { margin: 0; font-size: clamp(2.75rem, 1.6rem + 4.2vw, 5.75rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.035em; text-wrap: balance; }
 :root:not(:lang(en)) h2 { font-size: clamp(2.1rem, 1.3rem + 3.1vw, 4.25rem); line-height: 1.15; letter-spacing: -0.01em; }
 
+/* The headlines speak with the study's voice. Our Indian scripts keep Anek Tamil. */
+:root:lang(en) h2:not(#lines-title) { font-family: Georgia, "Noto Serif", serif; font-weight: 400; line-height: 1; letter-spacing: -0.05em; }
+:root:lang(en) #hero .huge { font-size: clamp(3.25rem, min(8.2vw, 15svh), 9.5rem); line-height: 0.98; letter-spacing: -0.06em; }
+#hero .rise + .rise { color: var(--gold); }
+:root:lang(en) #hero .rise + .rise { font-style: italic; }
+
 main { overflow-x: clip; }
 .part { position: relative; padding-inline: var(--edge); }
 .part p { margin: 1.5rem 0 0; color: var(--soft); font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); text-wrap: pretty; }
@@ -222,7 +228,7 @@ main { overflow-x: clip; }
   position: absolute;
   inset: 12% -30%;
   z-index: -1;
-  background: radial-gradient(closest-side, #070516eb 30%, #07051699 65%, transparent);
+  background: radial-gradient(closest-side, #09141ceb 30%, #09141c99 65%, transparent);
 }
 .part button { margin-top: 2rem; }
 .starts button { max-width: calc(50% - 12.5rem); margin: 0; } /* half of what Talk leaves free */
@@ -255,7 +261,7 @@ main button, .voice-tools button, summary {
   padding: 0.6rem 1.6rem;
   border: 2px solid var(--line);
   border-radius: 99rem;
-  background: #1a1545;
+  background: #162832;
   color: var(--ink);
   font: inherit;
   font-weight: 600;
@@ -265,7 +271,7 @@ main button, .voice-tools button, summary {
 main .strong, .voice-tools .strong { border-color: transparent; background: var(--ink); color: var(--gold-ink); font-weight: 700; }
 :is(main, .voice-tools) button:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) {
-  main button:hover, .voice-tools button:hover, summary:hover { background: #2c2570; }
+  main button:hover, .voice-tools button:hover, summary:hover { background: #2a3d45; }
   main .strong:hover, .voice-tools .strong:hover { background: var(--gold); }
 }
 .buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
@@ -446,7 +452,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 [data-state="listening"] .helper, [data-state="thinking"] .helper { opacity: 0.45; }
 
 #talk {
-  --side: #a34a00;
+  --side: #8f5222;
   --deep: 0.75rem; /* how far it can go down */
   position: relative;
   width: min(23rem, 100vw - 2.5rem);
@@ -473,7 +479,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   justify-content: center;
   gap: 0.75rem;
   border-radius: inherit;
-  background: linear-gradient(#ffe27d, #ffc21a 55%, #fbae12);
+  background: linear-gradient(#ffe6c4, #ffcf96 55%, #f7b873);
   box-shadow: inset 0 3px 1px #fff9;
   transition: transform 160ms var(--ease), background-color 250ms;
 }
@@ -505,7 +511,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   padding: 0;
   border: 0;
   background: #000;
-  color: #9a96ae;
+  color: #a3a8a6;
   opacity: 0;
   transition: opacity 1200ms ease-in, overlay 1200ms allow-discrete, display 1200ms allow-discrete;
 }
@@ -526,8 +532,8 @@ a { color: inherit; text-underline-offset: 0.2em; }
   border: 0;
   text-wrap: balance;
 }
-#dark-talk:focus-visible { outline-color: #55516b; outline-offset: -1rem; }
-#lights-on { position: absolute; inset: 1.5rem 1.5rem auto auto; min-height: 3rem; padding: 0.5rem 1.5rem; border: 2px solid #6d6985; border-radius: 99rem; }
+#dark-talk:focus-visible { outline-color: #6a706e; outline-offset: -1rem; }
+#lights-on { position: absolute; inset: 1.5rem 1.5rem auto auto; min-height: 3rem; padding: 0.5rem 1.5rem; border: 2px solid #757b79; border-radius: 99rem; }
 
 /* ---- motion ---- */
 
@@ -571,7 +577,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   #language { padding-inline: 0.75rem; font-size: 1.0625rem; }
 
   #hero { grid-template: auto auto 1fr auto / minmax(0, 1fr); padding-block: 0.5rem calc(var(--talk) + 3.25rem); }
-  #hero .huge { font-size: 15vw; white-space: normal; }
+  #hero .huge, :root:lang(en) #hero .huge { font-size: 14vw; white-space: normal; }
   :root:not(:lang(en)) #hero .huge { font-size: clamp(2.1rem, 9.8vw, 3.3rem); }
   #hero p { grid-area: 2 / 1; margin-top: 1rem; max-width: 34rem; font-size: 1.25rem; }
   #flat { grid-area: 3 / 1; }
@@ -607,7 +613,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   [data-mode="story"]:has(#stage:not([hidden])) .starts:not(:focus-within) { opacity: 0; }
 }
 @media (min-width: 40rem) and (max-width: 60rem) {
-  #hero .huge { font-size: min(12.5vw, 20svh); }
+  #hero .huge, :root:lang(en) #hero .huge { font-size: min(12vw, 19svh); }
 }
 @media (max-width: 21rem) { /* the smallest phones */
   #hero p { font-size: 1.1rem; }
@@ -615,7 +621,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 @media (min-width: 40rem) and (max-width: 60rem) and (max-height: 30rem) { /* a phone on its side */
   #flat { display: none; } /* no free space there */
   #hero { grid-template: auto 1fr auto / auto minmax(0, 1fr); padding-block: 0 1.25rem; }
-  #hero .huge { font-size: 17svh; white-space: nowrap; }
+  #hero .huge, :root:lang(en) #hero .huge { font-size: 16svh; white-space: nowrap; }
   :root:not(:lang(en)) #hero .huge { font-size: 9.5svh; }
   #hero p { grid-area: 1 / 2; margin-top: 0; font-size: 1.05rem; } /* beside the headline, or Talk covers it */
   .starts { grid-area: 3 / 1 / 4 / -1; flex-wrap: nowrap; justify-content: space-between; height: var(--talk); }
@@ -707,7 +713,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   :root:not(:lang(en)) .voice-tools button { padding: 0.25rem 0.8rem; font-size: 0.95rem; line-height: 1.2; }
 }
 @media (max-width: 45rem) and (max-height: 45rem) { /* a small phone: nothing hides behind the Talk button */
-  #hero .huge { font-size: 12vw; }
+  #hero .huge, :root:lang(en) #hero .huge { font-size: 11.5vw; }
   #hero p { margin-top: 0.6rem; font-size: 1.125rem; }
   :root:not(:lang(en)) #hero .huge { font-size: 1.75rem; }
   :root:not(:lang(en)) #hero p { font-size: 0.95rem; }

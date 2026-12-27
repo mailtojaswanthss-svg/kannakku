@@ -69,3 +69,9 @@ function drawMaths(text) {
   maths.style.setProperty("--letters", widthOf(parts).toFixed(1));
   return maths;
 }
+
+// The same maths in words, for the two buttons of "did you mean...?". "(x+1)/2" and "x+1/2" must not sound alike.
+function sayMaths(text) {
+  const signs = { "+": " plus ", "-": " minus ", "*": " times ", "/": " by ", "(": " open bracket ", ")": " close bracket " };
+  return text.replace(/([+-])([\dx]+)\//g, ",$1$2/").replace(/\(([^()]*)\)\//g, "the whole of $1, by ").replace(/[-+*/()]/g, (sign) => signs[sign]).replace(/\s+/g, " ").trim();
+}

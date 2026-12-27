@@ -26,16 +26,36 @@ function icon(b,name){
 }
 el.querySelectorAll('[data-icon]').forEach(b=>icon(b,b.dataset.icon))
 let demo=null,controller,serial=0,held='home',navWas=false,lastBook,exampleIndex=0,previous='',roomPromise,latest=[],playID=0
-const inputs=['2x + 5 = 15','2x = 20','why','undo','2x = 10']
+// The last one can mean two things, so it starts an empty notebook, and the visitor chooses.
+const inputs=['2x + 5 = 15','2x = 20','why','undo','2x = 10','x plus 1 by 2 equals 3']
+const TWO=inputs.length-1
+const english=()=>language===ENGLISH
+// Every other language uses only words that the notebook already has.
+const say=(en,name)=>english()?en:words(name)
 const text=parts=>parts?.map(x=>x.text).join(' ')||''
-function sync(book,msg){
+function sync(book,msg,spans){
  lastBook=book
  const eq=(id,x,status)=>({id,left:x.left,right:x.right,line:x.left+' = '+x.right,status})
  d.lines=book.lines.map(x=>eq(x.id,x.meaning,x.status))
  d.options=(book.pending?.options||[]).map((x,i)=>eq(i+1,x,'ask'))
  d.msg=msg
- if(output.textContent!==msg){output.lang=document.documentElement.lang;output.textContent=msg;output.scrollTop=0}
- $('doc').textContent=demo?'Example · '+(exampleIndex+1)+' / 5':d.options.length?'Choose a meaning':d.lines.length+' '+(d.lines.length===1?'line':'lines')
+ d.names=Object.fromEntries(['start','ok','check','unverified','first','second','lines'].map(name=>[name,words(name)]))
+ if(output.textContent.trim()!==msg.trim()){
+ output.lang=document.documentElement.lang
+ output.classList.toggle('long',msg.length>(english()?85:60))
+ output.replaceChildren(...(spans||[msg]))
+ output.scrollTop=0
+ }
+ $('doc').textContent=demo?say('Example','playExample')+' '+(exampleIndex+1)+' / '+inputs.length:d.options.length?say('Choose a meaning','photoQuestion'):!d.lines.length?'':english()?d.lines.length+(d.lines.length===1?' line':' lines'):words('lines')+': '+d.lines.length
+}
+// The part that is being said lights up in the reply. A side of the equation is a solid block, as in the notebook.
+function light(part,index){
+ const spans=[...output.querySelectorAll('span')]
+ spans.forEach((span,i)=>{
+ const on=i===index&&span.textContent===part?.text,side=on&&part.side!=='centre'
+ span.classList.toggle('lit',side);span.classList.toggle('now',on&&!side)
+ if(on&&output.scrollHeight>output.clientHeight)output.scrollTop=span.offsetTop-output.offsetTop-20
+ })
 }
 // Follow the same audio boundaries as the existing notebook, including "read all".
 const play=sound.play
@@ -46,25 +66,37 @@ sound.play=async(parts,question,callback)=>{
  try{return await play(parts,question,i=>{
  callback?.(i)
  if(d.hidden||run!==playID)return
+ light(parts[i],i)
  const part=parts[i],named=part.text.match(/(?:line|லைன்|लाइन|లైన్|ലൈൻ|লাইন|ओळ|લાઇન|લਾਈਨ|ଲାଇନ)\s*(\d+)/i)
  if(named)line=Number(named[1])
  const side=part.side==='centre'&&parts[i+1]?.side==='right'&&!named?'equals':part.side
  if(d.options.length&&part.side==='left')line=Math.min(2,parts.slice(0,i+1).filter(x=>x.side==='left').length)
  d.active={line:line||notebook.lines.at(-1)?.id,side,phrase:part.text}
- })}finally{if(run===playID)d.active=null}
+ })}finally{if(run===playID){d.active=null;light()}}
 }
 function move(view){d.view=view}
 function lock(v){held=v;move(v)}
 function show(){el.classList.add('engaged');panel.hidden=false}
 function add(label,fn,symbol,advance=false){
  const b=document.createElement('button');b.textContent=label;b.onclick=fn
- if(symbol)icon(b,symbol);if(advance)b.className='advance';buttons.append(b)
+ if(symbol)icon(b,symbol);if(advance)b.className='advance';buttons.append(b);return b
+}
+// The two meanings, drawn as real fractions, with the words to say: first, second or no.
+function offer(answer){
+ d.options.forEach((meaning,i)=>{
+ const name=i?'second':'first',b=choice(name,words(name),meaning)
+ delete b.dataset.say;b.classList.add('option');b.onclick=()=>answer(name);buttons.append(b)
+ })
+ add(words('no'),()=>answer('no'))
 }
 function answerControls(){
  buttons.replaceChildren()
- if(d.options.length){d.options.forEach((v,i)=>add(v.line,()=>submit(i?'second':'first')));add('Neither',()=>submit('no'));return}
- if(notebook.pending){add('Yes',()=>submit('yes'));add('No',()=>submit('no'));return}
- if(notebook.lines.length){add('Why?',()=>submit('why'),'why');add('Undo',()=>submit('undo'),'undo');add('Read all',()=>submit('read all'),'sound')}
+ if(d.options.length){
+ if(form.contains(document.activeElement))output.focus({preventScroll:true})
+ typing(false);offer(submit);return // the choice needs the room
+ }
+ if(notebook.pending){add(words('yes'),()=>submit('yes'));add(words('no'),()=>submit('no'));return}
+ if(notebook.lines.length){add(words('why'),()=>submit('why'),'why');add(words('undo').replace(/\u200b/g,''),()=>submit('undo'),'undo');add(words('readAll'),()=>submit('read all'),'sound')}
 }
 function halt(){
  serial++;playID++;controller?.abort();controller=null;demo=null;d.active=null;cancelRecording();stopVoice();sound.stop();buttons.replaceChildren();previous='';d.state='ready'
@@ -85,7 +117,7 @@ $('home').onclick=$('restore').onclick=home
 $('openBook').onclick=$('enter').onclick=()=>open()
 $('navigate').onclick=()=>open(true)
 function cancel(){
- halt();sync(notebook,'Stopped. Speak again or type a line.');answerControls();show();previous=state;latest=[];tick()
+ halt();sync(notebook,say('Stopped. Speak again or type a line.','stopped'));answerControls();show();previous=state;latest=[];tick()
 }
 window.addEventListener('keydown',e=>{
  if(d.hidden||prefs.open)return
@@ -104,57 +136,65 @@ $('cancelTurn').onclick=cancel
 $('tryVoice').onclick=()=>{
  if(demo&&d.state==='thinking'){cancel();return}
  if(!demo&&['listening','starting','thinking'].includes(state)){if(state==='listening'){lock('monitor');pressTalk()}else cancel();return}
- halt();typing(false);show();lock('student');sync(notebook,'Requesting the microphone…');pressTalk();tick()
+ halt();typing(false);show();lock('student');sync(notebook,say('Requesting the microphone…','wait'));pressTalk();tick()
 }
 function submit(q){
  if(!q.trim())return
  const refocus=buttons.contains(document.activeElement)
- halt();show();lock('monitor');sync(notebook,'Working…');sendText(q);tick()
+ halt();show();lock('monitor');sync(notebook,say('Working…','wait'));sendText(q);tick()
  if(refocus)output.focus({preventScroll:true})
 }
-$('typeBtn').onclick=()=>{if(!form.hidden){typing(false);return}halt();show();lock('monitor');typing(true);sync(notebook,text(reply)||'Ready for your first line.');answerControls();previous=state;entry.focus()}
+$('typeBtn').onclick=()=>{if(!form.hidden){typing(false);return}halt();show();lock('monitor');typing(true);sync(notebook,text(reply)||say('Ready for your first line.','type'),reply.length?replyWords(reply):null);answerControls();previous=state;entry.focus()}
 form.onsubmit=e=>{
  e.preventDefault()
  if(!entry.value.trim())return
- // The mobile editor shares its space with the reply.
- if(matchMedia('(max-aspect-ratio:95/100),(max-width:740px)').matches){
-  typing(false)
-  $('typeBtn').focus({preventScroll:true})
- }
+ // On a phone the keyboard would cover the reply.
+ if(matchMedia('(max-aspect-ratio:95/100),(max-width:740px)').matches){typing(false);$('typeBtn').focus({preventScroll:true})}
  submit(entry.value)
  entry.value=''
 }
 $('hear').onclick=()=>{if(busy())return;halt();demo=emptyNotebook();exampleIndex=0;typing(false);show();lock('monitor');example()}
-let snapshot
-async function example(replay=false){
+let snapshot,lastInput
+async function example(replay=false,chosen){
  const token=++serial,idx=exampleIndex
- if(!replay)snapshot=demo
- buttons.replaceChildren();sound.stop();sound.wake();sync(snapshot,'Checking “'+inputs[idx]+'”…')
- const f=new FormData();f.set('text',inputs[idx]);f.set('language',language);f.set('notebook',JSON.stringify(snapshot))
+ if(idx===TWO&&!chosen&&!replay)demo=emptyNotebook()
+ if(!replay){snapshot=demo;lastInput=chosen||inputs[idx]}
+ buttons.replaceChildren();sound.stop();sound.wake();sync(snapshot,'“'+lastInput+'”')
+ const f=new FormData();f.set('text',lastInput);f.set('language',language);f.set('notebook',JSON.stringify(snapshot))
  controller=new AbortController();let abort=controller
  const timer=setTimeout(()=>abort.abort(),25000)
  d.state='thinking';tick()
  try{
  const r=await fetch('/api/turn',{method:'POST',body:f,signal:abort.signal}),a=await r.json()
  if(token!==serial)return
- if(!r.ok||!a.notebook)throw Error(a.error||'Could not check the example.')
- demo=a.notebook;sync(demo,text(a.say));latest=a.say
+ if(!r.ok||!a.notebook)throw Error(say(a.error||'Could not check the example.','service'))
+ demo=a.notebook;sync(demo,text(a.say),replyWords(a.say));latest=a.say
  if(voice==='kannakku'){d.state='speaking';let result=await sound.play(a.say,!!demo.pending,()=>{})
  if(token!==serial)return
- if(result==='failed')output.textContent+=' Audio unavailable. Read the reply above.'}
- if(idx<inputs.length-1)add(['Try a mistaken step','Ask why','Undo this step','Try the correction'][idx],()=>{exampleIndex++;example()},['next','why','undo','next'][idx],true)
- else add('Try your own equation',()=>$('typeBtn').click(),'keys',true)
-
- }catch(e){if(token===serial){sync(demo,e.name==='AbortError'?'Timed out. Please retry.':e.message);add('Retry',()=>example(true),'repeat')}}
+ if(result==='failed')output.append(' '+say('Audio unavailable.','noVoice'))}
+ if(demo.pending)offer(answer=>example(false,answer))
+ else if(idx<TWO)add(say(['Try a mistaken step','Ask why','Undo this step','Try the correction','One sentence, two meanings'][idx],['next','why','undo','next','next'][idx]).replace(/\u200b/g,''),()=>{exampleIndex++;example()},['next','why','undo','next','next'][idx],true)
+ else add(say('Try your own equation','yourTurn'),()=>$('typeBtn').click(),'keys',true)
+ }catch(e){if(token===serial){sync(demo,e.name==='AbortError'?say('Timed out. Please retry.','service'):e.message);add(say('Retry','again'),()=>example(true),'repeat')}}
  finally{clearTimeout(timer);if(token===serial){controller=null;d.state='ready';tick();if(document.activeElement===document.body)buttons.firstChild?.focus({preventScroll:true})}}
 }
 $('again').onclick=()=>{if(demo)example(true);else if(voice==='reader'){output.textContent='';requestAnimationFrame(()=>output.textContent=d.msg)}else submit('repeat')}
 $('studioLanguage').innerHTML=$('language').innerHTML
-function choice(id,on){$(id).setAttribute('aria-pressed',on)}
+function pressed(id,on){$(id).setAttribute('aria-pressed',on)}
+for(const node of document.querySelectorAll('[data-studio]'))node.dataset.english=node.textContent
+function translate(){
+ el.lang=webName(language);el.classList.toggle('other',!english())
+ for(const node of el.querySelectorAll('[data-studio]'))node.textContent=say(node.dataset.english,node.dataset.studio)
+ $('navigate').textContent=$('voice-nav').textContent
+ $('studioLanguage').setAttribute('aria-label',words('language'))
+ $('typeBtn').setAttribute('aria-label',say('Type instead','type'))
+ $('returnStudio').lang=ENGLISH;$('returnStudio').textContent=english()?'← Return to the study':'← Kannakku'
+}
 function refresh(){
+ translate()
  output.setAttribute('aria-live',voice==='reader'?'polite':'off')
  $('studioLanguage').value=language
- choice('handsBtn',handsFree);choice('readerBtn',voice==='reader')
+ pressed('handsBtn',handsFree);pressed('readerBtn',voice==='reader')
  $('handsBtn').disabled=voice==='reader';$('navigate').disabled=voice==='reader'
 }
 $('studioLanguage').onchange=e=>{halt();$('language').value=e.target.value;$('language').dispatchEvent(new Event('change',{bubbles:true}));home()}
@@ -163,10 +203,10 @@ $('closePrefs').onclick=()=>prefs.close()
 prefs.onclose=()=>{$('access').setAttribute('aria-expanded','false');$('access').focus({preventScroll:true})}
 $('handsBtn').onclick=()=>{if(busy())cancel();handsFree=!handsFree;save();showPage();refresh()}
 $('readerBtn').onclick=()=>{if(busy())cancel();const target=document.querySelector('[name=voice][value='+(voice==='reader'?'kannakku':'reader')+']');target.click();refresh()}
-function toggle(id,init,fn){const b=$(id);let v=init;function update(){choice(id,v);fn(v)}b.onclick=()=>{v=!v;update()};update()}
-toggle('motionBtn',d.quiet,v=>{d.quiet=v;el.classList.toggle('still',v)})
+function toggle(id,init,fn){const b=$(id);let v=init;function update(){pressed(id,v);fn(v)}b.onclick=()=>{v=!v;update()};update()}
+toggle('motionBtn',d.quiet,v=>{d.quiet=v;el.classList.toggle('still-life',v)})
 toggle('strongBtn',false,v=>el.classList.toggle('strong',v))
-toggle('simple',!!navigator.connection?.saveData||navigator.deviceMemory<=2||location.search.includes('lite'),v=>{el.classList.toggle('light',v);d.lite=v;if(!v)roomPromise??=import('./room.js').catch(()=>{el.classList.add('light');choice('simple',true);d.lite=true})})
+toggle('simple',!!navigator.connection?.saveData||navigator.deviceMemory<=2||location.search.includes('lite'),v=>{el.classList.toggle('light',v);d.lite=v;if(!v)roomPromise??=import('./room.js').catch(()=>{el.classList.add('light');pressed('simple',true);d.lite=true})})
 const g=$('spectrum').getContext('2d'),vals=Array(37).fill(0)
 function tick(){
  if(document.hidden)return
@@ -181,19 +221,24 @@ function tick(){
  if(previous!==state||lastBook!==notebook){
  previous=state
  if(state!=='ready')show()
- if(state==='listening'||state==='starting'){lock(state==='listening'||micRequest?'student':'monitor');sync(notebook,state==='listening'?'Listening. Press again to finish.':micRequest?'Starting microphone…':'Preparing…')}
- else if(state==='thinking'){lock('monitor');sync(notebook,'Checking your words…')}
+ if(state==='listening'||state==='starting'){lock(state==='listening'||micRequest?'student':'monitor');sync(notebook,state==='listening'?say('Listening. Press again to finish.','talkName'):say(micRequest?'Starting microphone…':'Preparing…','wait'))}
+ else if(state==='thinking'){lock('monitor');sync(notebook,say('Checking your words…','wait'))}
  else if(!panel.hidden){let msg=$('reply').textContent.trim()||text(reply)
- if(msg||notebook.lines.length){sync(notebook,msg);answerControls();if(notebook.lines.length||notebook.pending)lock('monitor')}
+ if(msg||notebook.lines.length){const spans=[...$('reply').childNodes].map(node=>node.cloneNode(true));sync(notebook,msg,spans.length?spans:null);answerControls();if(notebook.lines.length||notebook.pending)lock('monitor')}
  }
  }
  }
- const status={starting:'Starting',listening:'Listening',thinking:'Processing',speaking:'Speaking',ready:'Ready'}[d.state]
- if($('phase').textContent!==status){
- $('phase').textContent=status
- $('tryVoice').querySelector('span').textContent=({listening:'Stop recording',thinking:'Cancel',starting:'Cancel',speaking:'Interrupt & talk'})[d.state]||'Try with your voice'
- icon($('tryVoice'),['thinking','starting','listening'].includes(d.state)?'stop':'mic')
+ const waits=d.state==='thinking'||d.state==='starting'
+ const status=english()?{starting:'Starting',listening:'Listening',thinking:'Processing',speaking:'Speaking',ready:'Ready'}[d.state]:waits?words('wait'):''
+ if($('phase').textContent!==status)$('phase').textContent=status
+ d.status=status
+ const label=english()?{listening:'Stop recording',thinking:'Cancel',starting:'Cancel',speaking:'Interrupt & talk'}[d.state]||'Try with your voice':words(waits||d.state==='listening'?'stop':'talk')
+ const voiceLabel=$('tryVoice').querySelector('span')
+ if(voiceLabel.textContent!==label||$('tryVoice').dataset.state!==d.state){
+ voiceLabel.textContent=label;$('tryVoice').dataset.state=d.state
+ icon($('tryVoice'),waits||d.state==='listening'?'stop':'mic')
  }
+ el.classList.toggle('listening',d.state==='listening')
  const active=busy()
  $('again').disabled=active||!latest.length
  $('cancelTurn').disabled=!active
@@ -201,12 +246,10 @@ function tick(){
  $('cancelTurn').hidden=!active
  $('restore').hidden=panel.hidden
  buttons.hidden=panel.hidden||active||!buttons.childElementCount
- el.classList.toggle('hasTools',!buttons.hidden)
- el.classList.toggle('inTurn',active)
  $('hear').setAttribute('aria-disabled',String(active))
 
  if(!d.quiet&&!d.lite){
- let level=sound.level();d.level=level;vals.shift();vals.push(level)
+ let level=sound.level();d.level=level;el.style.setProperty('--level',level.toFixed(3));vals.shift();vals.push(level)
  g.clearRect(0,0,220,56);g.fillStyle='#ffd39b'
  vals.forEach((v,i)=>{let h=Math.min(52,4+v*75);g.fillRect(i*6,28-h/2,3,h)})
  }

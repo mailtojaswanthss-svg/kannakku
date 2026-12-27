@@ -149,7 +149,7 @@ function choice(say, name, maths) {
   button.type = "button";
   button.dataset.say = say;
   if (maths && typeof maths !== "string") {
-    button.setAttribute("aria-label", name + ". " + (spoken[nameOf(maths)] ?? nameOf(maths)));
+    button.setAttribute("aria-label", name + ". " + (spoken[nameOf(maths)] ?? `${sayMaths(maths.left)} equals ${sayMaths(maths.right)}`));
   }
   if (maths) button.append(" ", typeof maths === "string" ? maths : equation(maths));
   if (!button.hasAttribute("aria-label")) button.setAttribute("aria-label", button.textContent.trim());
