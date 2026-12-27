@@ -271,3 +271,40 @@ def test_a_made_up_waiting_line_is_refused(change):
     s.notebook["pending"].update(change)
     with pytest.raises(ValueError):
         load(s.notebook)
+
+
+@pytest.mark.parametrize("first, own", [("(x + 2)/6 = 1", "x/4 + 1 = 3"), ("9x + 3 = 24", "3(x + 10) = 54"), ("x/3 + 5 = 12", "9x - 12 = 11")])
+def test_one_shared_number_does_not_make_their_own_question_a_wrong_step(first, own):
+    s = Session(first)
+    s.hear(own)
+    assert s.reply["action"] == "ask" and s.lines == [first.replace(" ", "")]
+    s.hear("yes")
+    assert s.lines == [own.replace(" ", "")]
+
+
+@pytest.mark.parametrize("first, slip", [("5x + 3 = 2x + 24", "7x + 3 = 24"), ("7(x + 3) = 22", "7x + 22 = 22"), ("9x + 11 = 18", "9x + 10 = 18")])
+def test_a_wrong_step_is_still_a_wrong_step(first, slip):
+    s = Session(first)
+    assert s.hear(slip).endswith("Check line 2.") and s.reply["action"] == "add"
+
+
+@pytest.mark.parametrize("words", ["just tell me x", "tell me x", "give me x please"])
+def test_asking_for_x_is_refused(words):
+    s = Session("2x + 5 = 15")
+    s.hear(words)
+    assert s.reply["action"] == "refuse"
+
+
+@pytest.mark.parametrize("words", ["exit", "quit"])
+def test_exit_stops(words):
+    s = Session("2x + 5 = 15")
+    s.hear(words)
+    assert s.reply["action"] == "stop"
+
+
+def test_what_our_first_outside_tester_said_works_now():
+    s = Session("7x plus 5 equals 20")
+    s.hear("2x plus 3 equals 5")
+    s.hear("yes")
+    s.hear("2x equals 2")
+    assert s.lines == ["2x+3=5", "2x=2"] and s.statuses == ["start", "ok"]
