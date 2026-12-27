@@ -72,7 +72,7 @@ def test_a_name_we_do_not_know_never_blocks_the_notebook():
 
 def test_a_teachers_lines():
     answer = client.post("/api/questions", json={"text": "2x + 5 = 15\nhello\n3(x − 4) = 18\n7y = 14"})
-    assert answer.json["questions"] == ["2x + 5 = 15", "3(x - 4) = 18"]
+    assert answer.json["questions"] == ["2x + 5 = 15", "3(x - 4) = 18", "7y = 14"]
 
 
 @pytest.mark.parametrize("body", [{}, {"text": 1}, {"text": "x" * 2001}, []])

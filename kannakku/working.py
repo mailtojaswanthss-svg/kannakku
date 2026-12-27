@@ -7,6 +7,7 @@ and only if both mean the same equation. So Dictate can't change a line, add one
 import re
 from copy import deepcopy
 
+from kannakku import letters
 from kannakku.notebook import take_turn
 from kannakku.parser import ENDINGS, VERBS, maths_in, parse
 from kannakku.replies import reply
@@ -21,11 +22,13 @@ _CLOSES = {")", "close", "bracket", *ENDINGS}  # these belong to the step before
 
 def has_steps(heard: str, notebook: dict) -> bool:
     """Did they say more than one equation? Not while we wait for an answer."""
+    said = heard
+    heard = letters.change(heard, letters.letter_in(heard) or "x", "x")
     maths = maths_in(heard)
     if sum(item == "=" or item in VERBS for item in maths) < 2 or "x" not in maths or len(_values(heard)) < 4 or \
             notebook["pending"] or notebook.get("example") or notebook.get("explain"):
         return False
-    return take_turn(heard, deepcopy(notebook))["action"] not in ("add", "edit", "ask")  # "my question is 2x = 10" is one
+    return take_turn(said, deepcopy(notebook))["action"] not in ("add", "edit", "ask")  # "my question is 2x = 10" is one
 
 
 def typed_lines(text: str) -> str:
@@ -60,7 +63,9 @@ def split(heard: str, dictated: str) -> list[str]:
 def take_steps(heard: str, dictated: str, notebook: dict, language: str) -> dict:
     """Add every step as its own line, or none of them. The answer looks like the one from take_turn()."""
     book, say, slip = deepcopy(notebook), [], None  # take_turn() changes it, and a later step may fail
-    steps, opening = split(heard, dictated), _OPENING.match(heard)
+    letter = letters.letter_in(heard) or "x"
+    steps, opening = split(letters.change(heard, letter, "x"), letters.change(dictated, letter, "x")), _OPENING.match(heard)
+    steps = [letters.change(step, "x", letter) for step in steps]
     if steps and opening and opening["question"]:
         steps[0] = f"my question is {steps[0]}"  # it starts a new question. If lines would be lost, we have to ask, so nothing is added
     for step in steps:

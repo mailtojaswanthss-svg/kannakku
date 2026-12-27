@@ -6,6 +6,7 @@ they came, and parse() treats them like speech: it asks the student when there a
 
 import re
 
+from kannakku.letters import change, letter_in
 from kannakku.parser import parse
 from kannakku.speech import SIGN_WORDS
 
@@ -39,11 +40,15 @@ def questions_in(page: str) -> list[str]:
         if re.match(r"\s*-\s+[^(]", line):
             continue  # a list mark or a minus? We can't tell, so we leave it out
         line = re.sub(rf"^[\s#>•\-]*{_NUMBER}+", "", _MARKS.sub("", line))
+        letter = letter_in(line) or "x"
+        if letter != "x" and re.search(r"[^\W\d_]", line[line.rindex("=") + 1:].replace(letter, "")):
+            continue  # 5 m = 500 cm is not an equation with m
+        line = change(line, letter, "x")
         for match in _EQUATION.finditer(line):
             text = " ".join(match[0].split())
-            if "x" in text.lower() and _stands_alone(line, match) and text not in found and \
-                    not _UNSURE.search(text) and parse(text):
-                found.append(text)
+            if "x" in text.lower() and _stands_alone(line, match) and not _UNSURE.search(text) and parse(text) and \
+                    (shown := change(text, "x", letter)) not in found:
+                found.append(shown)
     return found[:MAX_QUESTIONS]
 
 

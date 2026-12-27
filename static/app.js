@@ -165,7 +165,7 @@ function equation({ left, right }) {
 // Each line is a button: press it to hear that line again.
 // It holds the line twice: words for a screen reader, and maths for the eyes.
 function showLine({ id, meaning, status }) {
-  const result = words(status === "ok" && !nameOf(meaning).includes("x") ? "equal" : status);
+  const result = words(status === "ok" && !/[a-z]/.test(nameOf(meaning)) ? "equal" : status);
   const said = element("span", "", `${spoken[nameOf(meaning)] ?? nameOf(meaning)} `);
   said.lang = ENGLISH;
   const forEars = element("span", "hidden", `${words("line")} ${id}. `, said, `${result}.`);

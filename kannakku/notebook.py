@@ -9,7 +9,7 @@ import re
 from fractions import Fraction
 from math import gcd
 
-from kannakku import everyday, meaning, practice
+from kannakku import everyday, letters, meaning, practice
 from kannakku.checker import check, has_x, is_equal
 from kannakku.languages import MORE, ask_phrases, command_words
 from kannakku.moves import find_moves, fits
@@ -203,9 +203,10 @@ def load(data) -> dict:
         if not isinstance(history, list) or len(history) > MAX_HISTORY:
             raise ValueError("bad history")
         lines = _load_lines(data["lines"])
-        return {"lines": _with_statuses(lines), "pending": _load_pending(data["pending"], len(lines)),
-                "history": [_load_lines(old) for old in history], "example": _load_example(data.get("example")),
-                "explain": data.get("explain") is True}
+        book = letters.inward({"lines": lines, "pending": _load_pending(data["pending"], len(lines)),
+                               "history": [_load_lines(old) for old in history], "example": _load_example(data.get("example")),
+                               "explain": data.get("explain") is True})
+        return letters.outward({**book, "lines": _with_statuses(book["lines"])}, letters.of_lines(book["lines"]) or "x")
     except (KeyError, TypeError) as error:
         raise ValueError("bad notebook") from error
 
@@ -237,7 +238,7 @@ def _load_example(example) -> dict | None:
     if example is None:
         return None
     question, step = _load_meaning(example["question"]), example["step"]
-    if type(step) is not int or not 0 <= step < len(practice.steps_of(question)):
+    if type(step) is not int or not 0 <= step < len(practice.steps_of(_with_x(question))):
         raise ValueError("bad example")
     return {"question": question, "step": step}
 
@@ -249,9 +250,15 @@ def _load_text(text) -> str:
 
 
 def _load_meaning(data) -> dict:
-    read_side(data["left"])
-    read_side(data["right"])
+    meaning_with_x = _with_x(data)
+    read_side(meaning_with_x["left"])
+    read_side(meaning_with_x["right"])
     return {"left": data["left"], "right": data["right"]}
+
+
+def _with_x(data) -> dict:
+    letter = letters.of_meaning(data) or "x"
+    return {side: data[side].replace(letter, "x") if isinstance(data[side], str) else data[side] for side in ("left", "right")}
 
 
 def _line(line_id: int, heard: str, line_meaning: dict) -> dict:
@@ -312,10 +319,42 @@ def _is_answer(line_meaning: dict) -> bool:
 # ---------------------------------------------------------------- one turn
 
 def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_command=None,
-              language: str = ENGLISH, choices: list[str] = (), progress: list[list[str]] = (), read_move=None,
-              ask_question=None, mends: bool = True, last: dict | None = None, asks_new: bool = True) -> dict:
+              language: str = ENGLISH, choices: list[str] = (), *args, **more) -> dict:
+    """One spoken line, with any letter for the unknown. _take_turn() only knows x."""
+    book = letters.inward(notebook)
+    now, pending = letters.of_lines(book["lines"]), book["pending"]
+    said = letters.letter_in(heard) if len(heard) <= MAX_TEXT else None
+    asked = pending.get("letter") if pending else None
+    text = letters.change(heard, said or asked or now or "x", "x") if len(heard) <= MAX_TEXT else heard
+    in_choices = [letters.letter_in(choice) or "x" for choice in choices]
+    with_x = [letters.change(choice, letter, "x") for choice, letter in zip(choices, in_choices)]
+    is_other = bool(now and (said or asked) and (said or asked) != now)
+    turn = _take_turn(text, book, audio, read_command, language, with_x, *args, is_other=is_other, **more)
+
+    lines, after = turn["notebook"]["lines"], turn["notebook"]["pending"]
+    letter = letters.of_lines(lines) or (now if turn["action"] == "edit" else None)
+    if not letter and lines and lines[0]["heard"] != MADE_BY_US:
+        chosen = lines[0]["heard"] in with_x and in_choices[with_x.index(lines[0]["heard"])]
+        letter = chosen or said or asked
+    letter = letter or "x"
+    if after and "letter" not in after:
+        after["letter"] = said or (asked if turn["action"] == "ask" else None) or letter
+    spoken = after["letter"] if after and turn["action"] == "ask" else letter
+    cannot = reply("only_x", language)
+    for part in turn["say"]:
+        if part["text"] != cannot:
+            part["text"] = letters.change(part["text"], "x", spoken)
+        if "maths" in part:
+            part["maths"] = part["maths"].replace("x", spoken)
+    return {**turn, "heard": heard.strip(), "notebook": letters.outward(turn["notebook"], letter)}
+
+
+def _take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_command=None,
+               language: str = ENGLISH, choices: list[str] = (), progress: list[list[str]] = (), read_move=None,
+               ask_question=None, mends: bool = True, last: dict | None = None, asks_new: bool = True, is_other: bool = False) -> dict:
     """Handle one spoken line. notebook must come from load() or empty(). choices are questions from a photo or a teacher.
     mends: a right line may take the place of the wrong one above it. Not in the middle of a working said in one go.
+    is_other: their equation has another letter than this question, so it can't be a step of it.
     asks_new: an equation that has nothing to do with this question may be a new one, so ask. Not for steps said in one go.
     last: what we explained just before, from load_topic(). topic in the answer is the same for the next turn.
     slip in the answer is for the browser's progress list. We only say it when the student asks why."""
@@ -323,7 +362,7 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
     if len(text) <= MAX_TEXT:
         text, corrects = everyday.equation_in(text)
     turn = _Turn(text, notebook, audio, language, progress)
-    turn.mends, turn.last, turn.asks_new = mends, last, asks_new
+    turn.mends, turn.last, turn.asks_new, turn.is_other = mends, last, asks_new, is_other
     if not text or (not turn.tokens and FILLERS & set(_TOKEN.findall(tidy(text[:MAX_TEXT])))):  # only "um"
         action = turn.unclear("heard_nothing")
     elif len(text) > MAX_TEXT:
@@ -391,7 +430,7 @@ class _Turn:
     def __init__(self, text: str, notebook: dict, audio: bytes | None, language: str, progress: list[list[str]]):
         self.text, self.book, self.audio, self.language, self.progress = text, notebook, audio, language, progress
         self.mends = True
-        self.asks_new = False
+        self.asks_new = self.is_other = False
         self.last = self.topic = None  # what we explained in the last turn, and in this one
         self.slip: str | None = None  # the kind of slip in the line just added or changed
         self.say: list[dict] = []
@@ -485,6 +524,8 @@ class _Turn:
 
     def accept(self, meanings: list[dict], heard: str, replace_id: int | None) -> str:
         """Add or replace a line. With two meanings, let meaning.py choose or ask the student."""
+        if self.is_other and replace_id is not None:
+            return self.unclear("only_x")
         if len(meanings) == 2:
             choice = meaning.choose(heard, meanings, self.audio)
             if choice is None:
@@ -497,6 +538,10 @@ class _Turn:
             if self.is_next_question(meanings[0]):
                 self.tell("new_question")
                 return self.start(heard, meanings)
+            if self.is_other and lines:
+                self.book["pending"] = {"heard": heard, "options": [], "replace_id": None, "line": meanings[0]}
+                self.ask()
+                return "ask"
             if self.mends and (kept := self.lines_to_keep(meanings[0])) is not None:
                 return self.mend(kept, heard, meanings[0])
             if self.asks_new and self.may_be_new(meanings[0]):
@@ -1043,7 +1088,7 @@ class _Turn:
         pending = self.book["pending"]
         if self.words and self.words <= CANCEL or everyday.SAID.get(" ".join(token[0] for token in self.tokens)) == "no":
             self.book["pending"] = None
-            if pending.get("line") and not self.words & DROP:  # not a new question, so it is a line of this one
+            if pending.get("line") and not self.words & DROP and not self.is_other:  # not a new question, so it is a line of this one
                 self.asks_new = False
                 return self.accept([pending["line"]], pending["heard"], replace_id=None)
             self.tell("not_added" if pending["replace_id"] is None and (pending["options"] or pending.get("line")) else "not_changed")
