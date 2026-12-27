@@ -300,3 +300,11 @@ def test_exit_stops(words):
     s = Session("2x + 5 = 15")
     s.hear(words)
     assert s.reply["action"] == "stop"
+
+
+def test_what_our_first_outside_tester_said_works_now():
+    s = Session("7x plus 5 equals 20")
+    s.hear("2x plus 3 equals 5")
+    s.hear("yes")
+    s.hear("2x equals 2")
+    assert s.lines == ["2x+3=5", "2x=2"] and s.statuses == ["start", "ok"]
