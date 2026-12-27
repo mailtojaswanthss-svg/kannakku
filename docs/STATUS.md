@@ -27,13 +27,13 @@ Every part of the project, where its code is, and how far it is.
 | The nine newer languages | [`kannakku/languages`](../kannakku/languages), [`static/more-words.js`](../static/more-words.js) | ✅ 214 of 216 equations and 285 of 288 commands read right, with 2 computer voices for each language, whose clips also helped us fix the words. One equation was heard with a wrong number and read back that way. The other 4 times, the app asked again. Next: a speaker of each one checks the words |
 | Sarvam calls | [`kannakku/sarvam.py`](../kannakku/sarvam.py) | ✅ All of them tried live |
 | Use limit | [`kannakku/limits.py`](../kannakku/limits.py) | ✅ About 20 rupees an hour for a visitor, 200 a day for everyone |
-| Page and sound | [`static/`](../static) | ✅ Works in Chrome on a laptop. A real phone with TalkBack is next |
+| Page and sound | [`static/`](../static) | ✅ Works in Chrome on a laptop. ⏳ On a real phone with TalkBack, [4 of 6 tests passed](https://github.com/mailtojaswanthss-svg/kannakku/pull/8) on 27 December. The problems were changed after that. Next: the same tests on the same phone again |
 | Recorded sentences | [`static/voice/`](../static/voice), [`page_voice.py`](../experiments/page_voice.py) | ✅ 1,547 fixed sentences in 11 languages, with the ones in "Play an example". Never a student's equation |
 | Tests | [`tests/`](../tests), [`browser_smoke.py`](../experiments/browser_smoke.py), [`browser_upgrades.py`](../experiments/browser_upgrades.py), [`browser_navigation.py`](../experiments/browser_navigation.py) | ✅ 3,095 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](recording-card.pdf), [`card.txt`](../experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](../experiments/measure.py) | ⏳ Waiting for voices |
-| Hosting | [`DEPLOY.md`](../DEPLOY.md), [`production.py`](../production.py) | ✅ [Online](https://kannakku-preview.onrender.com/) on Render with Docker, and a bot to keep it awake. Typed lines and a teacher's link work there. Not tried there on a phone yet |
+| Hosting | [`DEPLOY.md`](../DEPLOY.md), [`production.py`](../production.py) | ✅ [Online](https://kannakku-preview.onrender.com/) on Render with Docker, and a bot to keep it awake. Typed lines and a teacher's link work there |
 | Pause model | [`kannakku/meaning.py`](../kannakku/meaning.py) | ⏳ Not started. Until then, the app asks |
 
 **The pause model** is our next experiment. People may pause in different places for (x + 1)/2 and x + 1/2. We want to train a small
