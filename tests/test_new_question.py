@@ -192,6 +192,13 @@ def test_no_makes_it_a_line_and_does_not_ask_twice():
     assert s.hear("3x = 9").endswith("Check line 3.") and s.notebook["pending"] is None
 
 
+def test_first_which_meaning_and_then_if_it_is_new():
+    s = Session("2x+5=17", "x plus one by two equals three")
+    assert s.hear("first").endswith(SURE) and s.lines == ["2x+5=17"]
+    s.hear("yes")
+    assert s.lines == ["(x+1)/2=3"] and s.notebook["pending"] is None
+
+
 @pytest.mark.parametrize("words", ["undo", "cancel"])
 def test_cancel_drops_it(words):
     s = Session("2x+5=15", "3x + 1 = 10")
