@@ -116,7 +116,6 @@ window.pilot = (() => {
     }
     const name = node.dataset.name ? words(node.dataset.name) : label(node);
     if (node.tagName === "OPTION") return [part(name, node.value)];
-    if (node.tagName === "AUDIO") return [part(name, ENGLISH)];
     const pressed = node.getAttribute("aria-pressed");
     const checked = node.matches("input[type=radio],input[type=checkbox]") ? node.checked :
       pressed === null ? null : pressed === "true";

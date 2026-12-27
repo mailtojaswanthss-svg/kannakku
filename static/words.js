@@ -102,6 +102,15 @@ const WORDS = {
             "Sarvam Year-End Hackathon க்காக ரெண்டு பேர் சேர்ந்து செஞ்சது. குரல்: Sarvam AI."],
   code: ["See the code", "கோட் பாருங்க"],
 
+  // the front page and the notebook's demo
+  goNotebook: ["Go to the notebook", "நோட்டுக்கு போங்க"],
+  home: ["Home", "முதல் பக்கம்"],
+  close: ["Close", "மூடுங்க"],
+  lessMotion: ["Reduce motion", "அசைவை குறைங்க"],
+  simpleScreen: ["Lightweight mode", "எளிமையான ஸ்கிரீன்"],
+  voicesBy: ["Voices by", "குரல்:"],
+  dubbed: ["The demo in Tamil. Dubbed by Sarvam.", "தமிழ்ல டெமோ. டப்பிங்: Sarvam."],
+
   // hands-free. The high tone means "talk now"
   handsFree: ["Hands-free", "ஹேண்ட்ஸ்-ஃப்ரீ"],
   handsFreeOn: ["Hands-free is on. After the beep, say a line, then wait. To finish, say stop.",

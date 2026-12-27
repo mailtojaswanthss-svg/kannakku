@@ -698,6 +698,11 @@ def cinematic_entry():
         page.select_option("#studioLanguage", "ta-IN")
         assert page.locator("#cinema").get_attribute("lang") == "ta-IN"
         assert "Open notebook" not in page.locator("#cinema").inner_text()
+        page.click("#access")  # no English is left, also in the names that only a screen reader says
+        english = page.locator("#cinema").evaluate("""all => [all.innerText, ...[...all.querySelectorAll('[aria-label]')]
+            .map(e => e.ariaLabel)].join(' ').replace(/Kannakku|Sarvam AI|Space|Escape|Ctrl/g, '').match(/[A-Za-z]{3,}/g)""")
+        assert set(english or []) <= {"English"}, english
+        page.click("#closePrefs")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 

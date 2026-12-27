@@ -186,9 +186,12 @@ $('again').onclick=()=>{if(demo)example(true);else if(voice==='reader'){output.t
 $('studioLanguage').innerHTML=$('language').innerHTML
 function pressed(id,on){$(id).setAttribute('aria-pressed',on)}
 for(const node of document.querySelectorAll('[data-studio]'))node.dataset.english=node.textContent
+for(const node of el.querySelectorAll('[data-label]'))node.dataset.english=node.getAttribute('aria-label')
 function translate(){
  el.lang=webName(language);el.classList.toggle('other',!english())
  for(const node of el.querySelectorAll('[data-studio]'))node.textContent=say(node.dataset.english,node.dataset.studio)
+ for(const node of el.querySelectorAll('[data-label]'))node.setAttribute('aria-label',say(node.dataset.english,node.dataset.label))
+ $('home').setAttribute('aria-label',say('Kannakku home','home').replace(/^(?!Kannakku)/,'Kannakku, '))
  $('navigate').textContent=$('voice-nav').textContent
  $('studioLanguage').setAttribute('aria-label',words('language'))
  $('typeBtn').setAttribute('aria-label',say('Type instead','type'))
