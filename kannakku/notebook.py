@@ -16,7 +16,7 @@ from kannakku.moves import find_moves, fits
 from kannakku.parser import FILLERS, LETTERS, WORDS, beyond, parse, read_side, tidy
 from kannakku.progress import KINDS, OTHER, slip_to_practise, summary
 from kannakku.replies import ENGLISH, mistake, reply
-from kannakku.slips import find_slip
+from kannakku.slips import find_slip, is_unrelated
 from kannakku.speech import ask_which, say_side
 
 MAX_LINES = 50
@@ -37,6 +37,7 @@ def _more(*names: str) -> set[str]:
 EDIT = set("edit change replace maathu maaththu maatru maathunga maathanum மாத்து மாற்று மாத்துங்க மாற்றுங்க "
            "மாத்தணும் மாற்றணும் எடிட்".split()) | _more("edit")
 PUT_BACK = set("pazhayapadi பழையபடி".split()) | _more("put_back")  # "pazhayapadi maathu" is undo, not edit
+DROP = set("undo cancel அன்டூ".split()) | _more("undo")  # not a plain "no"
 CANCEL = set("no nope undo illa illai vendam venam cancel இல்ல இல்லை வேண்டாம் வேணாம் நோ அன்டூ".split()) | _more("cancel", "undo")
 ASKS_FOR_ANSWER = set("answer answers solve solution next vidai badhil adutha aduthu evlo evvalavu "
                       "விடை பதில் அடுத்த அடுத்து எவ்வளவு எவ்ளோ".split()) | _more("refuse")
@@ -223,8 +224,12 @@ def _load_pending(pending, line_count: int) -> dict | None:
         raise ValueError("bad line number")
     if not isinstance(options, list) or len(options) not in (0, 2):
         raise ValueError("bad options")
-    return {"heard": _load_text(pending["heard"]), "options": [_load_meaning(o) for o in options],
-            "replace_id": replace_id}
+    checked = {"heard": _load_text(pending["heard"]), "options": [_load_meaning(o) for o in options], "replace_id": replace_id}
+    if pending.get("line") is not None:
+        if options or replace_id is not None:
+            raise ValueError("bad line")
+        checked["line"] = _load_meaning(pending["line"])
+    return checked
 
 
 def _load_example(example) -> dict | None:
@@ -308,16 +313,17 @@ def _is_answer(line_meaning: dict) -> bool:
 
 def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_command=None,
               language: str = ENGLISH, choices: list[str] = (), progress: list[list[str]] = (), read_move=None,
-              ask_question=None, mends: bool = True, last: dict | None = None) -> dict:
+              ask_question=None, mends: bool = True, last: dict | None = None, asks_new: bool = True) -> dict:
     """Handle one spoken line. notebook must come from load() or empty(). choices are questions from a photo or a teacher.
     mends: a right line may take the place of the wrong one above it. Not in the middle of a working said in one go.
+    asks_new: an equation that has nothing to do with this question may be a new one, so ask. Not for steps said in one go.
     last: what we explained just before, from load_topic(). topic in the answer is the same for the next turn.
     slip in the answer is for the browser's progress list. We only say it when the student asks why."""
     text, corrects = heard.strip(), False
     if len(text) <= MAX_TEXT:
         text, corrects = everyday.equation_in(text)
     turn = _Turn(text, notebook, audio, language, progress)
-    turn.mends, turn.last = mends, last
+    turn.mends, turn.last, turn.asks_new = mends, last, asks_new
     if not text or (not turn.tokens and FILLERS & set(_TOKEN.findall(tidy(text[:MAX_TEXT])))):  # only "um"
         action = turn.unclear("heard_nothing")
     elif len(text) > MAX_TEXT:
@@ -361,6 +367,7 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
     elif turn.words & EDIT and not (notebook.get("explain") and turn.line_number()[0] is None):  # "I changed its sign"
         action = turn.edit()
     elif meanings := parse(text) or turn.answer_line() or turn.labelled_line():
+        turn.asks_new = asks_new and bool(parse(text))  # "line 2, 3x + 1 = 10" says that it is a line
         own = notebook["lines"] and notebook["lines"][-1]["heard"] not in (MADE_BY_US, *choices)  # a question we gave them stays
         action = turn.accept(meanings, text, replace_id=len(notebook["lines"]) if corrects and own else None)
     elif turn.is_beyond(text) and not notebook.get("explain"):
@@ -381,6 +388,7 @@ class _Turn:
     def __init__(self, text: str, notebook: dict, audio: bytes | None, language: str, progress: list[list[str]]):
         self.text, self.book, self.audio, self.language, self.progress = text, notebook, audio, language, progress
         self.mends = True
+        self.asks_new = False
         self.last = self.topic = None  # what we explained in the last turn, and in this one
         self.slip: str | None = None  # the kind of slip in the line just added or changed
         self.say: list[dict] = []
@@ -424,6 +432,8 @@ class _Turn:
             self.say.append({"text": ask_which(pending["options"], self.language), "language": self.language,
                              "side": "centre"})
         elif pending and pending["replace_id"] is None:
+            if pending.get("line"):
+                self.equation(pending["line"])  # they did not ask for a new question, so first say what we heard
             self.tell("sure_new")
         elif pending:
             self.tell("say_new_line", n=pending["replace_id"])
@@ -486,6 +496,10 @@ class _Turn:
                 return self.start(heard, meanings)
             if self.mends and (kept := self.lines_to_keep(meanings[0])) is not None:
                 return self.mend(kept, heard, meanings[0])
+            if self.asks_new and self.may_be_new(meanings[0]):
+                self.book["pending"] = {"heard": heard, "options": [], "replace_id": None, "line": meanings[0]}
+                self.ask()
+                return "ask"
             if len(lines) >= MAX_LINES:
                 self.book["pending"] = None
                 self.tell("full", n=MAX_LINES)
@@ -604,11 +618,19 @@ class _Turn:
         """Ask once if there is work to lose. Asking for it twice also means yes."""
         pending = self.book["pending"]
         asked = pending and not pending["options"] and pending["replace_id"] is None
+        if asked and pending.get("line") and not equation:
+            return self.begin_line(pending)
         if self.has_open_lines() and not asked:
             self.book["pending"] = {"heard": equation, "options": [], "replace_id": None}
             self.ask()
             return "ask"
         return self.begin(equation)
+
+    def begin_line(self, pending: dict) -> str:
+        """Yes, it was a new question."""
+        self.start(pending["heard"], [pending["line"]])
+        self.tell("old_lines_kept")
+        return "add"
 
     def begin(self, equation: str) -> str:
         keep = self.has_open_lines()
@@ -631,6 +653,14 @@ class _Turn:
             return False  # a sum such as 15 - 5 = 10 belongs to any question
         last = _above(lines, len(lines) + 1)
         return last is None or (not _is_answer(new) and check(last["meaning"], new) == "check")
+
+    def may_be_new(self, new: dict) -> bool:
+        """During a question: it follows from no line, no slip explains it, and it shares no part with any line. A small mistake never asks."""
+        lines = [line for line in self.book["lines"] if has_x(line["meaning"])]
+        if not lines or not has_x(new) or check(new, new) != "ok":
+            return False
+        return all(check(line["meaning"], new) == "check" and is_unrelated(line["meaning"], new) and not find_slip(line["meaning"], new)
+                   for line in lines)
 
     def is_after_the_example(self, new: dict) -> bool:
         """They heard "Play an example", and now say a question of their own. A new try at 2x, or an answer, still belongs to the example."""
@@ -1001,11 +1031,14 @@ class _Turn:
         pending = self.book["pending"]
         if self.words and self.words <= CANCEL or everyday.SAID.get(" ".join(token[0] for token in self.tokens)) == "no":
             self.book["pending"] = None
-            self.tell("not_added" if pending["options"] and pending["replace_id"] is None else "not_changed")
+            if pending.get("line") and not self.words & DROP:  # not a new question, so it is a line of this one
+                self.asks_new = False
+                return self.accept([pending["line"]], pending["heard"], replace_id=None)
+            self.tell("not_added" if pending["replace_id"] is None and (pending["options"] or pending.get("line")) else "not_changed")
             return "cancel"
         if not pending["options"] and pending["replace_id"] is None:  # we asked "start a new question?"
             if self.words & YES and self.words <= YES | SMALL_WORDS:
-                return self.begin(pending["heard"])
+                return self.begin_line(pending) if pending.get("line") else self.begin(pending["heard"])
             return self.begin(self.text) if parse(self.text) else self.not_clear(self.text)
         if not pending["options"] and self.words & EDIT:
             return self.edit()

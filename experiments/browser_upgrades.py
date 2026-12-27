@@ -510,6 +510,17 @@ def progress_counts_the_mistakes():
             page.click("#options [data-say='yes']")
             page.wait_for_function("state === 'ready' && !notebook.lines.length && document.activeElement.id === 'talk'")
 
+        enter("2x + 5 = 19", "3x + 1 = 10")  # an equation from nowhere: a line, or a new question?
+        assert "3 x plus 1 equals 10. Put these lines away" in reply(page) and page.locator("#options button").count() == 2
+        page.click("#options [data-say='no']")
+        page.wait_for_function("state === 'ready' && notebook.lines.length === 2 && !notebook.pending")
+        enter("undo", "3x + 1 = 10")
+        page.click("#options [data-say='yes']")
+        page.wait_for_function("state === 'ready' && notebook.lines.length === 1 && notebook.lines[0].meaning.left === '3x+1'")
+        page.evaluate("localStorage.removeItem('kannakku')")
+        page.reload()
+        page.evaluate("sound.play = async () => 'done'")
+
         enter("2x + 5 = 15", "2x = 20", "x = 10", "undo", "undo", "2x = 10")  # the slip was not taken back at once
         new_question()
         enter("3x + 1 = 10", "3x = 11", "no", "3x = 9")  # this one was, so it was only misheard

@@ -40,4 +40,4 @@ def test_also_after_they_mended_the_example_and_undo_brings_it_back():
 
 def test_the_same_question_of_their_own_is_not_the_example():
     s = Session("2x+5=15", "2x = 10")
-    assert s.hear("7x - 1 = 13").endswith("Check line 3.")
+    assert "start a new question?" in s.hear("7x - 1 = 13") and s.lines == ["2x+5=15", "2x=10"]  # it asks, and never starts by itself
