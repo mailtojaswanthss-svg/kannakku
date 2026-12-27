@@ -181,8 +181,6 @@ function showLine({ id, meaning, status }) {
   forEyes.setAttribute("aria-hidden", "true");
   const button = element("button", "line", forEars, forEyes);
   button.type = "button";
-  forEars.id = `spoken-line-${id}`;
-  button.setAttribute("aria-labelledby", forEars.id);
   button.dataset.say = `read line ${id}`;
   const row = element("li", status, button);
   row.dataset.id = id;
