@@ -625,12 +625,13 @@ class _Turn:
         return parse(re.sub(r"^[\s,.:;]*(?:is\b)?", " ", rest))
 
     def new_question(self, equation: str) -> str:
-        """Ask once if there is work to lose. Asking for it twice also means yes."""
+        """Ask once if there is work to lose. Asking for it twice also means yes, and so does "new question" with the equation."""
         pending = self.book["pending"]
         asked = pending and not pending["options"] and pending["replace_id"] is None
         if asked and pending.get("line") and not equation:
             return self.begin_line(pending)
-        if self.has_open_lines() and not asked:
+        clear = len(parse(equation)) == 1 and self.words & (NEW | START | NEXT | GIVE)  # "my question is 2x + 5 = 15" may only repeat this one
+        if self.has_open_lines() and not asked and not clear:
             self.book["pending"] = {"heard": equation, "options": [], "replace_id": None}
             self.ask()
             return "ask"
