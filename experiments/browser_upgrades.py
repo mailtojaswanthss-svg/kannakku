@@ -401,8 +401,22 @@ def the_example_needs_no_live_voice():
         live = []
         page.on("request", lambda request: live.append(request.post_data) if request.url.endswith("/api/speak") else None)
         page.click("#example")
-        page.wait_for_function("state === 'ready' && notebook.lines.length === 2", timeout=60000)
+        page.wait_for_function("state === 'speaking' && $('reply').textContent.includes('“Why?”')", timeout=60000)
+        page.keyboard.press("Escape")  # the student's voice stops too, and the example does not go on by itself
+        page.wait_for_timeout(1500)
+        assert page.evaluate("state === 'ready' && notebook.lines[1].status === 'check'")
+        for left in (1, 0):
+            page.click("[data-say=undo]")
+            page.wait_for_function(f"state === 'ready' && notebook.lines.length === {left}")
+        page.click("#example")
+        page.wait_for_function("state === 'ready' && notebook.pending", timeout=60000)
+        assert page.evaluate("notebook.lines.map((line) => line.status).join()") == "start,ok" and "Did you mean" in reply(page)
+        page.click("#options button:nth-child(2)")  # no microphone and no typing
+        page.wait_for_function("state === 'ready' && !notebook.pending")
+        assert page.locator("#lines li").count() == 1 and "New question. Line 1." in reply(page)
         assert not live, live
+        page.click("[data-say=undo]")
+        page.wait_for_function("state === 'ready' && notebook.lines.length === 2")
         for line in ("5x + 3 = 2x + 24", "3x = 27", "why?"):  # their own question, right after ours
             page.fill("#typed", line)
             page.press("#typed", "Enter")

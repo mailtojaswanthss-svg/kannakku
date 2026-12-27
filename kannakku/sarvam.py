@@ -128,14 +128,14 @@ def dictate_steps(audio: bytes, language: str) -> str:
     return _text(body.get("text"))
 
 
-def speak(text: str, language: str, pace: float = 1.0) -> bytes:
+def speak(text: str, language: str, pace: float = 1.0, speaker: str | None = None) -> bytes:
     """Return WAV bytes for a single application-written reply."""
     text = _text(text)
     if language not in LANGUAGES or len(text) > 2500:
         raise SarvamError("Please check the language and use a shorter phrase.")
     body = _post("/text-to-speech", json={
         "text": text, "language_code": language, "model": "bulbul:v4-flash",
-        "speaker": VOICES[language], "pace": pace, "output_audio_codec": "wav",
+        "speaker": speaker or VOICES[language], "pace": pace, "output_audio_codec": "wav",
     })
     items = body.get("audios")
     if not isinstance(items, list) or len(items) != 1 or not isinstance(items[0], str):
