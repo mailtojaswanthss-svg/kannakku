@@ -49,7 +49,7 @@ The short version is in the [README](../README.md).
 - **Puts the left side in your left ear** and the right side in your right ear. "Equals" is in the middle.
 - **Lights up what it is reading:** the left side, then "=", then the right side. For low vision, or when the sound is off.
 - **Lets you** read, repeat, edit and undo lines by voice, and start a new question ("new question" or "start again"). If you have not finished, it asks first, and "undo" brings your
-  old lines back. If you say a new question without telling it, it reads the equation back and asks if it is a new question.
+  old lines back. If you say a new question without telling it, it reads the equation back and asks if it is a new question. If you ask "what is 5 plus 7?", it tells you to say the sum with your answer, and then it checks it.
 
 A real session, typed into the app:
 
