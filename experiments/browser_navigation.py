@@ -144,6 +144,20 @@ def the_tamil_demo_by_voice():
         assert clips.call_count == 3
 
 
+def a_list_is_never_silent():
+    with opened(["start", "English", "teacher", *["next option"] * 5, "select this"], voice=False) as (page, _, _):
+        page.click("#voice-nav")
+        for _ in range(8):
+            turn(page)
+        assert page.evaluate("document.activeElement.id") == "note-language"
+        wait_until(page, "listening")
+        page.wait_for_timeout(550)
+        page.evaluate("spoke = true; endLine()")
+        page.wait_for_function("!pilot.active")
+        stays_ready(page)
+        assert "Listening paused" in reply(page)
+
+
 def interrupt():
     with opened(["try it in the dark", "lights on", "where am I"], voice=False) as (page, _, _):
         page.click("#voice-nav")
@@ -274,6 +288,7 @@ if __name__ == "__main__":
         cursor()
         the_agent_by_voice()
         the_tamil_demo_by_voice()
+        a_list_is_never_silent()
         interrupt()
         recovery()
         pending_requests()

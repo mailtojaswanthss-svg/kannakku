@@ -42,7 +42,7 @@
     <h1><img src="/static/icon.svg" alt="" width="40" height="40">Kannakku <span lang="ta" aria-hidden="true">கணக்கு</span></h1>
     <div class="voice-tools">
       <button type="button" id="voice-nav" aria-pressed="false" aria-keyshortcuts="Alt+V" aria-describedby="nav-help">Voice navigation</button>
-      <button type="button" id="begin" class="strong">Start</button>
+      <button type="button" id="begin">Start</button>
       <span id="nav-help" class="hidden"></span>
     </div>
     <select id="language" name="language" data-name="language" aria-label="Language">
@@ -78,7 +78,7 @@
       </section>
       <section class="part" data-scene="lines">
         <div class="text">
-          <h2 data-words="linesTitle">It remembers every line.</h2>
+          <h2 data-words="linesTitle">What was on line one? Just ask.</h2>
           <p data-words="linesText">On paper, you can look back. Without paper or braille, you hold every line in your head. Kannakku holds them for you. Say “read line 2” at any time.</p>
         </div>
       </section>
@@ -197,7 +197,10 @@
             </div>
             <p id="note-status" role="status"></p>
             <div id="note" hidden>
-              <audio id="note-sound" controls aria-label="Your voice note"></audio>
+              <figure>
+                <figcaption id="note-name">Your voice note</figcaption>
+                <audio id="note-sound" controls aria-labelledby="note-name"></audio>
+              </figure>
               <p>An AI made this, and it can be wrong. Before you send it, listen to it, or ask somebody who speaks the language. Check every number.</p>
               <ul id="note-words"></ul>
               <a id="save-note" download="voice-note.mp3">Save the voice note</a>

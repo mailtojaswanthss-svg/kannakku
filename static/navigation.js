@@ -233,8 +233,8 @@ window.pilot = (() => {
       node.click();
       return false;
     }
-    if (node.matches("a,#share,#send-link,#take-photo")) {
-      // Leave OS pickers, external links and sharing to a trusted gesture.
+    if (node.matches("a,select,#share,#send-link,#take-photo,#make-note")) {
+      // Leave OS pickers, other lists, external links, sharing and paid voice notes to a trusted gesture.
       point(node);
       endHandsFree();
       return tell([part(label(node)), guide("Listening paused. Activate this control with Enter or double tap. Use voice navigation to resume.",
