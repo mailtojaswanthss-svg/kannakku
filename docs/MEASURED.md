@@ -31,7 +31,7 @@ The made-up mistakes are counted by [another script](../experiments/count_slips.
 
 ### What it can't do
 
-- Only sums, and equations with one unknown, x. No powers, second unknown, greater than or less than, geometry or graphs.
+- Only sums, and equations with one unknown, with any letter except e, i, l and o. No powers, second unknown, greater than or less than, geometry or graphs.
   Say "x squared equals nine" and it tells you that it can't do squares yet.
 - "200 plus 10 percent" can mean two things, so it asks you to say it again. Say "200 plus 10 percent of 200".
 - Say "into", "times" or "cross" to multiply. If you type "7 x 40", it can't tell that x from the unknown, so it asks again.

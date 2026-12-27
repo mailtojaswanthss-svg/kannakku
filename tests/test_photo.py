@@ -57,7 +57,7 @@ def send(photo=b"\xff\xd8\xff", **more):
 
 
 def test_the_photo_page(monkeypatch):
-    monkeypatch.setattr(sarvam, "read_page", lambda photo, language: "(1) 2x + 5 = 15\n(2) x + 1/2 = 6\n(3) 7y = 14")
+    monkeypatch.setattr(sarvam, "read_page", lambda photo, language: "(1) 2x + 5 = 15\n(2) x + 1/2 = 6\n(3) 7y + x = 14")
     answer = send().json
     assert answer["questions"] == ["2x + 5 = 15", "x + 1/2 = 6"] and answer["error"] is None
     assert answer["say"][0]["text"] == "I found 2 questions I can use. Say a question number."

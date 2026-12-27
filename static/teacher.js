@@ -3,7 +3,8 @@
 
 const MOST_IN_A_LINK = 8; // the same as MAX_QUESTIONS in photo.py
 // Only the signs of an equation, so a link can't put other words on our page. Short enough for MAX_TEXT in notebook.py
-const EQUATION = /^[\dxX+\-*/() ]{1,99}=[\dxX+\-*/() ]{1,99}$/;
+// It may have only one letter, such as x or y
+const EQUATION = /^(?!.*([a-z]).*(?!\1)[a-z])[\da-z+\-*/() ]{1,99}=[\da-z+\-*/() ]{1,99}$/i;
 
 let link; // the last one we made
 

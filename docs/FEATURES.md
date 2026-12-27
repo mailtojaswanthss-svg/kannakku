@@ -36,6 +36,7 @@ The short version is in the [README](../README.md).
   "Give me a fraction question" and "give me a division question" work too.
 - **Brings a mistake back.** Say "practise my mistakes", and you get a question of the kind where you slipped, also from an earlier day in the same browser.
   After two questions in a row without a slip, it stops. "Another one like this" gives you the same kind again. You say these two in English for now.
+- **Takes any letter.** Textbooks also use y, p, m and t. 3y + 2 = 11 is read, checked and explained with y. A photo or a teacher's link can have them too. If you say 3y = 9 in the middle of a question with x, it asks if that is a new question. In a check with computer voices, in English, Hindi and Tamil, 12 of 12 such lines were heard right. No person has said them yet.
 - **Tells you how you are doing.** Say "my progress" or "என் முன்னேற்றம்", and it compares your last 5 questions with the ones before.
   For example: "Sign mistakes: 0 in your last 5 questions, and 3 in the 2 before that."
 - **Takes questions from a photo** of a printed page. It leaves out a line it could read wrong. On a phone, "Photo with voice help"

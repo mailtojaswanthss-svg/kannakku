@@ -44,7 +44,7 @@ def test_solve_keeps_the_x_of_the_equation():
 
 @pytest.mark.parametrize("words", ["solve x squared = 9", "solve 3x + 2y = 5", "my question is x squared = 9", "find x if 2x > 5"])
 def test_solve_something_we_cannot_do_yet(words):
-    assert Session().hear(words).startswith("For now, I can do sums, and equations with x.")
+    assert Session().hear(words).startswith("For now, I can do sums, and equations with one letter.")
 
 
 def test_solve_never_helps_with_a_step():

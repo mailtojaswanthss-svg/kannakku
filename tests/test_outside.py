@@ -1,4 +1,4 @@
-"""Maths that Kannakku can't do yet: squares, other letters, greater than and less than. It says so, and changes nothing."""
+"""Maths that Kannakku can't do yet: squares, two letters, greater than and less than. It says so, and changes nothing."""
 
 import pytest
 
@@ -9,7 +9,7 @@ from tests.test_notebook import Session
 
 CANT = reply("only_x", "en-IN")
 OUTSIDE = ["x squared = 9", "x square equals nine", "x² + 5 = 30", "x^2 = 9", "x to the power of two = 9", "x cubed = 8", "square root of x = 3",
-           "5 squared = 25", "2y = 10", "x + y = 5", "a + 5 = 10", "2xy = 10", "x is more than 5", "x² + y² = 25", "x > 5", "2x + 1 ≤ 7", "x is greater than 5",
+           "5 squared = 25", "2y + x = 10", "x + y = 5", "2e = 10", "2xy = 10", "x is more than 5", "x² + y² = 25", "x > 5", "2x + 1 ≤ 7", "x is greater than 5",
            "2x plus 3 is less than or equal to 9", "x is not equal to 5",
            "x ஸ்கொயர் = 9", "2 ஒய் = 10", "x 5 ஐ விட பெருசு", "x கிரேட்டர் தான் 5"]
 IN_OTHER_LANGUAGES = {
@@ -20,8 +20,8 @@ IN_OTHER_LANGUAGES = {
     "od-IN": ["x ସ୍କୋୟାର = 9", "2 ୱାଇ = 10", "x 5 ଠାରୁ ବଡ଼"]}
 
 # What Sarvam wrote down when its own voice said these. No person has said them yet
-HEARD = ["x squared equals nine.", "x square plus five equals thirty.", "2y equals 10.", "x plus y equals five.", "X is greater than five.",
-         "2x is less than 10.", "x square equals 9.", "x 5-ஐ விட பெருசு.", "x>5.", "x का वर्ग बराबर 9।", "2y = 10.", "x 5 से बड़ा है।",
+HEARD = ["x squared equals nine.", "x square plus five equals thirty.", "x plus y equals five.", "X is greater than five.",
+         "2x is less than 10.", "x square equals 9.", "x 5-ஐ விட பெருசு.", "x>5.", "x का वर्ग बराबर 9।", "x 5 से बड़ा है।",
          "x 5 కంటే పెద్దది.", "x 5-നേക്കാൾ വലുത്.", "x 5ಕ್ಕಿಂತ ದೊಡ್ಡದು.", "x 5-এর চেয়ে বড়।", "x चा वर्ग बरोबर 9.", "x 5 पेक्षा मोठा.",
          "x-નો વર્ગ બરાબર 9.", "x 5 કરતાં મોટો.", "x ਦਾ ਵਰਗ ਬਰਾਬਰ 9.", "x 5 ਤੋਂ ਵੱਡਾ।", "x 5 ଠାରୁ ବଡ଼।"]
 
@@ -49,10 +49,10 @@ def test_what_it_can_read_is_never_outside(words):
 
 def test_it_still_asks_its_own_question():
     s = Session("2x+5=15", "2x=20", "edit line 2")
-    assert s.hear("2y = 10") == f"{CANT} Say the new line 2."
+    assert s.hear("x + y = 10") == f"{CANT} Say the new line 2."
     assert s.hear("edit line 2. x squared = 9") == f"{CANT} Say the new line 2." and s.lines == ["2x+5=15", "2x=20"]
     s = Session("2x+5=15", "new question")
-    s.hear("2y = 10")
+    s.hear("x + y = 10")
     assert s.lines == [] and s.reply["say"][0]["text"] == CANT
 
 

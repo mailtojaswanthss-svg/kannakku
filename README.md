@@ -16,7 +16,11 @@ It remembers every line and says which one to check. It never gives the answer.
 ![Kannakku after its example. The computer screen in a warm study shows 2x + 5 = 15 marked "Question", then 2x = 10 and x + 1 over 2 = 3 as a real fraction, both marked "Matches". The reply is in big letters beside it: "Line 3. the whole of x plus 1, by 2 equals 3. Matches line 2." Below are "Try your own equation", "Try with your voice", "Hear an example" and "Type instead".](docs/page.jpg)
 
 Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a New Skill**.
-The skill: solving an equation on your own, by ear. You hear an example, try one, and ask why a line needs checking.
+The resolution: **"This year I will solve my equations on my own."** The skill is solving by ear.
+
+- **Learn it:** hear an example, then try one.
+- **Practise it:** ask why a line needs checking, and "practise my mistakes" brings your slips back.
+- **See it change:** "my progress" compares your last 5 questions with the ones before.
 
 **Try it now: [kannakku-preview.onrender.com](https://kannakku-preview.onrender.com/)**. Nothing to install and no account. The newest changes here can reach it a little later.
 
@@ -63,6 +67,7 @@ wrong line and may never know.
 
 - **Listens to maths the way people say it**, such as "Rendu x kooda anju koottina pathinanju" for 2x + 5 = 15, and reads every line back.
 - **Asks when a line has two meanings.** It never guesses silently.
+- **Takes the letter in your textbook**: 3y + 2 = 11 works like 3x + 2 = 11.
 - **Checks each step**, says which line to look at, and names the kind of mistake when you ask "why?". Sums without x too.
 - **Teaches without giving your answer.** "Teach me" and "I'm stuck" solve another question of the same kind, step by step. "Practise my mistakes" brings your slips back.
 - **Lets you explain your step** in your own words, and tells you if that is not what your line does.
@@ -145,7 +150,7 @@ One person from outside our team so far, on 27 December. They agreed to be filme
 ### What it can't do
 
 - **No blind student has tried it yet.** Monith, from our team, tried it with TalkBack on one Android phone. [Two of the six tests found problems](https://github.com/mailtojaswanthss-svg/kannakku/pull/8). They are changed now, but not tried on that phone again yet.
-- Only sums, and equations with one unknown, x. No powers, geometry or graphs.
+- Only sums, and equations with one unknown, with any letter except e, i, l and o. No powers, geometry or graphs.
 - It can mishear. "Fifteen" was once heard as "fifty". That is why every line is read back. Noise makes this worse: with people talking behind our 20 test clips, only 11 were right.
 - No speaker has checked the nine newer languages yet.
 - A photo of a real textbook, or of handwriting, is not tested yet.
@@ -205,7 +210,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 ## Where things are
 
 [STATUS.md](docs/STATUS.md) lists every part, its code, and what is still waiting. [DEVELOPING.md](docs/DEVELOPING.md) is for changing the code.
-The tests: 3,127 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
+The tests: 3,167 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
 
 ## Similar projects
 
