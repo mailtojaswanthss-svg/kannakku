@@ -143,9 +143,9 @@ def the_tamil_demo_by_voice():
 
 
 def a_list_is_never_silent():
-    with opened(["start", "English", "teacher", *["next option"] * 6, "select this"], voice=False) as (page, _, _):
+    with opened(["start", "English", "teacher", *["next option"] * 5, "select this"], voice=False) as (page, _, _):
         page.click("#voice-nav")
-        for _ in range(9):
+        for _ in range(8):
             turn(page)
         assert page.evaluate("document.activeElement.id") == "note-language"
         wait_until(page, "listening")

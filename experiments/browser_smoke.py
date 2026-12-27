@@ -116,7 +116,7 @@ def main():
 
         # Why, sending the lines, a practice question, and undo to come back
         enter("2x = 22")
-        page.click("[data-say=why]")
+        page.click("#options [data-say=why]")  # right under the reply, because this line needs a check
         wait_until("ready")
         assert "Look at the 5" in text("#reply")
         page.evaluate("() => { navigator.share = async (data) => { window.shared = data.text } }")
