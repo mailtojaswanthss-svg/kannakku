@@ -309,3 +309,12 @@ def test_only_photos_are_sent(post):
     with pytest.raises(api.SarvamError):
         api.read_page(b"%PDF", "ta-IN")
     assert not post.called
+
+
+@pytest.mark.parametrize("language,text,sent", [
+    ("kn-IN", "150 ಅನ್ನು ನೋಡಿ.", "ನೂರ ಐವತ್ತು ಅನ್ನು ನೋಡಿ."), ("kn-IN", "990 x", "ಒಂಬೈನೂರ ತೊಂಬತ್ತು x"),
+    ("kn-IN", "105, 151, 200, 1150, 12.150 150.5", "105, 151, 200, 1150, 12.150 150.5"), ("en-IN", "150", "150"),
+])
+def test_kannada_numbers_that_bulbul_reads_wrong_are_sent_as_words(language, text, sent):
+    """Heard on 27 December: Bulbul said 150 as 100 in Kannada. A blind student could not know."""
+    assert api._numbers_it_can_say(text, language) == sent
