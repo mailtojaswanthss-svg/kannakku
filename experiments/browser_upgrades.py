@@ -89,7 +89,7 @@ def opened(heard=(), read=(), mic=(), fan=0.0, voice=True, **options):
         page.set_default_timeout(40000)
         failures = []
         page.on("pageerror", lambda error: failures.append(str(error)))
-        page.goto(f"http://127.0.0.1:{server.server_port}")
+        page.goto(f"http://127.0.0.1:{server.server_port}/?notebook")
         page.evaluate(WATCH)
         if not voice:
             page.evaluate("sound.play = async () => 'done'")
@@ -238,7 +238,7 @@ def the_teacher_sends_a_link():
         student.wait_for_function("notebook.lines.length === 1 && state === 'ready'")
         student.goto(link.split("#")[0] + "#q=" + "Call+me+now%0A%3Cb%3E%3D1")  # not a question
         student.reload()
-        assert student.locator("#options").is_hidden() and "Call" not in student.locator("main").inner_text()
+        assert student.locator("#options").is_hidden() and "Call" not in student.get_by_role("main").inner_text()
 
 
 def the_agent_writes_for_the_teacher():
@@ -647,7 +647,41 @@ def android_audio_and_labels():
 
 
 
-CHECKS = [android_audio_and_labels, language_and_control_names, an_equation_from_nowhere_asks_if_it_is_new, the_first_screen_is_not_empty_without_3d, silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
+def cinematic_entry():
+    """Test the default route as well as the direct notebook route used by other checks."""
+    with opened(voice=False, **PHONE) as (page, _, _):
+        page.goto(page.url.split("?")[0])
+        page.wait_for_selector("#cinema")
+        if os.getenv("AXE_JS"):
+            page.add_script_tag(path=os.environ["AXE_JS"])
+            assert not page.evaluate("async () => (await axe.run()).violations.map(v => v.id)")
+        page.keyboard.press("Tab")
+        assert page.evaluate("document.activeElement.id === 'openBook'")
+        page.keyboard.press("Enter")
+        assert page.evaluate("document.activeElement.id === 'talk'")
+        page.click("#returnStudio")
+        page.click("#access")
+        page.click("#readerBtn")
+        page.click("#closePrefs")
+        page.click("#typeBtn")
+        page.fill("#entry", "2x+5=15")
+        page.press("#entry", "Enter")
+        page.wait_for_function("study.lines.length === 1 && state === 'ready'")
+        assert "15" in page.locator("#liveText").inner_text()
+        page.click("#enter")
+        assert page.locator("#lines li").count() == 1
+        page.click("summary[data-words=forTeachers]")
+        assert page.locator("#make-link").is_visible()
+        page.click("#returnStudio")
+        page.click("#hear")
+        for _ in range(4):
+            page.locator("#answers button").first.click()
+        page.wait_for_function("study.lines.length === 2 && study.lines[1].status === 'ok'")
+        assert page.evaluate("notebook.lines.length") == 1
+
+
+
+CHECKS = [cinematic_entry, android_audio_and_labels, language_and_control_names, an_equation_from_nowhere_asks_if_it_is_new, the_first_screen_is_not_empty_without_3d, silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
           only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_help_desk_is_a_call_of_its_own, the_teacher_gets_a_voice_note, the_tamil_demo_plays_alone, talk_covers_no_button_on_a_phone, the_example_needs_no_live_voice, a_stuck_student_gets_help,
           each_part_lights_up_as_it_is_read, they_explain_their_step, progress_counts_the_mistakes]
 
