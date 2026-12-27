@@ -130,9 +130,17 @@ The calls are in [`kannakku/sarvam.py`](kannakku/sarvam.py), except the agent's 
 | 45 clips of 14 strangers from a [public voice set](https://huggingface.co/datasets/marsianin500/Speech2Latex), run once | **0 wrong lines** added. **24** right at once. For **15** it asked which meaning, and the right one was always a choice. For **6** it asked to hear it again. English sums without x |
 | Our 10 test lines, said by the two of us | **19 of 20** right. We built the parser with these lines, so this is not our accuracy |
 | Time from sending a clip to the first sound, on our laptop | middle **1.7 s**, slowest **2.9 s** |
-| Equations with x from new people, in our own app | **Not measured yet** |
+| Equations with x from new people, in our own app | **Not measured yet.** [One person](#people-who-tried-it) is too few |
 
 Every number, with the ones that are less good, is in [MEASURED.md](docs/MEASURED.md).
+
+### People who tried it
+
+One person from outside our team so far, on 27 December. They agreed to be filmed. We will add more people as they try it, also when it goes badly.
+
+| Tester | What happened | What we changed |
+|---|---|---|
+| T1 | It heard their first equation right. Then they said "Another question" and a new equation. It didn't understand, put the new equation under the old one, and marked their next right step "Check". | "Another question" with an equation now starts it. A new equation that doesn't belong to the open question is now asked about. Their words are [a test](tests/test_new_question.py). They have not tried it again yet. |
 
 ### What it can't do
 
@@ -197,7 +205,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 ## Where things are
 
 [STATUS.md](docs/STATUS.md) lists every part, its code, and what is still waiting. [DEVELOPING.md](docs/DEVELOPING.md) is for changing the code.
-The tests: 3,126 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
+The tests: 3,127 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
 
 ## Similar projects
 
