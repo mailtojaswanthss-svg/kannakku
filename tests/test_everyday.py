@@ -1,7 +1,8 @@
 """Everyday talk around the maths. We typed these like a new user would, and all of them failed before."""
 import pytest
 
-from kannakku.everyday import DO_THE_STEP, NEEDS_EQUALS, VOLUME, equation_in
+from kannakku.everyday import CHECKS_SUMS, DO_THE_STEP, NEEDS_EQUALS, VOLUME, equation_in
+from kannakku.notebook import empty, take_turn
 from kannakku.parser import parse
 from kannakku.replies import reply
 from tests.test_notebook import Session
@@ -130,7 +131,8 @@ def test_clearing_the_notebook_asks_first():
     assert s.reply["action"] == "ask" and s.lines == OPEN
 
 
-@pytest.mark.parametrize("words", ["hi there", "who are you", "how does this work", "can you hear me?", "ok", "I want to solve a sum", "I have a question"])
+@pytest.mark.parametrize("words", ["hi there", "who are you", "how does this work", "can you hear me?", "ok", "I want to solve a sum", "I have a question",
+                                   "How do I start?", "where do I start", "I am blind", "I'm blind"])
 def test_a_first_hello_says_what_to_do(words):
     assert Session().hear(words).startswith("Say your question.")
 
@@ -150,3 +152,18 @@ def test_all_steps_in_one_go_after_everyday_words(start):
     assert has_steps(text, empty())
     book = take_steps(text, typed_lines(text), empty(), "en-IN")["notebook"]
     assert [line["status"] for line in book["lines"]] == ["start", "ok", "ok"]
+
+
+@pytest.mark.parametrize("words", ["what is 5 plus 7", "What's 15 minus 5?", "how much is 12 times 3", "calculate 15 percent of 200", "so what is 2 times 5 equal to",
+                                   "15 minus 5 enna", "5 plus 7 evlo?", "5 plus 7 என்ன"])
+def test_we_do_not_work_out_a_sum_but_we_check_it(words):
+    for s in (Session(), Session(*OPEN)):
+        before = s.lines
+        assert s.hear(words) == CHECKS_SUMS and s.lines == before
+    assert take_turn("5 plus 7 என்ன", empty(), language="ta-IN")["say"][0]["text"] == reply("no_answers", "ta-IN")
+    assert Session().hear("2 plus 3 equals 5").endswith("Both sides are equal.")  # what the reply tells them to say
+
+
+@pytest.mark.parametrize("words", ["what is x", "what is x plus 7", "what is 5", "what is line 2", "what is my question", "5 plus 7", "what is the answer", "what is 2x"])
+def test_other_questions_are_not_a_sum(words):
+    assert Session(*OPEN).hear(words) != CHECKS_SUMS

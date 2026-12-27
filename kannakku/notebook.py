@@ -363,6 +363,9 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
     elif meanings := parse(text) or turn.answer_line() or turn.labelled_line():
         own = notebook["lines"] and notebook["lines"][-1]["heard"] not in (MADE_BY_US, *choices)  # a question we gave them stays
         action = turn.accept(meanings, text, replace_id=len(notebook["lines"]) if corrects and own else None)
+    elif everyday.asks_for_sum(text):
+        turn.maths(everyday.CHECKS_SUMS, "centre") if language == ENGLISH else turn.tell("no_answers")
+        action = "refuse"
     elif turn.is_beyond(text) and not notebook.get("explain"):
         action = turn.unclear("only_x")
     else:

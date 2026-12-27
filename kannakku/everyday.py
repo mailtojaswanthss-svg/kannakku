@@ -5,6 +5,7 @@ from kannakku.parser import WORDS, parse
 from kannakku.replies import ENGLISH
 
 DO_THE_STEP = "Do that step yourself. Then say the whole new line, with equals in it."
+CHECKS_SUMS = "I can't work it out for you. Say it with your answer, and I will check it. Like this. 2 plus 3 equals 5."
 NEEDS_EQUALS = "That is not a whole line yet. Say the whole line, with equals in it."
 VOLUME = "I can't change the volume. Use the volume buttons on your phone or computer."
 
@@ -43,6 +44,7 @@ SAID = {phrase: kind for kind, text in {
     "help": "hi there; hey there; hello there; who are you; what is this; what's this; what is this app; what can you do; how does this work; how does it work; "
             "how does this app work; ok; okay; can you hear me; are you there; done; i finished; i have finished; i've finished; i have a question; i have a sum; "
             "i want to solve a sum; i want to solve a question; i want to solve a problem; i want to solve an equation; i want to do a sum; i want to do maths; "
+            "how do i start; how do we start; how to start; how should i start; where do i start; how do i begin; where do i begin; i am blind; i'm blind; i can't see; i cannot see; "
             "yaaru nee; nee yaaru; idhu eppadi work aagum; idhu epdi work aagum; நீ யாரு; நீங்க யாரு; இது எப்படி வேலை செய்யும்; இது எப்படி work ஆகும்",
     "no": "that's wrong; that is wrong; that was wrong; that's not right; that is not right; not that; that's not it; that's not what i said; that is not what i said; "
           "i didn't say that; i did not say that; scratch that; you heard wrong; you heard it wrong; you heard me wrong; you got it wrong; "
@@ -61,6 +63,17 @@ SAID = {phrase: kind for kind, text in {
 _STEP = re.compile(r"(?:(?:ok|okay|so|now|then|next|first|and|please|i|we|will|ll|want|to|let|me|us|lets|s) )*"
                    r"(?:subtract|minus|add|take|divide|multiply|move|bring|shift|cancel|remove) (?!.*\b(?:line|question|why|what|how|equals?)\b)")
 _AROUND_A_NUMBER = set("i it s is the my answer got get so and value think ok okay".split())
+
+
+_ASKS_SUM = re.compile(r"(?:(?:and|so|ok|okay|please|then|can you|tell me)[\s,]+)*(?:what(?:'s|s| is)|how much is|calculate|compute|work out)\s+(?P<a>.+)"
+                       r"|(?P<b>.+?)\s+(?:enna|evlo|evvalavu|kitna|kitna hai|kitna hota hai|என்ன|எவ்ளோ|எவ்வளவு|कितना|कितना है|कितना होता है)", re.IGNORECASE)
+
+
+def asks_for_sum(text: str) -> bool:
+    """"What is 15 minus 5?" We never work it out for them. A sum with x in it is something else."""
+    asked = _ASKS_SUM.fullmatch(text.strip(" ?.!।"))
+    sums = parse(re.sub(r"\s+(?:equals?|is)(?: to)?$", "", asked["a"] or asked["b"]) + " = 1") if asked else []
+    return any(re.search(r"\d.*[-+*/].*\d", one["left"]) and "x" not in one["left"] for one in sums)
 
 
 def equation_in(text: str) -> tuple[str, bool]:
