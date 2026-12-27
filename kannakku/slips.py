@@ -35,13 +35,22 @@ def find_slip(above: dict, line: dict) -> tuple[str, str] | None:
 
 
 def is_unrelated(above: dict, line: dict) -> bool:
-    """Nothing in this line comes from the one above. It is as long as a question, and no part is the same, or the one above was already short."""
+    """This line does not come from the one above. It is as long as a question, and the one above was already short, or they hardly share a part.
+    One shared number is often chance: x/4 + 1 = 3 is not a step of (x + 2)/6 = 1."""
     try:
-        old, new = ([part for side in ("left", "right") for part in _parts(read_side(row[side]))] for row in (above, line))
+        old, new = ({_size(part) for side in ("left", "right") for part in _parts(read_side(row[side]))} for row in (above, line))
         was_long, is_long = _is_long(above), _is_long(line)
     except ValueError:
         return False
-    return is_long and not (was_long and {_size(part) for part in old} & {_size(part) for part in new})
+    shared = old & new
+    return is_long and not (was_long and (len(shared) > 1 or shared and _partly_scaled(old, new)))
+
+
+def _partly_scaled(old: set[Amount], new: set[Amount]) -> bool:
+    """They multiplied or divided only some parts by a whole number: 4x + 8 = 20, then 2x + 8 = 10."""
+    ratios = {after[0] / before[0] for after in new for before in old if after[0] and before[0]}
+    return any(all(part in old or (part[0] / ratio, part[1] / ratio) in old for part in new)
+               for ratio in ratios if 1 in (ratio.numerator, ratio.denominator))
 
 
 def _is_long(line: dict) -> bool:
