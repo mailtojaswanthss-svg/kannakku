@@ -176,6 +176,8 @@ def main():
         enter("x plus one by two equals three")
         assert page.evaluate("notebook.pending.options.length") == 2
         enter("முதல்")
+        assert page.evaluate("notebook.pending.line.left") == "(x+1)/2"  # it has nothing to do with the lines above: a new question?
+        enter("இல்ல")
         assert page.locator("#lines li").count() == 3 and tts.call_count == calls
         for value, line in {"hi-IN": "लाइन", "te-IN": "లైన్", "ml-IN": "ലൈൻ", "kn-IN": "ಲೈನ್", "bn-IN": "লাইন",
                             "mr-IN": "ओळ", "gu-IN": "લાઇન", "pa-IN": "ਲਾਈਨ", "od-IN": "ଲାଇନ"}.items():
