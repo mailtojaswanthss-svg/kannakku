@@ -88,6 +88,9 @@ flowchart TD
 **AI listens and speaks. Plain code does the maths.** Our own rules turn the words into an equation. The checker solves the last
 good line and the new line, and compares them. In a sum without x, it works out both sides with exact fractions. No AI model decides whether a step is right.
 
+**Common replies start fast and cost nothing.** 1,547 fixed sentences in 11 languages, such as "Check line 2", are recorded once with Bulbul
+and play from our own site. Only your own equations and numbers are spoken live.
+
 How it handles questions about the maths is in [CONVERSATION.md](docs/CONVERSATION.md).
 
 Five rules we never break:
@@ -194,7 +197,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 ## Where things are
 
 [STATUS.md](docs/STATUS.md) lists every part, its code, and what is still waiting. [DEVELOPING.md](docs/DEVELOPING.md) is for changing the code.
-The tests: 3,095 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
+The tests: 3,126 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
 
 ## Similar projects
 
