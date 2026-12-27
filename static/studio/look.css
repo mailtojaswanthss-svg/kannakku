@@ -53,7 +53,7 @@ body:has(#cinema:not([hidden])){background:#09141c}
 #cinema h1{display:block;margin:20px 0 24px;font:normal min(7vw,15vh)/.99 Georgia,'Noto Serif',serif;letter-spacing:-.06em;white-space:nowrap;color:var(--ink)}
 #cinema h1 span{display:inline;color:inherit;font-weight:inherit;letter-spacing:inherit}
 #cinema em{color:var(--gold)}
-#cinema.other h1{font:700 min(4.6vw,9vh)/1.22 'Anek Tamil',system-ui,sans-serif;letter-spacing:-.01em}
+#cinema.other h1{font:700 min(3.7vw,9vh)/1.25 'Anek Tamil',system-ui,sans-serif;letter-spacing:-.01em}
 #cinema.other em{font-style:normal}
 .dek{margin:0 0 32px;max-width:25em;font-size:clamp(20px,1.64vw,29px);font-weight:435;text-wrap:pretty}
 #cinema.other .dek{max-width:24em}
