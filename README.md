@@ -13,7 +13,7 @@ It remembers every line and says which one to check. It never gives the answer.
 
 </div>
 
-![The first screen of Kannakku. It says "Mathematics beyond sight." A student with headphones sits at a desk, and the screen shows (x+1)/2 = 3 and x+1/2 = 3, the two meanings of one spoken line. The buttons are "Try with your voice", "Hear an example", "Type instead" and "Open notebook".](docs/page.jpg)
+![The first screen of Kannakku. It says "Mathematics beyond sight." A student with headphones sits at a desk. The computer screen shows 2x + 3 = 5, then 2x = 2 and x = 1, both marked "Matches". The buttons are "Try with your voice", "Hear an example", "Type instead" and "Open notebook".](docs/page.jpg)
 
 Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a New Skill**.
 The skill: solving an equation on your own, by ear. You hear an example, try one, and ask why a line needs checking.
