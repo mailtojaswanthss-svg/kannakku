@@ -59,6 +59,14 @@ def test_two_meanings_keep_the_letter():
     assert s.lines == ["(y+1)/2=3"]
 
 
+def test_a_is_a_letter_and_also_a_word():
+    s = Session("a plus 5 equals 9")
+    assert s.lines == ["a+5=9"]
+    s.hear("give me a hint")
+    assert s.reply["action"] == "why" and s.lines == ["a+5=9"]
+    assert s.hear("what is a").startswith("a is a number")
+
+
 def test_our_own_question_has_x_again():
     s = Session("3t = 9")
     s.hear("give me a question")
