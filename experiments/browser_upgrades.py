@@ -576,7 +576,78 @@ def an_equation_from_nowhere_asks_if_it_is_new():
                 enter("undo")
 
 
-CHECKS = [an_equation_from_nowhere_asks_if_it_is_new, the_first_screen_is_not_empty_without_3d, silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
+def language_and_control_names():
+    """Inspect Chrome's accessibility tree. Physical TalkBack speech still needs a phone test."""
+    with opened(is_mobile=True, has_touch=True, viewport={"width": 360, "height": 780}) as (page, _, _):
+        client = page.context.new_cdp_session(page)
+        page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
+        codes = page.locator("#language option").evaluate_all("options => options.map(o => o.value)")
+        assert len(codes) == 11
+        for code in codes:
+            page.select_option("#language", code)
+            selected = page.locator("#language option:checked").text_content()
+            assert selected in page.locator("#announcer").text_content(), code
+            nodes = client.send("Accessibility.getFullAXTree")["nodes"]
+            buttons = [n for n in nodes if n["role"]["value"] in ("button", "DisclosureTriangle")]
+            assert buttons and all(n["name"]["value"].strip() for n in buttons), code
+            assert any(n["role"]["value"] == "combobox" and n.get("description", {}).get("value")
+                       == page.locator("#language-help").text_content() for n in nodes)
+        assert "double-tap" in page.locator("#language-help").text_content()
+        # Capture the actual speech request without opening the microphone.
+        page.evaluate("""() => {
+          openMicrophone = intro => intro();
+          tell = async parts => { window.testSpeech = parts; return true; };
+        }""")
+        page.click("#begin")
+        assert "After the tone" in page.evaluate("testSpeech[0].text")
+        for code in codes:
+            page.evaluate("code => pilot.act(code)", code)
+            assert page.evaluate("testSpeech[0].text === pilot.selection() && testSpeech[0].language === language")
+            assert page.locator("#language").input_value() == code
+        assert not page.evaluate("notebook.lines.length")
+
+
+
+def android_audio_and_labels():
+    # Mobile Chrome with mocked speech. Observe scheduled audio, not physical Bluetooth output.
+    with opened(["2x+5=15"], is_mobile=True, has_touch=True, user_agent="Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile") as (page, _, _):
+        page.evaluate("""() => {
+          window.events = [];
+          for (const type of [OscillatorNode, AudioBufferSourceNode]) {
+            const start = type.prototype.start;
+            type.prototype.start = function(time, ...args) {
+              events.push([this.frequency?.value || "voice", this.context.currentTime, time, performance.now()]);
+              return start.call(this, time, ...args);
+            };
+          }
+        }""")
+        page.click("#talk")
+        wait_until(page, "listening")
+        page.wait_for_timeout(1100)
+        page.click("#talk")
+        page.wait_for_function("notebook.lines.length === 1 && state === 'ready'")
+        events = page.evaluate("events")
+        stop, = [row for row in events if row[0] == 440]
+        assert stop[2] - stop[1] >= 0.28
+        assert next(row[2] for row in events if row[0] == "voice") >= stop[2] + 0.23
+        assert page.get_by_role("button", name="Line 1", exact=False).count() == 1
+        assert not page.locator("#announcer").text_content()
+        page.evaluate("""() => {
+          events.length = 0;
+          document.querySelector('#contrast').focus();
+          window.focusTime = performance.now();
+          tellWords('stopped');
+        }""")
+        page.wait_for_function("events.some(e => e[0] === 'voice')")
+        assert page.evaluate("events.find(e => e[0] === 'voice')[3] - focusTime") >= 700
+        wait_until(page, "ready")
+        page.evaluate("() => { events.length = 0; $('talk').focus(); tellWords('stopped'); stopVoice(); }")
+        page.wait_for_timeout(900)
+        assert not page.evaluate("events.length")
+
+
+
+CHECKS = [android_audio_and_labels, language_and_control_names, an_equation_from_nowhere_asks_if_it_is_new, the_first_screen_is_not_empty_without_3d, silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
           only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_help_desk_is_a_call_of_its_own, the_teacher_gets_a_voice_note, the_tamil_demo_plays_alone, talk_covers_no_button_on_a_phone, the_example_needs_no_live_voice, a_stuck_student_gets_help,
           each_part_lights_up_as_it_is_read, they_explain_their_step, progress_counts_the_mistakes]
 

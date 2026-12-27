@@ -1,7 +1,7 @@
 // A page-local voice cursor. No permission request until a gesture. Never persist listening.
 window.pilot = (() => {
   const names = {
-    "en-IN": ["Voice navigation", "Start", "Welcome to Kannakku. Say Start to begin.", "Say your language, for example English or Tamil. Say options for the list."],
+    "en-IN": ["Voice navigation", "Start", "Welcome to Kannakku. Say Start to begin.", "After the tone, say the name of your language, such as English or Tamil. Say options to hear the list."],
     "ta-IN": ["குரல் வழிசெலுத்தல்", "தொடங்கு", "கணக்குக்கு வரவேற்கிறோம். தொடங்கு என்று சொல்லுங்கள்.", "தமிழ் அல்லது ஆங்கிலம் போல உங்கள் மொழியைச் சொல்லுங்கள். பட்டியலுக்கு விருப்பங்கள் என்று சொல்லுங்கள்."],
     "hi-IN": ["आवाज़ से चलाएँ", "शुरू करें", "कणक्कु में आपका स्वागत है। शुरू करें बोलें।", "अपनी भाषा का नाम बोलें।"],
     "te-IN": ["స్వర నియంత్రణ", "ప్రారంభించండి", "కణక్కుకు స్వాగతం. ప్రారంభించండి అని చెప్పండి.", "మీ భాష పేరు చెప్పండి."],
@@ -32,8 +32,29 @@ window.pilot = (() => {
     progress: words("myProgress"), scan: words("guide"), dark: words("darkName"),
   })[screen];
 
+  // The native picker and voice mode have different ways to select a language.
+  const picker = {
+    "en-IN": ["Choose your notebook language. With a screen reader, double-tap to open the list, swipe to a language, then double-tap to select it.", "English selected."],
+    "ta-IN": ["உங்கள் மொழியைத் தேர்ந்தெடுக்கவும். பட்டியலைத் திறக்க இருமுறை தட்டவும். விரலை நகர்த்தி மொழியைக் கண்டதும் இருமுறை தட்டவும்.", "தமிழ் தேர்ந்தெடுக்கப்பட்டது."],
+    "hi-IN": ["सूची खोलने के लिए दो बार टैप करें। भाषा पर स्वाइप करें और चुनने के लिए दो बार टैप करें।", "हिन्दी चुनी गई।"],
+    "te-IN": ["జాబితా తెరవడానికి రెండుసార్లు తట్టండి. భాషకు స్వైప్ చేసి రెండుసార్లు తట్టండి.", "తెలుగు ఎంచుకున్నారు."],
+    "ml-IN": ["പട്ടിക തുറക്കാൻ രണ്ടുതവണ ടാപ്പ് ചെയ്യുക. ഭാഷയിലേക്ക് സ്വൈപ്പ് ചെയ്ത് രണ്ടുതവണ ടാപ്പ് ചെയ്യുക.", "മലയാളം തിരഞ്ഞെടുത്തു."],
+    "kn-IN": ["ಪಟ್ಟಿ ತೆರೆಯಲು ಎರಡು ಬಾರಿ ಟ್ಯಾಪ್ ಮಾಡಿ. ಭಾಷೆಗೆ ಸ್ವೈಪ್ ಮಾಡಿ ಎರಡು ಬಾರಿ ಟ್ಯಾಪ್ ಮಾಡಿ.", "ಕನ್ನಡ ಆಯ್ಕೆಯಾಗಿದೆ."],
+    "bn-IN": ["তালিকা খুলতে দুবার ট্যাপ করুন। ভাষায় সোয়াইপ করে দুবার ট্যাপ করুন।", "বাংলা নির্বাচন করা হয়েছে।"],
+    "mr-IN": ["यादी उघडण्यासाठी दोनदा टॅप करा. भाषेवर स्वाइप करून दोनदा टॅप करा.", "मराठी निवडली आहे."],
+    "gu-IN": ["યાદી ખોલવા બે વાર ટૅપ કરો. ભાષા પર સ્વાઇપ કરીને બે વાર ટૅપ કરો.", "ગુજરાતી પસંદ કરી છે."],
+    "pa-IN": ["ਸੂਚੀ ਖੋਲ੍ਹਣ ਲਈ ਦੋ ਵਾਰ ਟੈਪ ਕਰੋ। ਭਾਸ਼ਾ ਉੱਤੇ ਸਵਾਈਪ ਕਰਕੇ ਦੋ ਵਾਰ ਟੈਪ ਕਰੋ।", "ਪੰਜਾਬੀ ਚੁਣੀ ਗਈ ਹੈ।"],
+    "od-IN": ["ତାଲିକା ଖୋଲିବାକୁ ଦୁଇଥର ଟ୍ୟାପ୍ କରନ୍ତୁ। ଭାଷାକୁ ସ୍ୱାଇପ୍ କରି ଦୁଇଥର ଟ୍ୟାପ୍ କରନ୍ତୁ।", "ଓଡ଼ିଆ ଚୟନ ହୋଇଛି।"],
+  };
+
   function translate() {
-    [menu.textContent, begin.textContent] = names[language];
+    $("language-help").textContent = picker[language][0];
+    for (const [index, button] of [menu, begin].entries()) {
+      const name = names[language][index];
+      if (button.textContent !== name) button.textContent = name;
+      if (button.getAttribute("aria-label") !== name) button.setAttribute("aria-label", name);
+    }
+    $("start-help").textContent = names[language][3];
     const help = guide("Allow the microphone. Speak after each tone. Alt V toggles voice navigation. Escape stops it. Audio goes to Sarvam.",
       "மைக்ரோஃபோனுக்கு அனுமதி கொடுங்கள். ஒலிக்குப் பின் பேசுங்கள். நிறுத்த எஸ்கேப் அழுத்துங்கள். குரல் சர்வமுக்கு அனுப்பப்படும்.");
     $("nav-help").lang = help.language;
@@ -124,10 +145,10 @@ window.pilot = (() => {
     if (next === "home") scrollTo({ top: 0, behavior: "instant" });
   }
 
-  function announce() {
+  function announce(selected = false) {
     if (screen === "home") return speak(part(names[language][2]));
     if (screen === "language") return speak(part(names[language][3]));
-    if (screen === "notebook") return speak(part(title()), part(words("handsFreeOn")),
+    if (screen === "notebook") return speak(...(selected === true ? [part(picker[language][1])] : []), part(title()), part(words("handsFreeOn")),
       guide("Say an equation, practice, scan, progress, settings or home. Say next option, select this or read options.",
         "கணக்கு, பயிற்சி, கேமரா, முன்னேற்றம், அமைப்புகள் அல்லது முகப்பு என்று சொல்லுங்கள். அடுத்த விருப்பம் அல்லது இதை தேர்வு செய் என்று சொல்லலாம்."));
     return speak(part(title()), guide("Say next option, select this, read options or go back.",
@@ -198,7 +219,7 @@ window.pilot = (() => {
     save();
     showPage();
     place("notebook");
-    return announce();
+    return announce(true);
   }
 
   function press(node) {
@@ -393,5 +414,5 @@ window.pilot = (() => {
 
   translate();
   return { get active() { return !!session; }, get session() { return session; },
-    get screen() { return screen; }, attach, act, mathReply, translate, end, demo: false };
+    get screen() { return screen; }, attach, act, mathReply, translate, selection: () => picker[language][1], end, demo: false };
 })();
