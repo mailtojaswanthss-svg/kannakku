@@ -125,9 +125,9 @@ def test_a_line_of_the_same_question_stays_in_it(line):
     assert len(s.lines) == 4
 
 
-def test_before_the_end_it_is_a_wrong_line_and_not_a_new_question():
+def test_before_the_end_a_wrong_line_is_not_a_new_question():
     s = Session("2x+5=15", "2x=10")
-    assert s.hear("3x + 1 = 13").endswith("Check line 3.") and s.reply["slip"]
+    assert s.hear("3x = 13").endswith("Check line 3.") and s.reply["slip"]
 
 
 # ---- a teacher's list
@@ -170,3 +170,57 @@ def test_the_words_on_the_buttons_work(language):
 
 def test_a_notebook_that_waits_for_yes_can_be_loaded():
     assert load(Session(*OPEN, "new question").notebook)["pending"] == {"heard": "", "options": [], "replace_id": None}
+
+
+# ---- a new question in the middle of another one, without the words "new question"
+
+@pytest.mark.parametrize("open_lines", [["2x+5=15"], ["2x+5=19", "2x=24"], ["2x+5=15", "2x=10"]])
+@pytest.mark.parametrize("new, spoken", [("3x + 1 = 10", "3 x plus 1 equals 10."), ("7x - 4 = 3x + 8", "7 x minus 4 equals 3 x plus 8."),
+                                         ("4(x + 3) = 36", "4 into the whole of x plus 3 equals 36.")])
+def test_an_equation_from_nowhere_asks_if_it_is_new(open_lines, new, spoken):
+    s = Session(*open_lines)
+    assert s.hear(new) == f"{spoken} {SURE}" and s.reply["action"] == "ask" and s.reply["slip"] is None and s.lines == open_lines
+    assert s.hear("banana") == f"I didn't get that. {spoken} {SURE}"
+    assert s.hear("yes").endswith(KEPT) and s.lines == [new.replace(" ", "")] and s.statuses == ["start"]
+    s.hear("undo")
+    assert s.lines == open_lines and s.notebook["pending"] is None
+
+
+def test_no_makes_it_a_line_and_does_not_ask_twice():
+    s = Session("2x+5=15", "3x + 1 = 10")
+    assert s.hear("no") == "Line 2. 3 x plus 1 equals 10. Check line 2." and s.lines == ["2x+5=15", "3x+1=10"]
+    assert s.hear("3x = 9").endswith("Check line 3.") and s.notebook["pending"] is None
+
+
+@pytest.mark.parametrize("words", ["undo", "cancel"])
+def test_cancel_drops_it(words):
+    s = Session("2x+5=15", "3x + 1 = 10")
+    assert s.hear(words) == "Cancelled. Nothing was added." and s.lines == ["2x+5=15"] and s.notebook["pending"] is None
+
+
+def test_new_question_also_means_yes_there():
+    s = Session("2x+5=15", "3x + 1 = 10", "new question")
+    assert s.lines == ["3x+1=10"]
+
+
+@pytest.mark.parametrize("question, step", [
+    ("2x+5=15", "2x=20"), ("2x+5=15", "2x+3=11"), ("2x+5=15", "7x=15"), ("2x+5=15", "3x=12"), ("2x+5=15", "x=4"), ("2x+5=15", "3x+5=20"),
+    ("2(x+3)=16", "2x+3=16"), ("3(x+4)=21", "4x+12=21"), ("3(x+4)=21", "3x+7=20"), ("5x+3=2x+24", "7x+3=24"), ("5x-4=3x+10", "5x+3x=10-4"),
+    ("4x+8=20", "2x+8=10"), ("4x+8=20", "x+2=20"), ("x/2+3=7", "x+3=14"), ("2x+5=15", "2+3=6")])
+def test_a_mistake_is_never_taken_for_a_new_question(question, step):
+    s = Session(question)
+    s.hear(step)
+    assert s.reply["action"] == "add" and len(s.lines) == 2, step
+
+
+def test_a_line_with_its_number_is_a_line():
+    s = Session("2x+5=15", "line 2, 3x + 1 = 10")
+    assert s.lines == ["2x+5=15", "3x+1=10"] and s.statuses[1] == "check"
+
+
+@pytest.mark.parametrize("change", [{"line": {"left": "x", "right": "import os"}}, {"replace_id": 1}, {"line": 5}])
+def test_a_made_up_waiting_line_is_refused(change):
+    s = Session("2x+5=15", "3x + 1 = 10")
+    s.notebook["pending"].update(change)
+    with pytest.raises(ValueError):
+        load(s.notebook)
