@@ -61,13 +61,34 @@ def test_anything_else_asks_again():
 
 @pytest.mark.parametrize("words, line", [
     ("New question. 5x - 4 = 3x + 10", "5x-4=3x+10"), ("new question is x over 2 = 5", "x/2=5"), ("next question 3x = 12", "3x=12"),
-    ("புது கணக்கு 3x = 12", "3x=12"), ("नया सवाल 3x = 12", "3x=12")])
+    ("புது கணக்கு 3x = 12", "3x=12"), ("नया सवाल 3x = 12", "3x=12"),
+    ("another question. 2x plus 3 equals 5", "2x+3=5"), ("Stop. Another question. 2x plus 3 equals 10.", "2x+3=10"),
+    ("give me one more question, 3x = 12", "3x=12"), ("இன்னொரு கேள்வி 3x = 12", "3x=12"), ("एक और सवाल 3x = 12", "3x=12")])
 def test_in_one_breath(words, line):
     s = Session(*DONE)
     assert s.hear(words).startswith("Line 1.") and s.lines == [line]
     s = Session(*OPEN)
     assert s.hear(words) == SURE and s.lines == OPEN
     assert s.hear("yes").endswith(KEPT) and s.lines == [line]
+
+
+@pytest.mark.parametrize("language", MORE)
+def test_another_question_with_an_equation_in_every_language(language):
+    commands = MORE[language].COMMANDS
+    for word in commands["question"].split():
+        for more in commands["more"].split():
+            s = Session("7x+5=20")
+            s.hear(f"{more} {word}, 2x + 3 = 5")
+            assert s.lines == ["2x+3=5"], (more, word)
+
+
+def test_another_question_alone_is_practice_and_unclear_maths_changes_nothing():
+    s = Session("7x+5=20")
+    for words in ("not another question 2x = 4", "is 2x = 4 another question", "एक और सवाल, 2x और 3 = 5"):  # और could be a plus here
+        s.hear(words)
+        assert s.lines == ["7x+5=20"] and s.reply["action"] == "unclear", words
+    s.hear("another question")
+    assert s.reply["action"] == "practice"
 
 
 def test_in_one_breath_with_two_meanings():

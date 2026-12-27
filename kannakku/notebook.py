@@ -583,7 +583,14 @@ class _Turn:
             return "" if asked and not self.wants_practice() else None
         if self.words & QUESTION:  # "new question, 5x - 4 = 3x + 10", "my question is 3x = 9"
             equation = self.without_words(NEW | START | NEXT | QUESTION | AROUND_EQUATION)
-            return equation if parse(equation) else None
+            if parse(equation):
+                return equation
+            # "Stop. Another question. 2x + 3 = 5". Only words in front of "question" go, because "और" is more, but also a plus
+            at = next(i for i, token in enumerate(self.tokens) if token[0] in QUESTION)
+            before = {token[0] for token in self.tokens[:at]}
+            if before & GIVE and before <= ENOUGH_FOR_NEW | STOP | SMALL_WORDS | {"1"}:  # "1 more question"
+                equation = self.without(set(range(at + 1)))
+                return equation if parse(equation) else None
         return None
 
     def to_solve(self) -> str | None:
