@@ -123,11 +123,13 @@ function showNotebook() {
   $("lines").replaceChildren(...notebook.lines.map(showLine));
   const options = notebook.pending?.options ?? [];
   const isSure = notebook.pending && !options.length && notebook.pending.replace_id === null; // "start a new question?"
+  const slipped = !notebook.pending && notebook.lines.at(-1)?.status === "check"; // "Why?" is right there when they need it
   const buttons = notebook.explain ? [choice("no", words("no"))]
     : notebook.example ? ["next", "no"].map((name) => choice(name, words(name)))
     : isSure ? ["yes", "no"].map((name) => choice(name, words(name)))
     : options.length ? ["first", "second", "no"].map((name, index) => choice(name, words(name), options[index]))
     : choosing ? choices.map((text, index) => choice(`question ${index + 1}`, `${words("photoQuestion")} ${index + 1}:`, text))
+    : slipped ? [choice("why", words("why"))]
     : [];
   $("options").hidden = buttons.length === 0;
   $("options").replaceChildren(...buttons);

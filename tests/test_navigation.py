@@ -38,6 +38,12 @@ def test_notebook_keeps_its_commands(text):
     assert nav.navigate(text, "notebook", [], lambda: True) is None
 
 
+@pytest.mark.parametrize("text", ["I open the brackets", "open the bracket", "bracket open pannu",
+                                  "I move to the other side", "I switch to the other side"])
+def test_a_student_can_explain_a_step(text):
+    assert nav.navigate(text, "notebook", [], lambda: pytest.fail("model")) is None
+
+
 def test_no_math_on_menus_or_dictated_text():
     assert nav.navigate("x=9", "home", [], lambda: True) == "unknown"
     assert nav.navigate("x=9", "typing", [], lambda: True) == "dictate:x=9"

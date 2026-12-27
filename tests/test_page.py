@@ -9,6 +9,7 @@ from app import app
 from experiments.page_voice import more_words, sentences
 from kannakku.notebook import empty, load, take_turn
 from kannakku.replies import ENGLISH, LANGUAGES, TAMIL
+from production import page_words
 
 client = app.test_client()
 
@@ -90,3 +91,10 @@ def test_every_sentence_the_page_says_itself_has_a_recording():
 def test_every_id_is_used_once():
     ids = re.findall(r'\sid="([^"]+)"', PAGE)
     assert len(ids) == len(set(ids))
+
+
+def test_voice_navigation_can_name_every_player_and_never_goes_silent_on_a_list():
+    for name in re.findall(r'<audio [^>]*aria-labelledby="([\w-]+)"', PAGE):
+        assert re.search(rf'id="{name}"[^>]*>([^<]+)<', PAGE)[1] in page_words()  # the live server says only these
+    assert "<audio" in PAGE and not re.search(r"<audio [^>]*aria-label=", PAGE)
+    assert 'node.matches("a,select,' in read("/static/navigation.js")  # a script can't open a list
