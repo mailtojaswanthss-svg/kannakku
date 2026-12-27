@@ -65,7 +65,7 @@ def main():
         def text(place):
             return page.locator(place).inner_text()
 
-        page.goto(f"http://127.0.0.1:{server.server_port}")
+        page.goto(f"http://127.0.0.1:{server.server_port}/?notebook")
         if os.getenv("AXE_JS"):
             page.add_script_tag(path=os.environ["AXE_JS"])
         scan()

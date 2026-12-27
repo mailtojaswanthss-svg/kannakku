@@ -25,3 +25,6 @@
 **/*.wav
 **/*.m4a
 !production.py
+
+!static/studio/
+!static/studio/*
