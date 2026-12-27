@@ -50,4 +50,4 @@ def test_after_the_whole_example_they_can_answer_or_go_on(words, lines):
 
 def test_the_same_question_of_their_own_is_not_the_example():
     s = Session("2x+5=15", "2x = 10")
-    assert s.hear("7x - 1 = 13").endswith("Check line 3.")
+    assert "start a new question?" in s.hear("7x - 1 = 13") and s.lines == ["2x+5=15", "2x=10"]  # it asks, and never starts by itself
