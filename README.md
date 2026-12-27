@@ -16,6 +16,7 @@ It remembers every line and says which one to check. It never gives the answer.
 ![The first screen of Kannakku. It says "Say your algebra. Hear it back." Below, 2x + 5 = 15 stands up in gold light from a dark floor made of thousands of small round pins. At the bottom are a big yellow Talk button, "Play an example" and "Try it in the dark".](docs/page.jpg)
 
 Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a New Skill**.
+The skill: solving an equation on your own, by ear. You hear an example, try one, and ask why a line needs checking.
 
 **Try it now: [kannakku-preview.onrender.com](https://kannakku-preview.onrender.com/)**. Nothing to install and no account. The newest changes here can reach it a little later.
 
@@ -186,8 +187,6 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 
 **Mac or Linux:** use `python3.12 -m venv .venv`, `cp .env.example .env`, and `.venv/bin/python` in place of
 `.\.venv\Scripts\python.exe`. We have only tried Windows.
-
-**To train the pause model** you also need `requirements-ml.txt`.
 
 </details>
 
