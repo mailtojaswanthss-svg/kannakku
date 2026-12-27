@@ -140,64 +140,85 @@ function breathe(now,d){
 const sheen=dc.createLinearGradient(285,650,1152,0)
 sheen.addColorStop(0,'#8fb8cd00');sheen.addColorStop(.81,'#a6cee108');sheen.addColorStop(.92,'#ffdfac11');sheen.addColorStop(1,'#98daff0b')
 
+// Writes the maths of maths.js on the monitor, with real fractions. Returns how wide it is. Without paint it only measures.
+function write(c,node,x,y,size,paint){
+ if(node.nodeType===3){
+ c.font='italic '+size+'px Georgia, serif'
+ if(paint)c.fillText(node.data,x,y)
+ return c.measureText(node.data).width
+ }
+ if(node.className==='fraction'){
+ const small=size*.68,[top,bottom]=node.children,a=write(c,top,0,0,small),b=write(c,bottom,0,0,small),wide=Math.max(a,b)+size*.2
+ if(paint){
+ write(c,top,x+(wide-a)/2+size*.06,y-size*.42,small,true)
+ write(c,bottom,x+(wide-b)/2+size*.06,y+size*.3,small,true)
+ c.fillRect(x+size*.06,y-size*.31,wide,size*.05)
+ }
+ return wide+size*.12
+ }
+ let wide=0
+ for(const child of node.childNodes)wide+=write(c,child,x+wide,y,size,paint)
+ return wide
+}
+const FONT='"Anek Tamil", Arial, sans-serif',ROW=172
 function draw(d){
  const active=d.active,opts=d.options.length>0
  const all=opts?d.options:d.lines
  const index=all.findIndex(row=>row.id===active?.line)
  const end=index<0?all.length:Math.min(all.length,Math.max(3,index+2))
  const rows=all.slice(Math.max(0,end-3),end)
- const key=JSON.stringify([rows.length?0:Math.floor((d.level||0)*8),rows,d.msg,d.state,active])
+ const key=JSON.stringify([rows.length?0:Math.floor((d.level||0)*8),rows,d.state,d.status,active,d.names])
  if(stamp===key)return
  stamp=key
  const c=dc
  c.fillStyle='#101e29';c.fillRect(0,0,1152,648)
- c.fillStyle='#ffca86';c.font='bold 38px Arial';c.fillText('Kannakku',58,73)
- c.textAlign='right';c.font='bold 30px Arial';c.fillStyle='#aaf3dc'
- c.fillText(({starting:'STARTING',listening:'●   LISTENING',thinking:'PROCESSING',speaking:'SPEAKING'})[d.state]||'READY',1092,71)
+ c.fillStyle='#ffca86';c.font='700 42px '+FONT;c.fillText('Kannakku',58,76)
+ c.textAlign='right';c.font='600 32px '+FONT;c.fillStyle='#aaf3dc'
+ c.fillText((d.state==='listening'?'●  ':'')+(d.status||''),1092,73)
  c.textAlign='left';c.fillStyle='#48606b';c.fillRect(58,108,1034,2)
  if(!rows.length){
  c.fillStyle='#ffce8d'
- for(let i=0;i<43;i++){let h=(104+66*(d.level||0))*Math.pow(Math.sin(i*.075),2)*(.35+.65*Math.abs(Math.cos(i*.43)));c.fillRect(224+i*16,280-h,6,2*h+6)}
- c.fillStyle='#fff8ed';c.font='52px Georgia';c.textAlign='center';c.fillText('Your voice notebook',576,461);c.textAlign='left'
+ for(let i=0;i<43;i++){let h=(104+66*(d.level||0))*Math.pow(Math.sin(i*.075),2)*(.35+.65*Math.abs(Math.cos(i*.43)));c.fillRect(224+i*16,370-h,6,2*h+6)}
  }
  for(let [i,l] of rows.entries()){
- const y=204+i*115,lit=active?.line===l.id
+ const y=238+i*ROW,lit=active?.line===l.id
  const color=l.status==='check'?'#ffa38d':l.status==='ok'?'#98efd1':'#f6f4ee'
- c.fillStyle=lit?'#223844':'#162935';c.beginPath();c.roundRect(42,y-73,1068,101,14);c.fill()
- if(lit||l.status==='check'){c.fillStyle=lit?'#ffd291':color;c.fillRect(42,y-60,6,76)}
- c.fillStyle='#c0d4db';c.font='30px monospace';c.fillText(String(l.id).padStart(2,'0'),67,y-10)
- c.font='italic 66px Georgia'
- const words=[l.left,'=',l.right],widths=words.map(x=>c.measureText(x).width)
- const factor=Math.min(1,632/(widths.reduce((a,b)=>a+b)+52))
- c.save();c.translate(161,y);c.scale(factor,factor)
+ c.fillStyle=lit?'#223844':'#162935';c.beginPath();c.roundRect(42,y-112,1068,ROW-12,16);c.fill()
+ if(lit||l.status==='check'){c.fillStyle=lit?'#ffd291':color;c.fillRect(42,y-92,8,120)}
+ c.fillStyle='#c0d4db';c.font='600 38px '+FONT;c.fillText(l.status==='ask'?'':String(l.id),74,y-18)
+ const sides=[drawMaths(l.left),document.createTextNode('='),drawMaths(l.right)],size=104
+ const widths=sides.map(side=>write(c,side,0,0,size)),gap=26
+ const fit=Math.min(1,690/(widths.reduce((a,b)=>a+b)+2*gap))
+ c.save();c.translate(l.status==='ask'?84:134,y);c.scale(fit,fit)
  let x=0
  for(let j=0;j<3;j++){
  const match=lit&&active.side===['left','equals','right'][j]
- if(match){c.fillStyle='#ffcf92';c.beginPath();c.roundRect(x-9,-65,widths[j]+18,82,10);c.fill()}
- c.fillStyle=match?'#0c1722':color;c.fillText(words[j],x,0);x+=widths[j]+26
+ if(match){c.fillStyle='#ffcf92';c.beginPath();c.roundRect(x-13,-104,widths[j]+26,142,12);c.fill()}
+ c.fillStyle=match?'#0c1722':color;write(c,sides[j],x,0,size,true);x+=widths[j]+gap
  }
  c.restore()
- c.fillStyle=l.status==='ask'?'#ffd49b':color;c.font='bold 31px Arial';c.textAlign='right'
- c.fillText(({check:'!   Check step',start:'Question',ok:'✓  Matches',ask:'Option '+(i+1),unverified:'Unverified'})[l.status]||l.status,1084,y-11,250);c.textAlign='left'
- }
- const phrase=active?.phrase||d.msg
- if(phrase){
- c.fillStyle=active?'#ffdaac':'#f4f6f4';c.font='34px Arial'
- let lines=[],line=''
- for(let word of phrase.split(/\s+/)){
- if(line&&c.measureText(line+' '+word).width>1030){lines.push(line);line=''}
- line+=(line?' ':'')+word
- }
- lines.push(line)
- lines.slice(0,3).forEach((v,i)=>c.fillText(v+(i===2&&lines.length>3?'…':''),60,528+42*i,1030))
+ c.fillStyle=l.status==='ask'?'#ffd49b':color;c.font='700 42px '+FONT;c.textAlign='right'
+ const name=d.names?.[l.status==='ask'?['first','second'][i]:l.status]||''
+ c.fillText(({check:'!  ',ok:'✓  '}[l.status]||'')+name,1084,y-18,250);c.textAlign='left'
  }
  c.fillStyle=sheen;c.fillRect(0,0,1152,648)
  display.needsUpdate=true
 }
-function resize(){let w=innerWidth,h=innerHeight;r.setPixelRatio(Math.min(1.5,devicePixelRatio,Math.sqrt(2100000/(w*h))));r.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();next=0}
+document.fonts.load('600 32px "Anek Tamil"').then(()=>stamp='').catch(()=>{})
+// The light in the room moves to the ear that hears: left side on the left, right side on the right.
+const ears=light(0,1.32,.02,0xffc07a,0,2.4),EAR={left:-.62,right:.62}
+let ear=0,shine=0
+function hear(d,dt){
+ const speaks=d.state==='speaking'&&!d.quiet
+ ear+=((EAR[d.active?.side]||0)-ear)*(1-Math.exp(-dt*7))
+ shine+=((speaks?.5+Math.min(1,(d.level||0)*2.2)*2.6:0)-shine)*(1-Math.exp(-dt*11))
+ ears.position.x=ear;ears.intensity=shine
+}
+let rise=0
+function resize(){let w=innerWidth,h=innerHeight;r.setPixelRatio(Math.min(1.5,devicePixelRatio,Math.sqrt(2100000/(w*h))));r.setSize(w,h,false);camera.clearViewOffset();rise=0;camera.aspect=w/h;camera.updateProjectionMatrix();next=0}
 resize();addEventListener('resize',resize);addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mouse=[e.clientX/innerWidth-.5,e.clientY/innerHeight-.5]})
 r.shadowMap.needsUpdate=true
-let first=true,slow=0,prev=0
+let first=true,arriving=true,slow=0,prev=0
 function loop(now){
  requestAnimationFrame(loop)
  const d=window.study
@@ -208,13 +229,24 @@ function loop(now){
  if(!first&&now-prev>95&&now-prev<600){slow++;if(slow===7)r.setPixelRatio(Math.min(.85,r.getPixelRatio()));if(slow===20)r.setPixelRatio(.65)}
  prev=now
  const mobile=camera.aspect<.95||innerWidth<=740
- const angles=mobile?{home:[-1.37,1.37,2.72,.042,.76,.1],student:[-1.03,1.29,.18,0,1.026,.52],monitor:[-.94,1.24,2.015,-.037,.75,-.16]}:{home:[-1.42,1.46,1.91,-.509,1.07,-.10],student:[-.80,1.31,.21,-.09,1.15,.31],monitor:[-.49,1.18,.928,-.278,1.052,-.158]}
- let a=angles[d.view]||angles.home,alpha=first||d.quiet?1:1-Math.exp(-dt*4.6)
+ const angles=mobile?{home:[-1.37,1.37,2.72,.042,.76,.1],student:[-1.03,1.29,.18,0,1.026,.52],monitor:[-.86,1.16,1.34,-.03,1.06,-.16,43,.2]}:{home:[-1.42,1.46,1.91,-.509,1.07,-.10],student:[-.80,1.31,.21,-.09,1.15,.31],monitor:[-.49,1.18,.928,-.278,1.052,-.158]}
+ const a=angles[d.view]||angles.home
+ // It comes in slowly once, then moves quickly when somebody presses a button.
+ if(d.view!=='home')arriving=false
+ const alpha=d.quiet?1:1-Math.exp(-dt*(arriving?1.5:4.6))
  dest.fromArray(a);look.fromArray(a,3)
+ if(first){camera.position.copy(dest).add(V(-.16,.1,.62));target.copy(look)}
  if(!d.quiet){dest.x+=mouse[0]*.055;dest.y-=mouse[1]*.05}
  camera.position.lerp(dest,alpha);target.lerp(look,alpha);camera.lookAt(target)
+ // On a phone the monitor moves up, so the words below it have room. Shifting the picture does not tilt the screen.
+ const fov=a[6]||(d.view==='monitor'?39*Math.max(1,1.52/camera.aspect):39),up=a[7]||0
+ if(Math.abs(camera.fov-fov)>.05||Math.abs(rise-up)>.001){
+ camera.fov+=(fov-camera.fov)*alpha;rise+=(up-rise)*alpha
+ camera.setViewOffset(innerWidth,innerHeight,0,rise*innerHeight,innerWidth,innerHeight)
+ }
  if(!d.quiet)head.quaternion.copy(base).multiply(new T.Quaternion().setFromEuler(new T.Euler(.011*Math.sin(now*.0014),.023*Math.sin(now*.00094),.008*Math.sin(now*.0016))))
  breathe(now,d)
+ hear(d,dt)
  draw(d)
  r.render(scene,camera)
  if(first){document.body.classList.add('loaded3d');performance.mark('study-ready');first=false}

@@ -81,23 +81,23 @@ const field = (() => {
       vec2 spot = place.xz / half_;
       float top = smoothstep(0.30, 0.90, n.y);
 
-      // The floor: dark blue pins that shine cool on one side and warm on the other
+      // The floor: dark pins, night blue on one side and lamplight on the other, as in the study
       float cool = max(dot(n, LAMP), 0.0) * shade, warm = max(dot(n, DUSK), 0.0);
       float left = exp(-dot(spot - vec2(-0.45, -0.25), spot - vec2(-0.45, -0.25)) * 3.5);
       float right = exp(-dot(spot - vec2(0.55, -0.35), spot - vec2(0.55, -0.35)) * 4.0);
-      vec3 floor_ = vec3(0.012, 0.009, 0.085) * (0.25 + 1.5 * cool);
-      floor_ += vec3(0.045, 0.050, 0.400) * cool * left * 1.25;
-      floor_ += vec3(0.420, 0.070, 0.045) * (warm + 0.25 * cool) * clamp(1.75 - shade, 0.25, 1.6) * right * 0.85;
+      vec3 floor_ = vec3(0.010, 0.030, 0.045) * (0.25 + 1.5 * cool);
+      floor_ += vec3(0.020, 0.120, 0.165) * cool * left * 1.25;
+      floor_ += vec3(0.360, 0.120, 0.035) * (warm + 0.25 * cool) * clamp(1.75 - shade, 0.25, 1.6) * right * 0.85;
       floor_ *= mix(0.12, 1.0, foot);
       floor_ += mix(vec3(1.0, 0.30, 0.035), vec3(0.05, 0.75, 0.40), good) * glow * glow * 1.9 * (0.25 + 0.75 * top) * mix(0.4, 1.0, shade);
-      floor_ += vec3(0.50, 0.55, 1.0) * pow(max(dot(n, normalize(LAMP + toEye)), 0.0), 70.0) * shade * (0.18 + 0.75 * left);
+      floor_ += vec3(0.55, 0.78, 0.90) * pow(max(dot(n, normalize(LAMP + toEye)), 0.0), 70.0) * shade * (0.18 + 0.75 * left);
       floor_ += vec3(1.0, 0.42, 0.18) * pow(max(dot(n, normalize(DUSK + toEye)), 0.0), 24.0) * (0.05 + 0.60 * right);
 
       // The letters: bright on top, dark orange down the sides, so they stay easy to read
       vec3 sides = mix(vec3(0.085, 0.006, 0.012), vec3(0.78, 0.13, 0.008), foot);
       sides = mix(sides, mix(vec3(0.09, 0.0, 0.02), vec3(0.62, 0.02, 0.03), foot), check);
       sides = mix(sides, mix(vec3(0.0, 0.03, 0.04), vec3(0.01, 0.30, 0.20), foot), good);
-      vec3 face = mix(mix(vec3(1.0, 0.585, 0.020), vec3(1.0, 0.105, 0.045), check), vec3(0.16, 0.95, 0.52), good);
+      vec3 face = mix(mix(vec3(1.0, 0.560, 0.130), vec3(1.0, 0.105, 0.045), check), vec3(0.16, 0.95, 0.52), good);
       vec3 letter = mix(sides * (0.45 + 0.9 * cool + 0.9 * warm), face * (0.72 + 0.55 * cool), top);
       letter += vec3(1.0, 0.86, 0.60) * pow(max(dot(n, normalize(LAMP + toEye)), 0.0), 40.0) * 0.55;
 

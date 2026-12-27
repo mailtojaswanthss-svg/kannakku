@@ -678,6 +678,20 @@ def cinematic_entry():
             page.locator("#answers button").first.click()
         page.wait_for_function("study.lines.length === 2 && study.lines[1].status === 'ok'")
         assert page.evaluate("notebook.lines.length") == 1
+        # One sentence, two meanings: both are drawn as fractions, named, and on the screen.
+        page.locator("#answers button").first.click()
+        page.wait_for_function("study.options.length === 2 && !document.querySelector('#answers').hidden")
+        labels = page.locator("#answers .option").evaluate_all("all => all.map(b => b.getAttribute('aria-label'))")
+        assert labels == ["First. the whole of x plus 1, by 2 equals 3", "Second. x, plus 1 by 2 equals 3"], labels
+        assert page.evaluate("""[...document.querySelectorAll('#cinema button')].filter(b => b.offsetParent)
+            .every(b => b.getBoundingClientRect().bottom <= innerHeight && b.getBoundingClientRect().right <= innerWidth)""")
+        if os.getenv("AXE_JS"):
+            assert not page.evaluate("async () => (await axe.run()).violations.map(v => v.id)")
+        page.click("#restore")
+        page.select_option("#studioLanguage", "ta-IN")
+        assert page.locator("#cinema").get_attribute("lang") == "ta"
+        assert "Open notebook" not in page.locator("#cinema").inner_text()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
 

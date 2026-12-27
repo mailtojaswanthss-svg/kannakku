@@ -13,9 +13,9 @@
   <meta property="og:image" content="https://kannakku-preview.onrender.com/static/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Say your algebra. Hear it back. Below, 2x + 5 = 15 stands up in gold light from a dark floor of small round pins.">
+  <meta property="og:image:alt" content="Mathematics beyond sight. A student with headphones sits at a desk in a warm study at night. A sound wave glows on the screen.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#070516">
+  <meta name="theme-color" content="#09141c">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="preload" href="/static/fonts/anek-tamil-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/style.css">
@@ -38,37 +38,38 @@
 </head>
 <body data-mode="story">
 <div id="cinema" hidden lang="en">
-<canvas id="vista" aria-hidden="true"></canvas><div class="veil"></div>
+<div class="still"></div><canvas id="vista" aria-hidden="true"></canvas><div class="veil"></div>
 <div class="mast" role="banner">
 <button id="openBook" class="jump">Skip to the accessible notebook</button>
 <button id="home" aria-label="Kannakku home"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><path d="M3 17v6M12 10v20M21 4v32M30 10v20M39 17v6" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>Kannakku</button>
 <div class="actions"><button id="navigate" aria-keyshortcuts="Alt+V" aria-describedby="privacy">Voice navigation</button>
-<button id="access" aria-haspopup="dialog" aria-controls="prefs" aria-expanded="false">Access <span aria-hidden="true">＋</span></button>
-<button id="enter">Open notebook ↗</button></div>
+<select id="studioLanguage" aria-label="Notebook language"></select>
+<button id="access" data-icon="settings" aria-haspopup="dialog" aria-controls="prefs" aria-expanded="false"><span data-studio="settings">Access</span></button>
+<button id="enter"><span data-studio="lines">Open notebook</span> <span aria-hidden="true">↗</span></button></div>
 <dialog id="prefs" aria-labelledby="accessTitle">
-<div class="menuhead"><h2 id="accessTitle">Accessibility</h2><button data-icon="close" aria-label="Close settings" id="closePrefs"></button></div>
-<label>Notebook language<select id="studioLanguage"></select></label>
-<button id="readerBtn" data-icon="sound">Use my screen reader</button>
-<button id="handsBtn" data-icon="wave">Hands-free listening</button>
-<button id="motionBtn" data-icon="motion">Reduce motion</button>
-<button id="simple" data-icon="feather">Lightweight mode</button>
-<button id="strongBtn" data-icon="sun">High contrast</button>
-<p>Alt + V starts voice navigation. Hands-free waits for silence and listens again after each reply. Use headphones. Escape stops a turn.</p>
+<div class="menuhead"><h2 id="accessTitle" data-studio="settings">Accessibility</h2><button data-icon="close" aria-label="Close settings" id="closePrefs"></button></div>
+<button id="readerBtn" data-icon="sound"><span data-studio="theirVoice">Use my screen reader</span></button>
+<button id="handsBtn" data-icon="wave"><span data-studio="handsFree">Hands-free listening</span></button>
+<button id="strongBtn" data-icon="sun"><span data-studio="contrast">High contrast</span></button>
+<button id="motionBtn" data-icon="motion" lang="en">Reduce motion</button>
+<button id="simple" data-icon="feather" lang="en">Lightweight mode</button>
+<p data-studio="keys">Alt + V starts voice navigation. Hands-free waits for silence and listens again after each reply. Use headphones. Escape stops a turn.</p>
+<p data-studio="privacy">Your voice goes to Sarvam AI to be turned into text. Kannakku does not keep it.</p>
 </dialog></div>
-<main class="lead"><div class="overline"><b></b>A voice notebook for blind students</div>
-<div class="statusline"><span id="phase">Ready</span><span id="doc"></span></div><h1>Mathematics<br><em>beyond sight.</em></h1>
-<div class="introSlot"><p class="dek">Speak your algebra. Hear any line again.<br>Find the mistake and solve it yourself.</p>
-<form id="studioForm" hidden><label for="entry">Type an equation or a question</label><div><input id="entry" maxlength="200" required autocomplete="off" placeholder="e.g. 7x − 9 = 26"><button data-icon="send">Send</button></div></form></div>
-<div class="cta"><button id="tryVoice" data-icon="mic" aria-describedby="privacy"><span>Try with your voice</span></button><button id="hear" data-icon="play">Hear an example</button></div>
-<div id="privacy">Microphone optional · Voice is processed by Sarvam</div>
+<main class="lead"><div class="overline en"><b></b>A voice notebook for blind students</div>
+<h1><span data-studio="headline1">Mathematics</span><br><em data-studio="headline2">beyond sight.</em></h1>
+<p class="dek" data-studio="pitch">Speak your algebra. Hear any line again. Find the mistake and solve it yourself.</p>
 <div id="response" hidden>
-
+<div class="statusline"><span id="phase">Ready</span><span id="doc"></span></div>
 <div id="liveText" tabindex="0" role="status" aria-atomic="true"></div>
-
+<div id="answers" role="group" aria-label="Notebook actions"></div>
 </div>
+<form id="studioForm" hidden><label for="entry" data-studio="type">Type an equation or a question</label><div><input id="entry" maxlength="200" required autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="7x − 9 = 26"><button data-icon="send"><span data-studio="send">Send</span></button></div></form>
+<div class="cta"><button id="tryVoice" data-icon="mic" aria-describedby="privacy"><span>Try with your voice</span></button><button id="hear" data-icon="play"><span data-studio="playExample">Hear an example</span></button></div>
+<div id="privacy" class="en">Microphone optional. Voice is processed by Sarvam.</div>
 </main>
-<div class="tail" role="contentinfo"><div id="answers" role="group" aria-label="Notebook actions"></div><div class="navdock"><button id="typeBtn" data-icon="keys" aria-expanded="false" aria-controls="studioForm">Type instead</button><button id="restore" data-icon="home">Home</button><button id="again" data-icon="repeat" disabled>Repeat</button><button id="cancelTurn" data-icon="stop" disabled>Cancel</button></div>
-<canvas id="spectrum" width="220" height="56" aria-hidden="true"></canvas><span>Powered by <b>Sarvam AI</b></span></div></div><button id="returnStudio" hidden lang="en">← Return to the study</button>
+<div class="tail" role="contentinfo"><div class="navdock"><button id="typeBtn" data-icon="keys" aria-expanded="false" aria-controls="studioForm"><span class="en">Type instead</span></button><button id="restore" data-icon="home" aria-label="Home"><span class="en">Home</span></button><button id="again" data-icon="repeat" disabled><span data-studio="again">Repeat</span></button><button id="cancelTurn" data-icon="stop" disabled><span data-studio="stop">Cancel</span></button></div>
+<canvas id="spectrum" width="220" height="56" aria-hidden="true"></canvas><span lang="en">Powered by <b>Sarvam AI</b></span></div></div><button id="returnStudio" hidden lang="en">← Return to the study</button>
 <div id="native">
   <a class="skip" href="#talk" data-words="skip">Go to the Talk button</a>
   <div class="backdrop" aria-hidden="true"><canvas id="field"></canvas><canvas id="shine"></canvas></div>
