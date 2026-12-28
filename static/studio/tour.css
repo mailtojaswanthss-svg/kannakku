@@ -1,0 +1,109 @@
+/* The tour: under the first screen. It is laid out like an equation: you on the left, "=" in the middle, Kannakku on the right.
+   Its colours and font come from style.css. */
+#tour{display:none;position:relative;z-index:1;font-size:1.25rem}
+#cinema:not([hidden],.engaged)~#tour{display:block}
+:root:not(:lang(en)) .en-only,:root:lang(en) .other-only{display:none!important}
+#tour section{background:var(--night);padding:clamp(4.5rem,11vw,9rem) clamp(1.25rem,5.2vw,6rem)}
+#tour h2{margin:0;max-width:17em;font-size:clamp(2.4rem,1.4rem + 3.6vw,4.75rem);text-wrap:balance}
+:root:not(:lang(en)) #tour h2{font-size:clamp(1.9rem,1.2rem + 2.4vw,3.4rem)}
+#tour h2:focus{outline:0}
+#tour section>p{max-width:36em;margin:1.25rem 0 0;color:var(--soft);text-wrap:pretty}
+#tour .fine{font-size:1.0625rem}
+#tour button{
+ display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.25rem;padding:.4rem 1.5rem;
+ border:1px solid var(--line);border-radius:99rem;background:var(--raised);color:var(--ink);font:inherit;font-weight:600;line-height:1.2;cursor:pointer;
+ transition:background .16s,border-color .16s}
+#tour button:hover{background:#26353a;border-color:var(--gold)}
+#tour .main{background:var(--gold);border-color:var(--gold);color:var(--gold-ink);font-weight:700}
+#tour .main:hover{background:#ffe0bb}
+#tour svg{flex:none}
+#tour ul,#tour ol{margin:0;padding:0;list-style:none}
+
+/* ---- one question, start to finish. The words stay in place, and the room behind them moves ---- */
+#tour #how{height:500svh;padding-block:0;background:none}
+.pin{position:sticky;top:0;display:flex;flex-direction:column;justify-content:center;gap:2.5rem;width:min(35vw,620px);height:100svh}
+#steps{display:grid;align-items:center}
+.step{grid-area:1/1;opacity:0;translate:0 1.5rem;pointer-events:none;transition:opacity .3s,translate .5s var(--ease)}
+.step.now{opacity:1;translate:0;transition-delay:.12s}
+#tour .step h2{margin-bottom:1.75rem;font-size:clamp(2.2rem,4.1vw,4.4rem)}
+:root:not(:lang(en)) #tour .step h2{font-size:clamp(1.8rem,2.7vw,3rem)}
+.step p{margin:0;font-size:clamp(1.2rem,1.55vw,1.65rem);line-height:1.4;text-wrap:pretty}
+.step .them{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center;margin-top:1.1rem;color:var(--at,var(--gold));font-weight:600}
+.step b{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.8rem;background:var(--at,var(--gold));color:var(--gold-ink);font-size:2rem;line-height:1}
+.wrong{--at:var(--coral)}
+.right{--at:var(--mint)}
+#tour #hear-all{align-self:start;background:#0c171ee0}
+
+/* ---- left ear, right ear ---- */
+#tour #ears{background:#0e1f28;text-align:center}
+#sides{display:grid;grid-template-columns:1fr auto 1fr;gap:.35em;align-items:center;margin-bottom:.45em;font:400 clamp(2.6rem,10.5vw,11rem)/1 Georgia,'Noto Serif',serif;letter-spacing:-.05em;white-space:nowrap}
+#sides>:first-child{text-align:right}
+#sides>:last-child{text-align:left}
+#sides b{padding:0 .16em .06em;border-radius:.2em;background:var(--gold);color:var(--gold-ink);font-weight:400}
+#sides>*{transition:color .2s,opacity .2s}
+#sides:has(.on)>:not(.on){opacity:.3}
+#sides span.on{color:var(--gold)}
+#ears h2,#tour #ears>p{margin-inline:auto}
+#ears h2 span{display:block}
+#ears button{margin-top:2rem}
+
+/* ---- where to start ---- */
+#needs ul{margin-top:clamp(2rem,4vw,3.5rem)}
+#needs li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 16.5rem;gap:.5rem 2.5rem;align-items:center;padding:1.35rem 0;border-top:1px solid var(--line)}
+#needs h3{margin:0;font-size:clamp(1.4rem,1.2rem + .7vw,1.9rem);font-weight:650;line-height:1.2}
+#needs p{margin:0;color:var(--soft)}
+:root:not(:lang(en)) #needs ul{display:flex;flex-wrap:wrap;gap:.75rem}
+:root:not(:lang(en)) #needs li{display:contents}
+
+/* ---- what to say ---- */
+#phrases{padding-top:0!important}
+#phrase-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:2.5rem 2rem;margin-top:clamp(2rem,4vw,3.5rem)}
+#phrase-list h3{margin:0 0 .75rem;color:var(--gold);font-size:1.1875rem;font-weight:600}
+#phrase-list li{font-size:clamp(1.3rem,1.1rem + .6vw,1.65rem);font-weight:500;line-height:1.65}
+#phrase-list li::before{content:'“'}
+#phrase-list li::after{content:'”'}
+
+/* ---- languages ---- */
+#tour #tongues{background:#0e1f28}
+#tongue-list{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2.25rem}
+#tour #tongue-list button{min-height:4rem;padding-inline:1.75rem;font-size:clamp(1.3rem,1rem + 1vw,1.8rem)}
+#tour #tongue-list [aria-pressed=true]{border-color:var(--gold);background:var(--gold);color:var(--gold-ink)}
+
+/* ---- good to know, and the end ---- */
+#ask dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr));gap:2.5rem clamp(2rem,6vw,6rem);margin:clamp(2rem,4vw,3.5rem) 0 0}
+#ask dt{font-size:1.5rem;font-weight:650;line-height:1.25}
+#ask dd{margin:.5rem 0 0;max-width:32em;color:var(--soft)}
+#tour #finish{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:100svh;padding-block:8vh 6vh;background:none}
+#finish h2{max-width:8.5em}
+#finish .main{margin-top:2.25rem;min-height:4rem;padding-inline:2.5rem;font-size:1.4rem}
+#tour #finish .fine{max-width:26em;margin-top:2.5rem}
+#finish a{color:var(--gold)}
+
+/* ---- the way down, on the first screen ---- */
+#cinema #more-below{border-color:transparent;background:none}
+.engaged #more-below,#cinema:not(.engaged) #spectrum{display:none!important}
+#cinema #more-below{white-space:nowrap}
+
+@media(max-width:900px){
+ #needs li{grid-template-columns:1fr auto}
+ #needs p{grid-row:2}
+ #needs button{grid-area:1/2/3/3}
+}
+@media(max-aspect-ratio:95/100),(max-width:740px){ /* the computer is above the words, as after a reply */
+ .pin{width:auto;justify-content:flex-end;gap:1.25rem;padding-bottom:3.5vh}
+ #steps{align-items:start}
+ #tour .step h2{margin-bottom:.9rem;font-size:min(9vw,3.6rem)}
+ :root:not(:lang(en)) #tour .step h2{font-size:min(6.4vw,2.6rem)}
+ .step p{font-size:1.1875rem;line-height:1.35}
+ .step .them{margin-top:.8rem;gap:.8rem}
+ #cinema:not(.engaged) .tail>span{display:none} /* the last screen and the line about the microphone name Sarvam too */
+}
+@media(max-height:700px) and (max-aspect-ratio:95/100){.step p{font-size:1.0625rem}#tour .step h2{font-size:min(7.4vw,3rem)}}
+@media(max-width:640px){
+ #tour{font-size:1.1875rem}
+ #needs li{grid-template-columns:1fr;padding-block:1.6rem}
+ #needs :is(p,button){grid-area:auto}
+ #needs button{margin-top:.6rem}
+ #cinema .main,#tour section>.main{width:100%}
+}
+@media(prefers-reduced-motion:reduce){#tour *{transition:none!important}}

@@ -34,6 +34,7 @@
   <script src="/static/voicenote.js" defer></script>
   <script src="/static/navigation.js" defer></script>
   <link rel="stylesheet" href="/static/studio/look.css">
+  <link rel="stylesheet" href="/static/studio/tour.css">
   <script defer src="/static/studio/bridge.js"></script>
 </head>
 <body data-mode="story">
@@ -58,7 +59,7 @@
 </dialog></div>
 <main class="lead"><div class="overline en"><b></b>A voice notebook for blind students</div>
 <h1><span data-studio="headline1">Mathematics</span><br><em data-studio="headline2">beyond sight.</em></h1>
-<p class="dek" data-studio="pitch">Speak your algebra. Hear any line again. Find the mistake and solve it yourself.</p>
+<p class="dek" data-studio="pitch">A maths notebook you talk to. Say each step, hear any line again, and find your own mistake.</p>
 <div id="response" hidden>
 <div class="statusline"><span id="phase">Ready</span><span id="doc"></span></div>
 <div id="liveText" tabindex="0" role="status" aria-atomic="true"></div>
@@ -69,7 +70,94 @@
 <div id="privacy" class="en">Microphone optional. Voice is processed by Sarvam.</div>
 </main>
 <div class="tail" role="contentinfo"><div class="navdock"><button id="typeBtn" data-icon="keys" aria-expanded="false" aria-controls="studioForm"><span class="en">Type instead</span></button><button id="restore" data-icon="home" aria-label="Home"><span class="en">Home</span></button><button id="again" data-icon="repeat" disabled><span data-studio="again">Repeat</span></button><button id="cancelTurn" data-icon="stop" disabled><span data-studio="stop">Cancel</span></button></div>
-<canvas id="spectrum" width="220" height="56" aria-hidden="true"></canvas><span lang="en">Powered by <b>Sarvam AI</b></span></div></div><button id="returnStudio" hidden lang="en">← Return to the study</button>
+<button id="more-below" data-icon="down"><span data-studio="canSay">How it works</span></button><canvas id="spectrum" width="220" height="56" aria-hidden="true"></canvas><span lang="en">Powered by <b>Sarvam AI</b></span></div></div>
+<!-- Under the first screen: what Kannakku is, how it works and where to start. The CSS shows it only with the study's home.
+     .en-only has no translation yet. The other languages use words that the notebook already has. -->
+<div id="tour">
+  <!-- One question from start to finish. It stays in place while you scroll, and the 3D computer behind it shows the same lines (bridge.js). -->
+  <section id="how" aria-label="How it works">
+    <div class="pin">
+    <ol id="steps">
+      <li class="step now">
+        <h2 id="how-title" tabindex="-1"><span class="en-only">Algebra is hard to hold in your head.</span><span class="other-only" data-words="linesTitle"></span></h2>
+        <p class="you" data-words="linesText">On paper, you can look back. Without paper or braille, you hold every line in your head. Kannakku holds them for you. Say “read line 2” at any time.</p>
+      </li>
+      <li class="step">
+        <h2><span data-words="headline1">Say your algebra.</span> <span data-words="headline2">Hear it back.</span></h2>
+        <p class="you"><span class="en-only">You say: “2x plus 5 equals 15”</span><span class="other-only">2x + 5 = 15</span></p>
+        <p class="them"><b aria-hidden="true">=</b><span class="en-only">Kannakku says: “Line 1. 2x plus 5 equals 15.”</span><span class="other-only" data-words="start"></span></p>
+      </li>
+      <li class="step wrong">
+        <h2><span data-words="checkTitle">It points to the line. You find the mistake.</span></h2>
+        <p class="you"><span class="en-only">You say: “2x equals 20”</span><span class="other-only">2x = 20</span></p>
+        <p class="them"><b aria-hidden="true">=</b><span class="en-only">Kannakku says: “Check line 2.”</span><span class="other-only" data-words="check"></span></p>
+      </li>
+      <li class="step wrong">
+        <h2><span class="en-only">Ask why. Get a hint, not the answer.</span><span class="other-only" data-words="why"></span></h2>
+        <p class="you"><span class="en-only">You say: “Why?”</span><span class="other-only" data-words="checkText"></span></p>
+        <p class="them"><b aria-hidden="true">=</b><span class="en-only">Kannakku says: “Look at the 5. When something moves across equals, its sign changes.”</span><span class="other-only" data-words="check"></span></p>
+      </li>
+      <li class="step right">
+        <h2><span class="en-only">You fix it yourself.</span><span class="other-only" data-words="yourTurn"></span></h2>
+        <p class="you"><span class="en-only">You say: “Edit line 2. 2x equals 10”</span><span class="other-only">2x = 10</span></p>
+        <p class="them"><b aria-hidden="true">=</b><span class="en-only">Kannakku says: “Matches line 1.”</span><span class="other-only" data-words="ok"></span></p>
+      </li>
+    </ol>
+    <button id="hear-all" data-icon="play"><span data-studio="playExample">Hear an example</span></button>
+    </div>
+  </section>
+
+  <section id="ears" aria-labelledby="ears-title">
+    <div id="sides" aria-hidden="true"><span data-side="left">3x + 1</span><b data-side="centre">=</b><span data-side="right">2x + 6</span></div>
+    <h2 id="ears-title"><span data-words="earsLeft">Left side on your left.</span> <span data-words="earsRight">Right side on your right.</span></h2>
+    <p data-words="earsText">The “=” stays in the middle, so you always know where you are. Put on earphones and listen.</p>
+    <button id="hear-sides" class="main" data-icon="sound"><span data-words="playLine">Play this line</span></button>
+  </section>
+
+  <section id="needs" aria-labelledby="needs-title">
+    <h2 id="needs-title"><span class="en-only">Where do you want to start?</span><span class="other-only" data-words="yourTurn"></span></h2>
+    <ul>
+      <li><h3 class="en-only">I have a question to solve</h3><p class="en-only">Say it or type it, one line at a time.</p><button data-start="#talk"><span data-studio="lines">Open notebook</span></button></li>
+      <li><h3 class="en-only">My question is in a book</h3><p class="en-only">Take a photo. Kannakku reads the equation to you.</p><button data-start="#take-photo"><span data-words="photo">Photo of a textbook</span></button></li>
+      <li><h3 class="en-only">I am new to algebra</h3><p class="en-only">Hear one example, solved step by step.</p><button data-start="[data-say='teach me']"><span data-words="teach">Teach me</span></button></li>
+      <li><h3 class="en-only">I want to practise</h3><p class="en-only">Get a question. After a slip, get another one like it.</p><button data-start="[data-say='give me a question']"><span data-words="practise">Give me a question</span></button></li>
+      <li><h3 class="en-only">I want to do it all by ear</h3><p class="en-only">Move around and answer with your voice, without the screen.</p><button data-start="#voice-nav"><span data-voice-nav>Voice navigation</span></button></li>
+      <li><h3 class="en-only">I am a teacher</h3><p class="en-only">Send up to 8 questions as a link. No account needed.</p><button data-start="teachers"><span data-words="forTeachers">For teachers</span></button></li>
+    </ul>
+  </section>
+
+  <section id="phrases" aria-labelledby="phrases-title">
+    <h2 id="phrases-title" data-words="canSay">Things you can say</h2>
+    <div id="phrase-list"></div>
+  </section>
+
+  <section id="tongues" aria-labelledby="tongues-title">
+    <h2 id="tongues-title"><span class="en-only">Speak in your language</span><span class="other-only" data-words="language"></span></h2>
+    <p class="en-only">Mix in English maths words if you like. Pick one to change the whole page.</p>
+    <div id="tongue-list"></div>
+    <p class="en-only fine">We tested Tamil and English the most. The other nine are new, and no speaker has checked them yet.</p>
+  </section>
+
+  <section id="ask" aria-labelledby="ask-title">
+    <h2 id="ask-title"><span class="en-only">Good to know</span><span class="other-only">Kannakku</span></h2>
+    <p class="other-only" data-words="privacy"></p>
+    <dl class="en-only">
+      <div><dt>Will it give me the answer?</dt><dd>No. It says which line to check and what kind of mistake it may be. You solve it.</dd></div>
+      <div><dt>What maths can it do?</dt><dd>Sums, fractions, and equations with one unknown, like 2x + 5 = 15. No powers, geometry or graphs yet.</dd></div>
+      <div><dt>Can it be wrong?</dt><dd>Yes. It can mishear a number, so it reads every line back. If a line is wrong, say “undo”.</dd></div>
+      <div><dt>What do I need?</dt><dd>A phone or laptop with internet. It is free, with nothing to install and no account. You can type if you have no microphone.</dd></div>
+      <div><dt>What happens to my voice?</dt><dd>It goes to Sarvam AI to be turned into text. Kannakku does not keep it. Your lines stay in this browser.</dd></div>
+      <div><dt>Has a blind student tried it?</dt><dd>Not yet. If you are one, or teach one, we would love to hear what is hard to use.</dd></div>
+    </dl>
+  </section>
+
+  <section id="finish" aria-labelledby="finish-title">
+    <h2 id="finish-title"><span data-words="headline1">Say your algebra.</span> <span data-words="headline2">Hear it back.</span></h2>
+    <button class="main" data-start="#talk"><span data-studio="lines">Open notebook</span></button>
+    <p class="fine"><span data-words="credits">Made by a team of two for the Sarvam Year-End Hackathon. Voices by Sarvam AI.</span> <a href="https://github.com/mailtojaswanthss-svg/kannakku" data-words="code">See the code</a></p>
+  </section>
+</div>
+<button id="returnStudio" hidden lang="en">← Return to the study</button>
 <div id="native">
   <a class="skip" href="#talk" data-words="skip">Go to the Talk button</a>
   <div class="backdrop" aria-hidden="true"><canvas id="field"></canvas><canvas id="shine"></canvas></div>
@@ -145,12 +233,16 @@
       <section id="notebook" aria-labelledby="lines-title" hidden>
         <h2 id="lines-title" data-words="lines">Your lines</h2>
         <ol id="lines"></ol>
+        <h3 class="en-only group">About these lines</h3>
         <div class="buttons">
           <button type="button" data-say="read all" data-words="readAll">Read all</button>
           <button type="button" data-say="check" data-words="check">Check</button>
           <button type="button" data-say="why" data-words="why">Why?</button>
           <button type="button" data-say="I'm stuck" data-words="stuck">I'm stuck</button>
           <button type="button" data-say="let me explain" data-words="explain">Let me explain</button>
+        </div>
+        <h3 class="en-only group">When you finish</h3>
+        <div class="buttons pair">
           <button type="button" id="share" data-words="share">Send to teacher</button>
           <button type="button" data-say="new question" data-words="newQuestion">New question</button>
         </div>
@@ -165,11 +257,15 @@
             <button data-words="send">Send</button>
           </div>
         </form>
+        <h3 class="en-only group">Learn and practise</h3>
         <div class="buttons">
-          <button type="button" id="hands-free" aria-pressed="false" data-words="handsFree">Hands-free</button>
           <button type="button" data-say="teach me" data-words="teach">Teach me</button>
           <button type="button" data-say="give me a question" data-words="practise">Give me a question</button>
           <button type="button" data-say="my progress" data-words="myProgress">My progress</button>
+        </div>
+        <h3 class="en-only group">More ways to use it</h3>
+        <div class="buttons">
+          <button type="button" id="hands-free" aria-pressed="false" data-words="handsFree">Hands-free</button>
           <button type="button" id="take-photo" data-words="photo">Photo of a textbook</button>
           <button type="button" id="guide" data-words="guide" hidden>Photo with voice help</button>
           <input type="file" id="photo" accept="image/*" hidden>

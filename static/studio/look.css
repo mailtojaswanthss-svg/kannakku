@@ -31,6 +31,7 @@ body:has(#cinema:not([hidden])){background:#09141c}
 #cinema .jump{position:absolute;top:-200px}
 #cinema .jump:focus{top:80px;z-index:8;background:#07131a}
 #returnStudio:not([hidden])~#native #hero{min-height:calc(100svh - var(--top) - 62px)} /* the first screen still ends at the bottom */
+@media(min-width:60.01rem) and (min-height:30.1rem){[data-mode="notebook"] #returnStudio:not([hidden])~#native #stage{height:calc(100svh - var(--top) - 62px)}} /* or "Why?" is under the Talk button */
 #returnStudio{margin:16px var(--edge) 0;background:#12222b;font-size:1.0625rem}
 
 /* ---- top ---- */
@@ -78,7 +79,7 @@ body:has(#cinema:not([hidden])){background:#09141c}
 #doc{color:#d0d9db}
 #liveText{margin:10px 0 0;max-height:43vh;overflow:auto;overflow-wrap:anywhere;font-size:clamp(26px,3vw,54px);font-weight:560;line-height:1.3;letter-spacing:-.01em;scrollbar-width:thin;scrollbar-color:#f3c48f #15222c;overscroll-behavior:contain;padding:.2em 5px;margin-inline:-5px}
 #liveText.long{font-size:clamp(20px,1.95vw,33px)}
-.engaged .veil{background:linear-gradient(90deg,#030b10fa,#06111be6 27%,#050c1766 40%,transparent 47%),linear-gradient(#030814b3,transparent 24%,transparent 76%,#030a13d9)}
+:is(.engaged,.touring) .veil{background:linear-gradient(90deg,#030b10fa,#06111be6 27%,#050c1766 40%,transparent 47%),linear-gradient(#030814b3,transparent 24%,transparent 76%,#030a13d9)}
 #liveText .now{color:var(--gold)}
 #liveText .lit{border-radius:.26em;background:var(--gold);box-shadow:0 0 0 .12em var(--gold);color:#191710;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #answers{flex-wrap:wrap;margin-top:22px}
@@ -158,7 +159,7 @@ body:has(#cinema:not([hidden])){background:#09141c}
 @media(max-aspect-ratio:95/100),(max-width:740px){
  #cinema{--g:5vw;--rail:min(90vw,620px)}
  .still{background-image:url(room-phone.webp)}
- .veil,.engaged .veil{background:linear-gradient(#050910d6,#08121a00 26%,#050b1330 38%,#070f19ee 58%,#080f18 76%)}
+ .veil,:is(.engaged,.touring) .veil{background:linear-gradient(#050910d6,#08121a00 26%,#050b1330 38%,#070f19ee 58%,#080f18 76%)}
  .mast{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;padding:12px 0}
  .actions{display:contents}
  #cinema #home{justify-self:start;min-width:max-content;font-size:26px;gap:6px}

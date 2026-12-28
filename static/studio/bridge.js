@@ -15,6 +15,7 @@ const paths={
  home:'M3 11l9-8 9 8v10h-6v-7H9v7H3Z',keys:'M2 5h20v14H2ZM6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 15h8',
  repeat:'M4 10a8 8 0 1 1 1 7M4 4v6h6',undo:'M9 5l-6 6 6 6M4 11h9q7 0 7 8',
  why:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3h.1',
+ down:'M12 4v16m-7-7 7 7 7-7',
  next:'M4 12h16m-7-7 7 7-7 7',send:'M3 4l18 8-18 8 3-8ZM6 12h13',
  sound:'M3 9h4l5-4v14l-5-4H3Zm13 0q3 3 0 6m3-9q6 6 0 12',
  motion:'M3 7h14m-9 5h13M3 17h12',feather:'M4 20 16 8m-9 9V9l5-5a5.7 5.7 0 0 1 8 8l-5 5Z',
@@ -24,7 +25,7 @@ function icon(b,name){
  for(let [k,v] of Object.entries({'aria-hidden':true,width:19,height:19,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round'}))svg.setAttribute(k,v)
  path.setAttribute('d',paths[name]);svg.append(path);b.querySelector('svg')?.remove();b.prepend(svg)
 }
-el.querySelectorAll('[data-icon]').forEach(b=>icon(b,b.dataset.icon))
+document.querySelectorAll('#cinema [data-icon],#tour [data-icon]').forEach(b=>icon(b,b.dataset.icon))
 let demo=null,controller,serial=0,held='home',navWas=false,lastBook,exampleIndex=0,previous='',roomPromise,latest=[],playID=0
 const inputs=[...EXAMPLE,...AND_THEN] // the same example as in the notebook, from story.js
 const english=()=>language===ENGLISH
@@ -102,7 +103,7 @@ function halt(){
 function typing(v){form.hidden=!v;$('typeBtn').setAttribute('aria-expanded',v)}
 function home(){
  halt();refresh();lock('home');el.classList.remove('engaged');panel.hidden=true;typing(false);prefs.close()
- latest=[];sync(notebook,'');$('home').focus({preventScroll:true});scrollTo(0,0);tick()
+ latest=[];sync(notebook,'');$('home').focus({preventScroll:true});scrollTo(0,0);follow();tick()
 }
 function open(nav=false){
  halt();d.hidden=true;el.hidden=true;$('native').hidden=false;$('returnStudio').hidden=false
@@ -122,7 +123,7 @@ window.addEventListener('keydown',e=>{
  if(e.target===entry&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.stopImmediatePropagation();return}
  if(e.altKey&&e.key.toLowerCase()==='v'){e.preventDefault();e.stopImmediatePropagation();open(true);return}
  if(e.key==='Escape'){e.stopImmediatePropagation();if(busy())cancel();else home();return}
- if(e.key===' '&&e.target===document.body){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)$('tryVoice').click()}
+ if(e.key===' '&&e.target===document.body&&scrollY<innerHeight/2){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)$('tryVoice').click()}
 },true)
 function busy(){return !!(controller||pendingPost||micRequest||state!=='ready'||going||d.state!=='ready')}
 for(let [id,v] of [['tryVoice','student'],['hear','monitor']]){
@@ -184,12 +185,19 @@ async function example(replay=false,line=inputs[exampleIndex]){
 }
 $('again').onclick=()=>{if(demo)example(true);else if(voice==='reader'){output.textContent='';requestAnimationFrame(()=>output.textContent=d.msg)}else submit('repeat')}
 $('studioLanguage').innerHTML=$('language').innerHTML
-function pressed(id,on){$(id).setAttribute('aria-pressed',on)}
+function pressed(b,on){(b.nodeType?b:$(b)).setAttribute('aria-pressed',on)}
 for(const node of document.querySelectorAll('[data-studio]'))node.dataset.english=node.textContent
+// The numbers are places in HELP (words.js), which has the same order in every language.
+const PHRASES=[['To look back',0,1,2,14],['To find a mistake',3,4,5,6],['To get help',12,7,13,11],['To practise',8,15,9,10]]
 function translate(){
  el.lang=webName(language);el.classList.toggle('other',!english())
- for(const node of el.querySelectorAll('[data-studio]'))node.textContent=say(node.dataset.english,node.dataset.studio)
- $('navigate').textContent=$('voice-nav').textContent
+ for(const node of document.querySelectorAll('[data-studio]'))node.textContent=say(node.dataset.english,node.dataset.studio)
+ $('navigate').textContent=document.querySelector('[data-voice-nav]').textContent=$('voice-nav').textContent
+ $('phrase-list').replaceChildren(...PHRASES.map(([title,...all])=>{
+ const box=document.createElement('div'),name=document.createElement('h3'),list=document.createElement('ul')
+ name.className='en-only';name.textContent=title;list.append(...all.map(i=>$('help').children[i].cloneNode(true)));box.append(name,list);return box
+ }))
+ for(const b of $('tongue-list').children)pressed(b,b.value===language)
  $('studioLanguage').setAttribute('aria-label',words('language'))
  $('typeBtn').setAttribute('aria-label',say('Type instead','type'))
  $('returnStudio').lang=ENGLISH;$('returnStudio').textContent=english()?'← Return to the study':'← Kannakku'
@@ -200,6 +208,49 @@ function refresh(){
  $('studioLanguage').value=language
  pressed('handsBtn',handsFree);pressed('readerBtn',voice==='reader')
  $('handsBtn').disabled=voice==='reader';$('navigate').disabled=voice==='reader'
+}
+// ---- the tour, under the first screen (tour.css)
+const calm=()=>d.quiet?'auto':'smooth'
+$('more-below').onclick=()=>{$('how').scrollIntoView({behavior:calm()});$('how-title').focus({preventScroll:true})}
+// While you scroll, the camera goes to the computer, and its screen shows the same lines as the words.
+const line=(id,left,right,status)=>({id,left,right,line:left+' = '+right,status})
+const ASKED=line(1,'2x + 5','15','start'),WRONG=line(2,'2x','20','check'),FIXED=line(2,'2x','10','ok')
+const SCENES=[[],[ASKED],[ASKED,WRONG],[ASKED,WRONG],[ASKED,FIXED]],steps=[...$('steps').children]
+let scene=-1
+function follow(){
+ if(d.hidden||el.classList.contains('engaged'))return
+ const box=$('how').getBoundingClientRect(),end=$('finish').getBoundingClientRect().top<innerHeight
+ d.past=box.bottom<0&&!end
+ const at=end?SCENES.length:box.top>innerHeight*.45?-1:Math.min(SCENES.length-1,Math.max(0,Math.floor(-box.top/(box.height-innerHeight)*SCENES.length)))
+ if(at===scene)return
+ scene=at
+ const inside=at>=0&&!end
+ el.classList.toggle('touring',inside)
+ move(inside?'monitor':'home')
+ if(at<0)sync(notebook,'')
+ else d.lines=end?[ASKED,FIXED,line(3,'x','5','ok')]:SCENES[at]
+ d.active=at===3?{line:1,side:'left'}:null
+ steps.forEach((step,i)=>step.classList.toggle('now',i===Math.min(steps.length-1,Math.max(0,at))))
+}
+addEventListener('scroll',follow,{passive:true});addEventListener('resize',follow)
+$('hear-all').onclick=()=>{scrollTo(0,0);$('hear').click();output.focus({preventScroll:true})}
+for(const option of $('language').options){
+ const b=document.createElement('button');b.value=option.value;b.lang=option.lang;b.textContent=option.textContent
+ b.onclick=()=>{$('studioLanguage').value=b.value;$('studioLanguage').onchange({target:b})};$('tongue-list').append(b)
+}
+$('hear-sides').onclick=async()=>{
+ if(busy())return
+ halt();sound.wake()
+ const mark=side=>{for(const part of $('sides').children)part.classList.toggle('on',part.dataset.side===side)}
+ const parts=[['left','3 x plus 1'],['centre','equals'],['right','2 x plus 6.']].map(([side,text])=>({side,text,language:ENGLISH}))
+ await play(parts,false,i=>mark(parts[i].side));mark()
+}
+for(const b of document.querySelectorAll('[data-start]'))b.onclick=()=>{
+ const to=b.dataset.start
+ if(to==='#voice-nav')return open(true)
+ open()
+ if(to==='teachers'){const box=$('make-link').closest('details');box.open=true;box.scrollIntoView();box.firstElementChild.focus({preventScroll:true})}
+ else if(to!=='#talk')document.querySelector('#native '+to).click()
 }
 $('studioLanguage').onchange=e=>{halt();$('language').value=e.target.value;$('language').dispatchEvent(new Event('change',{bubbles:true}));home()}
 $('access').onclick=()=>{refresh();prefs.showModal();$('access').setAttribute('aria-expanded','true')}
@@ -252,7 +303,7 @@ function tick(){
  buttons.hidden=panel.hidden||active||!buttons.childElementCount
  $('hear').setAttribute('aria-disabled',String(active))
 
- if(!d.quiet&&!d.lite){
+ if(!d.quiet&&!d.lite&&!d.past){
  let level=sound.level();d.level=level;el.style.setProperty('--level',level.toFixed(3));vals.shift();vals.push(level)
  g.clearRect(0,0,220,56);g.fillStyle='#ffd39b'
  vals.forEach((v,i)=>{let h=Math.min(52,4+v*75);g.fillRect(i*6,28-h/2,3,h)})

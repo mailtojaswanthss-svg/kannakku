@@ -731,3 +731,8 @@ a { color: inherit; text-underline-offset: 0.2em; }
 @media (prefers-reduced-motion: reduce) {
   [data-voice-focus] { scroll-behavior: auto; transition: none; }
 }
+
+/* The names of the groups of buttons in the notebook. In English only. */
+.group { margin: 1.5rem 0 -0.5rem; color: var(--soft); font-size: 1.0625rem; font-weight: 500; }
+#more .buttons button { flex: 1 1 auto; }
+#notebook .pair :last-child { flex-basis: calc(50% - 0.3rem); }

@@ -222,7 +222,7 @@ let first=true,arriving=true,slow=0,prev=0
 function loop(now){
  requestAnimationFrame(loop)
  const d=window.study
- if(d.hidden||d.lite||document.hidden)return
+ if(d.hidden||d.lite||document.hidden||d.past)return
  let dt=Math.min(.1,(now-last)/1000)
  if(now<next&&lastStep===d.view)return
  lastStep=d.view;next=now+(d.quiet?140:30);last=now

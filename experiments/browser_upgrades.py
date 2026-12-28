@@ -721,7 +721,57 @@ def the_front_page_example_plays_by_itself():
 
 
 
-CHECKS = [cinematic_entry, the_front_page_example_plays_by_itself, android_audio_and_labels, language_and_control_names, an_equation_from_nowhere_asks_if_it_is_new, the_first_screen_is_not_empty_without_3d, silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
+def the_front_page_explains_itself():
+    """Under the first screen: one question is solved while you scroll, and each button starts what it names."""
+    with opened() as (page, _, __):
+        page.goto(page.url.split("?")[0])
+        page.select_option("#studioLanguage", "en-IN")
+        page.click("#more-below")
+        page.wait_for_function("document.activeElement.id === 'how-title' && study.view === 'monitor'")
+        seen = page.evaluate("""async () => {
+            const top = $('tour').offsetTop + $('how').offsetTop, long = $('how').offsetHeight - innerHeight, seen = [];
+            for (let i = 0; i < 5; i++) {
+                scrollTo({ top: top + long * (i + 0.5) / 5, behavior: 'instant' });
+                await new Promise((done) => setTimeout(done, 150));
+                seen.push(study.lines.map((line) => line.status).join() + ' ' + steps().join());
+            }
+            return seen;
+            function steps() { return [...$('steps').children].flatMap((step, i) => step.classList.contains('now') ? [i] : []); }
+        }""")
+        assert seen == [" 0", "start 1", "start,check 2", "start,check 3", "start,ok 4"], seen
+        if os.getenv("AXE_JS"):
+            page.add_script_tag(path=os.environ["AXE_JS"])
+            page.wait_for_timeout(700)
+            problems = page.evaluate(AXE)
+            assert not problems, problems
+        page.click("[data-start=teachers]")
+        assert page.locator("#make-link").is_visible()
+        page.click("#returnStudio")
+        assert page.evaluate("!study.lines.length && !notebook.lines.length")  # the example never gets into the student's own lines
+        page.click("[data-start=\"[data-say='teach me']\"]")
+        page.wait_for_function("$('reply').textContent.includes('Here is an example')")
+        page.click("#returnStudio")
+        page.click("#tongue-list [value='ta-IN']")
+        assert page.evaluate("scrollY === 0 && language === 'ta-IN'")
+        left = page.evaluate("[...document.querySelectorAll('#tour .en-only')].filter((part) => part.offsetParent).length")
+        assert not left and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def why_is_not_under_talk():
+    with opened(viewport={"width": 1366, "height": 650}) as (page, _, __):
+        page.goto(page.url.split("?")[0])
+        page.select_option("#studioLanguage", "en-IN")
+        page.click("#enter")
+        for line in ("2x+5=15", "2x=20"):
+            page.fill("#typed", line)
+            page.press("#typed", "Enter")
+            page.wait_for_function("count => notebook.lines.length === count", arg=1 if line == "2x+5=15" else 2)
+        page.wait_for_selector("#options button")
+        page.evaluate("scrollTo(0, 0)")
+        assert page.evaluate("$('options').getBoundingClientRect().bottom <= $('talk').getBoundingClientRect().top")
+
+
+CHECKS = [cinematic_entry, the_front_page_explains_itself, why_is_not_under_talk, the_front_page_example_plays_by_itself, android_audio_and_labels, language_and_control_names, an_equation_from_nowhere_asks_if_it_is_new, the_first_screen_is_not_empty_without_3d, silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
           only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_help_desk_is_a_call_of_its_own, the_teacher_gets_a_voice_note, the_tamil_demo_plays_alone, talk_covers_no_button_on_a_phone, the_example_needs_no_live_voice, a_stuck_student_gets_help,
           each_part_lights_up_as_it_is_read, they_explain_their_step, progress_counts_the_mistakes]
 
