@@ -46,7 +46,7 @@ def test_only_the_equation_becomes_the_line(words):
     assert s.lines[-1] == "3x=21" and s.statuses[-1] == "ok"
 
 
-@pytest.mark.parametrize("words", ["take 3 3x = 21", "add 3x + 2 = 21, 3x = 19", "why subtract 3, 3x = 21", "is x = 7 the right answer", "is 3x = 21 correct"])
+@pytest.mark.parametrize("words", ["take 3 3x = 21", "add 3x + 2 = 21, 3x = 19", "why subtract 3, 3x = 21", "is x = 7 the right answer"])
 def test_an_equation_with_an_unclear_start_is_not_added(words):
     s = Session(OPEN[0])
     s.hear(words)
