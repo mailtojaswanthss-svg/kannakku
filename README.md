@@ -28,6 +28,16 @@ The resolution: **"This year I will solve my equations on my own."** The skill i
 - **The demo in Tamil:** [listen to it](static/demo-tamil.mp3), sound only. Dubbed by Sarvam.
 - **Languages that work today:** Tamil, Hindi, Telugu, Malayalam, Kannada, Bengali, Marathi, Gujarati, Punjabi, Odia and English, spoken alone or mixed with English maths words. All except Tamil and English are new. We tested the new ones with computer voices, and no speaker has checked them yet.
 
+## See for yourself
+
+| Question | Where to look |
+|---|---|
+| Does it work? | [Open the app](https://kannakku-preview.onrender.com/) and press **Hear an example**: a mistake, the reason, the mended line and a two-way meaning, in about 40 seconds and without a microphone. Then use your own equation. |
+| What does Sarvam do? | It is the ears and the voice: without Sarvam, the notebook can't hear you or read your equations aloud. [Each product, its job and its code](#sarvam-models). |
+| Who needs it? | A blind student doing homework alone, who can't look back at the last line. [What a study in Indian schools found](#why). |
+| What is different? | It asks when spoken maths has two meanings, puts each side of the equation in its own ear, and names the kind of mistake but [never gives the answer](#how-it-works). |
+| Is it easy to use? | One button to talk, 11 languages, and it works by voice, keyboard or typing. We test it in real Chrome, with an automatic accessibility check. [What still needs a real phone and real students](#what-it-cant-do). |
+
 ## Try it in 60 seconds
 
 **No microphone?** [Open the app](https://kannakku-preview.onrender.com/) and press **Hear an example**. In about 40 seconds you hear a wrong step, why it is wrong, the mended line, and an equation with two meanings. Then you choose which one was meant.
@@ -108,22 +118,22 @@ Five rules we never break:
 
 ### Sarvam models
 
-The calls are in [`kannakku/sarvam.py`](kannakku/sarvam.py), except the agent's in [`drafts.py`](kannakku/drafts.py), the dubbing in [`dubbing.py`](kannakku/dubbing.py) and the help desk in [`helpdesk.py`](kannakku/helpdesk.py).
+Each one has one clear job, and none of them decides if a step is right.
 
-| Model | Job |
-|---|---|
-| **Saaras** `saaras:v4` | Turns speech in 11 languages, alone or mixed with English, into text |
-| **Bulbul** `bulbul:v4-flash` | Speaks the replies, with a native voice for each Indian language |
-| **Prism** `sarvam-prism` | Picks what an unusual command means, and which step you describe after "let me explain". It can't change a line |
-| **Sarvam 105B** `sarvam-105b-conversations` | Finds the topic of a question about the maths, and which line you mean. It never writes the reply |
-| **Gemma 4** `gemma4`, an open-weight model in Sarvam's Token Factory | The backup when a call to Sarvam 105B fails, with the same limits |
-| **Dictate** `/v2/dictate` | Shows where each step ends when you say several in one go. It can't change a line |
-| **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code picks the equations |
-| **Translate** `sarvam-translate:v1` | Puts the printed words above the questions into the student's language. It never gets an equation |
-| **Managed Agents**, with Sarvam 105B | Drafts questions for a teacher. Our own code keeps only the ones it can solve |
-| **Dubbing API** (Content Studio) | Gives a teacher's English voice note back in the student's language. It also made the Tamil sound of our demo |
-| **Voice Agents** | Answers when a teacher or parent calls the help desk from the page, in English. It is for questions about using Kannakku and never sees the notebook. In our test it refused to solve an equation, twice. No teacher or parent has tried it yet |
-| **Cowork** | Wrote our [guide for a first lesson](docs/TEACHER_GUIDE.md), once, from facts we gave it. We checked every step |
+| Model | Job | Code |
+|---|---|---|
+| **Saaras** `saaras:v4` | Turns speech in 11 languages, alone or mixed with English, into text | [`sarvam.py`](kannakku/sarvam.py) `transcribe` |
+| **Bulbul** `bulbul:v4-flash` | Speaks the replies, with a native voice for each Indian language | [`sarvam.py`](kannakku/sarvam.py) `speak` |
+| **Prism** `sarvam-prism` | Picks what an unusual command means, and which step you describe after "let me explain". It can't change a line | [`sarvam.py`](kannakku/sarvam.py) `choose_command`, `choose_move` |
+| **Sarvam 105B** `sarvam-105b-conversations` | Finds the topic of a question about the maths, and which line you mean. It never writes the reply | [`sarvam.py`](kannakku/sarvam.py) `question_topic` |
+| **Gemma 4** `gemma4`, an open-weight model in Sarvam's Token Factory | The backup when a call to Sarvam 105B fails, with the same limits | [`sarvam.py`](kannakku/sarvam.py) `_classify` |
+| **Dictate** `/v2/dictate` | Shows where each step ends when you say several in one go. It can't change a line | [`sarvam.py`](kannakku/sarvam.py) `dictate_steps` |
+| **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code picks the equations | [`sarvam.py`](kannakku/sarvam.py) `read_page` |
+| **Translate** `sarvam-translate:v1` | Puts the printed words above the questions into the student's language. It never gets an equation | [`sarvam.py`](kannakku/sarvam.py) `translate` |
+| **Managed Agents**, with Sarvam 105B | Drafts questions for a teacher. Our own code keeps only the ones it can solve | [`drafts.py`](kannakku/drafts.py) `draft` |
+| **Dubbing API** (Content Studio) | Gives a teacher's English voice note back in the student's language. It also made the Tamil sound of our demo | [`dubbing.py`](kannakku/dubbing.py) `prepare` |
+| **Voice Agents** | Answers when a teacher or parent calls the help desk from the page, in English. It is for questions about using Kannakku and never sees the notebook. In our test it refused to solve an equation, twice. No teacher or parent has tried it yet | [`helpdesk.py`](kannakku/helpdesk.py) `call_address` |
+| **Cowork** | Wrote our [guide for a first lesson](docs/TEACHER_GUIDE.md), once, from facts we gave it. We checked every step | Used once, outside the app |
 
 ## Results
 
