@@ -103,7 +103,7 @@ flowchart TD
 **AI listens and speaks. Plain code does the maths.** Our own rules turn the words into an equation. The checker solves the last
 good line and the new line, and compares them. In a sum without x, it works out both sides with exact fractions. No AI model decides whether a step is right.
 
-**Common replies start fast and cost nothing.** 1,547 fixed sentences in 11 languages, such as "Check line 2", are recorded once with Bulbul
+**Common replies start fast and cost nothing.** 1,555 fixed sentences in 11 languages, such as "Check line 2", are recorded once with Bulbul
 and play from our own site. Only your own equations and numbers are spoken live.
 
 How it handles questions about the maths is in [CONVERSATION.md](docs/CONVERSATION.md).
@@ -158,7 +158,10 @@ One person from outside our team so far, on 27 December. They agreed to be filme
 | T1 | It heard their first equation right. Then they said "Another question" and a new equation. It didn't understand, put the new equation under the old one, and marked their next right step "Check". | "Another question" with an equation now starts it. A new equation that doesn't belong to the open question is now asked about. Their words are [a test](tests/test_new_question.py). They have not tried it again yet. |
 
 On 28 December we also typed what a new person might say first, such as "I want to solve 5x + 3 = 2x + 24" and "so the answer is x = 7".
-Eight of those sentences failed, though no wrong line was added. All eight work now, and they are [tests](tests/test_first_sentences.py). That was us, not a new tester.
+Eight of those sentences failed, though no wrong line was added. All eight work now, and they are [tests](tests/test_first_sentences.py).
+
+That night we typed 22 more on the live site, such as "is 3x = 21 correct?" and "the value of x is 7". One was over our limit for a minute.
+Of the other 21, 15 got no useful answer. We fixed those, and they are [tests](tests/test_reviewer_sentences.py) too. Both times it was us, not a new tester.
 
 ### What it can't do
 
@@ -224,7 +227,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 ## Where things are
 
 [STATUS.md](docs/STATUS.md) lists every part, its code, and what is still waiting. [DEVELOPING.md](docs/DEVELOPING.md) is for changing the code.
-The tests: 3,227 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
+The tests: 3,345 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
 
 ## Similar projects
 

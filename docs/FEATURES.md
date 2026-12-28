@@ -80,7 +80,7 @@ A few sums, typed into the app:
   nobody has talked for about half a minute, after a problem, and when you leave the page.
 - **Two voices, never at once.** Choose Kannakku's voice or your own screen reader.
 - **Try it in the dark.** The screen goes black, and you use the notebook only by ear.
-- **Fixed sentences are recorded.** 1,547 of them, in 11 languages, such as "Check line 2". They play from our own site and use no Sarvam credits. Your equations, and sentences with your own numbers in them, are always spoken live.
+- **Fixed sentences are recorded.** 1,555 of them, in 11 languages, such as "Check line 2". They play from our own site and use no Sarvam credits. Your equations, and sentences with your own numbers in them, are always spoken live.
 - **Clear when something fails.** The "no internet" message is recorded, so you hear it even without internet.
 - **The 3D study is the front door.** The reply is in big letters, the part being said lights up, and fractions are drawn as fractions. It speaks all 11 languages. "Access" has high contrast, reduce motion and a lightweight mode with no 3D.
 - **The 3D floor is only for the eyes.** It is drawn with WebGL 2 and no library. It stays still with "reduce motion" on, and it is gone in high contrast.
