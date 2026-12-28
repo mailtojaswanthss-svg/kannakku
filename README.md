@@ -168,7 +168,7 @@ Eight of those sentences failed, though no wrong line was added. All eight work 
 - No speaker has checked the nine newer languages yet.
 - A photo of a real textbook, or of handwriting, is not tested yet.
 - It needs the internet, because the speech models run at Sarvam.
-- Our free site has a limit: about 50 spoken lines an hour for everyone on one Wi-Fi together. Typing and **Hear an example** use much less of it.
+- Our free site has a limit: about 150 spoken lines an hour for everyone on one Wi-Fi together, and about 500 a day for all visitors. Typing and **Hear an example** use much less of it.
 
 ## Privacy
 
