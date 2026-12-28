@@ -61,6 +61,19 @@ def test_the_words_of_our_own_page_need_no_reply_first(site):
     assert not page_words() & {"", " "}
 
 
+def test_a_whole_equation_can_be_said_in_one_go():
+    app = Flask(__name__)
+    equation = [{"text": text, "language": "en-IN", "side": side} for text, side in (("2 x", "left"), ("equals", "centre"), ("10.", "right"))]
+    app.add_url_rule("/api/turn", "turn", lambda: jsonify(say=[dict(PART, side="centre"), *equation]), methods=["POST"])
+    app.add_url_rule("/api/speak", "speak", lambda: b"test", methods=["POST"])
+    client = protect(app).test_client()
+    send(client)
+    whole = dict(PART, text="2 x, equals, 10.")
+    assert send(client, "speak", dict(whole, text="2 x, equals, 11.")).status_code == 403
+    assert send(client, "speak", whole).status_code == 200
+    assert send(client, "speak", whole).status_code == 403  # once for each time it is in the reply
+
+
 def test_speech_is_bound_to_reply_and_count(site):
     client, calls, _ = site
     assert send(client, "speak").status_code == 403

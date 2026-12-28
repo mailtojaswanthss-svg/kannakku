@@ -6,7 +6,7 @@ import pytest
 import app as web
 from kannakku import dialogue, sarvam
 from kannakku.conversation import CONCEPTS, LESSONS
-from kannakku.notebook import WHAT_IS_X
+from kannakku.notebook import ASK_WHY, FIRST_STEP, WHAT_IS_X
 from kannakku.replies import LANGUAGES
 from tests.test_conversation import book
 
@@ -24,7 +24,7 @@ class Student:
         self.reply = web.app.test_client().post("/api/turn", data={
             "text": text, "notebook": json.dumps(self.book), "language": self.language, "topic": json.dumps(self.topic)}).get_json()
         self.book, self.topic = self.reply["notebook"], self.reply["topic"]
-        return " ".join(part["text"] for part in self.reply["say"])
+        return " ".join(part["text"] for part in self.reply["say"] if part["text"] not in (FIRST_STEP, ASK_WHY))
 
 
 @pytest.fixture(autouse=True)

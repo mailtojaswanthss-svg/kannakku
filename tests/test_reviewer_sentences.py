@@ -35,7 +35,7 @@ def test_a_step_said_in_a_normal_way(words):
 
 
 def test_a_wrong_step_said_as_a_question_is_still_marked():
-    assert Session(QUESTION).hear("is 3x = 27 correct?") == "Line 2. 3 x equals 27. Check line 2."
+    assert Session(QUESTION).hear("is 3x = 27 correct?") == "3 x equals 27. Check line 2."
 
 
 @pytest.mark.parametrize("words", ["the value of x is 7", "value of x is 7", "x value is 7", "so the value of x = 7"])

@@ -157,7 +157,7 @@ def main():
         page.click("summary")
         choose("voice", "reader")
         enter("2x = 22")
-        assert "Check" in text("#lines") and "Line 2" in text("#announcer")
+        assert "Check" in text("#lines") and "Check line 2" in text("#announcer")
         enter("edit line 2. 2x = 12")
         assert "Matches" in text("#lines")
         page.click("[data-say=undo]")

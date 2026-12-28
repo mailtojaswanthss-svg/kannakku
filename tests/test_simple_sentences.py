@@ -65,8 +65,10 @@ def test_am_i_done(words):
 @pytest.mark.parametrize("lines", [EMPTY, QUESTION, OPEN, WRONG])
 def test_a_refusal_offers_help_and_never_a_number(words, lines):
     action, said = ask(words, lines)
-    assert action == "refuse" and said.startswith("I can't give the answer or the next step.") and not any(c.isdigit() for c in said)
-    assert ("I'm stuck" in said) == bool(lines)
+    assert action == "refuse" and said.startswith("I can't give the answer or the next step. I can check yours.")
+    assert not any(c.isdigit() for c in said.replace(reply("help_start", "en-IN"), ""))  # the example in it is always the same
+    assert said.count(".") <= 4 or not lines  # it was 6 sentences, and people found that tiring
+    assert ("I'm stuck" in said) == (lines in (QUESTION, OPEN))  # after a wrong line, the tip is to ask why
 
 
 @pytest.mark.parametrize("words", ["why did the sign change?", "why do we change the sign?", "why does the sign change", "why change the sign",

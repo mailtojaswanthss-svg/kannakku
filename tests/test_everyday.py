@@ -134,7 +134,7 @@ def test_clearing_the_notebook_asks_first():
 @pytest.mark.parametrize("words", ["hi there", "who are you", "how does this work", "can you hear me?", "ok", "I want to solve a sum", "I have a question",
                                    "How do I start?", "where do I start", "I am blind", "I'm blind"])
 def test_a_first_hello_says_what_to_do(words):
-    assert Session().hear(words).startswith("Say your question.")
+    assert Session().hear(words).startswith("Say an equation, like")
 
 
 def test_hearing_and_reading():

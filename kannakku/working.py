@@ -63,7 +63,7 @@ def split(heard: str, dictated: str) -> list[str]:
 
 def take_steps(heard: str, dictated: str, notebook: dict, language: str) -> dict:
     """Add every step as its own line, or none of them. The answer looks like the one from take_turn()."""
-    book, say, slip = deepcopy(notebook), [], None  # take_turn() changes it, and a later step may fail
+    book, say, tips, slip = deepcopy(notebook), [], [], None  # take_turn() changes it, and a later step may fail
     letter = letters.letter_in(heard) or "x"
     steps, opening = split(letters.change(heard, letter, "x"), letters.change(dictated, letter, "x")), _OPENING.match(heard)
     steps = [letters.change(step, "x", letter) for step in steps]
@@ -75,9 +75,13 @@ def take_steps(heard: str, dictated: str, notebook: dict, language: str) -> dict
             say = []
             break
         book, slip = turn["notebook"], slip or turn["slip"]  # shortcut: "my progress" counts the first slip only
-        say += turn["say"]
+        parts = [part for part in turn["say"] if not part.get("hint")]
+        if parts and parts[0]["side"] == "left":  # of a few lines, every one needs its number
+            parts.insert(0, {"text": reply("line", language, n=len(turn["notebook"]["lines"])), "language": language, "side": "centre"})
+        say += parts
+        tips = [part for part in turn["say"] if part.get("hint")]  # only after the last line
     if say:
-        return {"heard": heard, "action": "add", "notebook": book, "say": say, "slip": slip}
+        return {"heard": heard, "action": "add", "notebook": book, "say": say + tips, "slip": slip}
     say = [{"text": reply("unclear", language), "language": language, "side": "centre"}]
     return {"heard": heard, "action": "unclear", "notebook": notebook, "say": say, "slip": None}
 

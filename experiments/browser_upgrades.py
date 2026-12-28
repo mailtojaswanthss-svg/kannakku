@@ -114,6 +114,41 @@ def reply(page):
     return page.locator("#reply").inner_text()
 
 
+def a_new_student_hears_what_to_say_first():
+    with opened(["2x plus 5 equals 15", "2x = 20", "2x = 22"], mic=(4, "talk", 60)) as (page, clips, _):
+        page.evaluate("""() => { window.heard = []; const play = sound.play;
+            sound.play = (parts, ...rest) => { heard.push(parts.map((part) => part.text).join(" ")); return play(parts, ...rest) } }""")
+        page.click("#talk")  # a mouse, so the line ends by itself
+        wait_until(page, "listening")
+        assert page.evaluate("heard.length === 1 && heard[0] === FIRST_TALK && introduced")
+        page.wait_for_function("notebook.lines.length === 1")  # nobody pressed anything
+        wait_until(page, "ready")
+        assert clips.call_count == 1 and page.evaluate("heard.length === 2 && heard[1].endsWith('Now say your first step.')")
+        for _ in range(2):  # with the keyboard, only a second press ends it
+            page.focus("#talk")
+            page.keyboard.press("Space")
+            wait_until(page, "listening")
+            assert not page.evaluate("stopsByItself")
+            page.wait_for_timeout(500)
+            page.keyboard.press("Space")
+            page.wait_for_function("state === 'thinking' || state === 'speaking'")
+            wait_until(page, "ready")
+        third, fourth = page.evaluate("heard.slice(2)")  # it explains nothing twice
+        assert "To hear where to look, say, why." in third and "Check line 3" in fourth and "To hear" not in fourth, (third, fourth)
+        assert not page.evaluate("heard.slice(1).includes(FIRST_TALK)")
+
+
+def a_press_skips_the_first_sentence():
+    with opened(["x = 5"], mic=(60,)) as (page, _, __):
+        page.evaluate("() => { sound.play = () => new Promise((resolve) => { sound.stop = () => resolve('stopped') }) }")
+        page.click("#talk")
+        wait_until(page, "speaking")
+        page.click("#talk")
+        wait_until(page, "listening")
+        page.keyboard.press("Escape")
+        stays_ready(page)
+
+
 def a_pause_inside_a_line_does_not_end_it():
     with opened(["2x plus 5 equals 15", "stop"], mic=(0.3, "talk", 2.4, "talk", 60), fan=0.025) as (page, clips, _):
         page.click("#hands-free")
@@ -471,7 +506,7 @@ def each_part_lights_up_as_it_is_read():
 
         nothing = [None, None]
         lit, floor, left_over = say("2x + 7 = 19")
-        assert lit == [nothing, ["2 x plus 7", "2x + 7"], ["equals", "="], ["19.", "19"]] and floor[0] == "2x+7=19" and not left_over
+        assert lit == [nothing, ["2 x plus 7", "2x + 7"], ["equals", "="], ["19.", "19"], nothing] and floor[0] == "2x+7=19" and not left_over
         assert say("2x = 12")[0][-1] == nothing  # "Matches line 1." is not part of the equation
         for side, words, maths in (("left", "2 x plus 7.", "2x + 7"), ("right", "19.", "19")):  # only the side they asked for
             assert say(f"read the {side} side of line 1")[0] == [nothing, [words, maths]]
@@ -629,7 +664,7 @@ def android_audio_and_labels():
         events = page.evaluate("events")
         stop, = [row for row in events if row[0] == 440]
         assert stop[2] - stop[1] >= 0.28
-        assert next(row[2] for row in events if row[0] == "voice") >= stop[2] + 0.23
+        assert next(row[2] for row in events[events.index(stop):] if row[0] == "voice") >= stop[2] + 0.23
         assert page.get_by_role("button", name="Line 1", exact=False).count() == 1
         assert not page.locator("#announcer").text_content()
         page.evaluate("""() => {
@@ -721,7 +756,7 @@ def the_front_page_example_plays_by_itself():
 
 
 
-CHECKS = [cinematic_entry, the_front_page_example_plays_by_itself, android_audio_and_labels, language_and_control_names, an_equation_from_nowhere_asks_if_it_is_new, the_first_screen_is_not_empty_without_3d, silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
+CHECKS = [a_new_student_hears_what_to_say_first, a_press_skips_the_first_sentence, cinematic_entry, the_front_page_example_plays_by_itself, android_audio_and_labels, language_and_control_names, an_equation_from_nowhere_asks_if_it_is_new, the_first_screen_is_not_empty_without_3d, silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
           only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_help_desk_is_a_call_of_its_own, the_teacher_gets_a_voice_note, the_tamil_demo_plays_alone, talk_covers_no_button_on_a_phone, the_example_needs_no_live_voice, a_stuck_student_gets_help,
           each_part_lights_up_as_it_is_read, they_explain_their_step, progress_counts_the_mistakes]
 

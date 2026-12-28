@@ -14,6 +14,7 @@ from flask import jsonify, request
 
 from kannakku import helpdesk
 from kannakku.replies import ENGLISH, LANGUAGES, reply
+from kannakku.speech import aloud
 
 COOKIE = "__Host-kannakku"
 TURNS = ("/api/turn", "/api/photo", "/api/questions", "/api/draft", "/api/helpdesk")  # these make a reply, and /api/speak may only say that reply
@@ -107,7 +108,10 @@ def protect(app, clock=monotonic):
             response.headers["Cache-Control"] = "no-store"
         if request.path in TURNS and request.method == "POST" and response.status_code == 200:
             parts = response.get_json()["say"]
-            allowed = Counter(fingerprint(p["text"], p["language"]) for p in parts)
+            spoken = aloud(parts)
+            # A page that was open before 29 December asks for every part. shortcut: remove the second half after the hackathon
+            spoken += {(p["language"], p["text"]) for p in parts} - set(spoken)
+            allowed = Counter(fingerprint(text, language) for language, text in spoken)
             session = secrets.token_urlsafe(32)
             now = clock()
             with lock:

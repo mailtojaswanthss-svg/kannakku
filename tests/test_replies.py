@@ -28,7 +28,7 @@ def talk(language, *lines):
 def test_a_tamil_student_hears_tamil_with_english_maths():
     say = talk(TAMIL, "2x + 5 = 15", "2x = 20")["say"]
     assert [(part["text"], part["language"], part["side"]) for part in say] == [
-        ("லைன் 2.", TAMIL, "centre"), ("2 x", ENGLISH, "left"), ("equals", ENGLISH, "centre"),
+        ("2 x", ENGLISH, "left"), ("equals", ENGLISH, "centre"),
         ("20.", ENGLISH, "right"), ("லைன் 2 செக் பண்ணுங்க.", TAMIL, "centre")]
 
 

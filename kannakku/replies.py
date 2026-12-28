@@ -139,7 +139,7 @@ REPLIES = {
     "only_x": ("For now, I can do sums, and equations with one letter. I can't do squares, two letters, or greater than and less than yet.",
                "இப்போதைக்கு சாதாரண கணக்கும், x இருக்குற கணக்கும் மட்டும் தான் எனக்கு தெரியும். ஸ்கொயர், வேற எழுத்து, பெருசு சிறுசு கணக்கெல்லாம் இன்னும் தெரியாது."),
     # when a student is stuck
-    "help_start": ("Say your question. Or say, give me a question. Or say, teach me. You can also say all your steps in one go.",
+    "help_start": ("Say an equation, like, 2 x plus 5 equals 15. Or say, give me a question. Or say, teach me.",
                    "உங்க கணக்கை சொல்லுங்க. இல்லன்னா, ஒரு கணக்கு குடுங்கன்னு சொல்லுங்க. இல்லன்னா, சொல்லிக் குடுங்கன்னு சொல்லுங்க."),
     "help_open": ("Say your next line. To hear your lines, say, read all. To hear an example, say, I'm stuck.",
                   "உங்க அடுத்த லைனை சொல்லுங்க. உங்க லைன்களை கேக்க, எல்லாம் படிங்கன்னு சொல்லுங்க. ஒரு உதாரணம் கேக்க, புரியலன்னு சொல்லுங்க."),
@@ -160,7 +160,7 @@ REPLIES = {
     "unclear_short": ("I didn't get that.", "எனக்கு புரியல."),
     "heard_nothing": ("I didn't hear anything. Please say it again.", "எதுவும் கேக்கல. திரும்ப சொல்லுங்க."),
     "no_such_line": ("There is no line {n}.", "உங்க நோட்டுல லைன் {n} இல்ல."),
-    "no_answers": ("I can't give the answer or the next step. I can read your lines or check them.",
+    "no_answers": ("I can't give the answer or the next step. I can check yours.",
                    "விடையோ அடுத்த ஸ்டெப்போ என்னால சொல்ல முடியாது. உங்க லைனை படிச்சு காட்ட முடியும், செக் பண்ணவும் முடியும்."),
     "bad_notebook": ("I couldn't read your notebook.", "உங்க நோட்டை என்னால படிக்க முடியல."),
     "service_problem": ("The service is unavailable. Please try again later.",

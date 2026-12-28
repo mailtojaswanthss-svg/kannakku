@@ -42,15 +42,15 @@ The resolution: **"This year I will solve my equations on my own."** The skill i
 
 **No microphone?** [Open the app](https://kannakku-preview.onrender.com/) and press **Hear an example**. In about 40 seconds you hear a wrong step, why it is wrong, the mended line, and an equation with two meanings. Then you choose which one was meant.
 
-Or press **Type instead** and type these lines, or press **Try with your voice** and say them. These are its real replies.
+Or press **Type instead** and type these lines, or press **Try with your voice** and say them. These are its real replies. A tip, such as "say, why", comes only once in a visit.
 
 | You | Kannakku |
 |---|---|
 | `x plus one by two equals three` | "Did you mean the whole of x plus 1, by 2? Or x, plus 1 by 2? Say first, second, or no." |
-| `first` | "Line 1. the whole of x plus 1, by 2 equals 3." |
+| `first` | "Line 1. the whole of x plus 1, by 2 equals 3. Now say your first step." |
 | `new question` | "Say your new question." |
 | `5x + 3 = 2x + 24` | "Line 1. 5 x plus 3 equals 2 x plus 24." |
-| `3x = 27` | "Line 2. 3 x equals 27. Check line 2." |
+| `3x = 27` | "3 x equals 27. Check line 2. To hear where to look, say, why." |
 | `why?` | "Line 2. Look at the 3. When something moves across equals, its sign changes." |
 | `what changed?` | "From line 1 to line 2. Left side: 5 x plus 3, then 3 x. Right side: 2 x plus 24, then 27." |
 | `3x = 21` | "Line 2. 3 x equals 21. Matches line 1. Say undo to get your old lines back." |

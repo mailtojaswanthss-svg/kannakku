@@ -17,7 +17,7 @@ import requests
 from dotenv import load_dotenv
 
 BASE = "https://api.sarvam.ai"
-VOICES = {"ta-IN": "meenakshi_ta_narration", "en-IN": "meenakshi_ta_narration", "hi-IN": "roopa_hi_narration",
+VOICES = {"ta-IN": "meenakshi_ta_narration", "en-IN": "aparna_en_edtech", "hi-IN": "roopa_hi_narration",
           "te-IN": "kavitha_te_narration", "ml-IN": "anagha_ml_companion", "kn-IN": "chaitra_kn_narration",
           "bn-IN": "roopa_bn_conversational", "mr-IN": "neha_mr_narration", "gu-IN": "pooja_gu_conversational",
           "pa-IN": "harpreet_pa_narration", "od-IN": "jyotirmayee_or_edtech"}

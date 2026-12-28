@@ -30,6 +30,9 @@ let micRequest = null;
 let pendingPost = null; // only its owner may apply a response or finish a turn
 let limit; // the timer that ends a recording before it is too long
 let choices = []; // the questions in the last photo, or from a teacher
+const heardTips = new Set(); // tips that Kannakku has said in this visit. The same tip after every line is tiring
+let stopsByItself = false; // this line ends when the student goes quiet, also without hands-free
+let introduced = false; // it has told a new student what to say, before the first tone
 let topic = null; // what Kannakku explained last, so "say it another way" works. Never saved
 let choosing = false; // true until the student starts one of them
 let slippedNow = false; // the last turn had a slip in it
@@ -273,12 +276,15 @@ async function send(name, value, filename) {
   if ($("typed").value === value) $("typed").value = ""; // until now, so nothing typed is lost
   if (["add", "ask", "practice"].includes(answer.action)) choosing = false;
   if (["slower", "faster"].includes(answer.action)) document.querySelector("[name=slow]").checked = slow = answer.action === "slower";
+  answer.say = answer.say.filter((part) => !part.hint || !heardTips.has(part.text));
   useNotebook(answer);
   misses = answer.action === "unclear" ? misses + 1 : 0;
   const isLost = going && misses >= MISSES;
   if (isLost || answer.action === "stop") endHandsFree();
   const parts = window.pilot?.active ? pilot.mathReply(answer) : answer.say;
-  return tell(isLost ? [...parts, ours("stopped")] : parts);
+  const finished = await tell(isLost ? [...parts, ours("stopped")] : parts);
+  if (finished) for (const { hint, text } of answer.say) if (hint) heardTips.add(text); // if they stopped it, they may not have heard it
+  return finished;
 }
 
 // Invalidate before aborting. A response already being decoded can still arrive.
@@ -317,7 +323,7 @@ async function post(path, form) {
   if (session && session !== pilot.session) return undefined;
   if (!problem && answer.error !== null) {
     // Online, the server speaks only good replies, so say a sentence that has a recording.
-    const recorded = answer.say?.every((part) => RECORDED[part.language][part.text]);
+    const recorded = answer.say?.every(sound.recorded);
     problem = recorded ? answer.say : [ours("service")];
   }
   if (!problem) return answer;
@@ -388,7 +394,7 @@ async function sendText(text, listenAfter = false) {
 
 // ---------------------------------------------------------------- the microphone
 
-function pressTalk() {
+function pressTalk(event) {
   if (state === "thinking" && pendingPost) cancelPost();
   if (micRequest && state === "speaking") {
     const resume = window.pilot?.active;
@@ -402,8 +408,20 @@ function pressTalk() {
     return;
   }
   if (isBusy()) return;
+  stopsByItself = event?.pointerType === "mouse"; // not with a phone or keys: there, a screen reader may talk, and it would count as the student
   startHandsFree();
-  openMicrophone();
+  openMicrophone(isNew() ? introduce : undefined);
+}
+
+// A tone and then silence says nothing to a new student. So the first time, say what to do. In English only for now (words.js).
+function isNew() {
+  return !introduced && language === ENGLISH && voice === "kannakku" && !window.pilot?.active &&
+    !notebook.lines.length && !notebook.pending && !choices.length && !progress.length;
+}
+
+function introduce() {
+  introduced = true; // now, so a second press goes straight to the microphone
+  return tell([{ text: FIRST_TALK, language: ENGLISH, side: "centre" }]);
 }
 
 async function openMicrophone(intro) {
@@ -445,7 +463,7 @@ async function openMicrophone(intro) {
     for (const track of microphone.getTracks()) track.enabled = false;
     request.stream = microphone;
     const done = await intro();
-    if (!done || request !== micRequest || !going) {
+    if (!done || request !== micRequest || (isHandsFree && !going)) {
       microphone.getTracks().forEach(track => track.stop());
       if (request === micRequest) micRequest = null;
       return;
@@ -506,7 +524,7 @@ function record(microphone, round = 1) {
   };
   try { recorder.start(); } catch { failed(); return; }
   limit = setTimeout(endLine, LONGEST_CLIP);
-  if (going) waitForQuiet(microphone, round);
+  if (going || stopsByItself) waitForQuiet(microphone, round);
 }
 
 function dropRecording() {
@@ -586,7 +604,9 @@ function cancelRecording() {
 }
 
 // Ends the line when the student has talked, and then been quiet for a while.
+// Without hands-free, only that: people did not know that they had to press again.
 function waitForQuiet(microphone, round) {
+  if (!going) room = 1;
   const started = performance.now();
   let inARow = 0;
   let loudest = 0;
@@ -603,7 +623,7 @@ function waitForQuiet(microphone, round) {
       loudest = Math.max(loudest, level);
       if (level > Math.max(limit, loudest * QUIET)) lastHeard = now;
       else if (now - lastHeard > LINE_ENDS) endLine();
-    } else if (now - started > FRESH && !inARow) {
+    } else if (going && now - started > FRESH && !inARow) {
       if (round === ROUNDS) {
         endLine();
       } else {

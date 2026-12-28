@@ -3,7 +3,7 @@ import copy
 import pytest
 
 from kannakku import meaning
-from kannakku.notebook import MAX_HISTORY, MAX_LINES, empty, load, take_turn
+from kannakku.notebook import ASK_WHY, FIRST_STEP, MAX_HISTORY, MAX_LINES, empty, load, take_turn
 from kannakku.parser import read_side
 from kannakku.speech import say_side
 
@@ -17,10 +17,10 @@ class Session:
             self.hear(line)
 
     def hear(self, text, **options):
-        """Send one turn and return everything Kannakku says, as one string."""
+        """Send one turn and return everything Kannakku says, as one string, without the tips for a new person (test_first_minute.py)."""
         self.reply = take_turn(text, load(copy.deepcopy(self.notebook)), **options)
         self.notebook = self.reply["notebook"]
-        return " ".join(item["text"] for item in self.reply["say"])
+        return " ".join(item["text"] for item in self.reply["say"] if item["text"] not in (FIRST_STEP, ASK_WHY))
 
     @property
     def lines(self):
@@ -38,7 +38,7 @@ def test_full_session():
     s = Session()
     assert s.hear(QUESTION) == "Line 1. 5 x plus 3 equals 2 x plus 24."
     assert s.hear("Three x plus three equals twenty-four").endswith("Matches line 1.")
-    assert s.hear("Three x equals twenty-seven") == "Line 3. 3 x equals 27. Check line 3."
+    assert s.hear("Three x equals twenty-seven") == "3 x equals 27. Check line 3."
     assert s.statuses == ["start", "ok", "check"]
 
     assert s.hear("Edit line 3. Three x equals twenty-one") == "Line 3. 3 x equals 21. Matches line 2."
@@ -52,9 +52,9 @@ def test_full_session():
 def test_left_and_right_sides_go_to_the_two_ears():
     s = Session()
     s.hear("Two x plus five equals fifteen")
-    assert [(item["text"], item["side"]) for item in s.reply["say"]] == [
+    assert [(item["text"], item["side"]) for item in s.reply["say"] if not item.get("hint")] == [
         ("Line 1.", "centre"), ("2 x plus 5", "left"), ("equals", "centre"), ("15.", "right")]
-    assert [item.get("maths") for item in s.reply["say"]] == [None, "2x+5", None, "15"]
+    assert [item.get("maths") for item in s.reply["say"][:4]] == [None, "2x+5", None, "15"]
 
 
 @pytest.mark.parametrize("question", [
@@ -72,7 +72,7 @@ def test_never_reveals_the_answer(question):
 
 def test_a_check_says_only_which_line():
     s = Session(QUESTION, "Three x equals twenty-seven")
-    assert s.reply["say"][-1]["text"] == "Check line 2."
+    assert [item["text"] for item in s.reply["say"] if not item.get("hint")][-1] == "Check line 2."
 
 
 def test_two_meanings_are_asked_and_never_guessed():

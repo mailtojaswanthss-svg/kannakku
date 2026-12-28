@@ -22,6 +22,11 @@ from kannakku.speech import ask_which, say_side
 MAX_LINES = 50
 MAX_HISTORY = 20
 MAX_TEXT = 200  # characters in one spoken line
+# English only, because nobody has checked these in another language yet. They are recorded (page_voice.py).
+FIRST_STEP = "Now say your first step."
+ASK_WHY = "To hear where to look, say, why."
+ASK_EXAMPLE = "To hear an example, say, I'm stuck."
+NOT_AN_EQUATION = "I didn't get that. Say an equation, like, 2 x plus 5 equals 15. Or say, help."
 WHAT_IS_X = "x is a number we don't know yet. Your steps help you find it."  # English in every language, until a speaker writes the others
 MADE_BY_US = ""  # what we "heard" for a practice question
 PLAYED = ["2x+5=15", "2x=20"]  # the two lines of "Play an example". They are also in static/story.js
@@ -444,6 +449,10 @@ class _Turn:
         """Say one of the sentences in replies.py, in the student's language."""
         self.say.append({"text": reply(name, self.language, **values), "language": self.language, "side": "centre"})
 
+    def hint(self, text: str) -> None:
+        """What they can say next. The page says it once in a visit, because the same tip after every line is tiring."""
+        self.say.append({"text": text, "language": self.language, "side": "centre", "hint": True})
+
     def maths(self, text: str, side: str) -> None:
         """Equations are always read with English maths words."""
         self.say.append({"text": text, "language": ENGLISH, "side": side})
@@ -457,7 +466,10 @@ class _Turn:
 
     def unclear(self, name: str = "unclear") -> str:
         """Nothing changes. If we were waiting for a reply, ask again."""
-        self.tell(name)
+        if name == "unclear" and self.language == ENGLISH and not self.book["lines"]:
+            self.maths(NOT_AN_EQUATION, "centre")
+        else:
+            self.tell(name)
         self.ask()
         return "unclear"
 
@@ -483,9 +495,10 @@ class _Turn:
         elif self.book.get("explain"):
             self.tell("explain_ask")
 
-    def read(self, line: dict) -> None:
+    def read(self, line: dict, numbered: bool = True) -> None:
         """Read the stored meaning, never the heard words, then its status."""
-        self.tell("line", n=line["id"])
+        if numbered:
+            self.tell("line", n=line["id"])
         self.equation(line["meaning"])
         if line["status"] == "ok" and not has_x(line["meaning"]):
             self.tell("equal")
@@ -516,8 +529,8 @@ class _Turn:
             self.tell("removed", n=len(old))
             return
         different = [i for i in range(len(new)) if i >= len(old) or new[i]["meaning"] != old[i]["meaning"]]
-        for i in different:
-            self.read(new[i])
+        for i in different:  # "Check line 2" already has the number, so do not say it twice
+            self.read(new[i], numbered=len(different) > 1 or new[i]["status"] != "check")
         for i in range(different[-1] + 1 if different else 0, len(new)):
             status = new[i]["status"]
             if status != old[i]["status"]:
@@ -555,6 +568,7 @@ class _Turn:
                 return "full"
             self.change([*lines, _line(len(lines) + 1, heard, meanings[0])])
             self.note_slip(len(lines) + 1)
+            self.say_what_next()
             self.say_if_finished()
             return "add"
         same = lines[replace_id - 1]["meaning"] == meanings[0]
@@ -563,6 +577,7 @@ class _Turn:
             self.read(self.book["lines"][replace_id - 1])
         else:
             self.note_slip(replace_id)
+        self.say_what_next()
         self.say_if_finished()
         return "edit"
 
@@ -587,7 +602,7 @@ class _Turn:
         self.put_away()
         self.book["lines"] = _with_statuses([*kept, _line(len(kept) + 1, heard, new)])
         self.read(self.book["lines"][-1])
-        self.tell("old_lines_kept")
+        self.hint(reply("old_lines_kept", self.language))
         self.say_if_finished()
         return "edit"
 
@@ -597,6 +612,16 @@ class _Turn:
         line, above = lines[number - 1], _above(lines, number)
         if line["status"] == "check" and (not has_x(line["meaning"]) or check(above["meaning"], line["meaning"]) == "check"):
             self.slip = (_slip(lines, number) or (OTHER,))[0]
+
+    def say_what_next(self) -> None:
+        """A new person hears their line and then silence. In English only for now: the other languages need a speaker to check them."""
+        lines = self.book["lines"]
+        if self.language != ENGLISH or self.is_finished():
+            return
+        if len(lines) == 1 and has_x(lines[0]["meaning"]) and lines[0]["status"] == "start":
+            self.hint(FIRST_STEP)
+        elif lines[-1]["status"] == "check":
+            self.hint(ASK_WHY)
 
     def say_if_finished(self) -> None:
         lines = self.book["lines"]
@@ -612,6 +637,7 @@ class _Turn:
             return self.accept(meanings, heard, replace_id=None)
         self.book["lines"] = _with_statuses([_line(1, heard, meanings[0])])
         self.read(self.book["lines"][0])
+        self.say_what_next()
         return "add"
 
     def put_away(self) -> None:
@@ -686,7 +712,7 @@ class _Turn:
     def begin_line(self, pending: dict) -> str:
         """Yes, it was a new question."""
         self.start(pending["heard"], [pending["line"]])
-        self.tell("old_lines_kept")
+        self.hint(reply("old_lines_kept", self.language))
         return "add"
 
     def begin(self, equation: str) -> str:
@@ -698,7 +724,7 @@ class _Turn:
             self.tell("say_question")
             action = "new"
         if keep and action != "ask":
-            self.tell("old_lines_kept")
+            self.hint(reply("old_lines_kept", self.language))
         return action
 
     def is_next_question(self, new: dict) -> bool:
@@ -753,7 +779,7 @@ class _Turn:
         keep = self.has_open_lines()
         action = self.start(choices[number - 1], meanings)
         if keep and action == "add":
-            self.tell("old_lines_kept")
+            self.hint(reply("old_lines_kept", self.language))
         return action
 
     def has_open_lines(self) -> bool:
@@ -792,10 +818,10 @@ class _Turn:
         self.tell("easier" if easier else "practice_slip" if slip else "practice")
         first_time = not any(old and old[0]["heard"] == MADE_BY_US for old in [*self.book["history"], lines])
         self.start(MADE_BY_US, [new])
-        if first_time:
-            self.tell("ask_why")
+        if first_time and self.language != ENGLISH:  # in English, they hear it when a line needs a check
+            self.hint(reply("ask_why", self.language))
         if keep:
-            self.tell("old_lines_kept")
+            self.hint(reply("old_lines_kept", self.language))
         return "practice"
 
     def teach(self) -> str:
@@ -973,7 +999,7 @@ class _Turn:
         self.tell(name)
         self.equation(equation)
         if example["step"] < len(steps) - 1:
-            self.tell("say_next")
+            self.hint(reply("say_next", self.language))
         else:
             self.tell("example_over")
             self.book["example"] = None
@@ -1215,8 +1241,7 @@ class _Turn:
             if follow_up(self) or ask_question(self):  # clear cues first, they need no AI
                 return "conversation"
         if self.words & ASKS_FOR_ANSWER or self.asks_for_value():
-            self.tell("no_answers")
-            self.help_with("help")
+            self.refuse()
             return "refuse"
         if action is None and read_command:
             action, number = self.ask_ai(read_command)
@@ -1228,6 +1253,18 @@ class _Turn:
         if action is None or (number is not None and not self.line_exists(number)):
             return self.unclear() if action is None else "unclear"
         return self.run(action, number)
+
+    def refuse(self) -> None:
+        """Say no once and shortly. What they can do instead is a tip."""
+        self.tell("no_answers")
+        lines = self.book["lines"]
+        if self.language == ENGLISH and lines and not self.book["pending"] and not self.book.get("example") and not self.is_finished():
+            self.hint(ASK_WHY if any(line["status"] == "check" for line in lines) else ASK_EXAMPLE)
+            return
+        said = len(self.say)
+        self.help_with("help")
+        if not self.book["pending"]:
+            self.say[said:] = [{**part, "hint": True} for part in self.say[said:]]
 
     def match_command(self) -> tuple[str | None, int | None]:
         """Match a command by rules. Every word must be known, so a longer request is never half obeyed."""

@@ -228,7 +228,7 @@ def test_an_equation_from_nowhere_asks_if_it_is_new(open_lines, new, spoken):
 
 def test_no_makes_it_a_line_and_does_not_ask_twice():
     s = Session("2x+5=15", "3x + 1 = 10")
-    assert s.hear("no") == "Line 2. 3 x plus 1 equals 10. Check line 2." and s.lines == ["2x+5=15", "3x+1=10"]
+    assert s.hear("no") == "3 x plus 1 equals 10. Check line 2." and s.lines == ["2x+5=15", "3x+1=10"]
     assert s.hear("3x = 9").endswith("Check line 3.") and s.notebook["pending"] is None
 
 

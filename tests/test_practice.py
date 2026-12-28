@@ -54,7 +54,7 @@ def test_a_whole_practice_round(monkeypatch):
     monkeypatch.setattr("kannakku.practice.make", lambda kind: kinds.append(kind) or next(made))
     s = Session()
     assert s.hear("give me a question") == \
-        "Here is a question. Line 1. 3 x plus 4 equals 19. If I say check a line, you can ask why."
+        "Here is a question. Line 1. 3 x plus 4 equals 19."
     s.hear("3x = 23")
     assert "sign" in s.hear("why")
     s.hear("edit line 2. 3x = 15")
