@@ -32,6 +32,12 @@ def test_only_true_makes_it_slower(spoken, slow, pace):
     assert spoken == [("Check line 3.", "en-IN", pace)]
 
 
+def test_on_a_tamil_page_the_tamil_voice_reads_the_english_maths(spoken):
+    post({"text": "2 x, equals, 10.", "language": "en-IN", "reader": "ta-IN"})
+    post({"text": "2 x, equals, 10.", "language": "en-IN", "reader": "somebody else"})  # only our own two voices
+    assert spoken == [("2 x, equals, 10.", "en-IN", 1.0, sarvam.VOICES["ta-IN"]), ("2 x, equals, 10.", "en-IN", 1.0)]
+
+
 @pytest.mark.parametrize("body", [
     None, [], "x", {}, {"text": "hello"}, {"text": "hello", "language": "fr-FR"}, {"text": "hello", "language": ["en-IN"]},
     {"text": "", "language": "en-IN"}, {"text": "  ", "language": "en-IN"}, {"text": 5, "language": "en-IN"},

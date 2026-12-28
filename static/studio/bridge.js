@@ -27,6 +27,8 @@ function icon(b,name){
 el.querySelectorAll('[data-icon]').forEach(b=>icon(b,b.dataset.icon))
 let demo=null,controller,serial=0,held='home',navWas=false,lastBook,exampleIndex=0,previous='',roomPromise,latest=[],playID=0
 const inputs=[...EXAMPLE,...AND_THEN] // the same example as in the notebook, from story.js
+const aloud=line=>EXAMPLE_SAID[EXAMPLE.indexOf(line)]??line
+let who='' // in the example: whose turn it is to talk
 const english=()=>language===ENGLISH
 // Every other language uses only words that the notebook already has.
 const say=(en,name)=>english()?en:words(name)
@@ -131,10 +133,10 @@ for(let [id,v] of [['tryVoice','student'],['hear','monitor']]){
  for(let ev of ['blur','pointerleave'])b.addEventListener(ev,()=>{if(!busy())move(held)})
 }
 $('cancelTurn').onclick=cancel
-$('tryVoice').onclick=()=>{
+$('tryVoice').onclick=event=>{
  if(demo&&d.state==='thinking'){cancel();return}
  if(!demo&&['listening','starting','thinking'].includes(state)){if(state==='listening'){lock('monitor');pressTalk()}else cancel();return}
- halt();typing(false);show();lock('student');sync(notebook,say('Requesting the microphone…','wait'));pressTalk();tick()
+ halt();typing(false);show();lock('student');sync(notebook,say('Requesting the microphone…','wait'));pressTalk(event);tick()
 }
 function submit(q){
  if(!q.trim())return
@@ -156,14 +158,14 @@ let snapshot,said
 async function example(replay=false,line=inputs[exampleIndex]){
  const token=++serial,idx=exampleIndex
  if(!replay){snapshot=demo;said=line}
- buttons.replaceChildren();sound.stop();sound.wake();sync(snapshot,'“'+said+'”')
+ buttons.replaceChildren();sound.stop();sound.wake();sync(snapshot,'“'+aloud(said)+'”')
  const f=new FormData();f.set('text',said);f.set('language',language);f.set('notebook',JSON.stringify(snapshot))
  controller=new AbortController();let abort=controller
  const timer=setTimeout(()=>abort.abort(),25000)
  d.state='thinking';tick()
  try{
  // The student has a voice of its own, so you can tell who is talking.
- if(voice==='kannakku'&&AND_THEN.includes(said)){d.state='speaking';await sound.play([{text:said,language:'student',side:'centre'}],false,()=>{})
+ if(voice==='kannakku'&&inputs.includes(said)){d.state='speaking';who='A student says';tick();await sound.play([{text:aloud(said),language:'student',side:'centre'}],false,()=>{})
  if(token!==serial)return
  d.state='thinking'}
  const r=await fetch('/api/turn',{method:'POST',body:f,signal:abort.signal}),a=await r.json()
@@ -171,7 +173,7 @@ async function example(replay=false,line=inputs[exampleIndex]){
  if(!r.ok||!a.notebook)throw Error(say(a.error||'Could not check the example.','service'))
  demo=a.notebook;sync(demo,text(a.say),replyWords(a.say));latest=a.say
  let result
- if(voice==='kannakku'){d.state='speaking';result=await sound.play(a.say,!!demo.pending,()=>{})
+ if(voice==='kannakku'){d.state='speaking';who='Kannakku says';tick();result=await sound.play(a.say,!!demo.pending,()=>{})
  if(token!==serial)return
  if(result==='failed')output.append(' '+say('Audio unavailable. Read the reply above.','noVoice'))}
  const next=()=>{exampleIndex++;example()}
@@ -225,7 +227,7 @@ function tick(){
  if(previous!==state||lastBook!==notebook){
  previous=state
  if(state!=='ready')show()
- if(state==='listening'||state==='starting'){lock(state==='listening'||micRequest?'student':'monitor');sync(notebook,state==='listening'?say('Listening. Press again to finish.','talkName'):say(micRequest?'Starting microphone…':'Preparing…','wait'))}
+ if(state==='listening'||state==='starting'){lock(state==='listening'||micRequest?'student':'monitor');sync(notebook,state==='listening'?say(notebook.lines.length?'Listening. Say your next line.':'Listening. Say an equation, like 2x + 5 = 15.','talkName'):say(micRequest?'Starting microphone…':'Preparing…','wait'))}
  else if(state==='thinking'){lock('monitor');sync(notebook,say('Checking your words…','wait'))}
  else if(!panel.hidden){let msg=$('reply').textContent.trim()||text(reply)
  if(msg||notebook.lines.length){const spans=[...$('reply').childNodes].map(node=>node.cloneNode(true));sync(notebook,msg,spans.length?spans:null);answerControls();if(notebook.lines.length||notebook.pending)lock('monitor')}
@@ -233,7 +235,7 @@ function tick(){
  }
  }
  const waits=d.state==='thinking'||d.state==='starting'
- const status=english()?{starting:'Starting',listening:'Listening',thinking:'Processing',speaking:'Speaking',ready:'Ready'}[d.state]:waits?words('wait'):''
+ const status=english()?{starting:'Starting',listening:going||stopsByItself?'Stops when you stop talking':'Press again to finish',thinking:'One moment',speaking:demo?who:'Kannakku says',ready:'Ready'}[d.state]:waits?words('wait'):''
  if($('phase').textContent!==status)$('phase').textContent=status
  d.status=status
  const label=english()?{listening:'Stop recording',thinking:'Cancel',starting:'Cancel',speaking:'Interrupt & talk'}[d.state]||'Try with your voice':words(waits||d.state==='listening'?'stop':'talk')

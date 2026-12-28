@@ -61,7 +61,7 @@ def test_no_wrong_sum_passes_and_no_right_sum_is_called_wrong():
         assert len(meanings) == 1, text
         assert is_equal(meanings[0]) is right, text
         turn = take_turn(text, empty())
-        said = " ".join(part["text"] for part in turn["say"])
+        said = " ".join(part["text"] for part in turn["say"] if not part.get("hint"))
         assert said.endswith("Both sides are equal." if right else "Check line 1."), text
         assert "correct" not in said.lower()
 
@@ -151,7 +151,7 @@ def statuses(session):
 
 def test_the_first_line_is_checked_too():
     s = Session()
-    assert s.hear("1 by 2 plus 1 by 3 equals 2 by 5") == "Line 1. 1 by 2, plus 1 by 3 equals 2 by 5. Check line 1."
+    assert s.hear("1 by 2 plus 1 by 3 equals 2 by 5") == "1 by 2, plus 1 by 3 equals 2 by 5. Check line 1."
     assert s.hear("why") == "Line 1. The two sides are not equal. Work out each side again."
     assert s.hear("Edit line 1. 1 by 2 plus 1 by 3 equals 5 by 6") == "Line 1. 1 by 2, plus 1 by 3 equals 5 by 6. Both sides are equal."
     assert s.hear("check") == "In every line, both sides are equal."

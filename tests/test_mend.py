@@ -37,7 +37,7 @@ def test_no_still_removes_one_line_at_a_time():
 
 def test_a_line_that_does_not_fit_is_added_as_before():
     s = Session(*WRONG)
-    assert s.hear("3x = 20") == "Line 3. 3 x equals 20. Check line 3." and s.lines == [*WRONG, "3x=20"]
+    assert s.hear("3x = 20") == "3 x equals 20. Check line 3." and s.lines == [*WRONG, "3x=20"]
     assert s.hear("x = 9").endswith("Check line 4.")  # it follows from 3x = 27, and not from the question
 
 

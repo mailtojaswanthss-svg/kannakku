@@ -149,7 +149,7 @@ def test_other_words_do_not_start_a_question(text):
 
 def test_hello_names_the_earlier_slip_once_there_is_one():
     tip = "To work on it, say, practise my mistakes."
-    assert heard("hello", empty(), progress=[["sign"]])[0].startswith(f"Earlier I marked a sign mistake. {tip} Say your question.")
+    assert heard("hello", empty(), progress=[["sign"]])[0].startswith(f"Earlier I marked a sign mistake. {tip} Say an equation, like")
     assert heard("start", empty(), progress=[["numbers"]])[0].startswith(f"Earlier I marked a mistake. {tip}")
     for text, notebook, progress in (("hello", empty(), []), ("help", empty(), [["sign"]]), ("hello", empty(), [["sign"], [], []]), ("hello", book(*MOVED), [["sign"]])):
         assert tip not in heard(text, notebook, progress=progress)[0]

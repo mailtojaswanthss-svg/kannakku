@@ -62,7 +62,11 @@ function follow(parts, index) {
   const named = text.match(/(?:line|லைன்|लाइन|లైన్|ലൈൻ|ಲೈನ್|লাইন|ओळ|લાઇન|ਲਾਈਨ|ଲାଇନ) (\d+)/i)?.[1];
   const inEquation = side !== "centre" || (next === "right" && !named);
   putOut();
-  $("reply").children[index].classList.add("now", ...(inEquation ? ["lit"] : []));
+  $("reply").children[index]?.classList.add("now", ...(inEquation ? ["lit"] : []));
+  if (side === "left" && index === 0 && parts[3]) { // a wrong line starts with its equation, and its number comes after it
+    spokenLine = lineWith(parts[3].text.match(/\d+/)?.[0]) || undefined;
+    if (spokenLine) raise(spokenLine, false);
+  }
 
   const line = side === "centre" && !notebook.pending && lineWith(named);
   if (next === "left" || (next === "right" && named)) { // "Line 3." comes just before its equation. In an example, the name of the step does

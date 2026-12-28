@@ -15,7 +15,7 @@ from kannakku.limits import (RUPEES_PER_CALL, RUPEES_PER_CLIP, RUPEES_PER_COMMAN
 from kannakku.notebook import MAX_TEXT, load, take_turn
 from kannakku.photo import MAX_QUESTIONS, instruction_in, language_of, questions_in, say_question
 from kannakku.progress import load_progress
-from kannakku.replies import ENGLISH, LANGUAGES, reply, service_error
+from kannakku.replies import ENGLISH, LANGUAGES, TAMIL, reply, service_error
 from kannakku.working import has_steps, take_steps, typed_lines
 
 SPEECH_MODE = "codemix"  # writes "2x plus 5 equals 15", which our parser reads best
@@ -227,7 +227,9 @@ def speak():
     if limit := _spend(len(text) * RUPEES_PER_LETTER):
         return _problem(reply(f"limit_{limit}", language), 429, language)
     try:
-        return Response(sarvam.speak(text, language, SLOW if body.get("slow") is True else 1.0), mimetype="audio/wav")
+        # On a Tamil page, one voice says everything, also the equations, which are in English
+        speaker = [sarvam.VOICES[TAMIL]] if language == ENGLISH and body.get("reader") == TAMIL else []
+        return Response(sarvam.speak(text, language, SLOW if body.get("slow") is True else 1.0, *speaker), mimetype="audio/wav")
     except sarvam.SarvamError as error:
         return _problem(service_error(str(error), language), 502, language)
 

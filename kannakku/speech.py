@@ -90,3 +90,18 @@ def _has_by_or_into(tree) -> bool:
     if len(tree) == 2 or _is_sum(tree):
         return _has_by_or_into(tree[-1])
     return not _is_number_of_x(tree)
+
+
+def aloud(parts: list[dict]) -> list[tuple[str, str]]:
+    """What the page asks the voice for: (language, text). It says a whole equation in one go, because three clips sound like a robot.
+    The same rule is in static/sound.js."""
+    said, at = [], 0
+    while at < len(parts):
+        three = parts[at:at + 3]
+        if [part.get("side") for part in three] == ["left", "centre", "right"] and three[1]["text"] == "equals":
+            said.append((three[0]["language"], f"{three[0]['text']}, equals, {three[2]['text']}"))
+            at += 3
+        else:
+            said.append((parts[at]["language"], parts[at]["text"]))
+            at += 1
+    return said

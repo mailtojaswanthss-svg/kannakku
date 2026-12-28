@@ -56,10 +56,10 @@ A real session, typed into the app:
 
 | Student | Kannakku |
 |---|---|
-| "Five x plus three equals two x plus twenty-four" | "Line 1. 5 x plus 3 equals 2 x plus 24." |
-| "Three x equals twenty-seven" | "Line 2. 3 x equals 27. **Check line 2.**" |
+| "Five x plus three equals two x plus twenty-four" | "Line 1. 5 x plus 3 equals 2 x plus 24. Now say your first step." |
+| "Three x equals twenty-seven" | "3 x equals 27. **Check line 2.** To hear where to look, say, why." |
 | "First line enna?" | "Line 1. 5 x plus 3 equals 2 x plus 24." |
-| "What is the answer?" | "I can't give the answer or the next step. I can read your lines or check them. To hear where to look, say, why. To hear your lines, say, read all. To hear an example, say, I'm stuck." |
+| "What is the answer?" | "I can't give the answer or the next step. I can check yours." |
 | "Edit line 2. Three x equals twenty-one" | "Line 2. 3 x equals 21. **Matches line 1.**" |
 | "x plus one by two equals three" | "Did you mean the whole of x plus 1, by 2? Or x, plus 1 by 2?" |
 
@@ -67,7 +67,7 @@ A few sums, typed into the app:
 
 | Student | Kannakku |
 |---|---|
-| "1 by 2 plus 1 by 3 equals 2 by 5" | "Line 1. 1 by 2, plus 1 by 3 equals 2 by 5. **Check line 1.**" |
+| "1 by 2 plus 1 by 3 equals 2 by 5" | "1 by 2, plus 1 by 3 equals 2 by 5. **Check line 1.** To hear where to look, say, why." |
 | "Why?" | "Line 1. The two sides are not equal. Work out each side again." |
 | "Edit line 1. 1 by 2 plus 1 by 3 equals 5 by 6" | "Line 1. 1 by 2, plus 1 by 3 equals 5 by 6. **Both sides are equal.**" |
 | "15 percent of 200 equals 30" | "Line 2. 15 percent of 200 equals 30. **Both sides are equal.**" |

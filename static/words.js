@@ -139,6 +139,8 @@ const WORDS = {
 };
 
 // Commands to show in the help. tests/test_page.py checks that the app understands each one.
+const FIRST_TALK = "Say an equation, like, 2 x plus 5 equals 15. I will read it back to you."; // before the first tone. In English only, until a speaker checks it
+
 const HELP = [
   ["Read line 2", "லைன் 2 படிங்க"],
   ["Read all", "எல்லாம் படிங்க"],

@@ -89,14 +89,18 @@ const sound = (() => {
 
   // ---- Kannakku's voice ----
 
+  // On a Tamil page, the Tamil voice also reads the equations, which are in English. Then the student hears one voice.
+  const readsTamil = (part) => part.language === ENGLISH && language === TAMIL;
+  const recorded = (part) => RECORDED[readsTamil(part) ? "ta-reader" : part.language]?.[part.text];
+
   // Sentences that never change were recorded once (recorded.js). The rest is spoken live by Sarvam.
-  async function load({ text, language }) {
-    const file = RECORDED[language][text];
+  async function load(part) {
+    const file = recorded(part);
     const signal = AbortSignal.timeout(45_000);
     const response = file ? await fetch(`/static/voice/${file}`, { signal }) : await fetch("/api/speak", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, language, slow }),
+      body: JSON.stringify({ text: part.text, language: part.language, slow, ...(readsTamil(part) && { reader: TAMIL }) }),
       signal,
     });
     if (!response.ok) throw new Error(`speak: ${response.status}`);
@@ -106,7 +110,7 @@ const sound = (() => {
   }
 
   function loadOnce(part) {
-    const key = part.language + part.text + slow;
+    const key = part.language + part.text + slow + readsTamil(part);
     if (!saved.has(key)) {
       const audio = load(part);
       saved.set(key, audio);
@@ -130,28 +134,94 @@ const sound = (() => {
     return [from, to - from];
   }
 
+  // ---- a whole equation in one recording ----
+  // Three clips, "2 x plus 5", "equals" and "15", sound like a robot. So the voice says all of it in one go,
+  // and we find the two short pauses around "equals". There, the sound moves from the left ear to the right.
+
+  const FRAME = 0.01; // seconds
+  const SHORTEST_GAP = 8; // frames. Shorter ones are inside a word
+  const EQUALS = [0.25, 1.15]; // the word "equals" takes about this many seconds
+  const EQUALS_WEIGHT = 3; // as long as this many short words, with its pauses
+
+  // The text that has the whole equation, if one starts at this part. The same rule is in kannakku/speech.py.
+  function equationAt(parts, index) {
+    const [left, middle, right] = parts.slice(index, index + 3);
+    return left.side === "left" && middle?.text === "equals" && right?.side === "right" ? `${left.text}, equals, ${right.text}` : undefined;
+  }
+
+  // Roughly how long it takes to say. "24" is longer than "x".
+  const weigh = (text) => (text.match(/\d+|[a-z']+|,/gi) ?? []).reduce((sum, word) => sum + (/\d/.test(word) ? 1.5 * word.length : 1), 0);
+
+  // Where "equals" starts and ends, in seconds, or undefined if the pauses are not clear.
+  function findEquals(audio, left, right) {
+    const samples = audio.getChannelData(0);
+    const size = Math.round(audio.sampleRate * FRAME);
+    const power = Array.from({ length: Math.floor(samples.length / size) }, (_, frame) =>
+      Math.sqrt(samples.subarray(frame * size, (frame + 1) * size).reduce((sum, sample) => sum + sample * sample, 0) / size));
+    const limit = Math.max(QUIET, 0.05 * power.reduce((most, level) => Math.max(most, level), 0));
+    const loud = power.map((level) => level > limit);
+    const [begin, end] = [loud.indexOf(true), loud.lastIndexOf(true)];
+    const gaps = [];
+    for (let frame = begin, start; frame <= end; frame += 1) {
+      if (!loud[frame]) start ??= frame;
+      else if (start !== undefined) {
+        if (frame - start >= SHORTEST_GAP) gaps.push({ start: start * FRAME, end: frame * FRAME, middle: (start + frame) / 2 * FRAME });
+        start = undefined;
+      }
+    }
+    const [before, after] = [weigh(left) + 1, weigh(right)];
+    const length = (end - begin) * FRAME;
+    const at = (share) => begin * FRAME + length * share / (before + EQUALS_WEIGHT + after);
+    let best;
+    for (const [index, one] of gaps.entries()) {
+      for (const two of gaps.slice(index + 1)) {
+        if (two.start - one.end < EQUALS[0] || two.start - one.end > EQUALS[1]) continue;
+        const wrong = Math.abs(one.middle - at(before)) + Math.abs(two.middle - at(before + EQUALS_WEIGHT)); // far from where we expect it
+        const score = one.end - one.start + two.end - two.start - 1.2 * wrong / length;
+        if (!best || score > best.score) best = { score, from: one.middle, to: two.middle };
+      }
+    }
+    return best;
+  }
+
+  // One recording as three parts for play(). If we can't find the pauses, the first part has all of it, in the middle.
+  function inThree(audio, left, right) {
+    const [offset, length] = withoutSilence(audio);
+    const end = offset + length;
+    const equals = findEquals(audio, left, right);
+    if (!equals) return [{ audio, offset, length, side: "centre" }, {}, {}];
+    return [[offset, equals.from], [equals.from, equals.to], [equals.to, end]].map(([from, to], index) =>
+      ({ audio, offset: from, length: to - from, pause: index ? 0 : PAUSE }));
+  }
+
   // Only a player can slow down a recording and keep the voice from getting deep.
-  function playSlowly(file) {
+  function playSlowly(file, offset, length) {
     return new Promise((done, failed) => {
       const player = new Audio(file);
       player.playbackRate = SLOW;
       const input = new MediaElementAudioSourceNode(context, { mediaElement: player });
       input.connect(meter);
       input.connect(new StereoPannerNode(context, { pan: PAN[side] })).connect(context.destination);
-      source = { stop: () => { player.pause(); done(); } };
+      const stopIt = () => { player.pause(); done(); };
+      source = { stop: stopIt };
+      if (length !== undefined) {
+        player.currentTime = offset;
+        player.onplaying = () => setTimeout(stopIt, length / SLOW * 1000);
+      }
       player.onended = done;
       player.onerror = failed;
       player.play().catch(failed);
     });
   }
 
-  function playOne(audio) {
-    if (audio.slowFile) return playSlowly(audio.slowFile);
-    const [offset, length] = withoutSilence(audio);
+  function playOne({ audio, offset, length, pause = PAUSE }) {
+    if (!audio) return undefined; // the part before had all of the equation
+    if (audio.slowFile) return playSlowly(audio.slowFile, offset, length);
+    if (length === undefined) [offset, length] = withoutSilence(audio);
     source = new AudioBufferSourceNode(context, { buffer: audio });
     source.connect(meter);
     source.connect(new StereoPannerNode(context, { pan: PAN[side] })).connect(context.destination);
-    source.start(context.currentTime + PAUSE, offset, length);
+    source.start(context.currentTime + pause, offset, length);
     return new Promise((done) => { source.onended = done; });
   }
 
@@ -164,8 +234,15 @@ const sound = (() => {
     try {
       for (const [index, part] of parts.entries()) {
         for (let next = index; next < Math.min(index + AHEAD, parts.length); next += 1) {
-          audios[next] ??= parts[next].side === "centre" && !isQuestion ? loadOnce(parts[next]) : load(parts[next]);
-          audios[next].catch(() => {}); // the "await" below deals with it
+          if (audios[next]) continue;
+          const equation = equationAt(parts, next);
+          if (equation) {
+            const three = load({ text: equation, language: parts[next].language }).then((audio) => inThree(audio, parts[next].text, parts[next + 2].text));
+            for (const at of [0, 1, 2]) audios[next + at] = three.then((pieces) => pieces[at]);
+          } else {
+            audios[next] = (parts[next].side === "centre" && !isQuestion ? loadOnce(parts[next]) : load(parts[next])).then((audio) => ({ audio }));
+          }
+          for (const audio of audios.slice(next)) audio.catch(() => {}); // the "await" below deals with it
         }
         const audio = await audios[index];
         if (android && index === 0 && mine === current) {
@@ -174,7 +251,7 @@ const sound = (() => {
           if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
         }
         if (mine !== current) return "stopped";
-        side = part.side;
+        side = audio.side ?? part.side;
         onPart(index);
         await playOne(audio);
         if (mine !== current) return "stopped";
@@ -195,6 +272,7 @@ const sound = (() => {
   }
 
   return {
+    android, recorded,
     wake, play, prepare, stop, level, measure, stopMeasuring,
     side: () => side,
     recordingStopped,

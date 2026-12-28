@@ -6,9 +6,11 @@ import re
 import pytest
 
 from app import app
-from experiments.page_voice import more_words, sentences
+from experiments.page_voice import more_words, read_by, sentences
 from kannakku.notebook import empty, load, take_turn
+from kannakku.parser import parse
 from kannakku.replies import ENGLISH, LANGUAGES, TAMIL
+from kannakku.speech import aloud
 from production import page_words
 
 client = app.test_client()
@@ -61,16 +63,18 @@ def test_the_example_needs_no_live_voice(language):
     book, recorded, actions = empty(), sentences(), []
     first, then = (json.loads(re.search(rf"^const {name} = (\[.+?\]);", read("/static/story.js"), re.MULTILINE)[1])
                    for name in ("EXAMPLE", "AND_THEN"))
-    assert all(("student", line) in recorded for line in then)
+    said = json.loads(re.search(r"^const EXAMPLE_SAID = (\[.+?\]);", read("/static/story.js"), re.MULTILINE)[1])
+    assert all(("student", line) in recorded for line in said + then)
+    assert [parse(line) for line in said] == [parse(line) for line in first]  # the student says what we send
     for line in first + then:
         turn = take_turn(line, load(book), language=language)
         book = turn["notebook"]
         actions.append(turn["action"])
-        assert not [part for part in turn["say"] if (part["language"], part["text"]) not in recorded]
+        assert not [part for part in read_by(language, turn["say"]) if part not in recorded]
     assert actions == ["add", "add", "why", "edit", "ask"] and [line["status"] for line in book["lines"]] == ["start", "ok"]
     for answer in ("first", "second"):  # a judge can press one of the two buttons
         turn = take_turn(answer, load(book), language=language)
-        assert turn["action"] == "add" and all((part["language"], part["text"]) in recorded for part in turn["say"])
+        assert turn["action"] == "add" and all(part in recorded for part in read_by(language, turn["say"]))
 
 
 def test_every_sentence_the_page_says_itself_has_a_recording():
