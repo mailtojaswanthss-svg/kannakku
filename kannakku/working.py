@@ -8,13 +8,14 @@ import re
 from copy import deepcopy
 
 from kannakku import letters
+from kannakku.everyday import SOLVING
 from kannakku.notebook import take_turn
 from kannakku.parser import ENDINGS, VERBS, maths_in, parse
 from kannakku.replies import reply
 
 MAX_STEPS = 10  # more would not fit in a clip of 30 seconds
 # How a working may begin. The parser reads only the equation after it
-_OPENING = re.compile(r"\s*(?:(?P<question>(?:my|the) question is|solve)|first(?:ly)?|(?:(?:ok|okay|so|now|please)[\s,:]+)*(?:add|write)|(?:ok|okay)[\s,:]+so)\b[\s,:]*", re.IGNORECASE)
+_OPENING = re.compile(r"\s*(?:(?:(?:hi|hello|hey|ok|okay|so|now)[\s,:]+)*(?P<question>(?:my|the) question is|" + SOLVING + r"|solve)|first(?:ly)?|(?:(?:ok|okay|so|now|please)[\s,:]+)*(?:add|write)|(?:ok|okay)[\s,:]+so)\b[\s,:]*", re.IGNORECASE)
 # Typed steps need no Dictate: they have a comma, a full stop or a "then" between them. 2.5 and 1,000 are numbers
 _BETWEEN = re.compile(r"[,;](?!\d)|[.।](?=\s|$)|\b(?:then|so|next|therefore)\b", re.IGNORECASE)
 _CLOSES = {")", "close", "bracket", *ENDINGS}  # these belong to the step before them

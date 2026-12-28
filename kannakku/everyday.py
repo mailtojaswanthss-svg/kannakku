@@ -14,11 +14,15 @@ _SOFT = rf"(?:(?:um|uh|uhm|umm|er|hmm|ok|okay|so|now|then|and|please|well|yes|ac
 _NEXT = r"(?:(?:my|the|this|a|new|next|another)\s+)*(?:line|step|one|equation)"
 _LEADS = re.compile(
     rf"{_SOFT}(?:(?:can|could|will) you\s+|(?:let me|i want to|i will|i'll)\s+)?(?:please\s+)?"
-    rf"(?:add (?:pannu|pannunga|பண்ணு|பண்ணுங்க)|(?:add|write|put|type|enter)(?:\s+down)?(?:\s+{_NEXT}|\s+this)?(?:\s+is)?|{_NEXT} is|(?:i think|i said)(?:\s+(?:it is|it's|that))?|"
-    rf"(?:my |the )?final ?answer(?: is)?|(?:this|that|it|which) means|meaning|(?:we are|we're|i am|i'm) (?:left with|getting)|(?:that |which |this )?(?:leaves|leaving)(?: me| us)?|"
+    rf"(?:add (?:pannu|pannunga|பண்ணு|பண்ணுங்க)|(?:add|write|put|type|enter)(?:\s+down)?(?:\s+{_NEXT}|\s+this)?(?:\s+is)?|{_NEXT} is|(?:(?:my|the)\s+)?next (?:line|step)|(?:i think|i said)(?:\s+(?:it is|it's|that))?|"
+    rf"(?:my |the )?(?:final ?)?answer(?: is)?|(?:this|that|it|which) means|meaning|(?:we are|we're|i am|i'm) (?:left with|getting)|(?:that |which |this )?(?:leaves|leaving)(?: me| us)?|"
     rf"(?:adutha|அடுத்த) (?:step|ஸ்டெப்)|adhu|idhu|அது|இது|"
     rf"step (?:one|two|three|four|five|[1-9]) ?(?=[,:.])|"
     rf"it is|it's|that is|that's|this is|here is my (?:question|line)|(?:that|this|it|which) (?:gives|becomes)(?: me)?|(?:actually|maybe|well|please|yes|sorry|wait)){_GAP}", re.IGNORECASE)
+# "Okay so the question is 2x = 10", "hi, 2x = 10". What comes after these is read as if they had not said them
+_HELLO = re.compile(rf"(?:(?:hi|hello|hey|alright|toh|ab|phir|vanakkam|namaste|ok|okay|so|now|then|and|well){_GAP})*", re.IGNORECASE)
+SOLVING = r"(?:(?:i|we) (?:want|need|have) to|let['’ ]?s|let us|let me|can we|can i) (?:do|try|solve|find)"
+_THEIR_QUESTION = re.compile(rf"(?:(?:my|the) question is|{SOLVING}|(?:(?:can|could|will) you )?(?:please )?solve)\b", re.IGNORECASE)
 # They take back the last line, so it changes. Not "sorry" alone: they also say that after "I didn't get that", when the last line is fine
 _CORRECTS = re.compile(
     rf"{_SOFT}(?:(?:(?:no|nope|illa|illai|இல்ல|இல்லை|nahi|नहीं){_GAP})+{_SOFT}(?:(?:i said|it's|it is){_GAP})?|"
@@ -29,7 +33,7 @@ _DESCRIBES = re.compile(rf"{_SOFT}(?:(?:if|after|by|when|i|we|let me|let's) )*(?
 _BOTH_SIDES = re.compile(r"\s*(?:rendu|irandu|ரெண்டு|இரண்டு|2) (?:pakkamum|pakkathulayum|பக்கமும்|பக்கத்துலயும்)(?=\s)", re.IGNORECASE)
 _TAMIL_THEN = re.compile(r"\b(?:kazhich+a+|koot+ina+|vaguth+a+|vaguthaa|perukkina+)\b[\s,:]*|(?:கழிச்சா|கழித்தால்|கூட்டினா|கூட்டினால்|வகுத்தா|வகுத்தால்|பெருக்கினா|பெருக்கினால்)[\s,:]+", re.IGNORECASE)
 _THEN = re.compile(r"[,:]\s+(?=\w)|\b(?:so|then|gives?|(?:we|i) (?:get|have|got))\b\s*(?:me|us)?[\s,:]*", re.IGNORECASE)
-_TAIL = re.compile(r"(?:[\s,.:;?!]+(?:(?:is (?:that|this|it) )?(?:right|correct)|please|done|that's it|that is it|(?:is )?(?:my |the )?final answer|add (?:that|this|it)|(?:add |ஆட் )?(?:pannu|pannunga|பண்ணு|பண்ணுங்க)|podu|podunga|போடு|போடுங்க|(?:correct|right) ?ah|sariya|சரியா))+[\s?!.]*$", re.IGNORECASE)
+_TAIL = re.compile(r"(?:[\s,.:;?!]+(?:(?:is (?:that|this|it) )?(?:right|correct)|please|for me|done|is (?:my |the )?(?:next |new )?(?:line|step)|varum|varudhu|வரும்|வருது|that's it|that is it|(?:is )?(?:my |the )?final answer|add (?:that|this|it)|(?:add |ஆட் )?(?:pannu|pannunga|பண்ணு|பண்ணுங்க)|podu|podunga|போடு|போடுங்க|(?:correct|right) ?ah|sariya|சரியா))+[\s?!.]*$", re.IGNORECASE)
 _TAIL_CORRECTS = re.compile(r"[\s,]+(?:nu |ன்னு |-?ன்னு )?(?:maathu|maathunga|maaththunga|மாத்து|மாத்துங்க|மாற்றுங்க)[\s?!.]*$", re.IGNORECASE)
 
 
@@ -95,6 +99,11 @@ def equation_in(text: str) -> tuple[str, bool]:
             break
         if parse(text[found.end():]):
             return text[found.end():], False
+    rest = text[_HELLO.match(text).end():]
+    if rest != text and parse((found := equation_in(rest))[0]):
+        return found
+    if (asks := _THEIR_QUESTION.match(rest)) and parse(rest[asks.end():]):
+        return rest, False  # the notebook decides if it starts a new question
     return whole, False
 
 

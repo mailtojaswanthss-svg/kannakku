@@ -47,7 +47,8 @@ ANSWER = set("answer answers solution vidai badhil விடை பதில்"
 MINE = set("my i is are am en ennoda sariya என் என்னோட சரியா".split()) | _more("mine")
 AROUND_EQUATION = MINE - {"is"} | _more("is_there")  # "my answer is x = 5", "मेरा जवाब है x = 5"
 # "Solve 2x + 5 = 15", "find the value of x if 2x + 5 = 15". The last part keeps the x of "find x + 3 = 9"
-SOLVE = re.compile(r"\b(?:(?:can|could|will) you )?(?:please )?(?:help me )?(?:solve|find|what is|what s)\b(?: this)?(?: equation| question| problem)?(?: out)?(?: for)?(?: the value of)?"
+SOLVE = re.compile(r"\b(?:" + everyday.SOLVING + "|"
+                   r"(?:(?:can|could|will) you )?(?:please )?(?:help me )?(?:solve|find|what is|what s))\b(?: this)?(?: equation| question| problem)?(?: out)?(?: for)?(?: the value of)?"
                    r"(?: x\b(?! *[-+*/=]| (?:plus|minus|equals?|into|by|is)\b))?(?:,| if\b| when\b| in\b| where\b)?")
 
 COMMANDS = {
