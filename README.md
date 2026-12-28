@@ -75,7 +75,7 @@ wrong line and may never know.
 
 ![The notebook after two lines. Line 1 is 5x + 3 = 2x + 24, marked "Question". Line 2 is 3x = 27, marked "Check" in red. The reply says "Line 2. 3 x equals 27. Check line 2." Under the lines are buttons, such as "Why?", "Hands-free", "Teach me" and "My progress".](docs/notebook.jpg)
 
-- **Listens to maths the way people say it**, such as "Rendu x kooda anju koottina pathinanju" for 2x + 5 = 15, and reads every line back.
+- **Listens to maths the way people say it**, such as "Okay, so the question is 2x + 5 = 15" or "Rendu x kooda anju koottina pathinanju", and reads every line back.
 - **Asks when a line has two meanings.** It never guesses silently.
 - **Takes the letter in your textbook**: 3y + 2 = 11 works like 3x + 2 = 11.
 - **Checks each step**, says which line to look at, and names the kind of mistake when you ask "why?". Sums without x too.
@@ -157,6 +157,9 @@ One person from outside our team so far, on 27 December. They agreed to be filme
 |---|---|---|
 | T1 | It heard their first equation right. Then they said "Another question" and a new equation. It didn't understand, put the new equation under the old one, and marked their next right step "Check". | "Another question" with an equation now starts it. A new equation that doesn't belong to the open question is now asked about. Their words are [a test](tests/test_new_question.py). They have not tried it again yet. |
 
+On 28 December we also typed what a new person might say first, such as "I want to solve 5x + 3 = 2x + 24" and "so the answer is x = 7".
+Eight of those sentences failed, though no wrong line was added. All eight work now, and they are [tests](tests/test_first_sentences.py). That was us, not a new tester.
+
 ### What it can't do
 
 - **No blind student has tried it yet.** Monith, from our team, tried it with TalkBack on one Android phone. [Two of the six tests found problems](https://github.com/mailtojaswanthss-svg/kannakku/pull/8). They are changed now, but not tried on that phone again yet.
@@ -165,6 +168,7 @@ One person from outside our team so far, on 27 December. They agreed to be filme
 - No speaker has checked the nine newer languages yet.
 - A photo of a real textbook, or of handwriting, is not tested yet.
 - It needs the internet, because the speech models run at Sarvam.
+- Our free site has a limit: about 50 spoken lines an hour for everyone on one Wi-Fi together. Typing and **Hear an example** use much less of it.
 
 ## Privacy
 
