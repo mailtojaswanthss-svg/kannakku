@@ -1,4 +1,5 @@
 """Exercise the production guard with a local HTTPS test client and no provider."""
+import json
 import re
 from pathlib import Path
 
@@ -7,6 +8,7 @@ import requests
 from flask import Flask, jsonify, request
 
 from app import app as real_app
+from kannakku.replies import LANGUAGES, reply
 from production import NOTES, TURNS, keep_awake, page_words, protect, real_visitor
 
 BASE = "https://example.test"
@@ -112,6 +114,16 @@ def test_expiry_and_limit(site):
     assert send(client, "speak").status_code == 403
     assert send(client).status_code == 200
     assert calls == ["turn"] * 25
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_a_busy_minute_is_said_and_has_a_recording(site, language):
+    """Without say, the page told students that the service is broken. It has recordings only for sentences in recorded.js."""
+    client, _, _ = site
+    replies = [client.post("/api/turn", base_url=BASE, data={"language": language}, headers=HEADERS) for _ in range(25)]
+    assert replies[-1].status_code == 429 and replies[-1].get_json()["say"] == [{"text": reply("limit_hour", language), "language": language, "side": "centre"}]
+    recorded = (Path(__file__).parents[1] / "static/recorded.js").read_text(encoding="utf-8")
+    assert json.dumps(reply("limit_hour", language), ensure_ascii=False) in recorded
 
 
 def test_every_route_that_takes_data_is_protected():

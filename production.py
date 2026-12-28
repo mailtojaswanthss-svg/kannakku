@@ -13,6 +13,7 @@ import requests
 from flask import jsonify, request
 
 from kannakku import helpdesk
+from kannakku.replies import ENGLISH, LANGUAGES, reply
 
 COOKIE = "__Host-kannakku"
 TURNS = ("/api/turn", "/api/photo", "/api/questions", "/api/draft", "/api/helpdesk")  # these make a reply, and /api/speak may only say that reply
@@ -45,6 +46,13 @@ def protect(app, clock=monotonic):
     def denied(message, status):
         return jsonify(error=message), status
 
+    def too_many():
+        """Say it as the app says its own limits. Without say, the page tells the student that the service is broken."""
+        asked = request.form.get("language")
+        language = asked if asked in LANGUAGES else ENGLISH
+        text = reply("limit_hour", language)
+        return jsonify(error=text, say=[{"text": text, "language": language, "side": "centre"}]), 429
+
     @app.before_request
     def check_request():
         nonlocal window
@@ -66,10 +74,12 @@ def protect(app, clock=monotonic):
             if window != int(now // 60):
                 counts.clear()
                 window = int(now // 60)
-            if counts[speaking] >= (360 if speaking else 90) or counts[visitor, speaking] >= (180 if speaking else 24):
-                return denied("Too many requests. Please wait a minute.", 429)
-            counts[speaking] += 1
-            counts[visitor, speaking] += 1
+            busy = counts[speaking] >= (360 if speaking else 90) or counts[visitor, speaking] >= (180 if speaking else 24)
+            if not busy:
+                counts[speaking] += 1
+                counts[visitor, speaking] += 1
+        if busy:
+            return too_many()  # it reads the request, which can be slow, so not while others wait for the lock
         if not speaking:
             return
         data = request.get_json(silent=True)
