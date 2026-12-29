@@ -23,7 +23,7 @@ async function playExample() {
       if (!(await sendText(line))) return; // the student stopped it, or something went wrong
     }
     for (const line of isLong ? AND_THEN : []) {
-      if (!(await studentSays(line)) || !(await sendText(line))) return;
+      if (!(await studentSays(line)) || !(await sendText(line, false, true))) return;
     }
   } finally {
     if (session && session === pilot.session) pilot.demo = false;

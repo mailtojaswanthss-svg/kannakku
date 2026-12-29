@@ -45,7 +45,7 @@ function aimCamera() {
 
 // Raises one line of the notebook. It turns green or red only when Kannakku has said how it did.
 function raise(line, showStatus) {
-  const tone = { ok: "good", check: "check" }[showStatus && line.status];
+  const tone = { ok: "good", check: "check" }[showStatus && !line.depends_on && line.status];
   field.show([{ ...line.meaning, tone }]);
 }
 
@@ -74,7 +74,7 @@ function follow(parts, index) {
     if (line) raise(line, false);
     else if (parts[index + 3]?.maths) field.show([{ left: parts[index + 1].maths, right: parts[index + 3].maths }]);
   } else if (line) { // "Check line 3." or "Matches line 1."
-    if (line.status === "check") spokenLine = line;
+    if (line.status === "check" && !line.depends_on) spokenLine = line;
     if (spokenLine) raise(spokenLine, true);
   }
   field.say(inEquation ? side : undefined);

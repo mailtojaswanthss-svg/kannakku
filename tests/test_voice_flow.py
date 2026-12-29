@@ -36,7 +36,9 @@ def test_workflow(lang, question, monkeypatch):
     assert book["lines"][0]["meaning"] == {"left": "2x+5", "right": "15"}
     say("2x = 20")
     assert book["lines"][-1]["status"] == "check"
-    say("edit line 2. 2x = 10")
+    assert say("edit line 2. 2x = 10")["action"] == "ask"
+    assert book["lines"][-1]["status"] == "check"
+    say("ஆமா" if lang == "ta-IN" else "yes")
     assert book["lines"][-1]["status"] == "ok"
     say("undo")
     assert book["lines"][-1]["status"] == "check"
@@ -44,6 +46,8 @@ def test_workflow(lang, question, monkeypatch):
     assert say("x plus one by two equals three")["action"] == "ask"
     assert len(book["pending"]["options"]) == 2 and len(book["lines"]) == 2
     say("முதல்" if lang == "ta-IN" else "first")
+    assert book["pending"]["confirm"] == "edit"
+    say("ஆமா" if lang == "ta-IN" else "yes")
     assert book["lines"][-1]["meaning"]["left"] == "(x+1)/2"
 
 

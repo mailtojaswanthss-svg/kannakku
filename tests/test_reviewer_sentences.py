@@ -18,7 +18,7 @@ def test_a_question_the_way_a_textbook_says_it(words):
 def test_a_textbook_question_with_another_letter():
     s = Session()
     assert s.hear("if 3y + 2 = 11, find y").startswith("Line 1. 3 y plus 2 equals 11.")
-    assert s.hear("the value of y is 3") == "Line 2. y equals 3. Matches line 1."
+    assert s.hear("the value of y is 3") == "Line 2. y equals 3. Matches line 1. Well done! You've solved the equation correctly."
 
 
 def test_a_textbook_question_never_puts_away_open_work():
@@ -40,7 +40,7 @@ def test_a_wrong_step_said_as_a_question_is_still_marked():
 
 @pytest.mark.parametrize("words", ["the value of x is 7", "value of x is 7", "x value is 7", "so the value of x = 7"])
 def test_the_value_of_x_is_a_line(words):
-    assert Session(QUESTION).hear(words) == "Line 2. x equals 7. Matches line 1."
+    assert Session(QUESTION).hear(words) == "Line 2. x equals 7. Matches line 1. Well done! You've solved the equation correctly."
 
 
 def test_step_2_x_may_be_2x_so_it_is_not_added_as_x():
