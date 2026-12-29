@@ -2,7 +2,7 @@
 
 ## Starting
 
-Open the page over HTTPS or localhost. The first keyboard stop is the existing skip link to Talk. Tab again to **Voice navigation**, then press Enter. A screen reader user can find Voice navigation in the buttons list and activate it. Alt+V also toggles navigation when the browser and assistive technology pass that shortcut through.
+Open the page over HTTPS or localhost. The first keyboard stop is the existing skip link to Talk. Press Alt+V from anywhere, or Tab to **Settings**, press Enter, then Tab to **Voice navigation** and press Enter. The **Start** button at the top opens the same guide, and asks for your language first. Alt+V also toggles navigation when the browser and assistive technology pass that shortcut through.
 
 Allow microphone access in the browser prompt. With English selected you will hear “Welcome to Kannakku. Say Start to begin.” Wait for the rising tone. Say **Start**, **Begin**, **Let's begin** or **Open Kannakku**. These use the same Start button as a direct press. Pressing Start directly skips the greeting and asks for a language. Say English, Tamil or the name of another supported language. You can also say **read options**, **more options** and **option 2**. Tamil and English can be mixed.
 

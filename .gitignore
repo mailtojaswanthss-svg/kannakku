@@ -7,3 +7,7 @@ voices/
 recordings/
 *.joblib
 results.csv
+.frontend-tools/
+.manus-webdev/
+.manus/
+video_*_analysis_*.md
