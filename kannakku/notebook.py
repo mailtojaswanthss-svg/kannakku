@@ -479,7 +479,7 @@ def _take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comm
         action = turn.answer_question()
     elif turn.words & PUT_BACK and turn.words <= PUT_BACK | EDIT | SMALL_WORDS:
         action = turn.undo()
-    elif ask_question and turn.words & EDIT and turn.line_number()[0] is None and "x" in tidy(text).lower() and len(turn.tokens) > 3:
+    elif ask_question and turn.words & EDIT and turn.line_number()[0] is None and len(turn.tokens) > 3 and not notebook.get("explain"):
         action = ask_question(turn) or turn.edit()
         if action is True:
             action = "conversation"

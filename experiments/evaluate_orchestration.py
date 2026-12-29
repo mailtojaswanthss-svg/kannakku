@@ -75,7 +75,10 @@ def grade(kind, expected, before, result):
     if kind == "read_all":
         return maths == [side for row in RIGHT for side in row.split("=")]
     if kind == "check":
-        return action == "check" and not maths and len(result["say"]) == 1
+        if action != "check" or not result["say"]:
+            return False
+        verdict = take_turn("check", before, language=result["say"][0]["language"])
+        return text == " ".join(p["text"] for p in verdict["say"])
     if kind == "why":
         return lesson.get("topic") == "mistake" and lesson.get("line") == 2
     if kind == "again":

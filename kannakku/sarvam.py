@@ -462,6 +462,12 @@ def student_intent(text, language, lines, last):
         "destination unknown when unused. If validation failed, re-read the original words using the reason and "
         "source candidates. Do not invent a different request."
     )
+    prompt += (
+        " The first entry in lines is context, never a default selection. Infer the requested position "
+        "in the full sequence before choosing a line. For overall verification leave line null. "
+        "A retraction refers to existing work unless the speaker explicitly switches exercises. "
+        "Distinguish a request for guidance from asking for a solution. Do not treat a negated goal as an intent."
+    )
     data = {"speech": text, "language": language, "lines": lines, "state": last}
     result = _classify(prompt, json.dumps(data, ensure_ascii=False), "student_intent", TUTOR_SCHEMA, max_tokens=320)
     for key, spec in TUTOR_SCHEMA["properties"].items():

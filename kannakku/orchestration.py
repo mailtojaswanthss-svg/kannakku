@@ -128,8 +128,8 @@ def propose(turn, plan, candidates):
             return tutor.partial(turn, piece), "equation"
         return None, "equation"
     if not candidates and intent in ("edit", "add") and turn.book["lines"]:
-        target = target or len(turn.book["lines"])
-        intent = "edit"
+        if intent != "edit":
+            return None, "equation"
         before = tutor.term_span(turn.text, plan["old"])
         after = tutor.term_span(turn.text, words)
         line = turn.book["lines"][target - 1]["meaning"]
@@ -143,6 +143,8 @@ def propose(turn, plan, candidates):
     options = parse(phrase) if phrase else []
     if not options:
         return None, "edit" if target else "equation"
+    if target and options == [turn.book["lines"][target - 1]["meaning"]]:
+        return None, "edit"
     if len(options) == 2:
         turn.book["pending"] = {"options": options, "replace_id": target, "heard": phrase, "purpose": intent}
         turn.ask()
@@ -180,10 +182,20 @@ def dispatch(turn, plan, state):
         return None, "equation"
     if intent in ("check", "recall", "read_all"):
         ref = turn.line_number()[0] or ref
-        if ref and ref > state["count"]:
+        if intent == "check" and not turn.line_number()[0]:
+            # Require a grounded reference before narrowing a whole-book verdict.
+            refs = dialogue.references(turn, turn.text.lower())
+            ref = refs[0] if len(refs) == 1 else None
+        if intent == "recall" and not turn.line_number()[0]:
+            refs = dialogue.references(turn, turn.text.lower())
+            if len(refs) == 1:
+                ref = refs[0]
+        if ref is not None and not 1 <= ref <= state["count"]:
             return None, "line"
         action = ("read_line" if ref else "repeat") if intent == "recall" else intent
         return turn.run(action, ref), None
+    if intent == "explain" and plan.get("topic") in {"compare", "walk", "mistake"} and any(n is not None and n > state["count"] for n in (ref, plan.get("other"))):
+        return None, "line"
     if intent == "alternative":
         if turn.last and turn.last["times"]:
             return turn.differently(), None
