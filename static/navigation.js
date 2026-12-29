@@ -135,6 +135,8 @@ window.pilot = (() => {
     if (push && screen !== "typing" && screen !== next) history = [...history, screen].slice(-12);
     screen = next;
     pageStart = 0;
+    if (next === "home") delete document.body.dataset.workspace;
+    else document.body.dataset.workspace = "open";
     if (next !== "dark" && $("dark").open) $("dark").close();
     settings.open = next === "settings";
     teacher.open = next === "teacher";
@@ -273,6 +275,7 @@ window.pilot = (() => {
         return false;
       }
       if (node.name === "slow") return act(slow ? "fast" : "slow");
+      if (node === $("reduce-motion")) node.click();
       return speak(...describe(node));
     }
     if (node === $("contrast")) {
@@ -327,7 +330,10 @@ window.pilot = (() => {
       return false;
     }
     if (intent === "example") return press($("example"));
-    if (intent === "demo") return press($("lights-off"));
+    if (intent === "demo") {
+      place("settings");
+      return press($("lights-off"));
+    }
     if (intent === "dub") {
       place("notebook"); // settings and the teacher's part show only their own controls
       return press($("demo-tamil"));

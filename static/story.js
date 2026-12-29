@@ -47,7 +47,14 @@ $("play-line").addEventListener("click", async () => {
   setState("speaking");
   const parts = [["left", "3 x plus 1"], ["centre", "equals"], ["right", "2 x plus 6."]] // the line in the "ears" scene
     .map(([side, text]) => ({ side, text, language: ENGLISH }));
-  const result = await sound.play(parts, false, (index) => field.say(parts[index].side));
+  showReply(parts); // the same words remain available without headphones or speech
+  if (voice === "reader") {
+    setState("ready");
+    $("announcer").replaceChildren(...replyWords(parts));
+    return;
+  }
+  const result = await sound.play(parts, false, (index) => follow(parts, index));
+  stopFollowing();
   field.say();
   if (result === "stopped") return;
   setState("ready");
