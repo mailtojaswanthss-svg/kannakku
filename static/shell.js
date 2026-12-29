@@ -354,7 +354,10 @@
     // A one-shot layout check after a real change, not an animation loop.
     revealTimer = setTimeout(() => { revealTimer = null; revealFocusedControl(); }, 0);
   }
-  const observer = new MutationObserver(() => { syncEmptyState(); queueReveal(); });
+  const observer = new MutationObserver(() => {
+    syncEmptyState();
+    if (document.activeElement?.matches("input, textarea, select")) queueReveal(); // a button's answer is somewhere else, so the page may leave the button
+  });
   observer.observe($("notebook"), { attributes: true, attributeFilter: ["hidden"] });
   observer.observe($("stage"), { attributes: true, attributeFilter: ["hidden"] });
   observer.observe($("lines"), { childList: true, subtree: true });
