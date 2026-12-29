@@ -88,11 +88,11 @@ wrong line and may never know.
 - **Asks when a line has two meanings.** It never guesses silently.
 - **Takes the letter in your textbook**: 3y + 2 = 11 works like 3x + 2 = 11.
 - **Checks each step**, says which line to look at, and names the kind of mistake when you ask "why?". Sums without x too.
-- **Goes past one equation (new, in English):** squares and roots, expanding and factorising, two equations with x and y, quadratics, greater than and less than,
+- **Goes past one equation (new, in English and Tamil):** squares and roots, expanding and factorising, two equations with x and y, quadratics, greater than and less than,
   slopes and distances, sin, cos and tan, and the first steps of class 11: limits, derivatives and simple integrals.
-- **Helps you turn a story into an equation (new, in English):** say "Ravi is 5 years older than Meena, and together they are 25". It reads the story back, and checks your equation
+- **Helps you turn a story into an equation (new, in English and Tamil):** say "Ravi is 5 years older than Meena, and together they are 25". It reads the story back, and checks your equation
   and your answer against it. It never says the equation. Our own rules read the story, not AI, and it says so when it can't read one.
-- **Plays a graph (new, in English):** the tone goes up where the graph goes up, and it moves from your left ear to your right. For two equations it plays both lines together, and they become one tone where they meet.
+- **Plays a graph (new, in English and Tamil):** the tone goes up where the graph goes up, and it moves from your left ear to your right. For two equations it plays both lines together, and they become one tone where they meet.
   Then it says the shape in words. While your question is open, it does not say where the graph crosses, because that is the answer.
 - **Ends properly.** When you find the answer, it puts it back in the question, says that you are finished, and gives you the next one when you ask.
   Finished questions stay on today's homework page. Say "read my homework", or send the whole page to your teacher.
