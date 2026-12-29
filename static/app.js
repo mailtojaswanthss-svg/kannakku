@@ -129,7 +129,6 @@ function showPage() {
 }
 
 const wordProblem = element("p", "word-problem"); // it stays above the lines, because the reply changes
-wordProblem.lang = ENGLISH;
 $("lines").before(wordProblem);
 
 const isWaiting = () => notebook.lines.length === 0 && Boolean(notebook.story || notebook.example); // a word problem or a lesson, and no line yet
@@ -143,6 +142,7 @@ function showNotebook() {
   $("notebook").hidden = isEmpty;
   $("lines").replaceChildren(...notebook.lines.map(showLine));
   wordProblem.textContent = notebook.story ?? "";
+  wordProblem.lang = /[\u0B80-\u0BFF]/.test(notebook.story ?? "") ? TAMIL : ENGLISH;
   wordProblem.hidden = !notebook.story;
   const options = notebook.pending?.options ?? [];
   const isSure = notebook.pending && !options.length && (notebook.pending.confirm || notebook.pending.replace_id === null); // "start a new question?"

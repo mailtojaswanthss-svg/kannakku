@@ -14,6 +14,7 @@ from kannakku.higher_bank import BANK, WORDS
 from kannakku.higher_maths import Ask, judge, read, say
 from kannakku.notebook import empty, load, take_turn
 from kannakku.replies import TAMIL
+from kannakku.tamil_words import SENTENCES
 from tests.test_notebook import Session
 
 END = "Well done! This question is finished. For another one, say, next question."
@@ -239,7 +240,7 @@ def test_a_status_from_the_browser_is_never_trusted():
 
 
 def test_other_languages_stay_as_they_were():
-    assert take_turn("x squared = 9", empty(), language=TAMIL)["notebook"]["lines"] == []
+    assert take_turn("x squared = 9", empty(), language="hi-IN")["notebook"]["lines"] == []
 
 
 # ---- found by random use on 29 Dec: each of these stopped the server, or said something wrong
@@ -303,7 +304,8 @@ def test_a_new_visitor_can_find_the_harder_maths():
     def says(text, language="en-IN"):
         return app.test_client().post("/api/turn", data={"text": text, "language": language, "notebook": json.dumps(empty())}).get_json()["say"]
     assert says("help")[-1] == {"text": higher.MORE_MATHS, "language": "en-IN", "side": "centre", "hint": True}
-    assert higher.MORE_MATHS not in str(says("help", "ta-IN")) + str(says("what maths can you do"))
+    assert says("help", TAMIL)[-1]["text"] == SENTENCES[higher.MORE_MATHS]
+    assert higher.MORE_MATHS not in str(says("help", "hi-IN")) + str(says("what maths can you do"))
     assert Session().hear("do you know calculus").startswith("Here is a question.")
 
 
