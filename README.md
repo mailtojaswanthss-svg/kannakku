@@ -13,7 +13,7 @@ It remembers every line and says which one to check. It never gives the answer.
 
 </div>
 
-![The first screen of Kannakku. The headline says "Maths was made to be seen. Now hear it." Beside it is a paper page with two lines: 2x + 5 = 15 marked "Question", and 2x = 20 marked "Check". Under the headline are "Open notebook" and "Play an example", and at the bottom a big red Talk button.](docs/page.jpg)
+![The first screen of Kannakku. The headline says "Maths was made to be seen. Now hear it." Beside it is a paper page with two lines: 2x + 5 = 15 marked "Question", and 2x = 20 marked "Check". Under them the student asks "Why?", and Kannakku says "Look at the 5. When something moves across equals, its sign changes." Below are "Open notebook", "Play an example" and a big red Talk button.](docs/page.jpg)
 
 Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a New Skill**.
 The resolution: **"This year I will solve my equations on my own."** The skill is solving by ear.
@@ -82,7 +82,7 @@ wrong line and may never know.
 
 ## What it does
 
-![The notebook after two lines. Line 1 is 5x + 3 = 2x + 24, marked "Question". Line 2 is 3x = 27, marked "Check" in red. The reply says "Line 2. 3 x equals 27. Check line 2." Under the lines are buttons, such as "Why?", "Hands-free", "Teach me" and "My progress".](docs/notebook.jpg)
+![The notebook after two lines. Line 1 is 5x + 3 = 2x + 24, marked "Question". Line 2 is 3x = 27, marked "Check" in gold. The reply says "3 x equals 27. Check line 2. To hear where to look, say, why." Under the lines are buttons, such as "Why?" and "I'm stuck". Beside the page are "Hands-free", "Teach me" and "My progress".](docs/notebook.jpg)
 
 - **Listens to maths the way people say it**, such as "Okay, so the question is 2x + 5 = 15" or "Rendu x kooda anju koottina pathinanju", and reads every line back.
 - **Asks when a line has two meanings.** It never guesses silently.
@@ -100,6 +100,8 @@ wrong line and may never know.
 - **Lets you explain your step** in your own words, and tells you if that is not what your line does.
 - **Works by ear.** The left side is in your left ear, the right side in your right ear. It can run hands-free, and you can move around the page by voice.
 - **Reads questions from a photo** of a printed page, or from a teacher's link. A teacher can add a voice note, and hear it in the student's language before sending.
+
+![Part of the home page, on a dark band. "Left side, left ear" is in blue on the left, and "Right side, right ear" in gold on the right. Between them is a very big equation, 3x + 1 = 2x + 6, in the same two colours. Under it are "Play this line" and "Try it in the dark".](docs/ears.jpg)
 
 ![A finished quadratic equation. Line 1 is x² − 5x + 6 = 0, marked "Question". Line 2 is (x − 2)(x − 3) = 0 and line 3 is x = 2 or 3, both marked "Matches". The reply says "Put each answer back in line 1. When x is 2, both sides are 0. When x is 3, both sides are 0. Well done! This question is finished."](docs/quadratic.jpg)
 
@@ -249,7 +251,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 ## Where things are
 
 [STATUS.md](docs/STATUS.md) lists every part, its code, and what is still waiting. [DEVELOPING.md](docs/DEVELOPING.md) is for changing the code.
-The tests: 3,754 pass, and so do four scripts that test the page in real Chrome. GitHub runs them all.
+The tests: 3,753 pass, and so do four scripts that test the page in real Chrome. GitHub runs them all.
 
 ## Similar projects
 

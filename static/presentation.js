@@ -43,6 +43,7 @@ function follow(parts, index) {
 
 function stopFollowing() {
   putOut();
+  $("ears").dataset.now = "";
   spokenLine = undefined;
 }
 

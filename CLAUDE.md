@@ -46,7 +46,7 @@ kannakku/replies.py    every sentence we say, in English and Tamil
 kannakku/languages/    one file for each language after Tamil and English, for the words we understand and say. Page words: static/more-words.js
 kannakku/limits.py     use limit, so nobody can finish our credits
 kannakku/meaning.py    chooses between two meanings, or asks
-static/                index.html, style.css, app.js (each turn, and hands-free), sound.js (tones and voice), words.js (every word on the page), maths.js (draws equations)
+static/                index.html, style.css, landing.css (the home page, and showing one place at a time), app.js (each turn, and hands-free), sound.js (tones and voice), words.js (every word on the page), maths.js (draws equations)
                        camera.js (takes the photo of a page by itself), teacher.js (questions in a link)
                        presentation.js (lights up what is being said), shell.js (day and night, the settings panel, the menu), story.js (the example), recorded.js and voice/ (made by page_voice.py, never edit them)
 tests/                 pytest files
