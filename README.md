@@ -20,7 +20,9 @@ The resolution: **"This year I will solve my equations on my own."** The skill i
 
 - **Learn it:** hear an example, then try one.
 - **Practise it:** ask why a line needs checking, and "practise my mistakes" brings your slips back.
+- **Finish it:** when you find the answer, it puts it back in the question to check that it fits. Then it keeps the question on your homework page and gives you the next one.
 - **See it change:** "my progress" compares your last 5 questions with the ones before.
+- **Keep going:** new on 29 December, and in English for now, it goes from sums to class 10 topics and the first steps of calculus.
 
 **Try it now: [kannakku-preview.onrender.com](https://kannakku-preview.onrender.com/)**. Nothing to install and no account. The newest changes here can reach it a little later.
 
@@ -32,7 +34,8 @@ The resolution: **"This year I will solve my equations on my own."** The skill i
 
 | Question | Where to look |
 |---|---|
-| Does it work? | [Open the app](https://kannakku-preview.onrender.com/) and press **Hear an example**: a mistake, the reason, the mended line and a two-way meaning, in about 40 seconds and without a microphone. Then use your own equation. |
+| Does it work? | [Open the app](https://kannakku-preview.onrender.com/) and press **Hear an example**: a mistake, the reason, the mended line and a two-way meaning, in about 40 seconds and without a microphone. Then finish a question of your own, and hear it put your answer back to check it. |
+| How far does the maths go? | Say or type "x squared minus 5x plus 6 equals 0", or ask "what maths can you do?". It goes from sums to quadratics, two equations and first calculus. [What is still missing](#what-it-cant-do). |
 | What does Sarvam do? | It is the ears and the voice: without Sarvam, the notebook can't hear you or read your equations aloud. [Each product, its job and its code](#sarvam-models). |
 | Who needs it? | A blind student doing homework alone, who can't look back at the last line. [What a study in Indian schools found](#why). |
 | What is different? | It asks when spoken maths has two meanings, puts each side of the equation in its own ear, and names the kind of mistake but [never gives the answer](#how-it-works). |
@@ -54,7 +57,10 @@ Or press **Type instead** and type these lines, or press **Try with your voice**
 | `why?` | "Line 2. Look at the 3. When something moves across equals, its sign changes." |
 | `what changed?` | "From line 1 to line 2. Left side: 5 x plus 3, then 3 x. Right side: 2 x plus 24, then 27." |
 | `3x = 21` | "Line 2. 3 x equals 21. Matches line 1. Say undo to get your old lines back." |
-| `x = 7` | "Line 3. x equals 7. Matches line 2." |
+| `x = 7` | "Line 3. x equals 7. Matches line 2. Put it back in the question. When x is 7, both sides are 38. Well done! This question is finished. For another one, say, next question. It is on your homework page. To hear the page, say, read my homework." |
+| `x squared minus 5x plus 6 equals 0` | "Line 1. x squared, minus 5 x, plus 6 equals 0. Now say your first step, or the answer." |
+| `x = 2` | "Line 2. x equals 2. Matches line 1. That is one answer. There is another one." |
+| `what maths can you do?` | "I can do sums, and equations with one letter. I can also do squares, two equations, quadratics, factors, greater than and less than, slopes, sin and cos, and first calculus. To try one, say, give me a quadratic question." |
 
 ## Why
 
@@ -66,7 +72,7 @@ or ask someone to read it to you.
 A [2019 study from IIIT Bangalore](https://cags.iiitb.ac.in/wp/wp-content/uploads/publications/CreatinganAccessibilityTechnologyEcosystemforLearningScienceandMath_ACaseofVisuallyImpairedChildreninIndianSchools_MCHV-INAISWorkshop2019.pdf)
 looked at schools for the blind. Children had no textbook of their own, a maths teacher said they do not practise, and some teachers
 of maths and science had not studied them past class 7. In one school, a teacher copied a student's typed exam answers onto the answer sheet. So Kannakku
-takes a question from a photo, gives practice, explains the kind of mistake, and sends the lines to a teacher.
+takes a question from a photo, gives practice, explains the kind of mistake, and sends the lines to a teacher. And it does not stop at class 7 maths.
 
 Speaking maths is also unclear. "x plus one by two" can mean (x + 1)/2 or x + 1/2. If an app guesses, a blind student gets a
 wrong line and may never know.
@@ -88,6 +94,8 @@ wrong line and may never know.
 - **Works by ear.** The left side is in your left ear, the right side in your right ear. It can run hands-free, and you can move around the page by voice.
 - **Reads questions from a photo** of a printed page, or from a teacher's link. A teacher can add a voice note, and hear it in the student's language before sending.
 
+![A finished quadratic equation. Line 1 is x² − 5x + 6 = 0, marked "Question". Line 2 is (x − 2)(x − 3) = 0 and line 3 is x = 2 or 3, both marked "Matches". The reply says "Put each answer back in line 1. When x is 2, both sides are 0. When x is 3, both sides are 0. Well done! This question is finished."](docs/quadratic.jpg)
+
 The whole list, with real sessions, is in [FEATURES.md](docs/FEATURES.md).
 
 ## How it works
@@ -107,7 +115,7 @@ flowchart TD
 **AI listens and speaks. Plain code does the maths.** Our own rules turn the words into an equation. The checker solves the last
 good line and the new line, and compares them. In a sum without x, it works out both sides with exact fractions. No AI model decides whether a step is right.
 
-**Common replies start fast and cost nothing.** 1,577 fixed sentences in 11 languages, such as "Check line 2", are recorded once with Bulbul
+**Common replies start fast and cost nothing.** 1,580 fixed sentences in 11 languages, such as "Check line 2", are recorded once with Bulbul
 and play from our own site. Only your own equations and numbers are spoken live.
 
 How it handles questions about the maths is in [CONVERSATION.md](docs/CONVERSATION.md).
@@ -148,6 +156,7 @@ Each one has one clear job, and none of them decides if a step is right.
 | Wrong sums without x called "equal" | **0 of 1,600**, made up by [a test](tests/test_sums.py) |
 | 45 clips of 14 strangers from a [public voice set](https://huggingface.co/datasets/marsianin500/Speech2Latex), run once | **0 wrong lines** added. **24** right at once. For **15** it asked which meaning, and the right one was always a choice. For **6** it asked to hear it again. English sums without x |
 | Our 10 test lines, said by the two of us | **19 of 20** right. We built the parser with these lines, so this is not our accuracy |
+| The new maths: 51 sentences, said three times by one computer voice | **148 of 153** heard and read right. The other five added no wrong line. We mended our reader with these same sentences, so this is not our accuracy |
 | Time from sending a clip to the first sound, on our laptop | middle **1.7 s**, slowest **2.9 s** |
 | Equations with x from new people, in our own app | **Not measured yet.** [One person](#people-who-tried-it) is too few |
 
@@ -161,11 +170,8 @@ One person from outside our team so far, on 27 December. They agreed to be filme
 |---|---|---|
 | T1 | It heard their first equation right. Then they said "Another question" and a new equation. It didn't understand, put the new equation under the old one, and marked their next right step "Check". | "Another question" with an equation now starts it. A new equation that doesn't belong to the open question is now asked about. Their words are [a test](tests/test_new_question.py). They have not tried it again yet. |
 
-On 28 December we also typed what a new person might say first, such as "I want to solve 5x + 3 = 2x + 24" and "so the answer is x = 7".
-Eight of those sentences failed, though no wrong line was added. All eight work now, and they are [tests](tests/test_first_sentences.py).
-
-That night we typed 22 more on the live site, such as "is 3x = 21 correct?" and "the value of x is 7". One was over our limit for a minute.
-Of the other 21, 15 got no useful answer. We fixed those, and they are [tests](tests/test_reviewer_sentences.py) too. Both times it was us, not a new tester.
+On 28 December we also typed what a new person might say, such as "I want to solve 5x + 3 = 2x + 24" and "is 3x = 21 correct?". Eight failed the
+first time, and 15 of 21 others that night. We fixed them, and they are [tests](tests/test_first_sentences.py) [now](tests/test_reviewer_sentences.py). This was us, not new testers.
 
 ### What it can't do
 
@@ -232,7 +238,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 ## Where things are
 
 [STATUS.md](docs/STATUS.md) lists every part, its code, and what is still waiting. [DEVELOPING.md](docs/DEVELOPING.md) is for changing the code.
-The tests: 3,487 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
+The tests: 3,492 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
 
 ## Similar projects
 
@@ -242,7 +248,7 @@ We are not the first to work on this.
 - [Phoenix](https://arxiv.org/abs/2508.07576) is a research editor for spoken equations that uses language models.
 - [Ezhuthu](https://github.com/devasahithiyan/ezhuthu) and [Apni Kalam](https://github.com/Astro907/apni-kalam) let blind students write exams by voice, in Tamil and other languages.
 
-Kannakku is for a smaller moment: a student doing their own algebra homework. It asks when a line has two meanings, and it checks
+Kannakku is for a smaller moment: a student doing their own maths homework. It asks when a line has two meanings, and it checks
 each step and names the kind of mistake, without giving the answer.
 
 ## Team

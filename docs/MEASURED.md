@@ -24,6 +24,7 @@ The short version is in the [README](../README.md).
 | Numbers in our replies, spoken in 11 languages and heard back by Saaras | In Kannada, Bulbul said 150 as 100, and dropped the tens in other numbers such as 120, 250 and 750. We send all 81 such numbers as words now, and **81 of 81** were heard right. In the other ten languages, with about 15 numbers in each, we found no number said as a different number. Saaras could not make out one of them, 15 in Bengali. No person has listened to these. [Survive India](https://github.com/wicolian/survive-india) found this fault, and we checked ours because of them |
 | The new English voice (28 December), with numbers that are easy to mix up, such as 13 and 30, 3 tries each, heard back by Saaras | **48 of 48** right. The old voice had 45 of 48. With 16 equations, 2 tries each, both had 31 of 32: the new voice's 118 was once heard as 180. On a Tamil page, the old voice still reads the equations. No person checked these clips |
 | 45 other clips from the same voice set: 14 people, 3 of them new to us, and 29 different sums | We chose them by their text, before listening, and ran them once, on 26 December. **0 wrong lines** were added. **24** were right at once. **15** had two meanings, so the app asked, and the right one was always a choice. For **6** it said "please say it again". English sums without x, so this is not a score for algebra |
+| The new maths (29 December): 51 sentences, such as "x squared minus 5x plus 6 equals 0", said three times by one computer voice | **148 of 153** heard and read right, and the other five added no wrong line. [The script](../experiments/hear_higher.py). We mended our reader with these same sentences, so this is not our accuracy |
 | Equations with x from new people, in our own app | Not measured yet |
 
 We built the parser with those 10 lines, so 19 of 20 is **not** our accuracy. The 100 steps are made up and typed in.
@@ -34,9 +35,8 @@ The made-up mistakes are counted by [another script](../experiments/count_slips.
 
 - Not a whole school syllabus: no geometry proofs, constructions, statistics, matrices, logarithms or graphs. No letters e, i, l and o. Powers stop at 12, and equations at the fourth degree.
 - Powers, two unknowns, greater than and less than, coordinates, sin, cos and tan, limits, derivatives and integrals are new, and work in English only. We tested them with typed lines,
-  and with about 15,000 random turns to find crashes. No student has tried them.
-- One computer voice said 51 such sentences three times: [148 of 153 were heard and read right](../experiments/hear_higher.py), and the other five added no wrong line.
-  We mended our reader with those same sentences, so this is **not** our accuracy, and a computer voice speaks more clearly than people do.
+  and with about 40,000 random turns to find crashes. No student has tried them.
+- By voice, only one computer voice has tried the new maths, and it speaks more clearly than people do.
 - "200 plus 10 percent" can mean two things, so it asks you to say it again. Say "200 plus 10 percent of 200".
 - Say "into", "times" or "cross" to multiply. If you type "7 x 40", it can't tell that x from the unknown, so it asks again.
 - Sums must be exact. "1 by 3 equals 0.33" gets "check", because 0.33 is a little less.

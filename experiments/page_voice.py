@@ -35,7 +35,7 @@ STUDENT, STUDENT_VOICE = "student", "dev_en_conversational"  # who asks in "Play
 TAMIL_READER = "ta-reader"  # English maths in the Tamil voice, so a Tamil student hears one voice. The same name is in static/sound.js
 ENGLISH_ONLY = (
     WHAT_IS_X, FIRST_STEP, ASK_WHY, ASK_EXAMPLE, NOT_AN_EQUATION, WELL_DONE,
-    higher.SAY_ANSWER, higher.SECOND, higher.ONE_MORE, higher.NEVER_MEET, higher.OTHER_KIND, higher.CANT, higher.OVER, higher.NOT_OVER,
+    higher.SAY_ANSWER, higher.SECOND, higher.ONE_MORE, higher.NEVER_MEET, higher.OTHER_KIND, higher.CANT, higher.OVER, higher.NOT_OVER, higher.NO_NUMBER, higher.MENU, higher.MORE_MATHS,
     homework.ON_THE_PAGE, homework.NOTHING_YET, homework.HAND_IN, *(topic["how"] for topic in BANK.values()),
     "3 x plus 1, equals, 2 x plus 6.",  # the line in the story. Equations are always read in English
     "The service took too long. Please try again.",  # from sarvam.py, which has no Tamil
