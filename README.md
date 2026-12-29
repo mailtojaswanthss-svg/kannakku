@@ -267,7 +267,7 @@ each step and names the kind of mistake, without giving the answer.
 | | Work |
 |---|---|
 | [Jaswanth](https://github.com/mailtojaswanthss-svg) | Parser, checker, notebook, app, submission |
-| [Monith](https://github.com/monithcodes-creator) | Sarvam calls, hosting setup, voice clips, pause model |
+| [Monith](https://github.com/monithcodes-creator) | Sarvam calls, hosting setup, voice clips |
 | Both | Page, testing, README, video |
 
 We used Claude Code, an AI coding tool, to help write this project. Licence: [MIT](LICENSE).
