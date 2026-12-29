@@ -85,7 +85,7 @@ def test_words_and_two_letters_are_not_an_equation_with_one(words):
     assert letter_in(words) is None
 
 
-@pytest.mark.parametrize("side", ["3y+x", "3e", "3é", "yy", "3y;"])
+@pytest.mark.parametrize("side", ["3e", "3é", "3y;", "3y+x+z+a"])
 def test_a_bad_letter_from_the_browser_is_refused(side):
     book = take_turn("3y = 9", empty())["notebook"]
     book["lines"][0]["meaning"]["left"] = side

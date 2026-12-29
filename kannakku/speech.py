@@ -31,6 +31,12 @@ def say_number(value: Fraction) -> str:
     return f"{digits[:-places]}.{digits[-places:]}" if places else digits
 
 
+def say_value(value) -> str:
+    """A number that we worked out: 5, "minus 5" or "7 by 2"."""
+    words = f"{abs(value.numerator)} by {value.denominator}" if value.denominator > 1 else str(abs(value.numerator))
+    return f"minus {words}" if value < 0 else words
+
+
 def _words(tree, alone: bool = False) -> str:
     """alone means nothing is said after this part, so "the whole of" cannot be misheard."""
     if isinstance(tree, Fraction):

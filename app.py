@@ -9,7 +9,7 @@ from flask import Flask, Response, jsonify, request
 from itsdangerous import BadData, URLSafeTimedSerializer
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from kannakku import conversation, dialogue, drafts, dubbing, helpdesk, navigation, sarvam, tutor
+from kannakku import conversation, dialogue, drafts, dubbing, helpdesk, homework, navigation, sarvam, tutor
 from kannakku.limits import (RUPEES_PER_CALL, RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_DICTATION, RUPEES_PER_DRAFT,
                               RUPEES_PER_LETTER, RUPEES_PER_PHOTO, RUPEES_PER_TRANSLATED_LETTER, Budget)
 from kannakku.notebook import MAX_TEXT, load, take_turn
@@ -57,6 +57,7 @@ def turn():
         choices = _load_choices(json.loads(request.form.get("choices", "[]")))
         progress = load_progress(json.loads(request.form.get("progress", "[]")))
         last = dialogue.load_topic(json.loads(request.form.get("topic", "null")), len(notebook["lines"]))
+        work = homework.load_work(json.loads(request.form.get("homework", "[]")))
     except (ValueError, RecursionError):
         return _problem(reply("bad_notebook", language), 400, language)
 
@@ -74,6 +75,8 @@ def turn():
             heard = ""  # nothing is broken. take_turn() asks again
     if heard is None:
         return _problem(reply("heard_nothing", language), 400, language)
+    if homework.asks(heard) and not notebook["pending"]:
+        return jsonify(heard=heard, action="homework", notebook=notebook, say=homework.read_out(work), slip=None, topic=last, error=None)
     if audio and "screen" in request.form:
         try:
             labels = json.loads(request.form.get("controls", "[]"))
@@ -88,9 +91,17 @@ def turn():
     if has_steps(heard, notebook):
         answer = take_steps(heard, _find_steps(audio, language) if audio else typed_lines(heard), notebook, language)
         if audio or answer["action"] == "add":
-            return jsonify(**answer, error=None)
-    return jsonify(**take_turn(heard, notebook, audio, _read_command, language, choices, progress, _read_move,
-                               _ask_question, last=last), error=None)
+            return jsonify(**_with_homework(answer, language), error=None)
+    answer = take_turn(heard, notebook, audio, _read_command, language, choices, progress, _read_move, _ask_question, last=last)
+    return jsonify(**_with_homework(answer, language), error=None)
+
+
+def _with_homework(answer: dict, language: str) -> dict:
+    """Tell the page when a question is finished, so it keeps it for the teacher."""
+    finished = answer["action"] in ("add", "edit") and homework.is_finished(answer["notebook"])
+    if finished and language == ENGLISH:
+        answer["say"].append({"text": homework.ON_THE_PAGE, "language": ENGLISH, "side": "centre", "hint": True})
+    return {**answer, "finished": finished}
 
 
 @app.post("/api/photo")

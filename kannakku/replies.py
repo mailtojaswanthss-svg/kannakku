@@ -136,7 +136,7 @@ REPLIES = {
     "not_changed": ("Cancelled. Nothing changed.", "சரி, விட்டுட்டேன். எதுவும் மாத்தல."),
     # problems
     "unclear": ("I didn't get that. Please say it again, or say, help.", "எனக்கு புரியல. திரும்ப சொல்லுங்க, இல்லன்னா உதவின்னு சொல்லுங்க."),
-    "only_x": ("For now, I can do sums, and equations with one letter. I can't do squares, two letters, or greater than and less than yet.",
+    "only_x": ("I can't use that here. If it is a different question, say, new question, and then say it. If I still can't, I don't know that kind yet.",
                "இப்போதைக்கு சாதாரண கணக்கும், x இருக்குற கணக்கும் மட்டும் தான் எனக்கு தெரியும். ஸ்கொயர், வேற எழுத்து, பெருசு சிறுசு கணக்கெல்லாம் இன்னும் தெரியாது."),
     # when a student is stuck
     "help_start": ("Say an equation, like, 2 x plus 5 equals 15. Or say, give me a question. Or say, teach me.",

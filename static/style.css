@@ -380,6 +380,7 @@ main .line {
     var(--gold);
   transition: scale 250ms var(--ease);
 }
+.equals.other { background: var(--gold); color: var(--gold-ink); font-size: 2rem; font-weight: 800; line-height: 2.6rem; text-align: center; } /* ≥ is a letter, not two bars */
 .line .equals.now { scale: 1.16; outline: 0.25rem solid var(--ink); }
 
 .ok .status { color: var(--mint); font-weight: 600; }

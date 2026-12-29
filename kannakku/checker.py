@@ -31,6 +31,13 @@ def is_equal(meaning: dict) -> bool | None:
         return None
 
 
+def side_at_answer(meaning: dict) -> tuple[Rational, Rational] | None:
+    """The answer, and what both sides are worth when it is put back. None if there is not exactly one answer."""
+    if (answer := _solution(meaning)) is None:
+        return None
+    return answer, Rational(_to_sympy(read_side(meaning["left"])).subs(X, answer))
+
+
 def _solution(meaning: dict) -> Rational | None:
     """The one value of x that fits, or None if we cannot be sure there is exactly one."""
     try:

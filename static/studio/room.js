@@ -186,7 +186,7 @@ function draw(d){
  c.fillStyle=lit?'#223844':'#162935';c.beginPath();c.roundRect(42,y-112,1068,ROW-12,16);c.fill()
  if(lit||l.status==='check'){c.fillStyle=lit?'#ffd291':color;c.fillRect(42,y-92,8,120)}
  c.fillStyle='#c0d4db';c.font='600 38px '+FONT;c.fillText(l.status==='ask'?'':String(l.id),74,y-18)
- const sides=[drawMaths(l.left),document.createTextNode('='),drawMaths(l.right)],size=104
+ const sides=[drawMaths(l.left),document.createTextNode(l.sign||'='),drawMaths(l.right)],size=104
  const widths=sides.map(side=>write(c,side,0,0,size)),gap=26
  const fit=Math.min(1,690/(widths.reduce((a,b)=>a+b)+2*gap))
  c.save();c.translate(l.status==='ask'?84:134,y);c.scale(fit,fit)
