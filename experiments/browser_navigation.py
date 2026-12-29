@@ -12,7 +12,11 @@ def loop():
     with opened(["Let's begin", "English", "stop"], mic=(1.2, "talk", 60)) as (page, clips, _):
         assert page.evaluate("state === 'ready' && !recorder")
         page.keyboard.press("Tab")
-        page.keyboard.press("Tab")
+        assert page.locator(".skip").evaluate("node => node === document.activeElement")
+        for _ in range(16):
+            page.keyboard.press("Tab")
+            if page.evaluate("document.activeElement.id === 'voice-nav'"):
+                break
         assert page.evaluate("document.activeElement.id === 'voice-nav'")
         page.keyboard.press("Enter")
         wait_until(page, "listening")
@@ -73,6 +77,23 @@ def solve(commands, language):
         assert page.evaluate("notebook.lines.map(l=>l.meaning.right)") == ["15", "10", "5"]
         assert page.evaluate("notebook.lines[2].status") == "ok"
         assert clips.call_count == len(commands)
+        page.keyboard.press("Escape")
+        stays_ready(page)
+
+
+def motion_preference_by_voice():
+    commands = ["start", "English", "settings", *["next option"] * 4, "select this", "select this"]
+    with opened(commands, voice=False) as (page, _, _):
+        page.click("#voice-nav")
+        for index, _ in enumerate(commands):
+            turn(page)
+            if index == 6:
+                assert page.evaluate("document.activeElement.id === 'reduce-motion'")
+            if index == 7:
+                assert page.locator("#reduce-motion").is_checked()
+                assert page.evaluate("localStorage.getItem('kannakku-motion') === 'reduce'")
+        assert not page.locator("#reduce-motion").is_checked()
+        assert page.evaluate("localStorage.getItem('kannakku-motion') === 'full'")
         page.keyboard.press("Escape")
         stays_ready(page)
 
@@ -284,6 +305,7 @@ if __name__ == "__main__":
             ("start pannunga", "tamil", "line 1 padinga", "home ku po", "ta-IN"),
         ]:
             solve([start, lang, "2x+5=15", "2x=20", "edit line two 2x=10", "x=5", read, home], code)
+        motion_preference_by_voice()
         features()
         cursor()
         the_agent_by_voice()

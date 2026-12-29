@@ -352,11 +352,14 @@ function useNotebook(answer) {
   rememberWork(answer);
   save();
   showNotebook();
-  if (wasEmpty || !notebook.lines.length || smallScreen.matches) scrollTo({ top: 0, behavior: "instant" }); // the reply is at the top
+  // A typing student keeps their place; the reply is also announced. Voice turns
+  // can still return to the reply, as before, without moving keyboard focus.
+  const typing = $("typing").contains(document.activeElement);
+  if (!typing && (wasEmpty || !notebook.lines.length || smallScreen.matches)) scrollTo({ top: 0, behavior: "instant" });
   if (!changed) return;
   const row = $("lines").querySelector(`[data-id="${changed.id}"]`);
   row.classList.add("new");
-  if (!smallScreen.matches) row.scrollIntoView({ block: "nearest" });
+  if (!typing && !smallScreen.matches) row.scrollIntoView({ block: "nearest" });
 }
 
 // The server says a new line as a left part and a right part. Keep those words for the list of lines.
