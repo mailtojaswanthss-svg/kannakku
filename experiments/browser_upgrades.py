@@ -737,7 +737,7 @@ def unified_interface_is_the_fresh_home():
     """The root route is the current notebook interface, not a separate cinema/studio shell."""
     with opened(voice=False, start_at="/", **PHONE) as (page, _, _):
         assert page.locator("#story").is_visible()
-        assert " ".join(page.locator("#hero-title").inner_text().split()) == "Say your algebra. Hear it back."
+        assert " ".join(page.locator("#hero-title").inner_text().split()) == "Maths was made to be seen. Now hear it."
         for selector in ("#open-notebook", "#example", "#talk", "#typed", "#begin", "#open-settings-drawer", "#language"):
             assert page.locator(selector).is_visible(), selector
         for anchor in ("#workspace", "#features", "#teachers"):
