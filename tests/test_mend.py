@@ -14,7 +14,7 @@ def test_they_mend_a_line_and_finish():
     s = Session(*WRONG)
     assert s.hear("3x = 21") == "Line 2. 3 x equals 21. Matches line 1." + UNDO and s.reply["action"] == "edit" and not s.reply["slip"]
     assert s.lines == ["5x+3=2x+24", "3x=21"]
-    assert s.hear("x = 7") == "Line 3. x equals 7. Matches line 2. Well done! You've solved the equation correctly."
+    assert s.hear("x = 7") == "Line 3. x equals 7. Matches line 2. Well done! This question is finished."
     assert "finished" in s.hear("am I done?") and s.hear("is my answer right?") == "Every line matches."
 
 
