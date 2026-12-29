@@ -388,6 +388,8 @@ def all_eleven_languages_fit_required_viewports():
                 if width in (1440, 390):
                     assert_voice_dock_fits(page, width)
                 if width == 390:
+                    rows = page.evaluate("document.querySelector('.header-links a').getBoundingClientRect().height")
+                    assert rows < 50, (language, rows)  # the menu never breaks into three lines
                     example_box = page.locator("#play-line").bounding_box()
                     assert example_box and example_box["width"] >= 100, (language, example_box)
             if (width, height) == (360, 410):
