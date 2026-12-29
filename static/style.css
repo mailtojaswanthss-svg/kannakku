@@ -3059,8 +3059,8 @@ html[data-theme="light"] #language option { background: #fffdf8; color: #13213c;
   .header-controls { display: contents; }
   .header-tools { grid-area: 1 / 2; justify-self: end; gap: 0; }
   #language { max-width: 8.2rem; }
-  .settings-trigger { width: 2.75rem; min-width: 2.75rem; padding: 0; }
-  .settings-trigger span { display: none; }
+  .settings-trigger { position: relative; width: 2.75rem; min-width: 2.75rem; padding: 0; }
+  .settings-trigger span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* still its name for a screen reader */
   .header-links { grid-area: 2 / 1; margin-inline: -0.4rem 0; gap: 0; }
   .header-links a { padding: 0 0.4rem; font-size: 0.9rem; line-height: 1.2; white-space: normal; }
   .starts button { min-width: 0; max-width: 100%; }
