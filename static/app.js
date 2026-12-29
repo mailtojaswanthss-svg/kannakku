@@ -395,6 +395,7 @@ function useNotebook(answer) {
   // can still return to the reply, as before, without moving keyboard focus.
   const typing = $("typing").contains(document.activeElement);
   if (!typing && (wasEmpty || !notebook.lines.length || smallScreen.matches)) goToReply();
+  else if (!typing) $("reply-title").scrollIntoView({ block: "nearest", behavior: "instant" });
   if (!changed) return;
   const row = $("lines").querySelector(`[data-id="${changed.id}"]`);
   row.classList.add("new");
