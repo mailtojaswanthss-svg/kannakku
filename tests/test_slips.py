@@ -8,7 +8,7 @@ import pytest
 from kannakku.checker import check
 from kannakku.practice import FOR_SLIP
 from kannakku.replies import REPLIES
-from kannakku.slips import find_slip
+from kannakku.slips import find_slip, is_unrelated
 
 
 def slip(above, line):
@@ -44,9 +44,38 @@ def test_names_the_slip(above, line, expected):
     ("2x=-2", "x=-4"),  # took away 2, or multiplied by 2?
     ("2x+5=15", "3x=40"),
     ("5x+3=2x+24", "x=1"),
+    ("x+1/2=3", "x+1=6"),  # the plain numbers were multiplied by 2, but not the x. So the x part is not "fine"
+    ("x-1/3=2", "x-1=6"),
+    ("3=x+1/2", "6=x+1"),
+    ("2x+3/4=5", "2x+3=20"),
+    ("x+2/4=1", "x+2=4"),
+    ("x+1/2=5/3", "x+3=10"),
 ])
 def test_says_nothing_when_it_cannot_tell(above, line):
     assert slip(above, line) is None
+
+
+@pytest.mark.parametrize("above,line,expected", [
+    ("x+1/2=3", "x=5/3", ("numbers", "")),  # no part was multiplied, so only the sum can be wrong
+    ("x+1/2=3", "x=7/2", ("sign", "1 by 2")),
+])
+def test_a_fraction_does_not_hide_another_slip(above, line, expected):
+    assert slip(above, line) == expected
+
+
+def test_a_half_cleared_fraction_is_never_blamed_on_the_wrong_part():
+    for under in range(2, 6):
+        for top in range(1, 8):
+            for right in range(1, 8):
+                for sign in "+-":
+                    if top % under:
+                        found = slip(f"x{sign}{top}/{under}={right}", f"x{sign}{top}={right * under}")
+                        assert found is None or found[0] not in ("numbers", "x_part")
+
+
+def test_a_half_cleared_fraction_is_still_a_step_and_not_a_new_question():
+    above, line = {"left": "x+1/2", "right": "3"}, {"left": "x+1", "right": "6"}
+    assert not is_unrelated(above, line)
 
 
 def signed(number):
