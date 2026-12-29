@@ -398,6 +398,8 @@ def _any_letter(heard: str, notebook: dict, audio: bytes | None = None, read_com
     is_other = bool(now and (said or asked) and (said or asked) != now)
     turn = _take_turn(text, book, audio, read_command, language, with_x, *args, is_other=is_other, **more)
 
+    if turn["action"] == "navigate":
+        return {"action": "navigate", "intent": turn["intent"], "say": []}
     lines, after = turn["notebook"]["lines"], turn["notebook"]["pending"]
     letter = letters.of_lines(lines) or (now if turn["action"] == "edit" else None)
     if not letter and lines and lines[0]["heard"] != MADE_BY_US:
@@ -494,6 +496,8 @@ def _take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comm
         action = turn.unclear("only_x")
     else:
         action = turn.command(read_command, read_move, ask_question)
+    if action == "navigate":
+        return {"action": "navigate", "intent": turn.navigation, "say": [], "notebook": notebook}
     if action not in KEEPS_EXAMPLE:
         turn.book["example"] = None
     if action not in KEEPS_EXPLAIN:
@@ -1360,13 +1364,16 @@ class _Turn:
                 self.tell("help_example")
                 return "help"  # the example stays open
         if action is None and ask_question and not self.book.get("explain") and not self.book.get("example"):
-            from kannakku.dialogue import follow_up
+            from kannakku.dialogue import CONCEPT, WHAT_IT_MEANS, follow_up
             # A transition or dictated sentence can contain a concept name incidentally.
-            from kannakku.tutor import composing
-            announcing = composing(self.text)
+            from kannakku.parser import maths_in
+            bits = maths_in(self.text)
+            # A concept noun alone inside a sentence is not a request for its definition.
+            incidental = any(re.search(cue, self.text.lower()) for name, cue in CONCEPT.items() if name in {"equation", "coefficient", "constant", "variable", "fraction"}) and not WHAT_IT_MEANS.search(self.text.lower())
+            announcing = ("=" in bits[1:] and any(i.isdecimal() for i in bits)) or incidental or len(self.tokens) > 8
             if not announcing and follow_up(self):
                 return "conversation"
-            if routed := ask_question(self):
+            if len(self.tokens) > 1 and (routed := ask_question(self)):
                 return "conversation" if routed is True else routed
         if self.words & ASKS_FOR_ANSWER or self.asks_for_value():
             self.refuse()
@@ -1381,6 +1388,9 @@ class _Turn:
             return "help"
         if action in ("help", "stuck", "slower"):
             return self.help_with(action)
+        if action is None and ask_question and not self.book.get("example") and not self.book.get("explain"):
+            from kannakku.orchestration import clarify
+            return clarify(self, "intent")
         if action is None or (number is not None and not self.line_exists(number)):
             return self.unclear() if action is None else "unclear"
         return self.run(action, number)

@@ -35,6 +35,8 @@ let choices = []; // the questions in the last photo, or from a teacher
 const heardTips = new Set(); // tips that Kannakku has said in this visit. The same tip after every line is tiring
 let stopsByItself = false; // this line ends when the student goes quiet, also without hands-free
 let introduced = false; // it has told a new student what to say, before the first tone
+// Ephemeral semantic dialogue only. Never persist, send raw past speech or store audio.
+let recentTurns = [];
 let topic = null; // what Kannakku explained last, so "say it another way" works. Never saved
 let choosing = false; // true until the student starts one of them
 let slippedNow = false; // the last turn had a slip in it
@@ -307,6 +309,7 @@ async function send(name, value, filename) {
   form.append("progress", JSON.stringify(progress.map(({ slips }) => slips)));
   form.append("topic", JSON.stringify(topic));
   form.append("homework", JSON.stringify(todaysWork()));
+  form.append("recent", JSON.stringify(recentTurns));
   const controls = filename && window.pilot?.active ? pilot.attach(form) : [];
   if (filename) form.append(name, value, filename);
   else form.append(name, value);
@@ -383,6 +386,10 @@ function useNotebook(answer) {
   const before = new Map(notebook.lines.map((line) => [line.id, nameOf(line.meaning)]));
   notebook = answer.notebook;
   topic = answer.topic ?? null;
+  if (["new", "practice", "undo"].includes(answer.action) || notebook.lines.length <= 1 && ["add", "edit"].includes(answer.action)) {
+    recentTurns = [];
+  }
+  recentTurns = [...recentTurns, {action: answer.action, lesson: topic}].slice(-4);
   reply = answer.say;
   const allChanged = notebook.lines.filter((line) => before.get(line.id) !== nameOf(line.meaning)); // more than one when they said all their steps
   const [changed] = allChanged;

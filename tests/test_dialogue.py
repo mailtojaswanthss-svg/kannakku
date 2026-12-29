@@ -31,7 +31,7 @@ class Student:
 def maths_question(monkeypatch):
     monkeypatch.setattr(sarvam, "asks_about_maths", lambda _: True)
     monkeypatch.setattr(sarvam, "read_command", lambda *_: None)
-    monkeypatch.setattr(sarvam, "question_topic", lambda *_: {"topic": "unknown", "line": None, "other": None})
+    monkeypatch.setattr(sarvam, "student_intent", lambda *_: {"intent": "unknown"})
 
 
 @pytest.mark.parametrize("language, again", [
@@ -72,8 +72,8 @@ def test_follow_goes_back_to_the_last_explanation(monkeypatch):
     s = Student(*RIGHT)
     s.say("What does coefficient mean?")
     asked = []
-    monkeypatch.setattr(sarvam, "question_topic", lambda *words: asked.append(words) or {"topic": "follow", "line": 999, "other": None})
-    assert s.say("Could you open up that idea a bit") == dialogue.ALTERNATIVES["coefficient"][0] and asked[0][3] == "coefficient"
+    monkeypatch.setattr(sarvam, "student_intent", lambda *words: asked.append(words) or {"intent": "explain", "topic": "follow", "line": 999, "other": None})
+    assert s.say("Could you open up that idea a bit") == dialogue.ALTERNATIVES["coefficient"][0] and asked[0][3]["last"]["topic"] == "coefficient"
 
 
 def test_walk_through_every_line():
