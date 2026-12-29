@@ -2198,7 +2198,7 @@ html[data-reveal-ready="true"] [data-reveal="in"] .feature-group.is-dimmed {
   .bar { inset-inline: 0.45rem; bottom: max(0.45rem, env(safe-area-inset-bottom)); gap: 0.35rem; width: auto; padding: 0.38rem; transform: none; }
   .helper { flex: 0 1 4.25rem; min-height: 3.3rem; padding-inline: 0.16rem; font-size: 0.76rem; }
   #talk { flex: 1 1 7rem; min-height: 3.35rem; padding-inline: 0.35rem; }
-  .talk-text { font-size: 1.15rem; }
+  .talk-text { font-size: 1.2rem; }
 }
 
 @media (max-height: 31rem), (max-width: 35rem) and (max-height: 43rem) {
