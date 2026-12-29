@@ -113,9 +113,9 @@ def score(kind, response, before, topic):
     if kind == "domain":
         return action == "refuse"
     if kind == "unsupported":
-        return action == "unclear" and ("algebra" in text or "இயற்கணித" in text or "one letter" in text)
+        return action == "unclear" and ("algebra" in text or "சாதாரண கணக்கும்" in text or "one letter" in text)
     if kind == "partial":
-        return "equal" in text or "சமம்" in text
+        return "equal" in text or "ஈக்குவல்" in text
     return kind == "concept" and action == "conversation" and bool(response.get("topic"))
 
 
