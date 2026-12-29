@@ -113,14 +113,14 @@ def lesson(turn, topic):
     turn.say.append({"text": words[language], "language": language, "side": "centre"})
 
 
-def respond(turn):
+def respond(turn, route=None):
     # load() already recomputed statuses. Send only canonical sides, never raw transcripts or undo snapshots.
     lines = turn.book["lines"]
     asked = turn.line_number()[0]
     shown = {1, *range(len(lines) - 4, len(lines) + 1), *((asked - 1, asked) if asked else ())}
     context = [{"line": row["id"], **row["meaning"], "status": row["status"]} for row in lines if row["id"] in shown]
     last = turn.last if turn.last and turn.last["times"] else None
-    route = sarvam.question_topic(turn.text, turn.language, context, last and last["topic"])
+    route = route or sarvam.question_topic(turn.text, turn.language, context, last and last["topic"])
     topic, number, other = route["topic"], route["line"], route["other"]
     if topic == "follow":
         if not last:
