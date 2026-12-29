@@ -48,6 +48,8 @@ def _line(line: dict, old: str, new: str) -> dict:
 
 def _pending(pending: dict, old: str, new: str) -> dict:
     changed = {**pending, "heard": change(pending["heard"], old, new), "options": [_meaning(option, old, new) for option in pending["options"]]}
+    if pending.get("proposal"):
+        changed["proposal"] = _meaning(pending["proposal"], old, new)
     if pending.get("line"):
         changed["line"] = _meaning(pending["line"], old, new)
     return changed
@@ -61,6 +63,8 @@ def inward(book: dict) -> dict:
     book = {**book, "lines": lines_in(book["lines"]), "history": [lines_in(old) for old in book["history"]]}
     if pending := book["pending"]:
         stored = [*pending["options"], *([pending["line"]] if pending.get("line") else [])]
+        if pending.get("proposal"):
+            stored.append(pending["proposal"])
         if letter := of_meaning(stored[0]) if stored else letter_in(pending["heard"]):
             book["pending"] = {**_pending(pending, letter, X), "letter": letter}
     if example := book.get("example"):

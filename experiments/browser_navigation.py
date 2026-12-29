@@ -67,7 +67,9 @@ def solve(commands, language):
                 assert page.evaluate("language") == language
             if index == 3:
                 assert page.evaluate("notebook.lines[1].status") == "check"
-            if index == 6:
+            if index == 4:
+                assert page.evaluate("notebook.pending.confirm === 'edit' && notebook.lines[1].status === 'check'")
+            if index == 7:
                 assert "15" in reply(page)
         assert page.evaluate("pilot.screen === 'home' && document.activeElement.id === 'begin'")
         assert page.evaluate("notebook.lines.map(l=>l.meaning.right)") == ["15", "10", "5"]
@@ -283,7 +285,7 @@ if __name__ == "__main__":
             ("தொடங்கு", "தமிழ்", "லைன் 1 படிங்க", "முகப்பு", "ta-IN"),
             ("start pannunga", "tamil", "line 1 padinga", "home ku po", "ta-IN"),
         ]:
-            solve([start, lang, "2x+5=15", "2x=20", "edit line two 2x=10", "x=5", read, home], code)
+            solve([start, lang, "2x+5=15", "2x=20", "edit line two 2x=10", "yes", "x=5", read, home], code)
         features()
         cursor()
         the_agent_by_voice()

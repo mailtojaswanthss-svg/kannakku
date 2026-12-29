@@ -9,7 +9,7 @@ from flask import Flask, Response, jsonify, request
 from itsdangerous import BadData, URLSafeTimedSerializer
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from kannakku import conversation, dialogue, drafts, dubbing, helpdesk, navigation, sarvam
+from kannakku import conversation, dialogue, drafts, dubbing, helpdesk, navigation, sarvam, tutor
 from kannakku.limits import (RUPEES_PER_CALL, RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_DICTATION, RUPEES_PER_DRAFT,
                               RUPEES_PER_LETTER, RUPEES_PER_PHOTO, RUPEES_PER_TRANSLATED_LETTER, Budget)
 from kannakku.notebook import MAX_TEXT, load, take_turn
@@ -89,8 +89,20 @@ def turn():
         answer = take_steps(heard, _find_steps(audio, language) if audio else typed_lines(heard), notebook, language)
         if audio or answer["action"] == "add":
             return jsonify(**answer, error=None)
+    # The walkthrough is a fixed two-line exercise with a scripted correction.
+    scripted = False
+    if not audio and request.form.get("example") == "1":
+        rows = [row["meaning"] for row in notebook["lines"]]
+        pending = notebook["pending"] or {}
+        scripted = (
+            heard == "Edit line 2. 2 x equals 10." and not pending
+            and rows == [{"left": "2x+5", "right": "15"}, {"left": "2x", "right": "20"}]
+        ) or (
+            heard in ("first", "second") and pending.get("heard") == "x plus 1 by 2 equals 3."
+            and rows == [{"left": "2x+5", "right": "15"}, {"left": "2x", "right": "10"}]
+        )
     return jsonify(**take_turn(heard, notebook, audio, _read_command, language, choices, progress, _read_move,
-                               _ask_question, last=last), error=None)
+                               None if scripted else _ask_question, last=last), error=None)
 
 
 @app.post("/api/photo")
@@ -267,10 +279,18 @@ def _numbers(text: str) -> list[int]:
 
 
 def _ask_question(turn):
+    if refusal := tutor.blocked(turn):
+        return refusal
     if len(turn.tokens) < 2 or _spend(RUPEES_PER_COMMAND):
         return False
     try:
-        return sarvam.asks_about_maths(turn.text) and not _spend(RUPEES_PER_COMMAND) and conversation.respond(turn)
+        if tutor.composing(turn.text) and len(turn.tokens) >= 3:
+            return tutor.route(turn)
+        if sarvam.asks_about_maths(turn.text):
+            return not _spend(RUPEES_PER_COMMAND) and conversation.respond(turn)
+        if len(turn.tokens) >= 3 and not _spend(RUPEES_PER_COMMAND):
+            return tutor.route(turn)
+        return False
     except sarvam.SarvamError:
         return False
 
