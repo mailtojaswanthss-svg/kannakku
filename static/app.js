@@ -136,18 +136,27 @@ $("lines").before(wordProblem);
 
 const isWaiting = () => notebook.lines.length === 0 && Boolean(notebook.story || notebook.example); // a word problem or a lesson, and no line yet
 
-// The reply is in the notebook. The welcome part is above it, as long as there are no lines.
-function goToReply() {
-  if ($("story").hidden) scrollTo({ top: 0, behavior: "instant" });
-  else $("workspace").scrollIntoView({ block: "start", behavior: "instant" });
+// One place shows at a time: "home", "notebook", "teachers" or "tools". landing.css hides the others.
+function showPlace(place) {
+  if (document.body.dataset.place === place) return;
+  // Never leave a call, a recording or a player going on a page that is out of sight.
+  window.helpDesk?.end();
+  window.voiceNote?.cancel();
+  for (const player of document.querySelectorAll("audio")) player.pause();
+  document.body.dataset.place = place;
+  delete document.body.dataset.reply;
+  scrollTo({ top: 0, behavior: "instant" });
 }
+
+// The reply is at the top of the notebook.
+const goToReply = () => scrollTo({ top: 0, behavior: "instant" });
 
 function showNotebook() {
   const isEmpty = notebook.lines.length === 0 && !isWaiting();
   if (isWaiting()) field.show([]); // the floor shows "2x + 5" on the first page, and that could be the answer
   document.body.dataset.mode = isEmpty ? "story" : "notebook";
   if (isEmpty && $("notebook").contains(document.activeElement)) $("talk").focus({ preventScroll: true }); // that button is about to go away
-  $("story").hidden = !isEmpty;
+  $("example").hidden = $("dark-demo").hidden = !isEmpty; // the example would write in the student's own notebook
   $("notebook").hidden = isEmpty;
   $("lines").replaceChildren(...notebook.lines.map(showLine));
   wordProblem.textContent = notebook.story ?? "";
@@ -264,6 +273,8 @@ function setState(next) {
 // Says the parts in order. Returns false if the student stopped it.
 async function tell(parts) {
   showReply(parts);
+  // Outside the notebook the words still show, on a card at the top.
+  if (document.body.dataset.place === "home" || window.pilot?.active) document.body.dataset.reply = "here";
   $("announcer").replaceChildren();
   if (voice === "kannakku") {
     setState("speaking");
@@ -398,6 +409,7 @@ function useNotebook(answer) {
   rememberSlip(answer);
   rememberWork(answer);
   save();
+  showPlace("notebook");
   showNotebook();
   // A typing student keeps their place; the reply is also announced. Voice turns
   // can still return to the reply, as before, without moving keyboard focus.
@@ -463,6 +475,7 @@ async function sendText(text, listenAfter = false) {
 // ---------------------------------------------------------------- the microphone
 
 function pressTalk(event) {
+  if (!window.pilot?.active) showPlace("notebook");
   if (state === "thinking" && pendingPost) cancelPost();
   if (micRequest && state === "speaking") {
     const resume = window.pilot?.active;

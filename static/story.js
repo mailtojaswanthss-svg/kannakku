@@ -53,7 +53,10 @@ $("play-line").addEventListener("click", async () => {
     $("announcer").replaceChildren(...replyWords(parts));
     return;
   }
-  const result = await sound.play(parts, false, (index) => follow(parts, index));
+  const result = await sound.play(parts, false, (index) => {
+    follow(parts, index);
+    $("ears").dataset.now = parts[index].side; // the big equation lights up as it is read
+  });
   stopFollowing();
   field.say();
   if (result === "stopped") return;
@@ -89,6 +92,8 @@ $("lights-off").addEventListener("click", () => {
     }, GETTING_DARK);
   }
 });
+
+$("dark-demo").addEventListener("click", () => $("lights-off").click());
 
 $("dark").addEventListener("close", () => {
   if (!window.pilot?.active) $("talk").focus({ preventScroll: true });

@@ -34,7 +34,7 @@ For a textbook, allow camera access and follow the spoken positioning instructio
 
 ## Lessons and interrupted turns
 
-Say "Show me an example" for a separate worked lesson. The notebook keeps your lines. "Play an example" on the empty home screen still runs the landing demo.
+Say "Show me an example" for a separate worked lesson. The notebook keeps your lines. "Play an example" on the empty home screen still runs the home page example.
 
 Changing the language using the selector cancels the pending turn and stops listening. Activate Voice navigation again in the chosen language. Escape cancels a pending turn. Talk interrupts it and opens a fresh recording. Discarded replies cannot overwrite the next session. Cancellation cannot undo provider processing already in progress.
 

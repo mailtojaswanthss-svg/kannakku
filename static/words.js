@@ -9,7 +9,7 @@ const WORDS = {
   // the story
   headline1: ["Maths was made to be seen.", "கணக்கை சொல்லுங்க."],
   headline2: ["Now hear it.", "திரும்ப கேளுங்க."],
-  pitch: ["The maths notebook that talks back, made for blind students. It remembers every line, tells you which one to check, and never gives away the answer. In English and ten Indian languages.",
+  pitch: ["A talking maths notebook for blind students. It remembers every line, points to the one to check, and never gives away the answer.",
           "பார்வை இல்லாத மாணவர்களுக்காக, பேசி எழுதுற கணக்கு நோட்டு."],
   learn: ["Learn algebra by ear. Hear an example, try one, and ask why.",
           "கேட்டே அல்ஜீப்ரா கத்துக்கோங்க. ஒரு உதாரணம் கேளுங்க, ஒண்ணு போட்டு பாருங்க, ஏன்னு கேளுங்க."],
