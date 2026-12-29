@@ -2,7 +2,7 @@
 
 # Kannakku · கணக்கு
 
-**Say your algebra. Hear it back.**
+**Maths was made to be seen. Now hear it.**
 
 A maths notebook that blind students can talk to, in English and ten Indian languages.<br>
 It remembers every line and says which one to check. It never gives the answer.
@@ -13,7 +13,7 @@ It remembers every line and says which one to check. It never gives the answer.
 
 </div>
 
-![The first screen of Kannakku. The headline says "Say your algebra. Hear it back." Beside it is a paper page with two lines: 2x + 5 = 15 marked "Question", and 2x = 20 marked "Check". Under the headline are "Open notebook" and "Play an example", and at the bottom a big red Talk button.](docs/page.jpg)
+![The first screen of Kannakku. The headline says "Maths was made to be seen. Now hear it." Beside it is a paper page with two lines: 2x + 5 = 15 marked "Question", and 2x = 20 marked "Check". Under the headline are "Open notebook" and "Play an example", and at the bottom a big red Talk button.](docs/page.jpg)
 
 Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a New Skill**.
 The resolution: **"This year I will solve my equations on my own."** The skill is solving by ear.

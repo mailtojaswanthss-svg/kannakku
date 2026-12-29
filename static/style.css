@@ -2054,7 +2054,7 @@ html[data-theme="light"] .layer-vignette {
 html[data-theme="light"] #hero .huge,
 html[data-theme="light"] #hero h2.huge { color: #101d36; text-shadow: none; }
 html[data-theme="light"] .hero-hook { color: #13213c; }
-html[data-theme="light"] .hero-hook strong { color: #9c5e05; }
+html[data-theme="light"] .hero-hook strong { color: #855002; }
 html[data-theme="light"] .intro-copy > p:first-child { color: #364766; }
 html[data-theme="light"] .intro-note { color: #465773; }
 
@@ -3052,20 +3052,20 @@ html[data-theme="light"] #language option { background: #fffdf8; color: #13213c;
   .header-links { grid-row: 2; grid-column: 1 / -1; justify-content: flex-start; margin-inline: -0.85rem; }
 }
 @media (max-width: 38rem) {
-  .header-inner { gap: 0 0.4rem; padding-block: 0.35rem; }
+  .header-inner { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 0.4rem; padding-block: 0.35rem; }
   .brand { gap: 0.45rem; min-width: 0; }
   .brand img { width: 1.9rem; height: 1.9rem; }
   .brand-name { font-size: 1.15rem; }
   .header-controls { display: contents; }
-  .header-tools { grid-area: 1 / 2; justify-self: end; gap: 0; }
+  .header-tools { grid-area: 1 / 2 / auto / span 2; justify-self: end; gap: 0; }
   #language { max-width: 8.2rem; }
   .settings-trigger { position: relative; width: 2.75rem; min-width: 2.75rem; padding: 0; }
   .settings-trigger span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* still its name for a screen reader */
-  .header-links { grid-area: 2 / 1; margin-inline: -0.4rem 0; gap: 0; }
-  .header-links a { padding: 0 0.4rem; font-size: 0.9rem; line-height: 1.2; white-space: normal; }
+  .header-links { grid-area: 2 / 1 / auto / span 2; margin-inline: -0.4rem 0; gap: 0; }
+  .header-links a { padding: 0 0.4rem; font-size: 0.9rem; line-height: 1.2; white-space: normal; overflow-wrap: normal; }
   .starts button { min-width: 0; max-width: 100%; }
   .header-links a::after { inset-inline: 0.4rem; }
-  #begin { grid-area: 2 / 2; justify-self: end; min-height: 2.4rem; padding: 0 1rem; font-size: 0.95rem; }
+  #begin { grid-area: 2 / 3; justify-self: end; min-height: 2.4rem; padding: 0 1rem; font-size: 0.95rem; }
 }
 
 /* =====================================================================
@@ -3206,3 +3206,14 @@ html[data-look="plain"] .settings-drawer :is(#reduce-motion, input[type="checkbo
 
 /* These headings and rows are in English for now */
 :root:not(:lang(en)) .drawer-card h3[lang="en"], :root:not(:lang(en)) .drawer-card[lang="en"] h3 { display: none; }
+
+/* The gold ribbon stays faint behind words, so they are easy to read. Measured from the pixels: 4.5 to 1 or more. */
+.layer-ribbon {
+  -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.5) 44%, #000 56%);
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.5) 44%, #000 56%);
+}
+html[data-theme="light"] .story-ribbon-echo { opacity: 0.14; }
+@media (max-width: 56rem) {
+  .layer-ribbon, html[data-theme="light"] .layer-ribbon { opacity: 0.3; -webkit-mask-image: none; mask-image: none; }
+}
+html:is([data-theme="light"], [data-look="plain"]) :is(#questions, #wanted)::placeholder { color: #5b6980; }
