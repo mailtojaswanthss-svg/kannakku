@@ -133,6 +133,12 @@ $("lines").before(wordProblem);
 
 const isWaiting = () => notebook.lines.length === 0 && Boolean(notebook.story || notebook.example); // a word problem or a lesson, and no line yet
 
+// The reply is in the notebook. The welcome part is above it, as long as there are no lines.
+function goToReply() {
+  if ($("story").hidden) scrollTo({ top: 0, behavior: "instant" });
+  else $("workspace").scrollIntoView({ block: "start", behavior: "instant" });
+}
+
 function showNotebook() {
   const isEmpty = notebook.lines.length === 0 && !isWaiting();
   if (isWaiting()) field.show([]); // the floor shows "2x + 5" on the first page, and that could be the answer
@@ -144,6 +150,7 @@ function showNotebook() {
   wordProblem.textContent = notebook.story ?? "";
   wordProblem.lang = /[\u0B80-\u0BFF]/.test(notebook.story ?? "") ? TAMIL : ENGLISH;
   wordProblem.hidden = !notebook.story;
+  $("typed").placeholder = notebook.story ? "" : "2x + 5 = 15"; // an example must not be the answer to the story
   const options = notebook.pending?.options ?? [];
   const isSure = notebook.pending && !options.length && (notebook.pending.confirm || notebook.pending.replace_id === null); // "start a new question?"
   const slipped = !notebook.pending && notebook.lines.at(-1)?.status === "check"; // "Why?" is right there when they need it
@@ -204,6 +211,7 @@ function showLine({ id, meaning, status, depends_on }) {
 }
 
 function showReply(parts) {
+  $("reply").classList.toggle("many-graphs", parts.filter((part) => part.graph).length > 1);
   $("stage").hidden = parts.length === 0 && notebook.lines.length === 0;
   $("reply").replaceChildren(...replyWords(parts));
   aimCamera();
@@ -230,6 +238,7 @@ function drawGraph({ curves, zero }) {
   for (const points of curves) {
     picture.append(make("polyline", { points: points.map((height, at) => `${(200 * at / (points.length - 1)).toFixed(1)},${(60 - 56 * height).toFixed(1)}`).join(" ") }));
   }
+  picture.append(make("path", { class: "playhead", d: "M0 0V120" }));
   return picture;
 }
 
@@ -382,11 +391,14 @@ function useNotebook(answer) {
   rememberWork(answer);
   save();
   showNotebook();
-  if (wasEmpty || !notebook.lines.length || smallScreen.matches) scrollTo({ top: 0, behavior: "instant" }); // the reply is at the top
+  // A typing student keeps their place; the reply is also announced. Voice turns
+  // can still return to the reply, as before, without moving keyboard focus.
+  const typing = $("typing").contains(document.activeElement);
+  if (!typing && (wasEmpty || !notebook.lines.length || smallScreen.matches)) goToReply();
   if (!changed) return;
   const row = $("lines").querySelector(`[data-id="${changed.id}"]`);
   row.classList.add("new");
-  if (!smallScreen.matches) row.scrollIntoView({ block: "nearest" });
+  if (!typing && !smallScreen.matches) row.scrollIntoView({ block: "nearest" });
 }
 
 // The server says a new line as a left part and a right part. Keep those words for the list of lines.
@@ -737,7 +749,7 @@ async function usePhoto(answer) {
   choosing = choices.length > 0;
   reply = answer.say;
   showNotebook();
-  scrollTo({ top: 0, behavior: "instant" }); // the reply is at the top
+  goToReply();
   $("talk").focus({ preventScroll: true });
   startHandsFree();
   if (await tell(window.pilot?.active ? pilot.mathReply(answer) : answer.say)) listenAgain();

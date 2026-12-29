@@ -5,6 +5,7 @@ import os
 import re
 import secrets
 from collections import Counter, OrderedDict
+from html.parser import HTMLParser
 from pathlib import Path
 from threading import Lock, Thread
 from time import monotonic, sleep
@@ -31,7 +32,17 @@ def fingerprint(text, language):
 def page_words():
     """Every fixed text of our own page. Voice navigation reads these out, and no reply has them."""
     static = Path(__file__).parent / "static"
-    found = re.findall(r">([^<>]+)<", (static / "index.html").read_text(encoding="utf-8"))
+    found = []
+
+    class PageText(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            # Server-owned markup only: never trust labels sent by the browser.
+            found.extend(value for name, value in attrs if name == "aria-label" and value)
+
+        def handle_data(self, text):
+            found.append(text)
+
+    PageText().feed((static / "index.html").read_text(encoding="utf-8"))
     for name in ("words.js", "more-words.js", "navigation.js", "teacher.js"):
         found += map(json.loads, re.findall(r'"(?:[^"\\\n]|\\.)*"', (static / name).read_text(encoding="utf-8")))
     return {" ".join(text.split()) for text in found if text.strip()} | {f"{number}." for number in range(1, 100)}
