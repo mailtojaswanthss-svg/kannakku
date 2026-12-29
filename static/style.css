@@ -2279,7 +2279,7 @@ html[data-theme="light"] .site-header {
   border-bottom-color: rgba(24, 48, 92, 0.13);
   box-shadow: 0 0.35rem 1.4rem rgba(24, 42, 78, 0.06);
 }
-html[data-theme="light"] .brand-tamil { color: #a86808; }
+html[data-theme="light"] .brand-tamil { color: #7f4d00; }
 html[data-theme="light"] .header-links a.is-current {
   background: rgba(242, 190, 84, 0.26);
   color: #13213c;
@@ -3355,3 +3355,12 @@ html[data-motion="reduce"] :is(.talk-eq i, .settings-trigger svg) {
   .header-links { display: flex; justify-content: space-between; }
   .header-links a[href="#settings"] { display: none; }
 }
+
+#play-line { min-width: 6.5rem; }
+
+/* High contrast: no coloured words or dark boxes left inside the panels */
+html[data-look="plain"] :is(.settings-drawer, .teacher-studio, .tool-rail) :not(button, button *, svg, svg *, input, textarea, select, option, a) {
+  background-color: transparent !important;
+  color: #000 !important;
+}
+html[data-look="plain"] .paper-tab { border: 2px solid #000; background: #fff; color: #000; }
