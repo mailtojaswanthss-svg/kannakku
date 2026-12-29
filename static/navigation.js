@@ -94,6 +94,7 @@ window.pilot = (() => {
     const root = screen === "settings" ? settings : screen === "teacher" ? teacher : $("native");
     const nodes = Array.from(root.querySelectorAll("button, input, textarea, select, summary, audio, a[href]"))
       .filter(node => node !== menu && !node.matches(":disabled,.skip") && node.getClientRects().length &&
+        getComputedStyle(node).visibility !== "hidden" && // the closed settings panel keeps its place
         !node.closest("[hidden]") && (!node.closest("details:not([open])") || node.matches("summary")));
     // Put unresolved choices first so they can be reviewed before moving elsewhere.
     return nodes.filter(node => node.closest("#options")).concat(nodes.filter(node => !node.closest("#options")));
@@ -138,6 +139,7 @@ window.pilot = (() => {
     if (next === "home") delete document.body.dataset.workspace;
     else document.body.dataset.workspace = "open";
     if (next !== "dark" && $("dark").open) $("dark").close();
+    window.showSettings?.(next === "settings");
     settings.open = next === "settings";
     teacher.open = next === "teacher";
     point(({ home: begin, language: $("language").selectedOptions[0], settings: settings.querySelector("summary"),
@@ -231,6 +233,8 @@ window.pilot = (() => {
     if (node.tagName === "OPTION") return choose(node.value);
     if (node === $("language")) return go("language");
     if (node.matches("summary")) return go(node.parentNode.open ? "back" : node.parentNode === settings ? "settings" : "teacher");
+    if (node.matches("#open-settings-drawer,[data-open-settings]")) return go("settings");
+    if (node === $("close-settings-drawer")) return go("back");
     if (node.matches("#talk,#dark-talk")) return $("dark").open ? speak(part(title())) : go("notebook");
     if (node === $("lights-on")) return go("back");
     if (node === $("hands-free")) {

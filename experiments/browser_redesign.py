@@ -159,22 +159,23 @@ def open_notebook_and_hash_views_keep_focus_and_reopen():
         page.wait_for_function("location.hash === '#workspace' && document.activeElement.id === 'workspace'")
         assert page.locator("#empty-notebook").is_visible()
 
-        for fragment, detail in (("#settings", "#settings"), ("#teachers", "#teachers")):
-            link = page.locator(f".header-links a[href='{fragment}']")
-            summary = page.locator(f"{detail} > summary")
-            link.click()
-            page.wait_for_function(
-                "([fragment, id]) => location.hash === fragment && $(id).open && document.activeElement === $(id).querySelector('summary')",
-                arg=[fragment, detail[1:]],
-            )
-            page.evaluate("id => $(id).querySelector('summary').click()", detail[1:])
-            assert page.locator(detail).evaluate("element => !element.open")
-            assert page.evaluate("location.hash") == fragment
-            link.click()  # same-hash navigation must reopen and refocus the disclosure
-            page.wait_for_function(
-                "([fragment, id]) => location.hash === fragment && $(id).open && document.activeElement === $(id).querySelector('summary')",
-                arg=[fragment, detail[1:]],
-            )
+        link = page.locator(".header-links a[href='#teachers']")
+        summary = "location.hash === '#teachers' && $('teachers').open && document.activeElement === $('teachers').querySelector('summary')"
+        link.click()
+        page.wait_for_function(summary)
+        page.evaluate("$('teachers').querySelector('summary').click()")
+        link.click()  # the same link opens it again
+        page.wait_for_function(summary)
+
+        for opener in (".header-links a[href='#settings']", "#open-settings-drawer", "[data-open-settings]"):
+            page.locator(opener).click()
+            page.wait_for_function("document.activeElement.id === 'close-settings-drawer'")
+            for _ in range(30):  # Tab never goes to the page behind the panel
+                page.keyboard.press("Tab")
+                assert page.evaluate("!document.activeElement.closest('header, main, footer')")
+            page.keyboard.press("Escape")
+            page.wait_for_function("name => document.activeElement === document.querySelector(name)", arg=opener)
+            assert page.locator("#settings-drawer").is_hidden()
 
         page.locator(".brand").click()
         page.wait_for_function("location.hash === '#home' && document.activeElement.id === 'open-notebook'")
@@ -274,9 +275,10 @@ def reader_mode_uses_text_without_competing_audio():
     with opened(url="/?notebook") as page:
         requests = []
         page.on("request", lambda request: requests.append(request.url) if request.url.endswith("/api/speak") else None)
-        page.locator("#settings > summary").click()
+        page.locator("#open-settings-drawer").click()
         page.locator("#voice label:has(input[value='reader'])").click()
         assert page.evaluate("voice === 'reader'")
+        page.locator("#close-settings-drawer").click()
         enter(page, "2x + 5 = 15")
         assert page.locator("#announcer").inner_text().strip()
         assert page.locator("#reply").inner_text().strip()
@@ -316,7 +318,7 @@ def high_contrast_and_reduced_motion_preferences_work_and_persist():
         assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() === '#000'")
         assert page.locator(".sample-sheet").is_visible()
 
-        page.locator("#settings > summary").click()
+        page.locator("#open-settings-drawer").click()
         page.locator("#reduce-motion").uncheck()
         assert page.evaluate("document.documentElement.dataset.motion === 'full' && localStorage.getItem('kannakku-motion') === 'full'")
         page.reload(wait_until="networkidle")

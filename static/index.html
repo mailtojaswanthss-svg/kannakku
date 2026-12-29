@@ -115,7 +115,7 @@
           <button type="button" id="contrast" aria-pressed="false" data-name="contrast" aria-label="High contrast" title="High contrast">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z"/></svg>
           </button>
-          <button type="button" id="theme-toggle" class="theme-lamp" aria-pressed="false" aria-keyshortcuts="Alt+T" aria-label="Switch to Daylight Atelier light theme" title="Switch theme (Alt+T)" lang="en">
+          <button type="button" id="theme-toggle" class="theme-lamp" aria-pressed="false" aria-keyshortcuts="Alt+T" aria-label="Day colours" title="Day or night (Alt+T)" lang="en">
             <span class="lamp-track" aria-hidden="true">
               <span class="lamp-stars"><i></i><i></i></span>
               <span class="lamp-rays"><i></i><i></i><i></i></span>
@@ -126,9 +126,9 @@
             </span>
             <span class="lamp-label" data-theme-label>Night</span>
           </button>
-          <button type="button" id="open-settings-drawer" class="settings-trigger" aria-controls="settings-drawer" aria-expanded="false" aria-label="Open Settings studio" title="Settings & voice help" lang="en">
+          <button type="button" id="open-settings-drawer" class="settings-trigger" aria-controls="settings-drawer" aria-expanded="false" aria-haspopup="dialog" title="Settings and voice help" lang="en">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .32 1.76l.06.06a1.94 1.94 0 1 1-2.75 2.75l-.06-.06a1.6 1.6 0 0 0-1.76-.32 1.6 1.6 0 0 0-.97 1.46V21a1.94 1.94 0 1 1-3.88 0v-.09a1.6 1.6 0 0 0-1.05-1.46 1.6 1.6 0 0 0-1.76.32l-.06.06a1.94 1.94 0 1 1-2.75-2.75l.06-.06a1.6 1.6 0 0 0 .32-1.76 1.6 1.6 0 0 0-1.46-.97H3a1.94 1.94 0 1 1 0-3.88h.09a1.6 1.6 0 0 0 1.46-1.05 1.6 1.6 0 0 0-.32-1.76l-.06-.06a1.94 1.94 0 1 1 2.75-2.75l.06.06a1.6 1.6 0 0 0 1.76.32h.08a1.6 1.6 0 0 0 .97-1.46V3a1.94 1.94 0 1 1 3.88 0v.09a1.6 1.6 0 0 0 .97 1.46 1.6 1.6 0 0 0 1.76-.32l.06-.06a1.94 1.94 0 1 1 2.75 2.75l-.06.06a1.6 1.6 0 0 0-.32 1.76v.08a1.6 1.6 0 0 0 1.46.97H21a1.94 1.94 0 1 1 0 3.88h-.09a1.6 1.6 0 0 0-1.46.97Z"/></svg>
-            <span>Settings</span>
+            <span data-word-elsewhere="settings">Settings</span>
           </button>
         </div>
         <div class="voice-tools">
@@ -176,7 +176,7 @@
             </div>
             <div class="starts">
               <button type="button" class="strong" id="open-notebook" lang="en">
-                <span>Open notebook</span>
+                <span data-word-elsewhere="lines">Open notebook</span>
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10m-4-4 4 4-4 4"/></svg>
               </button>
               <button type="button" id="example" data-words="playExample">Play an example</button>
@@ -243,7 +243,7 @@
             <img class="story-ribbon-echo" src="/static/assets/voice-ribbon-layer.webp" alt="" width="2720" height="1530" loading="lazy" decoding="async">
           </div>
           <div class="story-moment-copy">
-            <p class="story-moment-overline"><span class="chapter-pill">02 · Why this exists</span> The failure we’re designing against</p>
+            <p class="story-moment-overline"><span class="chapter-pill">02 · Why this exists</span> Why it matters</p>
             <h2 id="story-moment-title">You can’t hold every line in your head.</h2>
           </div>
           <div class="story-moment-answer">
@@ -372,9 +372,9 @@
             <div class="companion-stereo">
               <span class="companion-kicker">Stereo sound map</span>
               <div class="companion-ears" aria-hidden="true">
-                <span class="ear-node ear-left">Left ear <em>LHS</em></span>
+                <span class="ear-node ear-left">Left ear <em>Left side</em></span>
                 <span class="ear-eq">=</span>
-                <span class="ear-node ear-right"><em>RHS</em> Right ear</span>
+                <span class="ear-node ear-right"><em>Right side</em> Right ear</span>
               </div>
             </div>
             <div class="companion-commands">
@@ -422,7 +422,7 @@
                 <svg viewBox="0 0 24 24"><path d="M4 5h16v11H4Zm4 15h8M12 16v4"/></svg>
               </span>
               <span class="launcher-copy">
-                <strong>Classroom Studio</strong>
+                <strong data-word-elsewhere="forTeachers">For teachers</strong>
                 <small>Question links, drafts &amp; parent voice notes</small>
               </span>
               <span class="launcher-arrow" aria-hidden="true">↓</span>
@@ -440,7 +440,7 @@
     <section id="teacher-studio" class="teacher-studio" aria-labelledby="teacher-studio-title" data-reveal>
       <div class="teacher-studio-top">
         <div>
-          <p class="teacher-overline" lang="en"><span class="chapter-pill chapter-pill-teal">04 · Classroom Studio</span> Built for teachers &amp; parents</p>
+          <p class="teacher-overline" lang="en"><span class="chapter-pill chapter-pill-teal">04 · For teachers</span> Built for teachers &amp; parents</p>
           <h2 id="teacher-studio-title" lang="en">Prepare practice sets. Reach families in their language.</h2>
         </div>
         <p class="teacher-purpose" lang="en">Separated from the student’s notebook so educators have a calm, spacious workbench for question links, checked AI drafts, and translated voice notes.</p>
@@ -622,7 +622,7 @@
         <p class="closing-kicker" lang="en">Begin anywhere</p>
         <h2 id="closing-title" lang="en">One line is enough to begin.</h2>
       </div>
-      <a class="closing-link" href="#workspace" lang="en">Open your notebook <span aria-hidden="true">↗</span></a>
+      <a class="closing-link" href="#workspace" lang="en"><span data-word-elsewhere="lines">Open your notebook</span> <span aria-hidden="true">↗</span></a>
     </section>
   </main>
 
@@ -655,12 +655,9 @@
   </div>
 
   <div id="settings-backdrop" class="settings-backdrop" aria-hidden="true"></div>
-  <aside id="settings-drawer" class="settings-drawer" aria-label="Help and settings studio" data-open="false">
+  <aside id="settings-drawer" class="settings-drawer" role="dialog" aria-label="Help and settings" data-open="false">
     <div class="drawer-header" lang="en">
-      <div>
-        <p class="drawer-kicker">Studio Preferences</p>
-        <h2>Help &amp; Settings</h2>
-      </div>
+      <h2 data-word-elsewhere="settings">Help and settings</h2>
       <button type="button" id="close-settings-drawer" class="drawer-close" aria-label="Close settings">✕</button>
     </div>
     <div class="drawer-body">
@@ -684,7 +681,7 @@
           <h3>Page comfort &amp; focus</h3>
           <p class="drawer-note">Quiet down anything on the main pages that feels distracting while you work.</p>
           <div class="drawer-toggles">
-            <div class="choice"><label><input type="checkbox" id="calm-background"><span>Calm background (hide rings &amp; orbs)</span></label></div>
+            <div class="choice"><label><input type="checkbox" id="calm-background"><span>Plain background</span></label></div>
             <div class="choice"><label><input type="checkbox" id="hide-companion"><span>Hide quick-command bar</span></label></div>
           </div>
           <div class="drawer-quick-row">

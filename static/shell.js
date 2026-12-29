@@ -38,14 +38,14 @@
       themeToggle.setAttribute("aria-pressed", String(isLight));
       themeToggle.setAttribute(
         "aria-label",
-        isLight ? "Switch to Night Studio dark theme" : "Switch to Daylight Atelier light theme"
+        "Day colours"
       );
       if (themeLabel) themeLabel.textContent = isLight ? "Day" : "Night";
     }
     if (announce && $("announcer")) {
       $("announcer").textContent = currentTheme === "light"
-        ? "Switched to Daylight Atelier light theme."
-        : "Switched to Night Studio dark theme.";
+        ? "Day colours are on."
+        : "Night colours are on.";
     }
   }
 
@@ -109,7 +109,9 @@
     if (!settingsDrawer) return;
     const isOpen = Boolean(open);
     if (isOpen && triggerEl) lastSettingsTrigger = triggerEl;
+    if (!isOpen && settingsDrawer.dataset.open !== "true") return;
     settingsDrawer.dataset.open = String(isOpen);
+    for (const part of document.querySelectorAll("#native > header, #main, .site-footer")) part.inert = isOpen; // Tab stays in the panel. Talk still works
     settingsBackdrop?.classList.toggle("is-open", isOpen);
     openSettingsBtn?.setAttribute("aria-expanded", String(isOpen));
     if (isOpen) {
@@ -121,6 +123,8 @@
       lastSettingsTrigger = null;
     }
   }
+
+  window.showSettings = setSettingsDrawer; // for voice navigation
 
   openSettingsBtn?.addEventListener("click", () => {
     const open = settingsDrawer?.dataset.open !== "true";
@@ -168,6 +172,18 @@
       else if (action === "contrast") $("contrast")?.click();
     });
   });
+
+  // Short English labels that other languages say with a word the app already has.
+  const shortLabels = Array.from(document.querySelectorAll("[data-word-elsewhere]"), (node) => [node, node.textContent]);
+  function translateLabels() {
+    for (const [node, english] of shortLabels) {
+      const own = document.documentElement.lang.startsWith("en");
+      node.textContent = own ? english : words(node.dataset.wordElsewhere);
+      node.lang = document.documentElement.lang;
+    }
+  }
+  translateLabels();
+  new MutationObserver(translateLabels).observe(document.documentElement, { attributeFilter: ["lang"] });
 
   function showWorkspace() {
     document.body.dataset.workspace = "open";
