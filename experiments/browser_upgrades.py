@@ -256,6 +256,7 @@ def the_camera_takes_the_photo():
 
 def the_teacher_sends_a_link():
     with opened(viewport={"width": 1280, "height": 800}) as (page, _, __):
+        page.click(".header-links a[href='#teachers']")
         page.fill("#questions", "Q1. 2x + 5 = 15 (2 marks)\nhello\n3*(x - 4) = 18")
         page.click("#make-link button")
         page.locator("#send-link").wait_for()
@@ -280,6 +281,7 @@ def the_agent_writes_for_the_teacher():
     with opened(viewport={"width": 1280, "height": 800}) as (page, _, __), \
             patch("app.drafts.ask", side_effect=[(["2x + 3 = x + 7", "The answer is x = 4", "x = 4"], {}), ([], {}), BROKEN]) as agent, \
             patch("app.drafts._classify", side_effect=BROKEN) as backup:
+        page.click(".header-links a[href='#teachers']")
         page.fill("#questions", "3x = 12")
         for wanted, said in [("easy ones", "in the box"), ("solve it", "couldn't get questions"), ("more", "unavailable")]:
             page.fill("#wanted", wanted)
@@ -314,13 +316,18 @@ def the_help_desk_is_a_call_of_its_own():
         socket.on_message(heard)
 
     with patch.dict(os.environ, HELPDESK_AGENT="o/w/a", VOICE_AGENTS_API_KEY="test"), patch("app.helpdesk.call_address", return_value=address) as asked, \
-            patch("app.calls.spend", side_effect=[None] * 5 + ["day"]), \
+            patch("app.calls.spend", side_effect=[None] * 6 + ["day"]), \
             opened(viewport={"width": 1280, "height": 800}, start_at="/") as (page, _, __):
         page.route_web_socket(f"wss://{helpdesk.HOST}/**", sarvam_answers)
         page.evaluate("""() => { const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.streams = [];
             navigator.mediaDevices.getUserMedia = async (wish) => { const stream = await real(wish); streams.push(stream); return stream; }; }""")
         open_microphones = "streams.filter((stream) => stream.getTracks().some((track) => track.readyState === 'live')).length"
-        assert page.locator("#help-desk").is_visible() and asked.call_count == 0  # opening the page costs nothing
+        page.click("#example")
+        page.wait_for_function("state === 'speaking'")
+        page.click(".header-links a[href='#teachers']")
+        page.locator("#help-desk").wait_for()
+        assert page.evaluate("state") == "ready"  # Kannakku stopped talking
+        assert asked.call_count == 0  # opening the page costs nothing
 
         def start():
             page.click("#call")
@@ -329,10 +336,7 @@ def the_help_desk_is_a_call_of_its_own():
             assert page.evaluate(open_microphones) == 1
             return calls[-1]
 
-        page.click("#example")
-        page.wait_for_function("state === 'speaking'")
         socket, got = start()
-        assert page.evaluate("state") == "ready"  # Kannakku stopped talking
         kinds = {message["type"] for message in got}
         assert {"client.system.pong", "client.media.audio_chunk"} <= kinds
         piece = next(message for message in got if message["type"] == "client.media.audio_chunk")
@@ -342,11 +346,13 @@ def the_help_desk_is_a_call_of_its_own():
         assert page.inner_text("#call") == "End the call"
         page.wait_for_function("$('call').textContent === 'Talk to the help desk'", timeout=5000)
 
-        for stop in (lambda: page.click("#call"), lambda: page.keyboard.press("Escape"), lambda: page.click("#talk")):
+        for stop in (lambda: page.click("#call"), lambda: page.keyboard.press("Escape"), lambda: page.click(".brand"), lambda: page.click("#talk")):
+            page.click(".header-links a[href='#teachers']")
             start()
             stop()
             page.wait_for_function("$('call-status').textContent === 'The call has ended.'")
         wait_until(page, "listening")
+        page.click(".header-links a[href='#teachers']")
         assert page.evaluate(open_microphones) == 1  # only the notebook's
         start()  # and the other way: a call closes the notebook's microphone
         assert page.evaluate("state") == "ready"
@@ -364,6 +370,7 @@ def the_teacher_gets_a_voice_note():
     with patch.dict(os.environ, SARVAM_API_KEY="test"), patch("app.notes.spend", return_value=None) as paid, patch("app.dubbing.prepare", return_value="dub_1") as sent, \
             patch("app.dubbing.start"), patch("app.dubbing.look", side_effect=looks), patch("app.dubbing.download", return_value="1\n0 --> 1\nவணக்கம்".encode()), \
             patch("app.dubbing.as_mp3", return_value=sound), opened(mic=("talk", 60), viewport={"width": 390, "height": 844}) as (page, _, __):
+        page.click(".header-links a[href='#teachers']")
         name = page.inner_text("#record-note")
         page.click("#record-note")
         page.wait_for_function("$('record-note').classList.contains('strong')")
@@ -371,8 +378,10 @@ def the_teacher_gets_a_voice_note():
         assert page.inner_text("#record-note") == name and page.inner_text("#note-status") == ""  # nothing talks into the microphone
         page.click("#talk")  # the notebook comes first, and this recording is gone
         wait_until(page, "listening")
-        assert "not kept" in page.inner_text("#note-status") and page.locator("#make-note").is_hidden()
         page.keyboard.press("Escape")
+        page.click(".header-links a[href='#teachers']")
+        page.wait_for_function("$('note-status').textContent.includes('not kept')")
+        assert page.locator("#make-note").is_hidden()
         page.click("#record-note")
         page.wait_for_function("$('record-note').classList.contains('strong')")
         page.wait_for_timeout(2500)
@@ -591,7 +600,7 @@ def initial_screen_is_lightweight_without_3d():
         page.click("#contrast")
         page.click("#close-settings-drawer")
         assert page.locator("#contrast").get_attribute("aria-pressed") == "true"
-        assert page.locator(".sample-sheet").is_visible() and page.locator("#empty-notebook").is_visible()
+        assert page.locator(".sample-sheet").is_visible()
 
 
 def an_equation_from_nowhere_asks_if_it_is_new():
@@ -693,7 +702,7 @@ def axe_finds_nothing():
         page.add_script_tag(path=os.environ["AXE_JS"])
         for change in ("", "$('theme-night').click()", "$('contrast').click()"):
             page.evaluate(change or "0")
-            for step in ("0", "$('open-settings-drawer').click()"):
+            for step in ("showPlace('notebook')", "showPlace('teachers')", "showPlace('tools')", "showPlace('home')", "$('open-settings-drawer').click()"):
                 page.evaluate(step)
                 page.wait_for_timeout(500)
                 page.evaluate("document.getAnimations().forEach((move) => { try { move.finish(); } catch { move.cancel(); } })")
@@ -738,12 +747,14 @@ def unified_interface_is_the_fresh_home():
     with opened(voice=False, start_at="/", **PHONE) as (page, _, _):
         assert page.locator("#story").is_visible()
         assert " ".join(page.locator("#hero-title").inner_text().split()) == "Maths was made to be seen. Now hear it."
-        for selector in ("#open-notebook", "#example", "#talk", "#typed", "#begin", "#open-settings-drawer", "#language"):
+        for selector in ("#open-notebook", "#example", "#talk", "#begin", "#open-settings-drawer", "#language"):
             assert page.locator(selector).is_visible(), selector
         for anchor in ("#workspace", "#features", "#teachers"):
             assert page.locator(f".header-links a[href='{anchor}']").count() == 1
         assert not page.locator("#cinema, #openBook, #returnStudio, #readerBtn, #typeBtn").count()
-        assert page.locator("#empty-notebook").is_visible() and page.locator("#lines li").count() == 0
+        page.locator("#open-notebook").click()
+        page.locator("#empty-notebook").wait_for()
+        assert page.locator("#lines li").count() == 0
 
 
 def the_user_started_example_works_without_autoplay():
@@ -783,7 +794,7 @@ def run(check) -> bool:
 
 def main():
     with ProcessPoolExecutor(4) as pool:  # more would slow the clocks that hands-free needs
-        sys.exit(0 if all(list(pool.map(run, CHECKS))) else 1)
+        sys.exit(0 if all(list(pool.map(run, [check for check in CHECKS if not sys.argv[1:] or check.__name__ in sys.argv[1:]]))) else 1)
 
 
 if __name__ == "__main__":

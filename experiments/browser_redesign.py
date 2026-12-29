@@ -75,7 +75,7 @@ def opened(*, url="/", viewport=(1440, 1000), reduced_motion="no-preference"):
                 page.goto(f"http://127.0.0.1:{server.server_port}{url}", wait_until="networkidle")
                 if os.getenv("AXE_JS"):
                     # A section that is still fading in is pale for a moment. Measure the colours that stay.
-                    page.add_style_tag(content="[data-reveal], [data-reveal] * { transition: none !important; }")
+                    page.add_style_tag(content=".sample-sheet, .sample-sheet * { animation: none !important; }")
                     page.add_script_tag(path=os.environ["AXE_JS"])
                     violations = page.evaluate("""async () => (await axe.run()).violations.map(v => ({
                       id: v.id, targets: v.nodes.map(n => n.target)
@@ -143,10 +143,12 @@ def fresh_home_has_unified_controls():
         assert page.locator(".sample-sheet").get_attribute("aria-label")
         assert page.locator(".sample-caption").inner_text() == "An example, not your saved work."
         for selector in (
-            ".skip", "#open-notebook", "#example", "#talk", "#typed",
-            "#begin", "#open-settings-drawer", "#language", "#empty-notebook",
+            ".skip", "#open-notebook", "#example", "#talk", "#play-line", "#dark-demo",
+            "#begin", "#open-settings-drawer", "#language",
         ):
             assert page.locator(selector).is_visible(), selector
+        for selector in ("#workspace", "#teacher-studio", "#features", "#repeat", "#undo"):
+            assert page.locator(selector).is_hidden(), selector  # one place at a time
         assert page.locator("#notebook").is_hidden() and page.locator("#lines li").count() == 0
         assert not page.locator("#cinema, #openBook, #returnStudio, #readerBtn, #typeBtn").count()
         assert not page.evaluate("document.querySelector('canvas')")
@@ -169,7 +171,7 @@ def open_notebook_and_hash_views_keep_focus_and_reopen():
         link.click()  # the same link opens it again
         page.wait_for_function(summary)
 
-        for opener in ("#open-settings-drawer", "[data-open-settings]"):
+        for opener in ("#open-settings-drawer",):
             page.locator(opener).click()
             page.wait_for_function("document.activeElement.id === 'close-settings-drawer'")
             for _ in range(30):  # Tab never goes to the page behind the panel
@@ -184,12 +186,74 @@ def open_notebook_and_hash_views_keep_focus_and_reopen():
         assert page.locator("#story").is_visible()
 
         page.goto(f"{page.url.split('#')[0].split('?')[0]}?notebook", wait_until="networkidle")
-        assert page.evaluate("location.hash === '' && document.body.dataset.workspace === 'open'")
+        assert page.evaluate("location.hash === '' && document.body.dataset.place === 'notebook'")
         assert page.locator("#story").is_hidden() and page.locator("#empty-notebook").is_visible()
 
 
-def empty_notebook_transitions_to_real_work():
+def each_place_shows_alone():
+    places = {"home": "#story", "workspace": "#workspace", "features": "#features", "teachers": "#teacher-studio"}
+    for viewport in ((1440, 900), (390, 844)):
+        with opened(url="/", viewport=viewport) as page:
+            for name in ("workspace", "features", "teachers", "home"):
+                page.locator(f"header a[href='#{name}']").click()
+                page.locator(places[name]).wait_for()
+                assert [key for key, place in places.items() if page.locator(place).is_visible()] == [name]
+                assert page.evaluate("scrollY") == 0, name
+            page.go_back()
+            page.wait_for_function("document.body.dataset.place === 'teachers'")
+
+
+def the_home_page_is_short():
+    """People said that the first page had too much on it. It was 9.3 phone screens and 1,018 words."""
+    with opened(url="/", viewport=(390, 844)) as page:
+        height, words = page.evaluate("[document.documentElement.scrollHeight / innerHeight, document.body.innerText.split(/\\s+/).length]")
+        assert height < 4.5 and words < 450, (height, words)
+
+
+def a_tool_on_the_home_page_opens_in_the_notebook():
+    with opened(url="/", viewport=(390, 844)) as page:
+        for _ in range(2):  # also when the address is the same as before
+            page.locator(".extras a[href='#hear-graph']").click()
+            page.wait_for_function("document.body.dataset.place === 'notebook' && document.activeElement.id === 'hear-graph'")
+            assert page.locator("#hear-graph").is_visible()
+            page.locator(".brand").click()
+            page.wait_for_function("document.body.dataset.place === 'home'")
+        page.locator("#talk").click()  # the big button always leads to the notebook
+        page.wait_for_function("document.body.dataset.place === 'notebook'")
+
+
+def the_wall_of_languages_changes_the_whole_page():
     with opened(url="/") as page:
+        for language in LANGUAGES:
+            page.locator(f"[data-tongue='{language}']").click()
+            assert page.locator("#language").input_value() == language
+            assert page.locator("[data-tongue][aria-pressed='true']").get_attribute("data-tongue") == language
+
+
+def the_big_equation_lights_up_as_it_is_read():
+    with opened(url="/") as page:
+        page.evaluate("""() => {
+          window.__sides = [];
+          new MutationObserver(() => window.__sides.push($('ears').dataset.now)).observe($('ears'), { attributeFilter: ['data-now'] });
+        }""")
+        page.locator("#play-line").click()
+        page.wait_for_function("window.__sides.length >= 4 && state === 'ready'")
+        assert page.evaluate("window.__sides") == ["left", "centre", "right", ""]
+        assert page.evaluate("document.body.dataset.place") == "home"
+
+
+def the_example_never_writes_in_somebodys_own_notebook():
+    with opened(url="/?notebook") as page:
+        enter(page, "2x + 5 = 15")
+        page.locator(".brand").click()
+        page.locator("#hero-title").wait_for()  # the home page is still there for somebody with lines
+        assert page.locator("#example").is_hidden() and page.locator("#dark-demo").is_hidden()
+        page.goto(page.url.split("?")[0], wait_until="networkidle")
+        assert page.evaluate("document.body.dataset.place") == "notebook"  # they go on where they were
+
+
+def empty_notebook_transitions_to_real_work():
+    with opened(url="/?notebook") as page:
         assert page.locator("#empty-notebook").is_visible()
         assert page.locator("#notebook").is_hidden()
         enter(page, "2x + 5 = 15")
@@ -274,7 +338,7 @@ def saved_notebook_survives_reload():
 
 
 def a_line_moves_over_the_graph_with_the_tone():
-    with opened(url="/") as page:
+    with opened(url="/?notebook") as page:
         page.locator("#hear-graph").click()
         page.wait_for_function("document.querySelector('#reply .graph.playing')", timeout=60000)
         place = "new DOMMatrix(getComputedStyle(document.querySelector('.graph.playing .playhead')).transform).e"
@@ -302,7 +366,7 @@ def a_reply_is_on_the_screen_after_a_real_press():
     top, why = "document.querySelector('#reply').getBoundingClientRect().top", ".notebook-actions [data-say='why']"
     for viewport in ((1440, 900), (390, 844)):
         for button in ("#teach-me", "#get-question", "#hear-graph", "#story-question", why):
-            with opened(url="/", viewport=viewport) as page:
+            with opened(url="/?notebook", viewport=viewport) as page:
                 if button == why:
                     enter(page, "2x + 5 = 15")
                     enter(page, "2x = 20")
@@ -325,7 +389,7 @@ def high_contrast_is_black_on_white_at_night_too():
         page.locator("#contrast").click()
         page.wait_for_function(f"{colour} !== '{night}'")
         page.wait_for_timeout(600)  # the colours fade
-        for selector in ("#hero-title .rise", ".intro-copy p", "#story-arc-title", "#workspace-title", ".feature-map h2"):
+        for selector in ("#hero-title span", ".hero-pitch", "#promises-title", "#workspace-title", ".feature-map h2"):
             red, green, blue = page.evaluate(
                 "(one) => getComputedStyle(document.querySelector(one)).color.match(/[0-9.]+/g).slice(0, 3).map(Number)", selector)
             assert max(red, green, blue) < 110, (selector, red, green, blue)
@@ -338,8 +402,9 @@ def high_contrast_is_black_on_white_at_night_too():
 
 def settings_are_kept_and_can_be_reset():
     text = "parseFloat(getComputedStyle(document.documentElement).fontSize)"
-    with opened(url="/") as page:
+    with opened(url="/?notebook") as page:
         enter(page, "2x + 5 = 15")
+        page.locator(".header-links a[href='#features']").click()
         page.locator(".feature-links a[href='#text-size']").click()  # a link goes to the control itself
         page.wait_for_function("document.activeElement.dataset.textSize === 'normal'")
         page.locator("[data-text-size='largest']").click()
@@ -370,7 +435,7 @@ def ear_buttons_play_in_that_ear():
           window.StereoPannerNode = function (context, options) { window.__pans.push(options.pan); return new Real(context, options); };
         }""")
         for ear in ("left", "centre", "right"):
-            page.locator(f"[data-stereo-zone='{ear}']").click()
+            page.locator(f".ear-line [data-ear='{ear}']").click()
         page.wait_for_function("window.__pans.length === 3")
         left, middle, right = page.evaluate("window.__pans")
         assert left < middle == 0 < right
@@ -400,9 +465,13 @@ def all_eleven_languages_fit_required_viewports():
             page.evaluate("document.fonts.ready")
             for language in LANGUAGES:
                 page.locator("#language").select_option(language)
-                assert_no_horizontal_overflow(page, width)
+                for place in ("teachers", "tools", "notebook"):
+                    page.evaluate("place => showPlace(place)", place)
+                    assert_no_horizontal_overflow(page, width)
                 if width in (1440, 390):
                     assert_voice_dock_fits(page, width)
+                page.evaluate("showPlace('home')")
+                assert_no_horizontal_overflow(page, width)
                 if width == 390:
                     rows = page.evaluate("document.querySelector('.header-links a').getBoundingClientRect().height")
                     assert rows < 50, (language, rows)  # the menu never breaks into three lines
@@ -449,6 +518,12 @@ def run(check):
 CHECKS = [
     fresh_home_has_unified_controls,
     open_notebook_and_hash_views_keep_focus_and_reopen,
+    each_place_shows_alone,
+    the_home_page_is_short,
+    a_tool_on_the_home_page_opens_in_the_notebook,
+    the_wall_of_languages_changes_the_whole_page,
+    the_big_equation_lights_up_as_it_is_read,
+    the_example_never_writes_in_somebodys_own_notebook,
     empty_notebook_transitions_to_real_work,
     focused_typed_field_stays_clear_of_the_voice_dock,
     typed_check_why_edit_and_undo_remain_available,
@@ -467,7 +542,8 @@ CHECKS = [
 
 
 def main():
-    results = [run(check) for check in CHECKS]
+    wanted = sys.argv[1:]  # some names, to run only those
+    results = [run(check) for check in CHECKS if not wanted or check.__name__ in wanted]
     sys.exit(0 if all(results) else 1)
 
 
