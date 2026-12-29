@@ -137,7 +137,7 @@ REPLIES = {
     # problems
     "unclear": ("I didn't get that. Please say it again, or say, help.", "எனக்கு புரியல. திரும்ப சொல்லுங்க, இல்லன்னா உதவின்னு சொல்லுங்க."),
     "only_x": ("I can't use that here. If it is a different question, say, new question, and then say it. If I still can't, I don't know that kind yet.",
-               "இப்போதைக்கு சாதாரண கணக்கும், x இருக்குற கணக்கும் மட்டும் தான் எனக்கு தெரியும். ஸ்கொயர், வேற எழுத்து, பெருசு சிறுசு கணக்கெல்லாம் இன்னும் தெரியாது."),
+               "அதை இங்க எடுத்துக்க முடியாது. வேற கணக்குன்னா, புது கேள்வின்னு சொல்லிட்டு, அப்புறம் கணக்கை சொல்லுங்க. அப்பவும் முடியலன்னா, அந்த மாதிரி கணக்கு எனக்கு இன்னும் தெரியாது."),
     # when a student is stuck
     "help_start": ("Say an equation, like, 2 x plus 5 equals 15. Or say, give me a question. Or say, teach me.",
                    "உங்க கணக்கை சொல்லுங்க. இல்லன்னா, ஒரு கணக்கு குடுங்கன்னு சொல்லுங்க. இல்லன்னா, சொல்லிக் குடுங்கன்னு சொல்லுங்க."),

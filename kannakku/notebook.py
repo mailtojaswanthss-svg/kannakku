@@ -15,7 +15,7 @@ from kannakku.languages import MORE, ask_phrases, command_words
 from kannakku.moves import find_moves, fits
 from kannakku.parser import FILLERS, LETTERS, WORDS, beyond, parse, read_side, tidy
 from kannakku.progress import KINDS, OTHER, slip_to_practise, summary
-from kannakku.replies import ENGLISH, mistake, reply
+from kannakku.replies import ENGLISH, TAMIL, mistake, reply
 from kannakku.slips import find_slip, is_unrelated
 from kannakku.speech import ask_which, say_side, say_value
 
@@ -362,7 +362,11 @@ def _is_answer(line_meaning: dict) -> bool:
 def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_command=None,
               language: str = ENGLISH, choices: list[str] = (), *args, **more) -> dict:
     """One spoken line. A graph, a word problem, harder maths, or an equation with one letter."""
-    from kannakku import graphs, story_talk
+    from kannakku import graphs, story_talk, tamil_maths
+    if language == TAMIL and len(heard) <= MAX_TEXT:
+        turn = tamil_maths.take_turn(heard, notebook, lambda text: take_turn(text, notebook, audio, read_command, ENGLISH, choices, *args, **more))
+        if turn:
+            return turn
     if graphs.starts(heard, notebook, language):
         return graphs.take_turn(heard, notebook)
     if notebook.get("graph"):
