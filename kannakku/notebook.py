@@ -680,7 +680,7 @@ class _Turn:
             self.tell("finished")
         elif has_x(lines[-1]["meaning"]) and self.is_finished() and lines[-1]["meaning"] != lines[0]["meaning"]:
             if self.language == ENGLISH:
-                self.maths("Well done! You've solved the equation correctly.", "centre")
+                self.maths("Well done! This question is finished.", "centre")
             else:
                 self.tell("finished")
 
@@ -1209,8 +1209,7 @@ class _Turn:
                 if pending["confirm"] == "new":
                     return self.start(pending["heard"], [pending["proposal"]]) if "proposal" in pending else self.begin("")
                 return self.accept([pending["proposal"]], pending["heard"], pending["replace_id"])
-            self.ask()
-            return "ask"
+            return self.not_clear(self.text)  # say that "x = 5" was not written, then ask again
         if not pending["options"] and pending["replace_id"] is None:  # we asked "start a new question?"
             if self.words & YES and self.words <= YES | SMALL_WORDS:
                 return self.begin_line(pending) if pending.get("line") else self.begin(pending["heard"])
