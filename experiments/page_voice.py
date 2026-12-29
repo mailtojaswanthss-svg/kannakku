@@ -16,8 +16,8 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha1
 from pathlib import Path
 
-from kannakku import higher, homework, sarvam
-from kannakku.higher_bank import BANK
+from kannakku import graphs, higher, homework, sarvam, stories, story_talk
+from kannakku.higher_bank import WORDS
 from kannakku.languages import MORE
 from kannakku.limits import RUPEES_PER_LETTER
 from kannakku.notebook import ASK_EXAMPLE, ASK_WHY, FIRST_STEP, NOT_AN_EQUATION, PLAYED, WELL_DONE, WHAT_IS_X, empty, load, take_turn
@@ -33,10 +33,13 @@ WITH_A_NUMBER = ("line", "matches", "check", "removed")  # their names in replie
 LINES = 12  # most solutions are shorter. Higher line numbers are spoken live
 STUDENT, STUDENT_VOICE = "student", "dev_en_conversational"  # who asks in "Play an example". What they say is in static/story.js
 TAMIL_READER = "ta-reader"  # English maths in the Tamil voice, so a Tamil student hears one voice. The same name is in static/sound.js
+GRAPHS = ("2x+1", "1-2x", "x^2", "x^2+1", "x^2-1", "1-x^2", "x^3", "-x^3", "x^3-3x", "3x-x^3", "x^3-3x+2", "x^3-3x+9", "sinx", "cosx")  # one of every kind
 ENGLISH_ONLY = (
     WHAT_IS_X, FIRST_STEP, ASK_WHY, ASK_EXAMPLE, NOT_AN_EQUATION, WELL_DONE,
-    higher.SAY_ANSWER, higher.SECOND, higher.ONE_MORE, higher.NEVER_MEET, higher.OTHER_KIND, higher.CANT, higher.OVER, higher.NOT_OVER, higher.NO_NUMBER, higher.MENU, higher.MORE_MATHS,
-    homework.ON_THE_PAGE, homework.NOTHING_YET, homework.HAND_IN, *(topic["how"] for topic in BANK.values()),
+    higher.SAY_ANSWER, higher.SECOND, higher.ONE_MORE, higher.NEVER_MEET, higher.OTHER_KIND, higher.CANT, higher.OVER, higher.NOT_OVER, higher.NO_NUMBER, higher.MENU, higher.MORE_MATHS, higher.LESSON_OVER,
+    homework.ON_THE_PAGE, homework.NOTHING_YET, homework.HAND_IN, *(topic["how"] for topic in higher.LESSONS.values()),
+    *story_talk.SENTENCES, *stories.QUESTIONS, *graphs.SENTENCES, graphs.MIDDLE, *(fact for curve in GRAPHS for fact in graphs.facts(curve, hides=True)),
+    *dict.fromkeys(why for topic in higher.LESSONS.values() for why, _ in topic["example"] if why), *(meaning for _, meaning in WORDS),
     "3 x plus 1, equals, 2 x plus 6.",  # the line in the story. Equations are always read in English
     "The service took too long. Please try again.",  # from sarvam.py, which has no Tamil
     "I couldn't connect. Please check your internet.",

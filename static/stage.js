@@ -19,7 +19,7 @@ const between = (top, bottom) => ({ y: 1 - (top + bottom) / innerHeight, high: b
 
 // Points the camera, and gives the equation the free space between the words. So it never covers them.
 function aimCamera() {
-  if (notebook.lines.length) {
+  if (notebook.lines.length || isWaiting()) {
     const box = edges($("stage"));
     const space = [box.top, edges($("reply")).top];
     field.look("notebook", smallScreen.matches ? { x: 0, fill: 0.86, ...between(space[0] + scrollY, space[1] + scrollY) } : {
@@ -52,7 +52,7 @@ function raise(line, showStatus) {
 // When nobody is speaking: the story's equation, or the last line of the notebook.
 function restFloor() {
   if (notebook.lines.length) raise(notebook.lines.at(-1), true);
-  else field.show(SCENES[scene]);
+  else field.show(isWaiting() ? [] : SCENES[scene]);
 }
 
 // Lights up what Kannakku is saying now: the words, the line, and that side of the equation.
@@ -113,7 +113,7 @@ function startStage() {
       target.classList.add("seen");
       scene = target.dataset.scene;
       parts.forEach((part, index) => $("dots").children[index].classList.toggle("here", part === target));
-      if (notebook.lines.length) continue;
+      if (notebook.lines.length || isWaiting()) continue;
       aimCamera();
       if (state === "ready") restFloor();
     }

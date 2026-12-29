@@ -128,13 +128,22 @@ function showPage() {
   showReply(reply);
 }
 
+const wordProblem = element("p", "word-problem"); // it stays above the lines, because the reply changes
+wordProblem.lang = ENGLISH;
+$("lines").before(wordProblem);
+
+const isWaiting = () => notebook.lines.length === 0 && Boolean(notebook.story || notebook.example); // a word problem or a lesson, and no line yet
+
 function showNotebook() {
-  const isEmpty = notebook.lines.length === 0;
+  const isEmpty = notebook.lines.length === 0 && !isWaiting();
+  if (isWaiting()) field.show([]); // the floor shows "2x + 5" on the first page, and that could be the answer
   document.body.dataset.mode = isEmpty ? "story" : "notebook";
   if (isEmpty && $("notebook").contains(document.activeElement)) $("talk").focus({ preventScroll: true }); // that button is about to go away
   $("story").hidden = !isEmpty;
   $("notebook").hidden = isEmpty;
   $("lines").replaceChildren(...notebook.lines.map(showLine));
+  wordProblem.textContent = notebook.story ?? "";
+  wordProblem.hidden = !notebook.story;
   const options = notebook.pending?.options ?? [];
   const isSure = notebook.pending && !options.length && (notebook.pending.confirm || notebook.pending.replace_id === null); // "start a new question?"
   const slipped = !notebook.pending && notebook.lines.at(-1)?.status === "check"; // "Why?" is right there when they need it
@@ -203,9 +212,25 @@ function showReply(parts) {
 function replyWords(parts) {
   return parts.flatMap((part) => {
     const span = element("span", part.side, part.text);
+    if (part.graph) span.append(drawGraph(part.graph));
     span.lang = webName(part.language);
     return [span, " "];
   });
+}
+
+// The same picture that they hear, for a student who sees a little. The words around it say what is important.
+function drawGraph({ curves, zero }) {
+  const make = (name, values) => {
+    const made = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(values)) made.setAttribute(key, value);
+    return made;
+  };
+  const picture = make("svg", { class: "graph", viewBox: "0 0 200 120", "aria-hidden": "true" });
+  picture.append(make("path", { class: "axes", d: `M0 60H200M${200 * zero} 0V120` }));
+  for (const points of curves) {
+    picture.append(make("polyline", { points: points.map((height, at) => `${(200 * at / (points.length - 1)).toFixed(1)},${(60 - 56 * height).toFixed(1)}`).join(" ") }));
+  }
+  return picture;
 }
 
 function setState(next) {
@@ -243,6 +268,11 @@ async function tell(parts) {
     }
     if (result === "stopped") return false; // whoever stopped it has set the new state
     endHandsFree(); // without our voice, the student can't know that the microphone is open
+  }
+  const graphs = parts.filter((part) => part.graph); // a screen reader can say the words, but not play the graph
+  if (graphs.length && voice !== "kannakku") {
+    setState("speaking");
+    if (await sound.play(graphs, false, () => {}) === "stopped") return false;
   }
   setState("ready");
   restFloor();

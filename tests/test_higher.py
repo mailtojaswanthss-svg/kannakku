@@ -8,8 +8,8 @@ import pytest
 
 from app import app
 from kannakku import higher
-from kannakku.higher import OTHER_KIND, topic_in
-from kannakku.higher_bank import BANK
+from kannakku.higher import LESSON_OVER, OTHER_KIND, meaning_in, steps_of, topic_in
+from kannakku.higher_bank import BANK, WORDS
 from kannakku.higher_maths import Ask, judge, read, say
 from kannakku.notebook import empty, load, take_turn
 from kannakku.replies import TAMIL
@@ -140,13 +140,62 @@ def test_topics_by_name(words, topic):
 @pytest.mark.parametrize("topic", BANK)
 def test_our_own_questions_and_examples_are_right(topic):
     steps = []
-    for text in BANK[topic]["example"]:
+    for why, text in BANK[topic]["example"]:
         steps += read(text, steps[0] if steps else None)
+        assert why or len(steps) < 3, text  # every step after the question has its reason
     now = judge(steps)
     assert now["finished"] and "check" not in now["statuses"] and "unverified" not in now["statuses"]
     for text in BANK[topic]["questions"]:
         made = read(text)
         assert made and made[0] != steps[0] and not judge(made)["finished"] and all(status == "start" for status in judge(made)["statuses"]), text
+
+
+def test_an_example_is_said_one_step_at_a_time():
+    s = Session("x^2 - 5x + 6 = 0")
+    first = s.hear("I'm stuck")
+    assert "x squared, minus 9 x, plus 20" in first and "They are 4 and 5" not in first and first.endswith("say, next.")
+    assert s.hear("next").startswith("Find two numbers that multiply to 20")
+    assert s.hear("repeat").startswith("Find two numbers that multiply to 20") and s.hear("why").startswith("Write it as two brackets")
+    assert "adding" not in s.hear("what is a derivative") and s.hear("help").startswith("For the next step")
+    assert "Now try your own line" in s.hear("ok, next") and s.hear("next").startswith("Not finished yet")
+    assert s.lines == ["x^2-5x+6=0"]
+
+
+def test_an_example_on_an_empty_notebook_ends_with_a_question_of_its_kind():
+    s = Session("teach me trigonometry", "next")
+    s.hear("slower")
+    assert s.hear("next").endswith(LESSON_OVER) and "sin 30 plus cos 60" in s.hear("next") and s.lines == ["sin30+cos60=?"]
+    s = Session("teach me factorising")
+    assert s.hear("(x + 3)(x + 5)").endswith(LESSON_OVER) and not s.lines  # they did the step themselves
+    assert s.hear("no") == "Cancelled. Nothing changed." and not s.notebook["example"]
+    assert Session("teach me limits", "2x + 5 = 15").lines == ["2x+5=15"]
+
+
+@pytest.mark.parametrize("example", [{"topic": "magic", "step": 0}, {"topic": "limits", "step": 9}, {"topic": "limits", "step": "0"}, {"topic": "limits"}, {"topic": ["limits"], "step": 0}])
+def test_a_damaged_example_is_refused(example):
+    with pytest.raises(ValueError):
+        load({**empty(), "example": example})
+
+
+@pytest.mark.parametrize("said,start", [("what is a quadratic", "A quadratic equation"), ("what does factorise mean", "Factors are"), ("What is sin?", "In a triangle"), ("what is the meaning of slope", "The slope says"),
+                                        ("why are there two answers", "A number and its minus"), ("why does the sign turn around", "5 is greater"), ("what is a derivative", "A derivative says")])
+def test_it_explains_a_maths_word_and_changes_nothing(said, start):
+    for lines in ([], ["x^2 = 9"], ["2x + 5 = 15"]):
+        s = Session(*lines)
+        before = s.lines
+        assert s.hear(said).startswith(start) and s.lines == before
+
+
+def test_a_word_in_a_sum_is_not_a_question_about_the_word():
+    assert not any(map(meaning_in, ("what is sin 30", "why is line 2 wrong", "x squared equals 9", "what is the square root of 49", "why")))
+    assert all(meaning.endswith(".") for _, meaning in WORDS) and all(steps_of(topic) for topic in BANK)
+
+
+def test_wrong_harder_lines_count_for_my_progress():
+    s = Session("x^2 = 49")
+    assert take_turn("x = 8", s.notebook)["slip"] == "other" and take_turn("x = 7", s.notebook)["slip"] is None
+    said = take_turn("my progress", s.notebook, None, None, "en-IN", [], [["other"], ["other"], []])
+    assert said["action"] == "progress" and "2" in said["say"][0]["text"]
 
 
 @pytest.mark.parametrize("bad", [{"left": "__import__('os')", "right": "1"}, {"left": "x^999", "right": "1"}, {"left": "9^9^9^9", "right": "x"}, {"left": "x" * 5000, "right": "1"},
@@ -232,3 +281,9 @@ def test_a_new_visitor_can_find_the_harder_maths():
     assert says("help")[-1] == {"text": higher.MORE_MATHS, "language": "en-IN", "side": "centre", "hint": True}
     assert higher.MORE_MATHS not in str(says("help", "ta-IN")) + str(says("what maths can you do"))
     assert Session().hear("do you know calculus").startswith("Here is a question.")
+
+
+@pytest.mark.parametrize("question,answer", [("derivative of x^2", "2x"), ("sin 30 =", "1/2"), ("limit x to 0 of sin x / x", "1")])
+def test_the_same_question_again_after_the_answer(question, answer):
+    s = Session(question, answer)
+    assert "equals what?" in s.hear(question) and len(s.lines) == 1

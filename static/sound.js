@@ -214,7 +214,55 @@ const sound = (() => {
     });
   }
 
-  function playOne({ audio, offset, length, pause = PAUSE }) {
+  // ---- a graph ----
+  // The tone is higher where the graph is higher, and it moves from the left ear to the right. Below the x line it shakes. A tick is the y line.
+
+  const SWEEP = 4; // seconds
+  const MIDDLE = 440; // the tone at the x line. The top and the bottom of the page are one octave away
+  const SHAKES = 12; // in a second
+  const TICK = 0.04; // seconds
+
+  // curves: heights from -1 to 1. Two curves play together, and where they meet they are one tone.
+  function drawSound({ curves, zero }, rate, seconds) {
+    const samples = new Float32Array(Math.round(seconds * rate));
+    const smooth = 1 / (0.004 * rate); // no clicks when the shaking starts or ends
+    for (const points of curves) {
+      let phase = 0;
+      let volume = 0;
+      for (let at = 0; at < samples.length; at += 1) {
+        const place = at / samples.length * (points.length - 1);
+        const from = Math.floor(place);
+        const height = points[from] + (points[from + 1] - points[from]) * (place - from);
+        const wanted = samples.length - at < 0.03 * rate ? 0 : height < 0 ? 0.6 + 0.4 * Math.sin(2 * Math.PI * SHAKES * at / rate) : 1;
+        volume += (wanted - volume) * smooth;
+        phase += 2 * Math.PI * MIDDLE * 2 ** height / rate;
+        samples[at] += 0.2 * volume * Math.sin(phase) / curves.length;
+      }
+    }
+    const start = Math.round(zero * samples.length);
+    for (let at = 0; at < TICK * rate && start + at < samples.length; at += 1) {
+      samples[start + at] += 0.25 * (1 - at / (TICK * rate)) * Math.sin(2 * Math.PI * 1760 * at / rate);
+    }
+    return samples;
+  }
+
+  function sweep(graph) {
+    const samples = drawSound(graph, context.sampleRate, SWEEP / (slow ? SLOW : 1));
+    const audio = new AudioBuffer({ length: samples.length, sampleRate: context.sampleRate });
+    audio.copyToChannel(samples, 0);
+    const start = context.currentTime + PAUSE;
+    const ear = new StereoPannerNode(context, { pan: PAN.left });
+    ear.pan.setValueAtTime(PAN.left, start);
+    ear.pan.linearRampToValueAtTime(PAN.right, start + audio.duration);
+    source = new AudioBufferSourceNode(context, { buffer: audio });
+    source.connect(meter);
+    source.connect(ear).connect(context.destination);
+    source.start(start);
+    return new Promise((done) => { source.onended = done; });
+  }
+
+  function playOne({ audio, graph, offset, length, pause = PAUSE }) {
+    if (graph) return sweep(graph);
     if (!audio) return undefined; // the part before had all of the equation
     if (audio.slowFile) return playSlowly(audio.slowFile, offset, length);
     if (length === undefined) [offset, length] = withoutSilence(audio);
@@ -235,6 +283,10 @@ const sound = (() => {
       for (const [index, part] of parts.entries()) {
         for (let next = index; next < Math.min(index + AHEAD, parts.length); next += 1) {
           if (audios[next]) continue;
+          if (parts[next].graph) {
+            audios[next] = Promise.resolve({ graph: parts[next].graph });
+            continue;
+          }
           const equation = equationAt(parts, next);
           if (equation) {
             const three = load({ text: equation, language: parts[next].language }).then((audio) => inThree(audio, parts[next].text, parts[next + 2].text));
@@ -272,7 +324,7 @@ const sound = (() => {
   }
 
   return {
-    android, recorded,
+    android, recorded, drawSound,
     wake, play, prepare, stop, level, measure, stopMeasuring,
     side: () => side,
     recordingStopped,
