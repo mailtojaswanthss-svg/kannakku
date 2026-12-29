@@ -447,12 +447,15 @@ def the_example_needs_no_live_voice():
         page.wait_for_function("state === 'ready' && notebook.pending", timeout=60000)
         assert page.evaluate("notebook.lines.map((line) => line.status).join()") == "start,ok" and "Did you mean" in reply(page)
         page.click("#options button:nth-child(2)")  # no microphone and no typing
+        page.wait_for_function("state === 'ready' && notebook.pending?.confirm === 'new'")
+        assert page.locator("#lines li").count() == 2
+        page.click("#options [data-say=yes]")
         page.wait_for_function("state === 'ready' && !notebook.pending")
-        assert page.locator("#lines li").count() == 1 and "New question. Line 1." in reply(page)
+        assert page.locator("#lines li").count() == 1 and "Line 1." in reply(page)
         assert not live, live
         page.click("[data-say=undo]")
         page.wait_for_function("state === 'ready' && notebook.lines.length === 2")
-        for line in ("5x + 3 = 2x + 24", "3x = 27", "why?"):  # their own question, right after ours
+        for line in ("5x + 3 = 2x + 24", "yes", "3x = 27", "why?"):  # their own question, right after ours
             page.fill("#typed", line)
             page.press("#typed", "Enter")
             page.wait_for_function("state === 'ready' && $('typed').value === ''")
@@ -567,7 +570,7 @@ def progress_counts_the_mistakes():
         page.click("[data-say='my progress']")
         page.wait_for_function("document.getElementById('reply').textContent.includes('Do a few questions first')")
         wait_until(page, "ready")
-        enter("x = 5", "edit line 1. x + 4 = 9")  # the question was misheard, so x = 5 was never a slip
+        enter("x = 5", "edit line 1. x + 4 = 9", "yes")  # the question was misheard, so x = 5 was never a slip
         page.reload()  # it is saved
         page.evaluate("sound.play = async () => 'done'")
         page.click("[data-say='my progress']")

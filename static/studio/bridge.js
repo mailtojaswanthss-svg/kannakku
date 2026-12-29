@@ -36,7 +36,7 @@ const text=parts=>parts?.map(x=>x.text).join(' ')||''
 function sync(book,msg,spans){
  lastBook=book
  const eq=(id,x,status)=>({id,left:x.left,right:x.right,line:x.left+' = '+x.right,status})
- d.lines=book.lines.map(x=>eq(x.id,x.meaning,x.status))
+ d.lines=book.lines.map(x=>eq(x.id,x.meaning,x.depends_on ? "unverified" : x.status))
  d.options=(book.pending?.options||[]).map((x,i)=>eq(i+1,x,'ask'))
  d.msg=msg
  d.names=Object.fromEntries(['start','ok','check','unverified','first','second','lines'].map(name=>[name,words(name)]))
@@ -159,7 +159,7 @@ async function example(replay=false,line=inputs[exampleIndex]){
  const token=++serial,idx=exampleIndex
  if(!replay){snapshot=demo;said=line}
  buttons.replaceChildren();sound.stop();sound.wake();sync(snapshot,'“'+aloud(said)+'”')
- const f=new FormData();f.set('text',said);f.set('language',language);f.set('notebook',JSON.stringify(snapshot))
+ const f=new FormData();f.set('text',said);f.set('example','1');f.set('language',language);f.set('notebook',JSON.stringify(snapshot))
  controller=new AbortController();let abort=controller
  const timer=setTimeout(()=>abort.abort(),25000)
  d.state='thinking';tick()

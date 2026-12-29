@@ -129,6 +129,8 @@ def main():
         assert page.locator("#lines li").count() == 2 and "It is not your question" in text("#reply")
         page.click("[data-say='give me a question']")
         wait_until("ready")
+        assert page.locator("#lines li").count() == 2
+        enter("yes")
         assert page.locator("#lines li").count() == 1 and "Here is a question" in text("#reply")
         page.click("[data-say=undo]")
         wait_until("ready")
@@ -159,6 +161,8 @@ def main():
         enter("2x = 22")
         assert "Check" in text("#lines") and "Check line 2" in text("#announcer")
         enter("edit line 2. 2x = 12")
+        assert "Check" in text("#lines")
+        enter("yes")
         assert "Matches" in text("#lines")
         page.click("[data-say=undo]")
         wait_until("ready")

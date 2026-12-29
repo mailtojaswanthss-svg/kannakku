@@ -190,7 +190,7 @@ def test_an_edit_checks_every_later_line_again():
     s = Session("2x + 5 = 15", "2x = 10", "x = 5")
     said = s.hear("edit line 1. 2x + 5 = 17")
     assert s.statuses == ["start", "check", "check"]
-    assert said == "Line 1. 2 x plus 5 equals 17. Check line 2. Check line 3."
+    assert said == "Line 1. 2 x plus 5 equals 17. Check line 2. Line 3. Please correct line 2 first. This step follows from that line."
     assert s.hear("undo") == "Undone. Line 1. 2 x plus 5 equals 15. Line 2 matches now. Line 3 matches now."
 
 

@@ -39,8 +39,8 @@ def test_can_you_solve_starts_their_question(text):
     assert talk("2x + 5 = 15", "2x = 10", "can you solve x = 5")["action"] == "refuse"  # not in the middle of their own work
 
 
-def test_why_is_about_the_line_they_just_said():
-    assert talk("2x + 5 = 15", "2x = 20", "2x = 25", "why")["say"][0]["text"] == "Line 3."
+def test_why_prioritises_the_first_error_unless_a_line_is_named():
+    assert talk("2x + 5 = 15", "2x = 20", "2x = 25", "why")["say"][0]["text"] == "Line 2."
     assert talk("2x + 5 = 15", "2x = 20", "2x = 20 + 5", "why")["say"][1]["text"] != ""
     assert talk("2x + 5 = 15", "2x = 20", "x = 10", "why")["say"][0]["text"] == "Line 2."  # x = 10 does come from line 2
     assert talk("2x + 5 = 15", "2x = 20", "2x = 25", "why is line 2 wrong")["say"][0]["text"] == "Line 2."
