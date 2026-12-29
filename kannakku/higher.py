@@ -77,7 +77,7 @@ def starts(heard: str, notebook: dict, language: str = ENGLISH) -> bool:
 
 def is_ours(lines: list[dict]) -> bool:
     try:
-        return bool(lines) and (is_higher(lines[0]["meaning"]) or any(has_more_signs(line["meaning"]) for line in lines))  # "edit line 1" can make the first one simple
+        return bool(lines) and (is_higher(lines[0]["meaning"]) or any(has_more_signs(line["meaning"]) or line["meaning"]["right"] == UNKNOWN for line in lines))  # "edit line 1" can make the first one simple
     except (ValueError, KeyError, TypeError, PolynomialError):
         return False
 
@@ -223,7 +223,9 @@ class _Higher(_Turn):
             return self.new("", "another question")
         if self.words & PUT_BACK and self.words <= PUT_BACK | EDIT | SMALL_WORDS:
             return self.undo()
-        if {"why", "sign"} <= self.words and self.book["lines"] and valid(self.book["lines"][0]["meaning"]) == "inequality":  # "why did the sign change?"
+        if {"why", "sign"} <= self.words and self.book["lines"]:  # "why did the sign change?"
+            if valid(self.book["lines"][0]["meaning"]) != "inequality":
+                return self.why_the_sign()
             self.maths(meaning_in("why does the sign turn around"), "centre")
             return "help"
         if self.book["lines"] and self.words & EDIT:
