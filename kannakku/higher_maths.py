@@ -30,6 +30,8 @@ class Ask(Exception):
 # ---------------------------------------------------------------- from words to signs
 
 _PHRASES = [(re.compile(pattern), sign) for pattern, sign in (
+    (r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(x|(?<!eight)y)\b", r"\1 \2"),  # Saaras writes twoX, xsquared, EQUALTO, CLOSEBRACKET and orminus
+    (r"\b([xy])(squared?|cubed?)\b", r"\1 \2"), (r"\bequalto\b", "equal to"),
     (r"≥|>\s*=|\b(?:is |are )?(?:greater|more|bigger) than or equal(?: to)?\b", " >= "),
     (r"≤|<\s*=|\b(?:is |are )?(?:less|smaller) than or equal(?: to)?\b", " <= "),
     (r"\b(?:is |are )?(?:greater|more|bigger) than\b", " > "), (r"\b(?:is |are )?(?:less|smaller) than\b", " < "),
@@ -41,17 +43,17 @@ _PHRASES = [(re.compile(pattern), sign) for pattern, sign in (
     (r"\b(?:the )?(?:integral|integration)(?: of)?\b|\bintegrate\b", " int "), (r"\bd ?x\b", " "),
     (r"\b(?:the )?limit(?: of)?\b|\blim\b", " lim "), (r"\b(?:tends|tending|goes|approaches)(?: to)?\b", " to "), (r"\binfinity\b", " inf "),
     (r"\bsquare root(?: of)?\b|\broot(?: of)?\b", " sqrt "), (r"\bcube root(?: of)?\b", " cbrt "),
-    (r"\b(?:sine|sign)\b(?= *(?:\d|squared?|x|theta|θ|thirty|forty|sixty|ninety|zero))", " sin "), (r"\b(?:cosine|cause)\b", " cos "), (r"\btangent\b", " tan "),
+    (r"\b(?:sine|sign)\b(?= *(?:\d|squared?|x|theta|θ|thirty|forty|sixty|ninety|zero))", " sin "), (r"\b(?:cosine|cause)\b|(?<!of )\bcourse\b(?= *(?:\d|x|theta|θ|thirty|forty|sixty|ninety|zero))", " cos "), (r"\btangent\b", " tan "),
     (r"\b(sin|cos|tan)\s*(?=\d|x\b)", r" \1 "), (r"\btheta\b", " θ "), (r"\bpie?\b", " pi "),
     (r"\bfactori[sz]e\b|\bfactors? of\b", " factor "), (r"\bexpand\b|\bexpansion of\b|\bopen the brackets? (?:of|in)\b", " expand "), (r"\bsimplify\b", " simplify "),
     (r"\b(?:the )?(?:slope|gradient)\b", " slope "), (r"\b(?:the )?distance\b", " dist "), (r"\b(?:the )?mid ?-?point\b", " mid "),
     (r"\b(?:the )?([xy])[ -]?intercept\b", r" \1int "),
-    (r"\bopen brackets?\b", " ( "), (r"\bclose brackets?\b", " ) "), (r"\bbrackets? open\b", " ( "), (r"\bbrackets? close\b", " ) "),
+    (r"\bopen ?brackets?\b", " ( "), (r"\bclose ?brackets?\b", " ) "), (r"\bbrackets? open\b", " ( "), (r"\bbrackets? close\b", " ) "),
     (r"\bto the power(?: of)?\b|\braised to\b|\bpower\b|\*\*", " ^ "),
     (r"\bwhole squared?\b", " whole ^ 2 "), (r"\bwhole cubed?\b", " whole ^ 3 "),
     (r"\bsquare of\b", " unclear "), (r"\bsquared?\b", " ^word 2 "), (r"\bcubed?\b", " ^word 3 "),
     (r"\b(?:multiplied|multiply) by\b|×", " * "), (r"\bdivided? by\b", " by "), (r"÷", " / "), (r"−|–", " - "),
-    (r"\bcomma\b", " , "), (r"([=<>]) +(?:a |one )?half\b", r"\1 1 / 2 "),  # cos 60 is half
+    (r"\b(factor|expand|simplify|diff|int|lim|slope|dist|mid|sqrt) +,", r"\1 "), (r"\bcomma\b", " , "), (r"\borminus\b", " or minus "), (r"([=<>]) +(?:a |one )?half\b", r"\1 1 / 2 "),  # cos 60 is half
     # "why" is how y is often heard. It is only y next to maths
     (r"\bwhy\b(?= *(?:=|plus|minus|\^|[-+/)]))|(?<=[\d)] )why\b|(?<=\d)why\b|(?<=plus )why\b|(?<=minus )why\b|(?<=[-+=] )why\b", " y "),
 )]
@@ -101,7 +103,7 @@ def _without_pauses(items: list[str]) -> list[str]:
     for at, item in enumerate(items):
         after = items[at + 1] if at + 1 < len(items) else ""
         is_pause = after in ("+", "*", "/", "by", "^", "^word", "whole", "=", ">", "<", ">=", "<=", "") or after == "-" and "=" not in kept or \
-            after == "(" and kept[-1:] == [")"] and not {"dist", "slope", "mid"} & {*items} or kept[-1:] == ["="]
+            after == ")" or kept[-1:] == ["("] or after == "(" and kept[-1:] == [")"] and not {"dist", "slope", "mid"} & {*items} or kept[-1:] == ["="]
         if item != "," or not is_pause:
             kept.append(item)
     return kept

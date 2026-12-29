@@ -171,7 +171,7 @@ Of the other 21, 15 got no useful answer. We fixed those, and they are [tests](t
 
 - **No blind student has tried it yet.** Monith, from our team, tried it with TalkBack on one Android phone. [Two of the six tests found problems](https://github.com/mailtojaswanthss-svg/kannakku/pull/8). They are changed now, but not tried on that phone again yet.
 - It does not cover a whole school syllabus. No geometry proofs, constructions, statistics, matrices or graphs, and no logarithms. It can't use the letters e, i, l and o.
-- The maths past one-letter equations is new and in English only. We tested it with typed lines, not with voices or students. Photos and teacher links still take only one-letter equations and sums.
+- The maths past one-letter equations is new and in English only. We tested it with typed lines and one computer voice, not with students. Photos and teacher links still take only one-letter equations and sums.
 - It can mishear. "Fifteen" was once heard as "fifty". That is why every line is read back. Noise makes this worse: with people talking behind our 20 test clips, only 11 were right.
 - No speaker has checked the nine newer languages yet.
 - A photo of a real textbook, or of handwriting, is not tested yet.
@@ -232,7 +232,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 ## Where things are
 
 [STATUS.md](docs/STATUS.md) lists every part, its code, and what is still waiting. [DEVELOPING.md](docs/DEVELOPING.md) is for changing the code.
-The tests: 3,479 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
+The tests: 3,487 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
 
 ## Similar projects
 

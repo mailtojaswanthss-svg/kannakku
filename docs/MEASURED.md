@@ -34,7 +34,9 @@ The made-up mistakes are counted by [another script](../experiments/count_slips.
 
 - Not a whole school syllabus: no geometry proofs, constructions, statistics, matrices, logarithms or graphs. No letters e, i, l and o. Powers stop at 12, and equations at the fourth degree.
 - Powers, two unknowns, greater than and less than, coordinates, sin, cos and tan, limits, derivatives and integrals are new, and work in English only. We tested them with typed lines,
-  and with about 15,000 random turns to find crashes. That says nothing about how well they are heard, and no student has tried them.
+  and with about 15,000 random turns to find crashes. No student has tried them.
+- One computer voice said 51 such sentences three times: [148 of 153 were heard and read right](../experiments/hear_higher.py), and the other five added no wrong line.
+  We mended our reader with those same sentences, so this is **not** our accuracy, and a computer voice speaks more clearly than people do.
 - "200 plus 10 percent" can mean two things, so it asks you to say it again. Say "200 plus 10 percent of 200".
 - Say "into", "times" or "cross" to multiply. If you type "7 x 40", it can't tell that x from the unknown, so it asks again.
 - Sums must be exact. "1 by 3 equals 0.33" gets "check", because 0.33 is a little less.
