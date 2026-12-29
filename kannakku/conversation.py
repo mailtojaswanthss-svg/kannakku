@@ -167,7 +167,9 @@ def explain(turn, topic: str, number: int | None = None, other: int | None = Non
     else:
         target = lines[(number or len(lines)) - 1]
         index = target["id"]
-        if topic == "hint" and target["status"] == "check":
+        if target.get("depends_on") and not other:
+            turn.feedback(target)
+        elif topic == "hint" and target["status"] == "check":
             turn.why(index)
         elif not has_x(target["meaning"]) and not other:
             turn.say_check([target], one=True)
@@ -187,7 +189,7 @@ def walk(turn, start: int, end: int) -> None:
     told = set()
     for line in turn.book["lines"][min(start, end) - 1:max(start, end)]:
         turn.read(line)
-        if line["status"] == "check":
+        if line["status"] == "check" and not line.get("depends_on"):
             turn.why(line["id"])
         elif line["status"] == "ok" and has_x(line["meaning"]):
             topic = rule(turn.book["lines"][turn.compared_with(line) - 1]["meaning"], line["meaning"])

@@ -133,7 +133,7 @@ function showNotebook() {
   $("notebook").hidden = isEmpty;
   $("lines").replaceChildren(...notebook.lines.map(showLine));
   const options = notebook.pending?.options ?? [];
-  const isSure = notebook.pending && !options.length && notebook.pending.replace_id === null; // "start a new question?"
+  const isSure = notebook.pending && !options.length && (notebook.pending.confirm || notebook.pending.replace_id === null); // "start a new question?"
   const slipped = !notebook.pending && notebook.lines.at(-1)?.status === "check"; // "Why?" is right there when they need it
   const buttons = notebook.explain ? [choice("no", words("no"))]
     : notebook.example ? ["next", "no"].map((name) => choice(name, words(name)))
@@ -167,8 +167,9 @@ function equation({ left, right }) {
 
 // Each line is a button: press it to hear that line again.
 // It holds the line twice: words for a screen reader, and maths for the eyes.
-function showLine({ id, meaning, status }) {
-  const result = words(status === "ok" && !/[a-z]/.test(nameOf(meaning)) ? "equal" : status);
+function showLine({ id, meaning, status, depends_on }) {
+  if (depends_on) status = "unverified";
+  const result = depends_on ? `${words("check")} ${words("line")} ${depends_on}` : words(status === "ok" && !/[a-z]/.test(nameOf(meaning)) ? "equal" : status);
   const said = element("span", "", `${spoken[nameOf(meaning)] ?? nameOf(meaning)} `);
   said.lang = ENGLISH;
   const forEars = element("span", "hidden", `${words("line")} ${id}. `, said, `${result}.`);
@@ -257,8 +258,9 @@ function stopVoice() {
 // ---------------------------------------------------------------- one turn
 
 // Returns true if the server understood and Kannakku could finish its reply.
-async function send(name, value, filename) {
+async function send(name, value, filename, example = false) {
   const form = new FormData();
+  if (example) form.append("example", "1");
   form.append("notebook", JSON.stringify(notebook));
   form.append("choices", JSON.stringify(choices));
   form.append("progress", JSON.stringify(progress.map(({ slips }) => slips)));
@@ -380,14 +382,14 @@ function rememberSlip({ action, slip }) {
 const isBusy = () => state === "starting" || state === "listening" || state === "thinking";
 
 // listenAfter: when hands-free is on, open the microphone after the reply. Not for somebody who is typing
-async function sendText(text, listenAfter = false) {
+async function sendText(text, listenAfter = false, example = false) {
   if (isBusy() || !text.trim()) return false;
   if (listenAfter || window.pilot?.active) startHandsFree();
   else endHandsFree();
   setState("starting");
   sound.stop();
   await sound.wake();
-  const finished = await send("text", text);
+  const finished = await send("text", text, undefined, example);
   if (finished && !window.pilot?.demo) listenAgain();
   return finished;
 }

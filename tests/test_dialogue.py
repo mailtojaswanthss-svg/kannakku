@@ -80,7 +80,8 @@ def test_walk_through_every_line():
     s = Student(*WRONG)
     lines = s.book
     said = s.say("Walk me through all my work")
-    assert [part["text"] for part in s.reply["say"] if part["text"].startswith("Check line")] == ["Check line 2.", "Check line 3."]
+    assert [part["text"] for part in s.reply["say"] if part["text"].startswith("Check line")] == ["Check line 2."]
+    assert "Please correct line 2 first" in said
     assert "sign changes" in said and "x equals 10." not in said.replace("Line 3. x equals 10.", "") and s.book == lines
     said = Student("2x+5=15", "2x=10", "2x+1=11", "x=5").say("Explain each step")
     assert said.count(LESSONS["balance"]["en-IN"]) == 1 and said.count(LESSONS["scale"]["en-IN"]) == 1
@@ -90,7 +91,8 @@ def test_walk_through_every_line():
 
 def test_why_after_a_line_was_read():
     s = Student("2x+5=15", "2x=20", "2x=30")
-    assert s.say("why?").startswith("Line 3.")
+    assert s.say("why?").startswith("Line 2.")
+    assert s.say("why line 3").startswith("Line 3.")
     s.say("read line 2")
     assert s.say("why?").startswith("Line 2.")
 

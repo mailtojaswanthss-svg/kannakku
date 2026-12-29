@@ -28,7 +28,7 @@ def test_a_step_with_words_around_it_is_added(words):
 @pytest.mark.parametrize("words", ["so the answer is x = 7", "okay so my answer is x equals 7", "the answer is x = 7"])
 def test_the_answer_is_a_line(words):
     s = Session(QUESTION)
-    assert s.hear(words) == "Line 2. x equals 7. Matches line 1."
+    assert s.hear(words) == "Line 2. x equals 7. Matches line 1. Well done! You've solved the equation correctly."
 
 
 @pytest.mark.parametrize("words", ["okay so the question is 4x = 20", "hi, the question is 4x = 20"])
