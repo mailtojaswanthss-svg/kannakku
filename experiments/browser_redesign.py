@@ -285,6 +285,23 @@ def a_line_moves_over_the_graph_with_the_tone():
         assert page.locator("#hear-graph").is_hidden()  # the harder maths is in English for now
 
 
+def high_contrast_is_black_on_white_at_night_too():
+    colour = "getComputedStyle(document.querySelector('#hero-title')).color"
+    with opened(url="/") as page:
+        night = page.evaluate(colour)
+        page.locator("#contrast").click()
+        page.wait_for_function(f"{colour} !== '{night}'")
+        page.wait_for_timeout(600)  # the colours fade
+        for selector in ("#hero-title .rise", ".intro-copy p", "#story-arc-title", "#workspace-title", ".feature-map h2"):
+            red, green, blue = page.evaluate(
+                "(one) => getComputedStyle(document.querySelector(one)).color.match(/[0-9.]+/g).slice(0, 3).map(Number)", selector)
+            assert max(red, green, blue) < 110, (selector, red, green, blue)
+        page.reload(wait_until="networkidle")
+        assert page.evaluate(colour) != night
+        page.locator("#contrast").click()
+        assert page.evaluate("document.documentElement.dataset.theme") == "dark"  # the student's own choice is back
+
+
 def ear_buttons_play_in_that_ear():
     with opened(url="/") as page:
         page.evaluate("""() => {
@@ -377,6 +394,7 @@ CHECKS = [
     saved_notebook_survives_reload,
     a_line_moves_over_the_graph_with_the_tone,
     ear_buttons_play_in_that_ear,
+    high_contrast_is_black_on_white_at_night_too,
     reader_mode_uses_text_without_competing_audio,
     all_eleven_languages_fit_required_viewports,
     high_contrast_and_reduced_motion_preferences_work_and_persist,

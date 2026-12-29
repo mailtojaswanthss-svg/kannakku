@@ -30,7 +30,8 @@
 
   function applyTheme(theme, announce = false) {
     currentTheme = theme === "light" ? "light" : "dark";
-    document.documentElement.dataset.theme = currentTheme;
+    // High contrast is black on white, so it needs the day colours, also when the student chose night.
+    document.documentElement.dataset.theme = look === "plain" ? "light" : currentTheme;
     if (themeMeta) themeMeta.content = currentTheme === "light" ? "#f4efe4" : "#0d1526";
     if (themeToggle) {
       themeToggle.setAttribute("aria-pressed", String(currentTheme === "light"));
@@ -66,6 +67,7 @@
 
   applyTheme(currentTheme, false);
   themeToggle?.addEventListener("click", () => toggleTheme(themeToggle));
+  $("contrast").addEventListener("click", () => applyTheme(currentTheme)); // app.js has changed "look" by now
   document.addEventListener("keydown", (event) => {
     if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === "t") {
       event.preventDefault();
