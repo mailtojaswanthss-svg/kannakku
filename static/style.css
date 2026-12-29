@@ -664,13 +664,6 @@ body[data-workspace="open"] #story { display: none; }
 .intro-copy { max-width: 35rem; margin-top: 0.85rem; }
 .intro-copy p { margin: 0; color: #d5e0f2; font-size: 1rem; line-height: 1.52; }
 .intro-copy p + p { margin-top: 0.55rem; }
-.intro-copy .story-promise {
-  padding: 0.55rem 0.85rem;
-  border-inline-start: 3px solid var(--brass);
-  border-radius: 0 0.5rem 0.5rem 0;
-  background: rgba(19, 32, 56, 0.64);
-  color: #f4f7fc;
-}
 
 .starts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin-top: 1.2rem; }
 .starts #open-notebook { padding: 0.68rem 1.2rem; font-size: 1.02rem; }
@@ -851,7 +844,7 @@ body[data-workspace="open"] #story { display: none; }
   color: #164491;
   transform: translateX(-2px);
 }
-.sample-sheet[data-stereo-active="equals"] .sample-equation .equals {
+.sample-sheet[data-stereo-active="centre"] .sample-equation .equals {
   background: rgba(212, 82, 59, 0.16);
   color: var(--vermilion-dark);
   transform: scale(1.08);
@@ -896,13 +889,13 @@ body[data-workspace="open"] #story { display: none; }
   font-weight: 750;
   box-shadow: none;
 }
-.stereo-pill[aria-pressed="true"] {
+.stereo-pill.is-on {
   border-color: rgba(17, 28, 48, 0.14);
   background: #fff;
   color: var(--ink);
   box-shadow: 0 0.15rem 0.45rem rgba(17, 28, 48, 0.12);
 }
-.stereo-pill.stereo-center[aria-pressed="true"] { color: var(--vermilion-dark); }
+.stereo-pill.stereo-center.is-on { color: var(--vermilion-dark); }
 
 .sample-explainer {
   margin: 0.6rem 0 0;
@@ -1186,17 +1179,6 @@ body[data-workspace="open"] #story { display: none; }
 }
 .stereo-mini b { color: var(--vermilion); }
 
-.story-close {
-  margin: 1.15rem 0 0;
-  padding: 0.8rem 1.05rem;
-  border-radius: 0.65rem;
-  border-inline-start: 4px solid var(--brass);
-  background: linear-gradient(90deg, rgba(242, 190, 84, 0.12), rgba(75, 130, 229, 0.08));
-  color: var(--text-light);
-  font-size: clamp(1.04rem, 1.5vw, 1.25rem);
-  font-weight: 650;
-}
-.story-close strong { color: var(--brass-bright); font-weight: 800; }
 
 /* =====================================================================
    WORKSPACE — Illuminated Tactile Paper on a Midnight Studio Desk
@@ -1689,7 +1671,7 @@ fieldset.choice legend { padding-inline: 0.3rem; }
 
 #help { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.55rem 0; padding: 0; list-style: none; }
 #help li { padding: 0.24rem 0.5rem; border: 1px solid var(--surface-border); border-radius: 0.35rem; background: rgba(11, 19, 34, 0.65); color: var(--text-light); font-size: 0.84rem; }
-#more figure.demo-player {
+figure.demo-player {
   margin: 0.7rem 0 0;
   padding: 0.7rem 0.75rem;
   border: 1px solid var(--surface-border);
@@ -2343,12 +2325,6 @@ html[data-theme="light"] #hero h2.huge { color: #101d36; text-shadow: none; }
 html[data-theme="light"] .hero-hook { color: #13213c; }
 html[data-theme="light"] .hero-hook strong { color: #9c5e05; }
 html[data-theme="light"] .intro-copy > p:first-child { color: #364766; }
-html[data-theme="light"] .story-promise {
-  background: rgba(255, 253, 248, 0.84);
-  border-inline-start-color: #c98212;
-  color: #162440;
-  box-shadow: 0 0.35rem 1.2rem rgba(24, 40, 74, 0.08);
-}
 html[data-theme="light"] .intro-note { color: #465773; }
 html[data-theme="light"] .hero-scroll-cue { color: #1f4ea8; }
 html[data-theme="light"] .sample-sheet {
@@ -2406,12 +2382,6 @@ html[data-theme="light"] .principle-action-row button {
   color: #7d4a04;
 }
 html[data-theme="light"] .stereo-mini { background: #eef3fc; border-color: rgba(36, 87, 184, 0.22); color: #2457b8; }
-html[data-theme="light"] .story-close {
-  background: linear-gradient(90deg, rgba(242, 190, 84, 0.2), rgba(36, 87, 184, 0.08));
-  border-inline-start-color: #c98212;
-  color: #13213c;
-}
-html[data-theme="light"] .story-close strong { color: #8f5605; }
 
 /* Sunlit Workspace + Sticky Companion + Instrument Console */
 html[data-theme="light"] .workspace {
@@ -2476,7 +2446,7 @@ html[data-theme="light"] #more select,
 html[data-theme="light"] #more textarea,
 html[data-theme="light"] .choice label,
 html[data-theme="light"] #help li,
-html[data-theme="light"] #more figure.demo-player {
+html[data-theme="light"] figure.demo-player {
   background: #fff;
   border-color: rgba(24, 48, 92, 0.22);
   color: #13213c;
@@ -2593,7 +2563,7 @@ html[data-look="plain"] .work-paper::before,
 html[data-look="plain"] .work-paper::after,
 html[data-look="plain"] .closing::before { display: none !important; }
 
-html[data-look="plain"] :is(body, .site-header, .hero-band, .story-moment, .principles, .principle, .workspace, .work-paper, .desk-companion, .companion-ears, .cmd-pill, .tool-rail, #more details, .feature-map, .feature-group, .closing, .bar, .sample-sheet, .sample-row, #lines > li, button, input, select, textarea, .feature-links a, .story-close) {
+html[data-look="plain"] :is(body, .site-header, .hero-band, .story-moment, .principles, .principle, .workspace, .work-paper, .desk-companion, .companion-ears, .cmd-pill, .tool-rail, #more details, .feature-map, .feature-group, .closing, .bar, .sample-sheet, .sample-row, #lines > li, button, input, select, textarea, .feature-links a) {
   background: #fff !important;
   background-image: none !important;
   color: #000 !important;
@@ -3334,8 +3304,8 @@ html[data-motion="reduce"] :is(.talk-eq i, .settings-trigger svg) {
 .settings-drawer[data-open="true"], .settings-backdrop.is-open { transition: transform 280ms var(--ease-out), opacity 240ms var(--ease-out), visibility 0s; }
 
 /* The long texts of the design are only in English. In another language the page leaves them out, and says the rest in that language. */
-:root:not(:lang(en)) :is(.audience, .hero-hook, .story-promise, .hero-meta, .sample-top, .sample-audio, .stereo-key, .sample-explainer, .sample-caption,
-  .story-moment, .principles-heading, .principle-cue-check, .story-close, .workspace-label, .workspace-shortcut, .empty-copy h3, .input-note, .paper-tab,
+:root:not(:lang(en)) :is(.audience, .hero-hook, .hero-meta, .sample-top, .sample-audio, .stereo-key, .sample-explainer, .sample-caption,
+  .story-moment, .principles-heading, .principle-cue-check, .workspace-label, .workspace-shortcut, .empty-copy h3, .input-note, .paper-tab,
   .desk-companion, .tool-rail-head, .higher-tools, .launcher-copy small, .teacher-studio-top, .teacher-card-head, .feature-map-top, .feature-note, .group-count,
   .closing-copy, .site-footer p[lang="en"], .header-links a:not([data-words]), .feature-links li:has(a[lang="en"])) { display: none; }
 :root:not(:lang(en)) :is(h2, h3) { letter-spacing: 0; line-height: 1.25; }
@@ -3404,3 +3374,13 @@ html[data-look="plain"] :is(.settings-drawer, .teacher-studio, .tool-rail) :not(
 html[data-look="plain"] .paper-tab { border: 2px solid #000; background: #fff; color: #000; }
 
 html[data-theme="light"] .story-index { color: #7f4d00; }
+
+/* The live server blocks styles written inside the page, so the small delays are here */
+:is(.principle, .feature-group):nth-of-type(2) { --stagger: 60ms; }
+:is(.principle, .feature-group):nth-of-type(3) { --stagger: 120ms; }
+:is(.principle, .feature-group):nth-of-type(4) { --stagger: 180ms; }
+
+/* The three ear buttons stay in one row, in the order you hear them */
+.stereo-key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stereo-key .stereo-pill { min-height: 2.75rem; text-align: center; }
+@media (hover: none) and (pointer: coarse) { .cmd-pill kbd { display: none; } } /* a touch phone has no Alt key */

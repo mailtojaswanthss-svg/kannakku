@@ -238,19 +238,18 @@
   const sampleSheet = document.querySelector(".sample-sheet");
   const stereoButtons = sampleSheet ? Array.from(sampleSheet.querySelectorAll("[data-stereo-zone]")) : [];
   if (sampleSheet && stereoButtons.length) {
-    const zones = ["left", "equals", "right"];
+    const zones = ["left", "centre", "right"];
     let zoneIndex = 0;
     let userPaused = false;
     function setStereoZone(zone) {
       sampleSheet.dataset.stereoActive = zone;
-      for (const btn of stereoButtons) {
-        btn.setAttribute("aria-pressed", String(btn.dataset.stereoZone === zone));
-      }
+      for (const btn of stereoButtons) btn.classList.toggle("is-on", btn.dataset.stereoZone === zone);
     }
     for (const btn of stereoButtons) {
       btn.addEventListener("click", () => {
         userPaused = true;
         setStereoZone(btn.dataset.stereoZone);
+        if (!isBusy()) sound.inEar(btn.dataset.stereoZone); // is each earphone in the right ear?
       });
       btn.addEventListener("mouseenter", () => {
         userPaused = true;
