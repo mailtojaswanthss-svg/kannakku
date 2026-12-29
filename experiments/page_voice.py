@@ -16,10 +16,11 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha1
 from pathlib import Path
 
-from kannakku import sarvam
+from kannakku import higher, homework, sarvam
+from kannakku.higher_bank import BANK
 from kannakku.languages import MORE
 from kannakku.limits import RUPEES_PER_LETTER
-from kannakku.notebook import ASK_EXAMPLE, ASK_WHY, FIRST_STEP, NOT_AN_EQUATION, PLAYED, WHAT_IS_X, empty, load, take_turn
+from kannakku.notebook import ASK_EXAMPLE, ASK_WHY, FIRST_STEP, NOT_AN_EQUATION, PLAYED, WELL_DONE, WHAT_IS_X, empty, load, take_turn
 from kannakku.replies import ENGLISH, LANGUAGES, REPLIES, TAMIL
 from kannakku.speech import aloud
 
@@ -33,7 +34,9 @@ LINES = 12  # most solutions are shorter. Higher line numbers are spoken live
 STUDENT, STUDENT_VOICE = "student", "dev_en_conversational"  # who asks in "Play an example". What they say is in static/story.js
 TAMIL_READER = "ta-reader"  # English maths in the Tamil voice, so a Tamil student hears one voice. The same name is in static/sound.js
 ENGLISH_ONLY = (
-    WHAT_IS_X, FIRST_STEP, ASK_WHY, ASK_EXAMPLE, NOT_AN_EQUATION,
+    WHAT_IS_X, FIRST_STEP, ASK_WHY, ASK_EXAMPLE, NOT_AN_EQUATION, WELL_DONE,
+    higher.SAY_ANSWER, higher.SECOND, higher.ONE_MORE, higher.NEVER_MEET, higher.OTHER_KIND, higher.CANT, higher.OVER, higher.NOT_OVER,
+    homework.ON_THE_PAGE, homework.NOTHING_YET, homework.HAND_IN, *(topic["how"] for topic in BANK.values()),
     "3 x plus 1, equals, 2 x plus 6.",  # the line in the story. Equations are always read in English
     "The service took too long. Please try again.",  # from sarvam.py, which has no Tamil
     "I couldn't connect. Please check your internet.",

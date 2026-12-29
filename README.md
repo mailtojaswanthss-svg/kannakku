@@ -79,6 +79,10 @@ wrong line and may never know.
 - **Asks when a line has two meanings.** It never guesses silently.
 - **Takes the letter in your textbook**: 3y + 2 = 11 works like 3x + 2 = 11.
 - **Checks each step**, says which line to look at, and names the kind of mistake when you ask "why?". Sums without x too.
+- **Goes past one equation (new, in English):** squares and roots, expanding and factorising, two equations with x and y, quadratics, greater than and less than,
+  slopes and distances, sin, cos and tan, and the first steps of class 11: limits, derivatives and simple integrals.
+- **Ends properly.** When you find the answer, it puts it back in the question, says that you are finished, and gives you the next one when you ask.
+  Finished questions stay on today's homework page. Say "read my homework", or send the whole page to your teacher.
 - **Teaches without giving your answer.** "Teach me" and "I'm stuck" solve another question of the same kind, step by step. "Practise my mistakes" brings your slips back.
 - **Lets you explain your step** in your own words, and tells you if that is not what your line does.
 - **Works by ear.** The left side is in your left ear, the right side in your right ear. It can run hands-free, and you can move around the page by voice.
@@ -103,7 +107,7 @@ flowchart TD
 **AI listens and speaks. Plain code does the maths.** Our own rules turn the words into an equation. The checker solves the last
 good line and the new line, and compares them. In a sum without x, it works out both sides with exact fractions. No AI model decides whether a step is right.
 
-**Common replies start fast and cost nothing.** 1,555 fixed sentences in 11 languages, such as "Check line 2", are recorded once with Bulbul
+**Common replies start fast and cost nothing.** 1,577 fixed sentences in 11 languages, such as "Check line 2", are recorded once with Bulbul
 and play from our own site. Only your own equations and numbers are spoken live.
 
 How it handles questions about the maths is in [CONVERSATION.md](docs/CONVERSATION.md).
@@ -166,7 +170,8 @@ Of the other 21, 15 got no useful answer. We fixed those, and they are [tests](t
 ### What it can't do
 
 - **No blind student has tried it yet.** Monith, from our team, tried it with TalkBack on one Android phone. [Two of the six tests found problems](https://github.com/mailtojaswanthss-svg/kannakku/pull/8). They are changed now, but not tried on that phone again yet.
-- Only sums, and equations with one unknown, with any letter except e, i, l and o. No powers, geometry or graphs.
+- It does not cover a whole school syllabus. No geometry proofs, constructions, statistics, matrices or graphs, and no logarithms. It can't use the letters e, i, l and o.
+- The maths past one-letter equations is new and in English only. We tested it with typed lines, not with voices or students. Photos and teacher links still take only one-letter equations and sums.
 - It can mishear. "Fifteen" was once heard as "fifty". That is why every line is read back. Noise makes this worse: with people talking behind our 20 test clips, only 11 were right.
 - No speaker has checked the nine newer languages yet.
 - A photo of a real textbook, or of handwriting, is not tested yet.
@@ -175,7 +180,7 @@ Of the other 21, 15 got no useful answer. We fixed those, and they are [tests](t
 
 ## Privacy
 
-Our server saves no audio, photos, text or notebooks. Your lines and your progress stay in your own browser. Your voice, your photos and
+Our server saves no audio, photos, text or notebooks. Your lines, the questions you finished today and your progress stay in your own browser. Your voice, your photos and
 the replies go to Sarvam, because its models hear, read and speak them. A help desk call goes straight from the browser to Sarvam. Nobody needs an account. More in [PRIVACY.md](docs/PRIVACY.md).
 
 ## Run it
@@ -227,7 +232,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 ## Where things are
 
 [STATUS.md](docs/STATUS.md) lists every part, its code, and what is still waiting. [DEVELOPING.md](docs/DEVELOPING.md) is for changing the code.
-The tests: 3,361 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
+The tests: 3,479 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
 
 ## Similar projects
 

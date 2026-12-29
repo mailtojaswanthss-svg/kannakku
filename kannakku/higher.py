@@ -1,0 +1,517 @@
+"""A turn with maths past one-letter equations, such as x squared, two letters, sin 30 or a derivative.
+
+notebook.py asks starts() first. If it is true, take_turn() here does the whole turn. The notebook looks the same, so the page needs no new parts.
+In English only for now, because nobody has checked the words in another language.
+"""
+
+import re
+
+from sympy import PolynomialError
+
+from kannakku import letters
+from kannakku.higher_bank import BANK
+from kannakku.higher_maths import (SIGNS, TASKS, UNKNOWN, Ask, _boundary, bare, has_more_signs, hint_for, is_higher, judge, is_plain, letters_in, names_in, read, say, say_value,
+                                    solutions, tree_of, valid, value_of)
+from kannakku.notebook import (ANSWER, ASKS_FOR_ANSWER, CANCEL, EDIT, FINISHED, MADE_BY_US, MAX_LINES, MAX_TEXT, NEXT, PUT_BACK, SMALL_WORDS, STOP, YES,
+                               ENOUGH_FOR_NEXT, ENOUGH_TO_STOP, WELL_DONE, _line, _load_pending, _load_text, _Turn, empty, load)
+from kannakku.parser import parse
+from kannakku.replies import ENGLISH
+
+TOPICS = [(name, re.compile(rf"\b(?:{words})\b")) for name, words in (
+    ("quadratic", "quadratics?|quadratic equations?"), ("two_equations", "two equations?|2 equations?|simultaneous(?: equations?)?|two letters?|linear pairs?|pairs? of equations?"),
+    ("powers", "powers?|squares?|cubes?|square roots?|roots?|exponents?"), ("identities", "identit(?:y|ies)|expanding|expansions?|factori[sz]ing|factori[sz]ation|factors?"),
+    ("inequality", "inequalit(?:y|ies)|inequations?|greater than|less than"), ("trigonometry", "trigonometry|trigonometric|trig|sin|cos|tan"),
+    ("lines", "slopes?|distances?|mid ?points?|coordinates?|coordinate geometry|straight lines?|geometry"),
+    ("differentiation", "differentiation|derivatives?|differentiate|calculus"), ("limits", "limits?"), ("integration", "integration|integrals?|integrate"))]
+_AROUND_TOPIC = set("a an the me my i give want need show teach learn help with on about for some another more one next new question questions problem problems sum sums practice practise "
+                    "example examples please can you let s do maths math equation equations of to how in standard class simple easy basic and".split())
+_TEACHES = re.compile(r"\b(?:teach|learn|example|examples|how|help)\b")
+_NEW = re.compile(r"^\W*(?:(?:ok|okay|so|now|please|start|begin|a|the)\W+)*(?:new|next|another|my) (?:question|problem|sum|one)(?: is)?\b[\s,.:]*", re.IGNORECASE)
+SAY_ANSWER = "Now say your first step, or the answer."
+SECOND = "I took this as your second equation."
+ONE_MORE = "That is one answer. There is another one."
+NEVER_MEET = "These two lines never meet, so no numbers fit both. If you misspoke, say no."
+OTHER_KIND = "That looks like a different question. To start it, say, new question, and then say it."
+NO_NUMBER = "No real number fits this question, so it ends here. For another one, say, next question."
+OVER = "This question is finished. For another one, say, next question."
+NOT_OVER = "Not finished yet. Say your next line. To hear your lines, say, read all. To hear an example, say, I'm stuck."
+CANT = "I can't check that kind of maths yet."
+
+
+def starts(heard: str, notebook: dict, language: str = ENGLISH) -> bool:
+    """Is this turn for us? Everything that notebook.py can read stays there."""
+    if is_ours(notebook["lines"]):
+        return True
+    if not notebook["lines"] and notebook["history"] and is_ours(notebook["history"][-1]) and {*re.findall("[a-z]+", heard.lower())} & {"undo", "cancel"}:
+        return True
+    if language != ENGLISH or notebook["pending"] or notebook.get("example") or notebook.get("explain") or len(heard) > MAX_TEXT:
+        return False
+    if topic_in(heard):
+        return True
+    if parse(letters.change(heard, letters.letter_in(heard) or "x", "x")):
+        return False
+    new = _NEW.match(heard)
+    try:
+        return any(map(is_higher, read(heard[new.end():] if new else heard)))
+    except Ask:
+        return not notebook["lines"]
+
+
+def is_ours(lines: list[dict]) -> bool:
+    try:
+        return bool(lines) and (is_higher(lines[0]["meaning"]) or any(has_more_signs(line["meaning"]) for line in lines))  # "edit line 1" can make the first one simple
+    except (ValueError, KeyError, TypeError, PolynomialError):
+        return False
+
+
+def topic_in(text: str) -> str | None:
+    """"Give me a quadratic question", "teach me calculus". Not a word in the middle of something else."""
+    text = " ".join(re.findall(r"[a-z]+|\d+", text.lower()))
+    for name, words in TOPICS:
+        rest, found = words.subn(" ", text)
+        if found and {word for word in rest.split()} <= _AROUND_TOPIC | {"8th", "9th", "10th", "11th"}:
+            return name
+    return None
+
+
+def load_higher(data) -> dict:
+    """The same checks as load(), for lines that only we can read. Raises ValueError."""
+    history = data["history"]
+    if not isinstance(history, list) or len(history) > 20:
+        raise ValueError("bad history")
+    lines = _load_lines(data["lines"])
+    if not lines and not any(map(is_ours, history)):
+        raise ValueError("not ours")
+    book = {**empty(), "lines": _with_statuses(lines), "history": [_load_lines(old) for old in history]}
+    if isinstance(data.get("pending"), dict):
+        pending = data["pending"]
+        book["pending"] = _load_pending({"heard": pending.get("heard"), "options": [], "replace_id": pending.get("replace_id")}, len(lines))
+    return book
+
+
+def _load_lines(lines) -> list[dict]:
+    if not isinstance(lines, list) or len(lines) > MAX_LINES:
+        raise ValueError("bad lines")
+    return [_line(number, _load_text(line["heard"]), _load_meaning(line["meaning"])) for number, line in enumerate(lines, 1)]
+
+
+def _load_meaning(meaning) -> dict:
+    made = {side: meaning[side] for side in ("left", "right")} | ({"sign": meaning["sign"]} if meaning.get("sign") else {})
+    valid(made)
+    return made
+
+
+def _with_statuses(lines: list[dict]) -> list[dict]:
+    return [{**line, "status": status} for line, status in zip(lines, judge([line["meaning"] for line in lines])["statuses"])]
+
+
+def topic_of(meaning: dict) -> str:
+    left, right = tree_of(meaning["left"]), tree_of(meaning["right"])
+    names, kind = names_in(left) | names_in(right), valid(meaning)
+    for words, topic in (({"diff"}, "differentiation"), ({"int"}, "integration"), ({"lim"}, "limits"), ({"sin", "cos", "tan"}, "trigonometry"),
+                         ({"dist", "slope", "mid", "xint", "yint"}, "lines"), ({*TASKS}, "identities")):
+        if names & words:
+            return topic
+    return {"inequality": "inequality", "two_letters": "two_equations", "equation": "quadratic"}.get(kind, "identities" if letters_in(meaning) else "powers")
+
+
+def finished(lines: list[dict]) -> bool:
+    return judge([line["meaning"] for line in lines])["finished"]
+
+
+def words_of(meaning: dict) -> list[dict]:
+    """A line as the page wants it: left, the sign in the middle, right."""
+    sides = [("left", say(meaning["left"])), ("centre", SIGNS[meaning.get("sign", "=")]), ("right", say(meaning["right"]) + ("?" if meaning["right"] == "?" else "."))]
+    return [{"text": text, "language": ENGLISH, "side": side} | ({"maths": meaning[side]} if side != "centre" else {}) for side, text in sides]
+
+
+def take_turn(heard: str, notebook: dict) -> dict:
+    turn = _Higher(heard.strip(), notebook, None, ENGLISH, [])
+    action = turn.act() if is_ours(notebook["lines"]) or not notebook["lines"] else turn.after_simple()
+    return {"heard": heard.strip(), "action": action, "notebook": turn.book, "say": turn.say, "slip": None, "topic": None}
+
+
+class _Higher(_Turn):
+    """The same commands as _Turn, with lines that higher_maths.py reads and checks."""
+
+    def act(self) -> str:
+        if not self.text or not self.tokens:
+            self.tell("heard_nothing")
+            return "unclear"
+        if len(self.text) > MAX_TEXT:
+            return self.lost()
+        if self.words & STOP and self.words <= ENOUGH_TO_STOP | SMALL_WORDS:
+            self.tell("stopped")
+            return "stop"
+        if self.book["pending"]:
+            return self.answer()
+        if topic := topic_in(self.text):
+            return self.teach_topic(topic) if _TEACHES.search(self.text.lower()) else self.give(topic)
+        if self.book["lines"] and self.words & {"teach", "learn", "example", "examples"} and self.words <= _AROUND_TOPIC:
+            return self.teach_topic(topic_of(self.book["lines"][0]["meaning"]))
+        if new := _NEW.match(self.text):
+            return self.new(self.text[new.end():], new[0].lower())
+        if self.book["lines"] and self.words & NEXT and self.words <= ENOUGH_FOR_NEXT and self.is_finished():
+            return self.give(topic_of(self.book["lines"][0]["meaning"]))
+        if self.wants_practice() and self.book["lines"]:
+            return self.new("", "another question")
+        if self.words & PUT_BACK and self.words <= PUT_BACK | EDIT | SMALL_WORDS:
+            return self.undo()
+        if self.book["lines"] and self.words & EDIT:
+            return self.edit()
+        if self.asks_for_question():
+            return self.run("read_line", 1)
+        if self.is_line():  # before the commands, because of "solve x squared = 9"
+            return self.write(self.text)
+        if kind := self.asks_for():
+            return self.help_with(kind)
+        action, number = self.match_command()
+        if action:
+            return self.run(action, number) if number is None or self.line_exists(number) else "unclear"
+        return self.write(self.text)
+
+    def after_simple(self) -> str:
+        """Their notebook has a question such as 2x + 5 = 15. This one takes its place only if that one is finished, or if they say that it is new."""
+        new = _NEW.match(self.text)
+        topic = topic_in(self.text)
+        simple = _Turn(self.text, letters.inward({**self.book, "history": []}), None, ENGLISH, [])  # the history may have lines that only we can read
+        if not (new or topic or simple.is_finished()):
+            self.maths(OTHER_KIND, "centre")
+            return "unclear"
+        keep = simple.has_open_lines()
+        lines = self.book["lines"]
+        self.book["history"] = [*self.book["history"], lines][-20:]
+        self.book["lines"] = []
+        action = self.act()
+        if keep:
+            self.tell("old_lines_kept")
+        return action
+
+    # ---- lines
+
+    def is_line(self) -> bool:
+        try:
+            return bool(read(self.text))
+        except Ask:
+            return True
+
+    def write(self, text: str, replace_id: int | None = None) -> str:
+        lines = self.book["lines"]
+        try:
+            open_question = lines and lines[0]["meaning"]["right"] == "?" and replace_id != 1 and not (self.is_finished() and not replace_id)
+            said = (read(text, lines[0]["meaning"]) if open_question else []) or read(text)
+        except Ask as question:
+            self.maths(str(question), "centre")
+            return "unclear"
+        if not said and lines and not replace_id and judge([line["meaning"] for line in lines])["notes"][-1] == "part":
+            also = self._read(f"{next(iter(letters_in(lines[0]['meaning'])))} = {text}")  # "there is another one." "3."
+            said = also if also and is_plain(also[0]["right"]) else []
+        if not said:
+            if self.words & (ASKS_FOR_ANSWER | ANSWER):
+                self.tell("no_answers")
+                self.hint("To hear an example, say, I'm stuck.")
+                return "refuse"
+            return self.lost()
+        if replace_id:
+            if len(said) > 1 or replace_id > 1 and self.is_other_kind(said[0]):
+                return self.lost()
+            new = [_line(replace_id, text, said[0]) if line["id"] == replace_id else line for line in lines]
+            self.save(new, [replace_id])
+            return "edit"
+        if self.starts_again(said):
+            return self.start_with(text, said)
+        first = lines[0]["meaning"]
+        if first["right"] == UNKNOWN and said[0] in (first, {"left": bare(first["left"]), "right": first["left"]}):  # they said the question again
+            return self.run("read_line", 1)
+        if any(map(self.is_other_kind, said)):
+            self.maths(OTHER_KIND, "centre")
+            return "unclear"
+        if len(lines) + len(said) > MAX_LINES:
+            self.tell("full", n=MAX_LINES)
+            return "full"
+        lines = self.without_wrong(said) if len(said) == 1 else lines
+        new = [*lines, *(_line(len(lines) + n, text, one) for n, one in enumerate(said, 1))]
+        self.save(new, [line["id"] for line in new[len(lines):]])
+        return "add"
+
+    def is_other_kind(self, one: dict) -> bool:
+        """An inequality in the middle of an equation, or a derivative in the middle of a limit. A sum without letters fits anywhere."""
+        first = self.book["lines"][0]["meaning"]
+        if one["right"] == UNKNOWN:
+            return True
+        kind, own = valid(first), valid(one)
+        if kind == "task" and one["left"] == bare(first["left"]):  # "derivative of 5 x" after "derivative of x squared"
+            return tree_of(one["right"])[0] in ("diff", "int", "lim", "dist", "slope", "mid") and judge([first, one])["statuses"][1] == "check"
+        if own == "same" and not letters_in(one):
+            return False
+        fits = {"equation": {"equation"}, "inequality": {"inequality"}, "two_letters": {"two_letters", "equation", "about_line"}, "same": {"same"}}
+        return own not in fits.get(kind, set()) or kind == "equation" and letters_in(one) != letters_in(first)
+
+    def starts_again(self, said: list[dict]) -> bool:
+        """The first line, or an equation that does not fit a finished question."""
+        lines = self.book["lines"]
+        if not lines:
+            return True
+        if not self.is_finished():
+            return False
+        kind = valid(lines[0]["meaning"])
+        together = judge([*(line["meaning"] for line in lines), *said])
+        return kind == "same" or together["statuses"][len(lines)] not in ("ok",) or said[0]["right"] == "?"
+
+    def start_with(self, text: str, said: list[dict]) -> str:
+        if self.book["lines"]:
+            self.tell("new_question")
+        if not any(map(is_higher, said)):  # 2x + 5 = 15 goes back to notebook.py, which knows more about it
+            from kannakku.notebook import take_turn as simple
+            turn = simple(text, empty())
+            self.book, self.say = turn["notebook"], self.say + turn["say"]
+            return turn["action"]
+        self.put_away()
+        self.save([_line(number, text, one) for number, one in enumerate(said, 1)], [*range(1, len(said) + 1)], remember=False)
+        return "add"
+
+    def without_wrong(self, said: list[dict]) -> list[dict]:
+        """They mended the wrong line at the end by saying it again."""
+        lines = self.book["lines"]
+        if lines[-1]["status"] != "check" or len(lines) < 2:
+            return lines
+        kept = lines[:-1]
+        while len(kept) > 1 and kept[-1]["status"] == "check":
+            kept = kept[:-1]
+        return kept if judge([*(line["meaning"] for line in kept), *said])["statuses"][-1] == "ok" else lines
+
+    def save(self, lines: list[dict], changed: list[int], remember: bool = True) -> None:
+        old = self.book["lines"]
+        if remember and old:
+            self.book["history"] = [*self.book["history"], old][-20:]
+        self.book["pending"] = None
+        self.book["lines"] = _with_statuses(lines)
+        now = judge([line["meaning"] for line in lines])
+        for number in changed:
+            line = self.book["lines"][number - 1]
+            self.read(line, numbered=len(changed) > 1 or line["status"] != "check")
+            if note := {"part": ONE_MORE, "second": SECOND, "never": NEVER_MEET}.get(now["notes"][number - 1]):
+                if note != ONE_MORE or not now["finished"]:
+                    self.maths(note, "centre")
+        last = self.book["lines"][-1]
+        if now["finished"]:
+            self.finish(now)
+        elif last["status"] == "check":
+            self.hint("To hear where to look, say, why.")
+        elif len(lines) == 1 and last["status"] == "start":
+            self.hint("Now say the second equation." if valid(last["meaning"]) == "two_letters" else SAY_ANSWER)
+
+    def finish(self, now: dict) -> None:
+        """Put the answers back in the question, and say that it is over."""
+        question = self.book["lines"][0]["meaning"]
+        kind = valid(question)
+        if kind == "equation":
+            letter, left = next(iter(letters_in(question))), value_of(tree_of(question["left"]))
+            checks = [f"When {letter} is {say_value(value)}, both sides are {say_value(left.subs(dict.fromkeys(left.free_symbols, value)).expand())}."
+                      for value in solutions(question)]
+            self.maths(" ".join([f"Put {'it' if len(checks) == 1 else 'each answer'} back in line 1.", *checks]), "centre")
+        elif kind == "two_letters":
+            point = {letter: values[0] for letter, values in now["answers"].items()}
+            sides = []
+            for number, line in enumerate(now["given"], 1):
+                left = value_of(tree_of(line["left"]))
+                sides.append(f"both sides of equation {number} are {say_value(left.subs({one: point[str(one)] for one in left.free_symbols}))}")
+            self.maths(f"Put them back. When {' and '.join(f'{letter} is {say_value(value)}' for letter, value in sorted(point.items()))}, {', and '.join(sides)}.", "centre")
+        elif kind == "inequality":
+            letter, sign, end = _boundary(question)
+            self.maths(f"So every number that {SIGNS[sign]} {say_value(end)} fits.", "centre")
+        self.maths(WELL_DONE, "centre")
+
+    def read(self, line: dict, numbered: bool = True) -> None:
+        if numbered:
+            self.tell("line", n=line["id"])
+        self.equation(line["meaning"])
+        first = self.book["lines"][0]["meaning"]
+        if line["status"] == "check":
+            self.tell("check", n=line["id"])
+        elif line["status"] == "unverified":
+            self.tell("cannot_verify_step")
+        elif line["status"] == "ok":
+            alone = valid(line["meaning"]) == "same" and not (first["right"] == "?" and line["meaning"]["left"] == bare(first["left"]))
+            self.tell("equal") if alone else self.tell("matches", other=1)
+
+    def equation(self, sides: dict) -> None:
+        self.say += words_of(sides)
+
+    def is_finished(self) -> bool:
+        return finished(self.book["lines"])
+
+    def has_open_lines(self) -> bool:
+        return len(self.book["lines"]) > 1 and not self.is_finished()
+
+    # ---- commands
+
+    def new(self, rest: str, words: str) -> str:
+        """"New question, x squared = 9", "new question", or "next question", which asks us for one."""
+        if re.search(r"\w", rest) and (said := self._read(rest)):
+            return self.start_with(rest, said)
+        if re.search(r"\w", rest):
+            return self.lost()
+        if "new" not in words and "my" not in words:
+            return self.give(topic_of(self.book["lines"][0]["meaning"]) if self.book["lines"] else "quadratic")
+        if self.has_open_lines():
+            self.book["pending"] = {"heard": self.text, "options": [], "replace_id": None}
+            self.tell("sure_new")
+            return "ask"
+        self.put_away()
+        self.tell("say_question")
+        return "new"
+
+    def _read(self, text: str) -> list[dict]:
+        try:
+            return read(text)
+        except Ask:
+            return []
+
+    def answer(self) -> str:
+        """After "edit line 2", or "start a new question?"."""
+        pending = self.book["pending"]
+        number = pending["replace_id"]
+        if self.words & CANCEL and self.words <= CANCEL | SMALL_WORDS:
+            self.book["pending"] = None
+            self.tell("not_changed")
+            return "cancel"
+        if number is None:
+            if self.words & YES and self.words <= YES | SMALL_WORDS or _NEW.match(self.text):
+                self.put_away()
+                self.tell("say_question")
+                return "new"
+            self.tell("sure_new")
+            return "ask"
+        action = self.write(self.text, number)
+        if action != "edit":
+            self.tell("say_new_line", n=number)
+        return action
+
+    def edit(self) -> str:
+        number, used = self.line_number()
+        if number is None:
+            return self.unclear("say_line_number")
+        if not self.line_exists(number):
+            return "unclear"
+        at = max(used)
+        rest = self.text[self.tokens[at].end():] if len(self.tokens) > at + 1 else ""
+        rest = re.sub(r"^[\s,.:]*(?:(?:to|as|is|with)\b)?", "", rest)
+        if rest.strip():
+            return self.write(rest, number)
+        self.book["pending"] = {"heard": self.text, "options": [], "replace_id": number}
+        self.tell("say_new_line", n=number)
+        return "ask"
+
+    def undo(self) -> str:
+        if not self.book["history"]:
+            self.tell("nothing_to_undo")
+            return "undo"
+        old = self.book["history"].pop()
+        self.book["lines"], self.book["pending"] = old, None
+        self.tell("undone")
+        if old and not is_ours(old):  # the question before this one was a simple one
+            self.book = load({**empty(), "lines": old, "history": [one for one in self.book["history"] if not is_ours(one)]})
+            _Turn.read(self, self.book["lines"][-1])
+            return "undo"
+        self.book["lines"] = _with_statuses(old)
+        self.read(self.book["lines"][-1]) if old else self.tell("empty")
+        return "undo"
+
+    def no(self) -> str:
+        """Take back what was just read out. An edited line goes back, otherwise the last line is removed."""
+        lines, history = self.book["lines"], self.book["history"]
+        if history and len(history[-1]) >= len(lines) and is_ours(history[-1]) and history[-1][0]["meaning"] == lines[0]["meaning"]:
+            return self.undo()
+        self.book["history"] = [*history, lines][-20:]
+        self.book["lines"] = _with_statuses(lines[:-1])
+        self.tell("removed", n=len(lines))
+        return "no"
+
+    def run(self, action: str, number: int | None) -> str:
+        lines = self.book["lines"]
+        if action == "undo":
+            return self.undo()
+        if not lines:
+            self.tell("empty")
+            return action
+        if action == "no":
+            return self.no()
+        if action == "why":
+            return self.why(number)
+        if action == "check":
+            wrong = [line["id"] for line in lines if line["status"] == "check" and number in (None, line["id"])]
+            for one in wrong:
+                self.tell("check", n=one)
+            if not wrong:
+                self.tell("no_steps" if len(lines) == 1 else "all_match")
+        elif action == "read_all":
+            for line in lines:
+                self.read(line)
+        else:
+            self.read(lines[(number or len(lines)) - 1])
+        return action
+
+    def why(self, number: int | None) -> str:
+        lines = self.book["lines"]
+        wrong = [line["id"] for line in lines if line["status"] == "check" and number in (None, line["id"])]
+        if not wrong:
+            self.tell("no_steps" if len(lines) == 1 else "all_match")
+            return "why"
+        self.tell("line", n=wrong[0])
+        self.maths(hint_for([line["meaning"] for line in lines], wrong[0] - 1), "centre")
+        return "why"
+
+    # ---- help and practice
+
+    def help_with(self, kind: str) -> str:
+        lines = self.book["lines"]
+        if kind in ("slower", "faster"):
+            self.tell(kind)
+            return kind
+        if kind in ("hard", "easier", "harder", "like_this", "mistakes") and lines:
+            return self.give(topic_of(lines[0]["meaning"]))
+        if self.words & FINISHED or kind == "help":
+            wrong = [line["id"] for line in lines if line["status"] == "check"]
+            if wrong:
+                self.tell("check", n=wrong[0])
+            nothing_fits = len(lines) > 1 and not wrong and valid(lines[0]["meaning"]) == "equation" and not solutions(lines[0]["meaning"])
+            self.maths(OVER if self.is_finished() else NO_NUMBER if nothing_fits else NOT_OVER, "centre")
+            return "help"
+        return self.teach_topic(topic_of(lines[0]["meaning"]))
+
+    def teach_topic(self, topic: str) -> str:
+        """How to do it, and a full example with other numbers. Never an example with an answer of theirs."""
+        self.maths(BANK[topic]["how"], "centre")
+        steps, lines = [], self.book["lines"]
+        for text in BANK[topic]["example"]:
+            steps += read(text, steps[0] if steps else None)
+        mine = lines[0]["meaning"] if lines else None
+        if mine and (mine == steps[0] or valid(mine) in ("equation", "two_letters") and "ok" in judge([mine, *steps])["statuses"][1:]):
+            return "teach"
+        self.tell("teach_start")
+        for step in steps:
+            self.equation(step)
+        self.maths("Now say your own next line." if lines else "To try one, say, next question." if topic == "quadratic" else "To try one, ask me for a question like it.", "centre")
+        return "teach"
+
+    def give(self, topic: str) -> str:
+        """The next question of this kind from our own list."""
+        questions = [read(text) for text in BANK[topic]["questions"]]
+        now = self.book["lines"][0]["meaning"] if self.book["lines"] else None
+        at = next((number for number, one in enumerate(questions) if one[0] == now), -1)
+        keep = self.has_open_lines()
+        self.tell("practice")
+        self.put_away()
+        said = questions[(at + 1) % len(questions)]
+        self.save([_line(number, MADE_BY_US, one) for number, one in enumerate(said, 1)], [*range(1, len(said) + 1)], remember=False)
+        if keep:
+            self.tell("old_lines_kept")
+        return "practice"
+
+    def lost(self) -> str:
+        """Nothing changes."""
+        self.maths(CANT if re.search(r"\b(?:log|matrix|vector|proof|prove|probability|mean|median|mode|graph|sin|cos|tan|squared?|cubed?)\b", self.text.lower())
+                   else "I didn't get that. Please say it again, or say, help.", "centre")
+        return "unclear"
+

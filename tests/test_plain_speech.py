@@ -43,9 +43,9 @@ def test_solve_keeps_the_x_of_the_equation():
     assert Session("find x + 3 = 9").lines == ["x+3=9"] and Session("solve x = 4 + 2").lines == ["x=4+2"]
 
 
-@pytest.mark.parametrize("words", ["solve x squared = 9", "solve 3x + 2y = 5", "my question is x squared = 9", "find x if 2x > 5"])
-def test_solve_something_we_cannot_do_yet(words):
-    assert Session().hear(words).startswith("For now, I can do sums, and equations with one letter.")
+@pytest.mark.parametrize("words,line", [("solve x squared = 9", "x^2=9"), ("solve 3x + 2y = 5", "3x+2y=5"), ("my question is x squared = 9", "x^2=9")])
+def test_solve_starts_a_question_of_the_higher_classes(words, line):
+    assert Session(words).lines == [line]
 
 
 def test_solve_never_helps_with_a_step():

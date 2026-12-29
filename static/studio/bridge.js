@@ -35,7 +35,7 @@ const say=(en,name)=>english()?en:words(name)
 const text=parts=>parts?.map(x=>x.text).join(' ')||''
 function sync(book,msg,spans){
  lastBook=book
- const eq=(id,x,status)=>({id,left:x.left,right:x.right,line:x.left+' = '+x.right,status})
+ const eq=(id,x,status)=>({id,left:x.left,right:x.right,sign:drawSign(x.sign),line:x.left+' '+drawSign(x.sign)+' '+x.right,status})
  d.lines=book.lines.map(x=>eq(x.id,x.meaning,x.depends_on ? "unverified" : x.status))
  d.options=(book.pending?.options||[]).map((x,i)=>eq(i+1,x,'ask'))
  d.msg=msg

@@ -174,7 +174,7 @@ const field = (() => {
   let rings = {}; // for each speaker: how loud the last steps were, and how long the sound takes to each pin
   let hill, ground, lift, speed, goal, side, tone, mood, wave, before, glow, spare, pins; // one number for each pin
   let swell; // one number for each column
-  let words = []; // the equations standing on the floor: [{ left, right, tone }]
+  let words = []; // the equations standing on the floor: [{ left, right, sign, tone }]
   let front = Infinity; // new letters appear from left to right, up to this column
   let loud = { left: 1, centre: 1, right: 1 }; // the side being said stands taller
   let loudGoal = loud;
@@ -261,10 +261,10 @@ const field = (() => {
   function write({ stacked, lines, before, after, total, size }) {
     const start = (columns - total * size) / 2;
     const equals = start + (stacked ? total - wide("= ") - after : before) * size;
-    words.forEach(({ left, right, tone: mark }, index) => {
+    words.forEach(({ left, right, sign: middle, tone: mark }, index) => {
       const row = rows / 2 + TALL / 2 + (index - (lines - 1) / 2) * size * 1.05; // they stand up, so they look higher
       const under = stacked ? size * 1.05 : 0;
-      const sign = stacked ? "= " : " = ";
+      const sign = stacked ? `${middle} ` : ` ${middle} `;
       print(left, stacked ? start : equals - wide(left, size), row, size, 1, mark);
       print(sign, equals, row + under, size, 2, mark);
       print(right, equals + wide(sign, size), row + under, size, 3, mark);
@@ -558,8 +558,8 @@ const field = (() => {
     // Raise these equations from the floor: [{ left: "2x+5", right: "15", tone: "check" }]
     show(equations) {
       const pretty = (text) => text.replace(/\*/g, "×").replace(/([+\-×])/g, " $1 ").replace(/-/g, "−").replace(/^ − /, "−").replace(/\( − /g, "(−");
-      const next = equations.map(({ left, right, tone: mark }) => ({ left: pretty(left), right: pretty(right), tone: mark }));
-      const same = words.length === next.length && words.every((word, index) => word.left === next[index].left && word.right === next[index].right);
+      const next = equations.map(({ left, right, sign, tone: mark }) => ({ left: pretty(flatMaths(left)), right: pretty(flatMaths(right)), sign: drawSign(sign), tone: mark }));
+      const same = words.length === next.length && words.every((word, index) => ["left", "right", "sign"].every((part) => word[part] === next[index][part]));
       words = next;
       if (!same) front = columns * 0.1; // new letters come in from the left. A new colour comes in everywhere
       if (columns) stamp();

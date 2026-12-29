@@ -1,7 +1,8 @@
-"""Maths that Kannakku can't do yet: squares, two letters, greater than and less than. It says so, and changes nothing."""
+"""Maths that doesn't fit the open question, or that Kannakku can't do. It says so, and changes nothing. higher.py does squares and two letters, in English."""
 
 import pytest
 
+from kannakku.higher import OTHER_KIND
 from kannakku.languages import MORE
 from kannakku.parser import WORDS, beyond, parse, tidy
 from kannakku.replies import TAMIL, reply
@@ -29,7 +30,7 @@ HEARD = ["x squared equals nine.", "x square plus five equals thirty.", "x plus 
 @pytest.mark.parametrize("words", OUTSIDE + HEARD + [words for said in IN_OTHER_LANGUAGES.values() for words in said])
 def test_it_says_what_it_cannot_do_and_changes_nothing(words):
     s = Session("2x+5=15")
-    assert s.hear(words) == CANT and s.lines == ["2x+5=15"] and s.reply["action"] == "unclear", words
+    assert s.hear(words) in (CANT, OTHER_KIND) and s.lines == ["2x+5=15"] and s.reply["action"] == "unclear", words
 
 
 def test_it_never_costs_a_question_to_the_ai():
@@ -52,13 +53,15 @@ def test_it_still_asks_its_own_question():
     assert s.hear("x + y = 10") == f"{CANT} Say the new line 2."
     assert s.hear("edit line 2. x squared = 9") == f"{CANT} Say the new line 2." and s.lines == ["2x+5=15", "2x=20"]
     s = Session("2x+5=15", "new question")
-    s.hear("x + y = 10")
+    s.hear("2e = 10")
     assert s.lines == [] and s.reply["say"][0]["text"] == CANT
 
 
-def test_a_new_question_that_is_outside_keeps_the_old_lines():
-    s = Session("2x+5=15", "2x=20")
-    assert s.hear("new question, x + y = 5") == CANT and s.lines == ["2x+5=15", "2x=20"]
+def test_a_new_question_takes_the_place_of_the_open_one_and_undo_brings_it_back():
+    s = Session("2x+5=15", "2x=10")
+    assert "Say undo to get your old lines back." in s.hear("new question, x + y = 5") and s.lines == ["x+y=5"]
+    s.hear("undo")
+    assert s.lines == ["2x+5=15", "2x=10"]
 
 
 @pytest.mark.parametrize("language", [TAMIL, *MORE])

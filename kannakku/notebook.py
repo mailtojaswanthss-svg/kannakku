@@ -10,14 +10,14 @@ from fractions import Fraction
 from math import gcd
 
 from kannakku import everyday, letters, meaning, practice
-from kannakku.checker import check, has_x, is_equal
+from kannakku.checker import check, has_x, is_equal, side_at_answer
 from kannakku.languages import MORE, ask_phrases, command_words
 from kannakku.moves import find_moves, fits
 from kannakku.parser import FILLERS, LETTERS, WORDS, beyond, parse, read_side, tidy
 from kannakku.progress import KINDS, OTHER, slip_to_practise, summary
 from kannakku.replies import ENGLISH, mistake, reply
 from kannakku.slips import find_slip, is_unrelated
-from kannakku.speech import ask_which, say_side
+from kannakku.speech import ask_which, say_side, say_value
 
 MAX_LINES = 50
 MAX_HISTORY = 20
@@ -28,6 +28,7 @@ ASK_WHY = "To hear where to look, say, why."
 ASK_EXAMPLE = "To hear an example, say, I'm stuck."
 NOT_AN_EQUATION = "I didn't get that. Say an equation, like, 2 x plus 5 equals 15. Or say, help."
 WHAT_IS_X = "x is a number we don't know yet. Your steps help you find it."  # English in every language, until a speaker writes the others
+WELL_DONE = "Well done! This question is finished. For another one, say, next question."
 MADE_BY_US = ""  # what we "heard" for a practice question
 PLAYED = ["2x+5=15", "2x=20"]  # the two lines of "Play an example". They are also in static/story.js
 
@@ -204,7 +205,10 @@ def empty() -> dict:
 
 def load(data) -> dict:
     """Check a notebook from the browser, and work out every status again. Raises ValueError."""
+    from kannakku import higher  # here, because it imports from this file
     try:
+        if any(higher.is_ours(lines) for lines in [data["lines"], *data["history"]]):
+            return higher.load_higher(data)
         history = data["history"]
         if not isinstance(history, list) or len(history) > MAX_HISTORY:
             raise ValueError("bad history")
@@ -348,6 +352,11 @@ def _is_answer(line_meaning: dict) -> bool:
 def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_command=None,
               language: str = ENGLISH, choices: list[str] = (), *args, **more) -> dict:
     """One spoken line, with any letter for the unknown. _take_turn() only knows x."""
+    from kannakku import higher
+    if higher.starts(heard, notebook, language):
+        return higher.take_turn(heard, notebook)
+    # shortcut: undo can't go from here back to a question of higher.py. Keep both kinds in the history when students ask for it
+    notebook = {**notebook, "history": [lines for lines in notebook["history"] if not higher.is_ours(lines)]}
     book = letters.inward(notebook)
     now, pending = letters.of_lines(book["lines"]), book["pending"]
     said = letters.letter_in(heard) if len(heard) <= MAX_TEXT else None
@@ -418,6 +427,8 @@ def _take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comm
         turn.maths(WHAT_IS_X, "centre")
         turn.topic = {"topic": "variable", "line": None, "other": None, "times": 2}  # this is the second way to say it
         action = "help"
+    elif turn.words & NEXT and turn.words <= ENOUGH_FOR_NEXT and turn.is_finished() and not notebook["pending"]:
+        action = turn.practice()  # "next", after a finished question
     elif kind := turn.asks_for():
         action = turn.help_with(kind)
     elif choices and not notebook["pending"] and (number := turn.question_number(choices)):
@@ -667,13 +678,14 @@ class _Turn:
 
     def say_if_finished(self) -> None:
         lines = self.book["lines"]
-        if lines[0]["heard"] == MADE_BY_US and has_x(lines[-1]["meaning"]) and self.is_finished():  # not again after a sum on the side
-            self.tell("finished")
-        elif has_x(lines[-1]["meaning"]) and self.is_finished() and lines[-1]["meaning"] != lines[0]["meaning"]:
-            if self.language == ENGLISH:
-                self.maths("Well done! This question is finished.", "centre")
-            else:
-                self.tell("finished")
+        if not has_x(lines[-1]["meaning"]) or not self.is_finished() or lines[-1]["meaning"] == lines[0]["meaning"]:  # not again after a sum on the side
+            return
+        if self.language != ENGLISH:
+            return self.tell("finished")
+        question = next(line["meaning"] for line in lines if has_x(line["meaning"]))
+        if worth := side_at_answer(question):  # put the answer back, so they know that it fits, and not only that we say so
+            self.maths(f"Put it back in the question. When x is {say_value(worth[0])}, both sides are {say_value(worth[1])}.", "centre")
+        self.maths(WELL_DONE, "centre")
 
     # ---- new questions
 

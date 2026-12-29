@@ -32,6 +32,12 @@ The short version is in the [README](../README.md).
 - **Understands everyday sentences**, such as "solve 2x + 5 = 15", "my answer is x = 5" or "is my answer right?". It checks your lines, and still never solves it for you.
 - **Takes a line the way you say it:** "add 3x = 21", "I think it's 3x = 21", "3x = 21, right?" or "subtracting 3 from both sides, we get 3x = 21". "No, I meant 3x = 21"
   changes your last line, and "that's wrong" takes it back. If you say only a step, such as "subtract 3 from both sides", or only "7", it asks for the whole line. The same in Tamil and Tanglish, such as "3x = 21 add pannunga".
+- **Checks maths of class 8 to 10, and the first steps of class 11.** New, and in English only for now. You can say "x squared minus 5x plus 6 equals 0", "x plus y equals 5",
+  "expand x plus 2 whole squared", "factorise x squared plus 7x plus 12", "10 minus 3x is greater than or equal to 1", "the slope from 1 comma 2 to 3 comma 8",
+  "sin 30 equals 1 by 2", "the derivative of x cubed" or "the integral of 2x". It checks each step, tells you when there is another answer, and "why?" says where to look and never what to write.
+  "Teach me calculus" and "give me a quadratic question" work too. If "whole" or "square" can mean two things, it asks.
+- **Ends a question properly.** "Put it back in the question. When x is 7, both sides are 38. Well done! This question is finished." Then "next question" gives you another one of the same kind. "Am I done?" works at any time.
+- **Keeps today's homework page.** Every question that you finish stays in your browser until the end of the day. "Read my homework" reads the page, and "Send to teacher" sends all of it, with your steps.
 - **Gives practice questions.** If you made a slip, the next question practises that slip. "Too hard" gives you an easier one.
   "Give me a fraction question" and "give me a division question" work too.
 - **Brings a mistake back.** Say "practise my mistakes", and you get a question of the kind where you slipped, also from an earlier day in the same browser.
@@ -80,7 +86,7 @@ A few sums, typed into the app:
   nobody has talked for about half a minute, after a problem, and when you leave the page.
 - **Two voices, never at once.** Choose Kannakku's voice or your own screen reader.
 - **Try it in the dark.** The screen goes black, and you use the notebook only by ear.
-- **Fixed sentences are recorded.** 1,555 of them, in 11 languages, such as "Check line 2". They play from our own site and use no Sarvam credits. Your equations, and sentences with your own numbers in them, are always spoken live.
+- **Fixed sentences are recorded.** 1,577 of them, in 11 languages, such as "Check line 2". They play from our own site and use no Sarvam credits. Your equations, and sentences with your own numbers in them, are always spoken live.
 - **Clear when something fails.** The "no internet" message is recorded, so you hear it even without internet.
 - **The 3D study is the front door.** The reply is in big letters, the part being said lights up, and fractions are drawn as fractions. It speaks all 11 languages. "Access" has high contrast, reduce motion and a lightweight mode with no 3D.
 - **The 3D floor is only for the eyes.** It is drawn with WebGL 2 and no library. It stays still with "reduce motion" on, and it is gone in high contrast.

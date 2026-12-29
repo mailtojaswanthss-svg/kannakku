@@ -72,7 +72,7 @@ function follow(parts, index) {
   if (next === "left" || (next === "right" && named)) { // "Line 3." comes just before its equation. In an example, the name of the step does
     spokenLine = line || undefined;
     if (line) raise(line, false);
-    else if (parts[index + 3]?.maths) field.show([{ left: parts[index + 1].maths, right: parts[index + 3].maths }]);
+    else if (parts[index + 3]?.maths) field.show([{ left: parts[index + 1].maths, right: parts[index + 3].maths, sign: Object.keys(SAID_SIGN).find((sign) => SAID_SIGN[sign] === parts[index + 2].text) }]);
   } else if (line) { // "Check line 3." or "Matches line 1."
     if (line.status === "check" && !line.depends_on) spokenLine = line;
     if (spokenLine) raise(spokenLine, true);

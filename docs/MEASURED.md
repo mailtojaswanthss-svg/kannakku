@@ -32,8 +32,9 @@ The made-up mistakes are counted by [another script](../experiments/count_slips.
 
 ### What it can't do
 
-- Only sums, and equations with one unknown, with any letter except e, i, l and o. No powers, second unknown, greater than or less than, geometry or graphs.
-  Say "x squared equals nine" and it tells you that it can't do squares yet.
+- Not a whole school syllabus: no geometry proofs, constructions, statistics, matrices, logarithms or graphs. No letters e, i, l and o. Powers stop at 12, and equations at the fourth degree.
+- Powers, two unknowns, greater than and less than, coordinates, sin, cos and tan, limits, derivatives and integrals are new, and work in English only. We tested them with typed lines,
+  and with about 15,000 random turns to find crashes. That says nothing about how well they are heard, and no student has tried them.
 - "200 plus 10 percent" can mean two things, so it asks you to say it again. Say "200 plus 10 percent of 200".
 - Say "into", "times" or "cross" to multiply. If you type "7 x 40", it can't tell that x from the unknown, so it asks again.
 - Sums must be exact. "1 by 3 equals 0.33" gets "check", because 0.33 is a little less.

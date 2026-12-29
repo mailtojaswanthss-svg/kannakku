@@ -14,6 +14,7 @@ const FRESH = 7000; // while nobody talks, record from the start again. Or a stu
 const ROUNDS = 4; // after this many times, it stops listening
 const MISSES = 3; // after this many turns that we can't understand, it stops. It may be hearing a TV
 const MOST_REMEMBERED = 50; // questions, and slips in one question. The same as in progress.py
+const MOST_WORK = 20; // finished questions in one day. The same as in homework.py
 const TAMIL = "ta-IN";
 const ENGLISH = "en-IN";
 const webName = (name) => name.replace("od-", "or-"); // Sarvam and browsers have different names for Odia
@@ -23,7 +24,8 @@ const $ = (id) => document.getElementById(id);
 const smallScreen = matchMedia("(max-width: 60rem)");
 // spoken: how each equation is read out, for screen readers. reply: the last thing Kannakku said
 // progress: the kinds of slip in each question, oldest first
-let { notebook, spoken, reply, language, voice, look, handsFree, slow, progress } = readSaved();
+// homework: the lines of each question they finished today, for the teacher
+let { notebook, spoken, reply, language, voice, look, handsFree, slow, progress, homework } = readSaved();
 let state = "ready"; // ready, starting, listening, thinking or speaking
 let recorder;
 let micRequest = null;
@@ -61,6 +63,7 @@ function readSaved() {
     handsFree: false,
     slow: false,
     progress: [],
+    homework: { day: "", work: [] },
   };
   try {
     return { ...start, ...JSON.parse(localStorage.getItem("kannakku")) };
@@ -71,7 +74,7 @@ function readSaved() {
 
 function save() {
   try {
-    localStorage.setItem("kannakku", JSON.stringify({ notebook, spoken, reply, language, voice, look, handsFree, slow, progress }));
+    localStorage.setItem("kannakku", JSON.stringify({ notebook, spoken, reply, language, voice, look, handsFree, slow, progress, homework }));
   } catch {
     // Storage is blocked or full. The notebook still works until the page is closed.
   }
@@ -81,7 +84,7 @@ function save() {
 
 const words = (name) => MORE_WORDS[language]?.[name] ?? WORDS[name][language === TAMIL ? 1 : 0];
 const ours = (name) => ({ text: words(name), language, side: "centre" }); // one of our own sentences, to say
-const nameOf = ({ left, right }) => `${left}=${right}`;
+const nameOf = ({ left, right, sign = "=" }) => `${left}${sign}${right}`;
 const lineWith = (id) => notebook.lines.find((line) => line.id === Number(id));
 
 function element(tag, className, ...children) {
@@ -159,8 +162,8 @@ function choice(say, name, maths) {
   return button;
 }
 
-function equation({ left, right }) {
-  const shown = element("span", "equation", drawMaths(left), " = ", drawMaths(right));
+function equation({ left, right, sign }) {
+  const shown = element("span", "equation", drawMaths(left), ` ${drawSign(sign)} `, drawMaths(right));
   shown.setAttribute("aria-hidden", "true"); // the reply has just said both meanings in words
   return shown;
 }
@@ -179,7 +182,7 @@ function showLine({ id, meaning, status, depends_on }) {
   const forEyes = element("span", "sum",
     element("span", "number", `${words("line")} ${id}`),
     element("span", "left", sides[0]),
-    element("span", "equals", "="),
+    element("span", meaning.sign ? "equals other" : "equals", drawSign(meaning.sign)),
     element("span", "right", sides[1]),
     element("span", "status", result));
   forEyes.setAttribute("aria-hidden", "true");
@@ -264,6 +267,7 @@ async function send(name, value, filename) {
   form.append("choices", JSON.stringify(choices));
   form.append("progress", JSON.stringify(progress.map(({ slips }) => slips)));
   form.append("topic", JSON.stringify(topic));
+  form.append("homework", JSON.stringify(todaysWork()));
   const controls = filename && window.pilot?.active ? pilot.attach(form) : [];
   if (filename) form.append(name, value, filename);
   else form.append(name, value);
@@ -345,6 +349,7 @@ function useNotebook(answer) {
   const [changed] = allChanged;
   rememberWords(allChanged, answer.say);
   rememberSlip(answer);
+  rememberWork(answer);
   save();
   showNotebook();
   if (wasEmpty || !notebook.lines.length || smallScreen.matches) scrollTo({ top: 0, behavior: "instant" }); // the reply is at the top
@@ -359,7 +364,7 @@ function rememberWords(lines, parts) {
   const side = (name) => parts.filter((part) => part.side === name).map((part) => part.text);
   const [left, right] = [side("left"), side("right")];
   lines.forEach((line, i) => {
-    if (left[i] && right[i]) spoken[nameOf(line.meaning)] ??= `${left[i]} equals ${right[i]}`;
+    if (left[i] && right[i]) spoken[nameOf(line.meaning)] ??= `${left[i]} ${SAID_SIGN[line.meaning.sign] ?? "equals"} ${right[i]}`;
   });
 }
 
@@ -376,6 +381,17 @@ function rememberSlip({ action, slip }) {
   if (slip) last.slips = [...last.slips, slip].slice(-MOST_REMEMBERED);
   else if (slippedNow && (action === "no" || action === "undo")) last.slips.pop();
   slippedNow = Boolean(slip) || (slippedNow && action === "repeat"); // "repeat", then "no", is still at once
+}
+
+const todaysWork = () => (homework.day === new Date().toDateString() ? homework.work : []);
+
+// A finished question goes on the homework page. Mending it there changes it, and does not add it twice.
+function rememberWork({ finished }) {
+  if (!finished || window.pilot?.demo) return;
+  const question = ([first]) => nameOf(first.meaning);
+  const lines = notebook.lines.map(({ heard, meaning }) => ({ heard, meaning }));
+  const others = todaysWork().filter((one) => question(one) !== question(lines));
+  homework = { day: new Date().toDateString(), work: [...others, lines].slice(-MOST_WORK) };
 }
 
 const isBusy = () => state === "starting" || state === "listening" || state === "thinking";
@@ -711,10 +727,14 @@ async function smaller(source) {
 }
 
 // The lines as a sighted teacher would write them. Only what the student said: no marks, and nothing added.
+// First the questions that they finished today, and then the open one.
 $("share").addEventListener("click", async () => {
   if (isBusy()) return;
   stopVoice();
-  const text = notebook.lines.map(({ id, meaning }) => `${id}.  ${meaning.left} = ${meaning.right}`).join("\n");
+  const work = todaysWork();
+  const isOpen = notebook.lines.length && !work.some((lines) => lines.map(({ meaning }) => nameOf(meaning)).join() === notebook.lines.map(({ meaning }) => nameOf(meaning)).join());
+  const pages = [...work, ...(isOpen ? [notebook.lines] : [])].map((lines) => lines.map(({ meaning }, i) => `${i + 1}.  ${writeMaths(meaning)}`).join("\n"));
+  const text = pages.length > 1 ? pages.map((page, i) => `Question ${i + 1}\n${page}`).join("\n\n") : pages.join();
   const result = await sendOn({ text });
   if (result === "copied") tellWords("copied");
   if (result === "failed") tellWords("service");
