@@ -3392,3 +3392,4 @@ html[data-theme="light"] :is(.ear-eq, .stereo-mini b) { color: #a2301b; }
 /* The toolkit follows beside a long notebook, and the scripts with signs above and below the letters get room */
 @media (min-width: 56.01rem) and (min-height: 54rem) { .tool-rail { position: sticky; top: 5.3rem; align-self: start; } }
 :root:not(:lang(en)) #hero h2.huge { line-height: 1.3; }
+html[data-theme="dark"] :is(.ear-eq, .stereo-mini b) { color: #ff9a80; }
