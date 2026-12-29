@@ -36,6 +36,13 @@ The short version is in the [README](../README.md).
   "expand x plus 2 whole squared", "factorise x squared plus 7x plus 12", "10 minus 3x is greater than or equal to 1", "the slope from 1 comma 2 to 3 comma 8",
   "sin 30 equals 1 by 2", "the derivative of x cubed" or "the integral of 2x". It checks each step, tells you when there is another answer, and "why?" says where to look and never what to write.
   "Teach me calculus" and "give me a quadratic question" work too, and "what maths can you do?" reads the list. If "whole" or "square" can mean two things, it asks.
+- **Teaches the harder maths one step at a time.** New. "Teach me quadratics" or "I'm stuck" gives an example with other numbers. It says the reason and then the line, and "next" goes on. "Why?", "repeat" and "slower" work inside it.
+  If you say the next step of the example yourself, it notices. "What is a derivative?", "what does sin mean?" and "why are there two answers?" get a short answer. "My progress" counts these questions too.
+- **Takes word problems.** New, and in English only for now. Say "five more than twice a number is 15", or "give me a word problem". It reads the story back and asks for your equation. A wrong one is not written down, and "why?" says how to listen again,
+  such as "less than turns the order around". It never says the equation. You can also just say the answer, such as "Ravi is 15 and Meena is 10", and it puts it back in the story. At the end it reads the story once more, so you can hear if your answer makes sense.
+  Our own rules read the story ([`stories.py`](../kannakku/stories.py)). A story that they can't read gets a clear "I can't read all of that story yet".
+- **Lets you hear a graph.** New, and in English only for now. "Play the graph of x squared" plays it from left to right. The tone is higher where the graph is higher, it shakes below the x line, and a tick is the y line.
+  Then it says the shape, the slope or the lowest point, and where it crosses. "Play the graph" plays your own question, and keeps the crossing point to itself until you have found it. With two equations, you hear both lines, and then the two together. There is a small drawing too, for a student who sees a little.
 - **Ends a question properly.** "Put it back in the question. When x is 7, both sides are 38. Well done! This question is finished." Then "next question" gives you another one of the same kind. "Am I done?" works at any time.
 - **Keeps today's homework page.** Every question that you finish stays in your browser until the end of the day. "Read my homework" reads the page, and "Send to teacher" sends all of it, with your steps.
 - **Gives practice questions.** If you made a slip, the next question practises that slip. "Too hard" gives you an easier one.
@@ -86,7 +93,7 @@ A few sums, typed into the app:
   nobody has talked for about half a minute, after a problem, and when you leave the page.
 - **Two voices, never at once.** Choose Kannakku's voice or your own screen reader.
 - **Try it in the dark.** The screen goes black, and you use the notebook only by ear.
-- **Fixed sentences are recorded.** 1,580 of them, in 11 languages, such as "Check line 2". They play from our own site and use no Sarvam credits. Your equations, and sentences with your own numbers in them, are always spoken live.
+- **Fixed sentences are recorded.** 1,691 of them, in 11 languages, such as "Check line 2". They play from our own site and use no Sarvam credits. Your equations, and sentences with your own numbers in them, are always spoken live.
 - **Clear when something fails.** The "no internet" message is recorded, so you hear it even without internet.
 - **The 3D study is the front door.** The reply is in big letters, the part being said lights up, and fractions are drawn as fractions. It speaks all 11 languages. "Access" has high contrast, reduce motion and a lightweight mode with no 3D.
 - **The 3D floor is only for the eyes.** It is drawn with WebGL 2 and no library. It stays still with "reduce motion" on, and it is gone in high contrast.
