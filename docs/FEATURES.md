@@ -44,7 +44,7 @@ The short version is in the [README](../README.md).
   Our own rules read the story ([`stories.py`](../kannakku/stories.py)). A story that they can't read gets a clear "I can't read all of that story yet".
   In Tamil: "ஒரு எண்ணோட 2 மடங்குல 5 கூட்டினா 15 வருது" ([`tamil_stories.py`](../kannakku/tamil_stories.py)). Stories about prices and shapes work in English only.
 - **Lets you hear a graph.** New, in English and Tamil. "Play the graph of x squared" plays it from left to right. The tone is higher where the graph is higher, it shakes below the x line, and a tick is the y line.
-  Then it says the shape, the slope or the lowest point, and where it crosses. "Play the graph" plays your own question, and keeps the crossing point to itself until you have found it. With two equations, you hear both lines, and then the two together. There is a small drawing too, for a student who sees a little.
+  Then it says the shape, the slope or the lowest point, and where it crosses. "Play the graph" plays your own question, and keeps the crossing point to itself until you have found it. With two equations, you hear both lines, and then the two together. There is a small drawing too, for a student who sees a little, and a line moves over it together with the tone.
 - **Ends a question properly.** "Put it back in the question. When x is 7, both sides are 38. Well done! This question is finished." Then "next question" gives you another one of the same kind. "Am I done?" works at any time.
 - **Keeps today's homework page.** Every question that you finish stays in your browser until the end of the day. "Read my homework" reads the page, and "Send to teacher" sends all of it, with your steps.
 - **Gives practice questions.** If you made a slip, the next question practises that slip. "Too hard" gives you an easier one.
@@ -97,8 +97,7 @@ A few sums, typed into the app:
 - **Try it in the dark.** The screen goes black, and you use the notebook only by ear.
 - **Fixed sentences are recorded.** 1,833 of them, in 11 languages, such as "Check line 2". They play from our own site and use no Sarvam credits. Your equations, and sentences with your own numbers in them, are always spoken live.
 - **Clear when something fails.** The "no internet" message is recorded, so you hear it even without internet.
-- **The 3D study is the front door.** The reply is in big letters, the part being said lights up, and fractions are drawn as fractions. It speaks all 11 languages. "Access" has high contrast, reduce motion and a lightweight mode with no 3D.
-- **The 3D floor is only for the eyes.** It is drawn with WebGL 2 and no library. It stays still with "reduce motion" on, and it is gone in high contrast.
+- **One page, no 3D.** The notebook, the tools, the teacher's part and the settings are on one page, and it needs no graphics card. The part being said lights up, and fractions are drawn as fractions. Day colours come first. In the settings you choose night colours or black on white, bigger text, a slower voice, less motion, and you can check that each earphone is in the right ear. The ten languages after English get a shorter page, without the English story.
 
 
 ## How it chooses a reply

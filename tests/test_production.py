@@ -54,7 +54,8 @@ def test_cross_origin_blocked(site, headers):
 def test_the_words_of_our_own_page_need_no_reply_first(site):
     client, calls, _ = site
     for text in ["Welcome to Kannakku. Say Start to begin.", "Kannakku", "Give me a question", "On", "12.", "தமிழ்",
-                 "கணக்குக்கு வரவேற்கிறோம். தொடங்கு என்று சொல்லுங்கள்."]:
+                 "கணக்குக்கு வரவேற்கிறோம். தொடங்கு என்று சொல்லுங்கள்.",
+                 "Kannakku கணக்கு", "Open notebook", "Reduce motion"]:
         assert send(client, "speak", dict(PART, text=text)).status_code == 200, text
     for text in ["Welcome to my shop.", "x equals 5", "", "100."]:
         assert send(client, "speak", dict(PART, text=text)).status_code == 403, text
@@ -107,6 +108,7 @@ def test_a_shared_link_has_a_picture():
     picture = real_app.test_client().get("/static/share.jpg")
     assert picture.status_code == 200 and picture.mimetype == "image/jpeg" and len(picture.data) < 300_000  # or WhatsApp may leave it out
     assert "!static/share.jpg" in (root / ".dockerignore").read_text().split()  # or the online copy has no picture
+    assert "!static/assets/*" in (root / ".dockerignore").read_text().split()  # or the first screen has no pictures
 
 
 def test_each_visitor_has_their_own_limit_on_render(monkeypatch):

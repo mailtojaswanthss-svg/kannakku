@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [browser_smoke, browser_upgrades, browser_navigation]
+        check: [browser_smoke, browser_upgrades, browser_navigation, browser_redesign]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
