@@ -222,10 +222,11 @@ def only_with_our_own_voice():
         page.wait_for_function("document.getElementById('reply').textContent.includes('in this browser')")
         stays_ready(page)
         assert page.get_attribute("#hands-free", "aria-pressed") == "false" and clips.call_count == 0
-        page.click("#more details:first-of-type summary")
+        page.click("#open-settings-drawer")
         page.click("#voice label:has([value=reader])")
         assert page.locator("#hands-free").is_hidden() and page.locator("#no-hands-free").is_visible()
         page.click("#voice label:has([value=kannakku])")
+        page.click("#close-settings-drawer")
         page.click("#hands-free")  # off, and it was saved
         wait_until(page, "ready")
 
@@ -257,7 +258,6 @@ def the_camera_takes_the_photo():
 
 def the_teacher_sends_a_link():
     with opened(viewport={"width": 1280, "height": 800}) as (page, _, __):
-        page.click("#more details:last-of-type summary")
         page.fill("#questions", "Q1. 2x + 5 = 15 (2 marks)\nhello\n3*(x - 4) = 18")
         page.click("#make-link button")
         page.locator("#send-link").wait_for()
@@ -282,7 +282,6 @@ def the_agent_writes_for_the_teacher():
     with opened(viewport={"width": 1280, "height": 800}) as (page, _, __), \
             patch("app.drafts.ask", side_effect=[(["2x + 3 = x + 7", "The answer is x = 4", "x = 4"], {}), ([], {}), BROKEN]) as agent, \
             patch("app.drafts._classify", side_effect=BROKEN) as backup:
-        page.click("#more details:last-of-type summary")
         page.fill("#questions", "3x = 12")
         for wanted, said in [("easy ones", "in the box"), ("solve it", "couldn't get questions"), ("more", "unavailable")]:
             page.fill("#wanted", wanted)
@@ -323,7 +322,6 @@ def the_help_desk_is_a_call_of_its_own():
         page.evaluate("""() => { const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.streams = [];
             navigator.mediaDevices.getUserMedia = async (wish) => { const stream = await real(wish); streams.push(stream); return stream; }; }""")
         open_microphones = "streams.filter((stream) => stream.getTracks().some((track) => track.readyState === 'live')).length"
-        page.click("#more details:last-of-type summary")
         assert page.locator("#help-desk").is_visible() and asked.call_count == 0  # opening the page costs nothing
 
         def start():
@@ -368,7 +366,6 @@ def the_teacher_gets_a_voice_note():
     with patch.dict(os.environ, SARVAM_API_KEY="test"), patch("app.notes.spend", return_value=None) as paid, patch("app.dubbing.prepare", return_value="dub_1") as sent, \
             patch("app.dubbing.start"), patch("app.dubbing.look", side_effect=looks), patch("app.dubbing.download", return_value="1\n0 --> 1\nவணக்கம்".encode()), \
             patch("app.dubbing.as_mp3", return_value=sound), opened(mic=("talk", 60), viewport={"width": 390, "height": 844}) as (page, _, __):
-        page.click("#more details:last-of-type summary")
         name = page.inner_text("#record-note")
         page.click("#record-note")
         page.wait_for_function("$('record-note').classList.contains('strong')")
@@ -390,7 +387,6 @@ def the_teacher_gets_a_voice_note():
         name, recording, kind, language = sent.call_args.args
         assert 2 < len(recording) / 32000 < 4 and recording[:4] == b"RIFF" and language == "hi-IN" and paid.call_count == 1
         page.reload()  # the note is paid, so it must come back
-        page.click("#more details:last-of-type summary")
         page.locator("#note").wait_for()
         assert page.inner_text("#note-words") == "வணக்கம்" and page.get_attribute("#note-words", "lang") == "hi-IN"
         assert page.evaluate("$('note-sound').paused && !sessionStorage['voice-note'] && $('save-note').href === $('note-sound').src && !notebook.lines.length")
@@ -428,11 +424,10 @@ def the_tamil_demo_plays_alone():
 def talk_covers_no_button_on_a_phone():
     for width, height in ((375, 812), (375, 667), (360, 640), (768, 1024)):
         with opened(viewport={"width": width, "height": height}, start_at="/") as (page, _, __):
-            page.click("#settings > summary")
             for code in ("en-IN", "ta-IN", "ml-IN"):  # Malayalam has the longest words
                 page.select_option("#language", code)
                 page.evaluate("document.fonts.ready")
-                for selector in ("#example", "#lights-off"):
+                for selector in ("#example", "#open-notebook"):
                     page.locator(selector).focus()
                     page.wait_for_function("""selector => {
                       const button = document.querySelector(selector).getBoundingClientRect();
