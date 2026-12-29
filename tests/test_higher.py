@@ -52,6 +52,19 @@ def test_it_asks_when_squared_can_mean_two_things():
     assert s.hear("expand x plus 2 squared").startswith("Is all of it raised to that power") and not s.lines
 
 
+def test_it_asks_about_two_brackets_and_not_about_a_working_step():
+    s = Session("factorise x squared plus 7 x plus 12")
+    assert s.hear("x plus 3 into x plus 4").startswith("Is that two brackets?") and len(s.lines) == 1
+    for line in ("x squared plus 2 into 2 x plus 4", "x into x plus 2 into 2 x plus 4"):  # x^2 + 2(2x) + 4 is a good step
+        s = Session("expand x plus 2 whole squared")
+        assert "Matches line 1" in s.hear(line)
+
+
+def test_two_numbers_are_no_answer_to_an_integral():  # this one stopped the whole turn
+    s = Session("integral of 2x")
+    assert "didn't get that" in s.hear("(3, 7)") and len(s.lines) == 1
+
+
 @pytest.mark.parametrize("line,status", [
     ("3^2 + 4^2 = 25", "ok"), ("3^2 + 4^2 = 49", "check"), ("sin 30 = 1/2", "ok"), ("sin 60 = 1/2", "check"), ("(a + b)^2 = a^2 + 2ab + b^2", "ok"),
     ("(a + b)^2 = a^2 + b^2", "check"), ("sin squared x + cos squared x = 1", "ok"), ("derivative of x^3 = 3x^2", "ok"), ("derivative of x^3 = 3x", "check"),
