@@ -34,12 +34,13 @@ const sound = (() => {
     speechAfter = Math.max(speechAfter, performance.now() + 750);
   });
 
-  function tone(frequency, seconds, volume = 0.2, delay = 0) {
+  function tone(frequency, seconds, volume = 0.2, delay = 0, ear = undefined) {
     const start = context.currentTime + delay;
     const oscillator = new OscillatorNode(context, { frequency });
     const gain = new GainNode(context, { gain: volume });
     gain.gain.setTargetAtTime(0, start + seconds * 0.7, 0.02); // fade out, so it does not click
-    oscillator.connect(gain).connect(context.destination);
+    oscillator.connect(gain);
+    (ear ? gain.connect(new StereoPannerNode(context, { pan: PAN[ear] })) : gain).connect(context.destination);
     oscillator.start(start);
     oscillator.stop(start + seconds + 0.1);
     return new Promise((done) => { oscillator.onended = done; });
@@ -334,6 +335,10 @@ const sound = (() => {
       return tone(880, 0.12);
     },
     stopped: () => tone(440, 0.12),
+    inEar: async (ear) => {
+      await wake();
+      return tone(660, 0.45, 0.2, 0, ear);
+    },
     working: () => context.currentTime >= stopUntil && tone(330, 0.05, 0.06),
   };
 })();

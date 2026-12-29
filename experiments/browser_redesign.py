@@ -285,6 +285,20 @@ def a_line_moves_over_the_graph_with_the_tone():
         assert page.locator("#hear-graph").is_hidden()  # the harder maths is in English for now
 
 
+def ear_buttons_play_in_that_ear():
+    with opened(url="/") as page:
+        page.evaluate("""() => {
+          window.__pans = [];
+          const Real = window.StereoPannerNode;
+          window.StereoPannerNode = function (context, options) { window.__pans.push(options.pan); return new Real(context, options); };
+        }""")
+        for ear in ("left", "centre", "right"):
+            page.locator(f"[data-stereo-zone='{ear}']").click()
+        page.wait_for_function("window.__pans.length === 3")
+        left, middle, right = page.evaluate("window.__pans")
+        assert left < middle == 0 < right
+
+
 def reader_mode_uses_text_without_competing_audio():
     with opened(url="/?notebook") as page:
         requests = []
@@ -362,6 +376,7 @@ CHECKS = [
     both_ambiguity_choices_add_their_selected_meaning,
     saved_notebook_survives_reload,
     a_line_moves_over_the_graph_with_the_tone,
+    ear_buttons_play_in_that_ear,
     reader_mode_uses_text_without_competing_audio,
     all_eleven_languages_fit_required_viewports,
     high_contrast_and_reduced_motion_preferences_work_and_persist,
