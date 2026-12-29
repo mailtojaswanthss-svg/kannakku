@@ -71,7 +71,7 @@
   }
 
   for (const button of document.querySelectorAll("[data-ear]")) {
-    button.addEventListener("click", () => { if (!isBusy()) sound.inEar(button.dataset.ear); });
+    button.addEventListener("click", () => { if (!isBusy()) sound.inEar(button.dataset.ear); }); // is each earphone in the right ear?
   }
 
   // The lines, the progress and the language stay.
@@ -181,39 +181,51 @@
     }
   }
   translateLabels();
-  new MutationObserver(translateLabels).observe(document.documentElement, { attributeFilter: ["lang"] });
+  new MutationObserver(() => { translateLabels(); markTongue(); }).observe(document.documentElement, { attributeFilter: ["lang"] });
 
-  function showWorkspace() {
-    document.body.dataset.workspace = "open";
-  }
-  function focusView(id, focus = true) {
-    if (id === "home") {
-      delete document.body.dataset.workspace;
-      if (focus) {
-        $("story").hidden ? $("talk").focus({ preventScroll: true }) : $("open-notebook").focus({ preventScroll: true });
-        scrollTo({ top: 0, behavior: "instant" });
-      }
-      return;
+  const placeOf = { home: "home", workspace: "notebook", teachers: "teachers", features: "tools" };
+  // The place that a control lives in. The top bar and the settings panel are in every place.
+  const placeWith = (node) => node.closest("#story") ? "home" : node.closest("#workspace, .bar") ? "notebook" :
+    node.closest("#teacher-studio") ? "teachers" : node.closest("#features") ? "tools" : document.body.dataset.place;
+  const placeLinks = Array.from(document.querySelectorAll(".header-links a"));
+  function markPlace() {
+    for (const link of placeLinks) {
+      if (placeOf[link.hash.slice(1)] === document.body.dataset.place) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
     }
-    if (!["workspace", "settings", "teachers"].includes(id)) return;
+  }
+  markPlace();
+  new MutationObserver(markPlace).observe(document.body, { attributeFilter: ["data-place"] });
+
+  function focusView(id, focus = true) {
+    if (state === "speaking" && !window.pilot?.active) stopVoice(); // or the example would bring them back to the notebook
     if (id === "settings") {
       setSettingsDrawer(true, openSettingsBtn);
       return;
     }
-    showWorkspace();
-    const target = $(id);
-    if (target.tagName === "DETAILS") target.open = true;
-    if (focus) {
-      (target.tagName === "DETAILS" ? target.querySelector("summary") : target).focus({ preventScroll: true });
-      target.scrollIntoView({ block: "start", behavior: "instant" });
+    if (!placeOf[id]) { // a link to one control, such as "Hear a graph"
+      const control = $(id);
+      if (control) showPlace(placeWith(control));
+      if (control && focus) {
+        control.focus({ preventScroll: true, focusVisible: true });
+        control.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+      return;
     }
+    showPlace(placeOf[id]);
+    if (!focus) return;
+    if (id === "teachers") $("teachers").open = true;
+    const target = { home: $("open-notebook"), teachers: $("teachers").querySelector("summary") }[id] ?? $(id);
+    target.focus({ preventScroll: true });
+    scrollTo({ top: 0, behavior: "instant" });
   }
   function route() {
     // #q=... belongs exclusively to teacher.js. Do not parse or replace its payload.
-    if (location.hash.startsWith("#q=")) { showWorkspace(); return; }
+    if (location.hash.startsWith("#q=")) { showPlace("notebook"); return; }
     const id = location.hash.slice(1);
     if (id) focusView(id);
-    else if (new URLSearchParams(location.search).has("notebook")) focusView("workspace", false);
+    else if (new URLSearchParams(location.search).has("notebook") || document.body.dataset.mode === "notebook") focusView("workspace", false); // somebody who has lines goes on where they were
+    else showPlace("home");
   }
   $("open-notebook").addEventListener("click", () => {
     if (location.hash !== "#workspace") location.hash = "workspace";
@@ -231,105 +243,27 @@
         control.scrollIntoView({ block: "center", behavior: "instant" });
         return;
       }
-      // Same-hash navigation must reopen a disclosure after a user closes it.
-      if (link.hash === location.hash && ["#home", "#workspace", "#settings", "#teachers"].includes(link.hash)) {
-        event.preventDefault(); // native fragment focus would override our summary focus
+      // The page can have moved on since this link was last used, and then the address does not change.
+      if (link.hash === location.hash) {
+        event.preventDefault(); // native fragment focus would override our own
         focusView(link.hash.slice(1));
       }
     });
   });
-  $("talk").addEventListener("focus", showWorkspace);
-  $("typing").addEventListener("focusin", showWorkspace);
-  $("example").addEventListener("click", () => { if (!isBusy()) showWorkspace(); });
-  $("begin").addEventListener("click", showWorkspace);
-  $("voice-nav").addEventListener("click", showWorkspace);
+  $("example").addEventListener("click", () => { if (!isBusy()) showPlace("notebook"); });
 
-  // Interactive stereo spatial preview on the hero sample sheet
-  const sampleSheet = document.querySelector(".sample-sheet");
-  const stereoButtons = sampleSheet ? Array.from(sampleSheet.querySelectorAll("[data-stereo-zone]")) : [];
-  if (sampleSheet && stereoButtons.length) {
-    const zones = ["left", "centre", "right"];
-    let zoneIndex = 0;
-    let userPaused = false;
-    function setStereoZone(zone) {
-      sampleSheet.dataset.stereoActive = zone;
-      for (const btn of stereoButtons) btn.classList.toggle("is-on", btn.dataset.stereoZone === zone);
-    }
-    for (const btn of stereoButtons) {
-      btn.addEventListener("click", () => {
-        userPaused = true;
-        setStereoZone(btn.dataset.stereoZone);
-        if (!isBusy()) sound.inEar(btn.dataset.stereoZone); // is each earphone in the right ear?
-      });
-      btn.addEventListener("mouseenter", () => {
-        userPaused = true;
-        setStereoZone(btn.dataset.stereoZone);
-      });
-    }
-    sampleSheet.addEventListener("mouseleave", () => { userPaused = false; });
-    setInterval(() => {
-      if (userPaused || document.hidden || document.documentElement.dataset.motion === "reduce") return;
-      zoneIndex = (zoneIndex + 1) % zones.length;
-      setStereoZone(zones[zoneIndex]);
-    }, 2400);
+  // The wall of languages on the home page does the same as the list at the top.
+  const tongues = Array.from(document.querySelectorAll("[data-tongue]"));
+  function markTongue() {
+    for (const button of tongues) button.setAttribute("aria-pressed", String(button.dataset.tongue === $("language").value));
   }
-
-  // Interactive command-deck category filter (keeps all links in DOM for accessibility & language switching)
-  const filterButtons = Array.from(document.querySelectorAll(".filter-chip[data-filter]"));
-  const featureCards = Array.from(document.querySelectorAll(".feature-group[data-group]"));
-  if (filterButtons.length && featureCards.length) {
-    function applyFilter(filter) {
-      for (const btn of filterButtons) {
-        const active = btn.dataset.filter === filter;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-pressed", String(active));
-      }
-      for (const card of featureCards) {
-        const matches = filter === "all" || card.dataset.group === filter;
-        card.classList.toggle("is-dimmed", !matches);
-        card.classList.toggle("is-highlighted", filter !== "all" && matches);
-      }
-    }
-    for (const btn of filterButtons) {
-      btn.addEventListener("click", () => applyFilter(btn.dataset.filter));
-    }
+  for (const button of tongues) {
+    button.addEventListener("click", () => {
+      $("language").value = button.dataset.tongue;
+      $("language").dispatchEvent(new Event("change", { bubbles: true }));
+    });
   }
-
-  // Scroll-triggered GPU reveal choreography (uses IntersectionObserver, zero rAF loops)
-  const revealNodes = Array.from(document.querySelectorAll("[data-reveal]"));
-  if (revealNodes.length && "IntersectionObserver" in window) {
-    document.documentElement.dataset.revealReady = "true";
-    const revealObserver = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.setAttribute("data-reveal", "in");
-          revealObserver.unobserve(entry.target);
-        }
-      }
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
-    for (const node of revealNodes) {
-      const rect = node.getBoundingClientRect();
-      if (rect.top < innerHeight * 0.96) node.setAttribute("data-reveal", "in");
-      else revealObserver.observe(node);
-    }
-  }
-
-  // Active header link indicator as user scrolls through sections
-  const navLinks = Array.from(document.querySelectorAll(".header-links a[href^='#']"));
-  const trackedIds = ["workspace", "features", "teachers"];
-  if (navLinks.length && "IntersectionObserver" in window) {
-    const sectionObserver = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const hash = `#${entry.target.id}`;
-        for (const link of navLinks) link.classList.toggle("is-current", link.hash === hash);
-      }
-    }, { rootMargin: "-25% 0px -55% 0px", threshold: 0.01 });
-    for (const id of trackedIds) {
-      const el = $(id);
-      if (el) sectionObserver.observe(el);
-    }
-  }
+  markTongue();
 
   function syncEmptyState() {
     $("empty-notebook").hidden = !$("notebook").hidden || !$("stage").hidden;

@@ -93,7 +93,8 @@ window.pilot = (() => {
     if (screen === "typing") return [field, field.form.querySelector("button")];
     const root = screen === "settings" ? settings : screen === "teacher" ? teacher : $("native");
     const nodes = Array.from(root.querySelectorAll("button, input, textarea, select, summary, audio, a[href]"))
-      .filter(node => node !== menu && !node.matches(":disabled,.skip") && node.getClientRects().length &&
+      .filter(node => node !== menu && !node.matches(":disabled,.skip,[data-tongue]") && // "language" has its own list
+        node.getClientRects().length &&
         getComputedStyle(node).visibility !== "hidden" && // the closed settings panel keeps its place
         !node.closest("[hidden]") && (!node.closest("details:not([open])") || node.matches("summary")));
     // Put unresolved choices first so they can be reviewed before moving elsewhere.
@@ -136,8 +137,7 @@ window.pilot = (() => {
     if (push && screen !== "typing" && screen !== next) history = [...history, screen].slice(-12);
     screen = next;
     pageStart = 0;
-    if (next === "home") delete document.body.dataset.workspace;
-    else document.body.dataset.workspace = "open";
+    showPlace({ home: "home", teacher: "teachers" }[next] ?? "notebook");
     if (next !== "dark" && $("dark").open) $("dark").close();
     window.showSettings?.(next === "settings");
     settings.open = next === "settings";
@@ -232,6 +232,11 @@ window.pilot = (() => {
     misses = 0;
     if (node.tagName === "OPTION") return choose(node.value);
     if (node === $("language")) return go("language");
+    if (node.matches("summary") && ![settings, teacher].includes(node.parentNode)) { // a folded part of the page
+      const folded = node.parentNode, text = folded.querySelector(":scope > p");
+      folded.open = !folded.open;
+      return speak(...describe(node), ...(folded.open && text ? [part(text.textContent, ENGLISH)] : []));
+    }
     if (node.matches("summary")) return go(node.parentNode.open ? "back" : node.parentNode === settings ? "settings" : "teacher");
     if (node.matches("#open-settings-drawer,[data-open-settings]")) return go("settings");
     if (node === $("close-settings-drawer")) return go("back");
@@ -330,7 +335,7 @@ window.pilot = (() => {
       place("notebook");
       return press($("typed"));
     }
-    if (intent === "teach" || (intent === "example" && (screen !== "home" || $("story").hidden))) {
+    if (intent === "teach" || (intent === "example" && (screen !== "home" || $("example").hidden))) {
       sendText("teach me", true);
       return false;
     }
@@ -341,6 +346,7 @@ window.pilot = (() => {
     }
     if (intent === "dub") {
       place("notebook"); // settings and the teacher's part show only their own controls
+      $("extra-help").open = true;
       return press($("demo-tamil"));
     }
     if (intent === "line") return press($("play-line"));
