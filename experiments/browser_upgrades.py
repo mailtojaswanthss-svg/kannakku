@@ -587,7 +587,9 @@ def initial_screen_is_lightweight_without_3d():
             assert page.locator("#hero-title").is_visible() and page.locator(".sample-sheet").is_visible()
             assert page.evaluate("""() => state === 'ready' && !document.querySelector('canvas') &&
                 !document.querySelector('script[src*="/field.js"], script[src*="/stage.js"]')"""), (width, height)
+        page.click("#open-settings-drawer")
         page.click("#contrast")
+        page.click("#close-settings-drawer")
         assert page.locator("#contrast").get_attribute("aria-pressed") == "true"
         assert page.locator(".sample-sheet").is_visible() and page.locator("#empty-notebook").is_visible()
 
@@ -667,7 +669,7 @@ def android_audio_and_labels():
         assert not page.locator("#announcer").text_content()
         page.evaluate("""() => {
           events.length = 0;
-          document.querySelector('#contrast').focus();
+          document.querySelector('#language').focus();
           window.focusTime = performance.now();
           tellWords('stopped');
         }""")
@@ -684,12 +686,12 @@ AXE = "async () => (await axe.run()).violations.map((v) => [v.id, v.nodes.map((n
 
 
 def axe_finds_nothing():
-    """The home page, the notebook and the open settings, at night, by day and in high contrast."""
+    """The home page, the notebook and the open settings, by day, at night and in high contrast."""
     if not os.getenv("AXE_JS"):
         return
     with opened(start_at="/", voice=False, reduced_motion="reduce") as (page, _, _):
         page.add_script_tag(path=os.environ["AXE_JS"])
-        for change in ("", "$('theme-toggle').click()", "$('contrast').click()"):
+        for change in ("", "$('theme-night').click()", "$('contrast').click()"):
             page.evaluate(change or "0")
             for step in ("0", "$('open-settings-drawer').click()"):
                 page.evaluate(step)
@@ -700,21 +702,35 @@ def axe_finds_nothing():
             page.keyboard.press("Escape")
 
 
+CONTRAST = r"""(name) => {
+  const light = ([r, g, b]) => { const [x, y, z] = [r, g, b].map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * x + 0.7152 * y + 0.0722 * z; };
+  const read = (text) => { const [r, g, b, a = 1] = (text.match(/rgba?\([^)]+\)/)?.[0].match(/[\d.]+/g) ?? [0, 0, 0, 0]).map(Number); return [r, g, b, a]; };
+  const node = document.querySelector(name), layers = [];
+  for (let at = node; at; at = at.parentElement) {
+    const style = getComputedStyle(at);
+    layers.unshift(read(style.backgroundImage.includes("gradient") ? style.backgroundImage : style.backgroundColor));
+  }
+  const back = layers.reduce((under, [r, g, b, a]) => [r, g, b].map((v, i) => v * a + under[i] * (1 - a)), [255, 255, 255]);
+  const [one, two] = [light(read(getComputedStyle(node).color)), light(back)];
+  return (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05);
+}"""
+
+
 def a_mouse_never_hides_the_words():
     """Resting on a button must not make its words unreadable."""
     with opened(start_at="/", voice=False, reduced_motion="reduce", viewport={"width": 1440, "height": 900}) as (page, _, _):
-        for look in ("dark", "light"):
-            if look == "light":
-                page.click("#theme-toggle")
-            for name in ("#begin", "#open-notebook", "#example", "#voice-nav"):
+        def rest_on(*names):
+            for name in names:
                 page.hover(name)
                 page.wait_for_timeout(350)
-                ratio = page.evaluate("""(name) => {
-                    const light = ([r, g, b]) => { const [x, y, z] = [r, g, b].map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * x + 0.7152 * y + 0.0722 * z; };
-                    const style = getComputedStyle(document.querySelector(name)), read = (text) => (text.match(/rgba?\\([^)]+\\)/)?.[0].match(/[\\d.]+/g) || []).slice(0, 3).map(Number);
-                    const words = light(read(style.color)), back = light(read(style.backgroundImage !== "none" ? style.backgroundImage : style.backgroundColor));
-                    return (Math.max(words, back) + 0.05) / (Math.min(words, back) + 0.05); }""".replace("\\", "\\"), name)
+                ratio = page.evaluate(CONTRAST, name)
                 assert ratio >= 4.5, (look, name, ratio)
+        for look in ("day", "night"):
+            page.evaluate(f"$('theme-{look}').click()")
+            rest_on("#begin", "#language", "#open-notebook", "#example", "#open-settings-drawer")
+            page.click("#open-settings-drawer")
+            rest_on("#voice-nav", "#theme-day", "#theme-night", "#lights-off")
+            page.keyboard.press("Escape")
 
 
 def unified_interface_is_the_fresh_home():
@@ -722,9 +738,9 @@ def unified_interface_is_the_fresh_home():
     with opened(voice=False, start_at="/", **PHONE) as (page, _, _):
         assert page.locator("#story").is_visible()
         assert " ".join(page.locator("#hero-title").inner_text().split()) == "Say your algebra. Hear it back."
-        for selector in ("#open-notebook", "#example", "#talk", "#typed", "#voice-nav", "#begin", "#contrast", "#language"):
+        for selector in ("#open-notebook", "#example", "#talk", "#typed", "#begin", "#open-settings-drawer", "#language"):
             assert page.locator(selector).is_visible(), selector
-        for anchor in ("#workspace", "#settings", "#teachers"):
+        for anchor in ("#workspace", "#features", "#teachers"):
             assert page.locator(f".header-links a[href='{anchor}']").count() == 1
         assert not page.locator("#cinema, #openBook, #returnStudio, #readerBtn, #typeBtn").count()
         assert page.locator("#empty-notebook").is_visible() and page.locator("#lines li").count() == 0

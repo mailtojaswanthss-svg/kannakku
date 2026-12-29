@@ -85,7 +85,8 @@ def test_visible_feature_map_stays_outside_the_hideable_story_and_has_real_targe
     parsed = page()
     targets = {
         "talk", "typed", "repeat", "undo", "workspace", "teach-me", "get-question", "progress",
-        "language", "settings", "contrast", "take-photo", "teachers", "voice-nav", "begin", "demo-tamil",
+        "language", "contrast", "theme-day", "text-size", "ear-check", "slow", "reduce-motion", "lights-off",
+        "take-photo", "teachers", "voice-nav", "begin", "demo-tamil",
     }
     workspace_controls = {"read-all", "check-work", "share", "hands-free"}
     assert html.index('id="features"') > html.index('id="workspace"')
@@ -96,7 +97,7 @@ def test_visible_feature_map_stays_outside_the_hideable_story_and_has_real_targe
     assert 'href="#workspace" data-words="readAll"' in html
     assert 'href="#workspace" data-words="check"' in html
     assert 'href="#workspace" data-words="share"' in html
-    assert 'href="#settings" data-words="tryDark"' in html
+    assert 'href="#lights-off" data-words="tryDark"' in html
     assert 'href="#hands-free" data-words="handsFree"' in html
     assert "feature-map-art" not in html
 

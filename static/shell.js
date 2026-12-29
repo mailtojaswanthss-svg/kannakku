@@ -21,65 +21,75 @@
     applyMotion();
   });
 
-  // Studio Lamp Theme Switcher (Night Studio <-> Sunlit Atelier Light)
-  const themeToggle = $("theme-toggle");
+  // Day is the first look. The student's own choice is kept.
   const themeMeta = document.querySelector('meta[name="theme-color"]');
-  let savedTheme = null;
-  try { savedTheme = localStorage.getItem("kannakku-theme"); } catch { /* optional preference */ }
-  let currentTheme = savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
+  const themeButtons = document.querySelectorAll("[data-theme-choice]");
+  let currentTheme = "light";
+  try { if (localStorage.getItem("kannakku-theme") === "dark") currentTheme = "dark"; } catch { /* optional preference */ }
 
-  function applyTheme(theme, announce = false) {
-    currentTheme = theme === "light" ? "light" : "dark";
+  function applyTheme(announce = false) {
     // High contrast is black on white, so it needs the day colours, also when the student chose night.
     document.documentElement.dataset.theme = look === "plain" ? "light" : currentTheme;
-    if (themeMeta) themeMeta.content = currentTheme === "light" ? "#f4efe4" : "#0d1526";
-    if (themeToggle) {
-      themeToggle.setAttribute("aria-pressed", String(currentTheme === "light"));
-    }
-    if (announce && $("announcer")) {
-      $("announcer").textContent = currentTheme === "light"
-        ? "Day colours are on."
-        : "Night colours are on.";
-    }
+    themeMeta.content = document.documentElement.dataset.theme === "light" ? "#f4efe4" : "#0d1526";
+    for (const button of themeButtons) button.setAttribute("aria-pressed", String(look !== "plain" && button.dataset.themeChoice === currentTheme));
+    if (announce) $("announcer").textContent = currentTheme === "light" ? "Day colours are on." : "Night colours are on.";
   }
 
-  function toggleTheme(originEl) {
-    // If High Contrast (plain) mode is active, leave plain mode so the chosen theme is immediately visible.
-    if (document.documentElement.dataset.look === "plain" && $("contrast")) {
-      $("contrast").click();
-    }
-    const next = currentTheme === "dark" ? "light" : "dark";
+  function setTheme(next, from) {
+    if (look === "plain") $("contrast").click(); // or the new colours would not show
     try { localStorage.setItem("kannakku-theme", next); } catch { /* optional preference */ }
-    const rect = (originEl || themeToggle)?.getBoundingClientRect();
-    if (rect) {
-      document.documentElement.style.setProperty("--lamp-x", `${Math.round(rect.left + rect.width / 2)}px`);
-      document.documentElement.style.setProperty("--lamp-y", `${Math.round(rect.top + rect.height / 2)}px`);
-    }
-    const reduceMotion = document.documentElement.dataset.motion === "reduce" || preference.matches;
-    if (!reduceMotion && typeof document.startViewTransition === "function") {
-      document.documentElement.dataset.themeAnimating = "true";
-      const transition = document.startViewTransition(() => applyTheme(next, true));
-      transition.finished.finally(() => { delete document.documentElement.dataset.themeAnimating; });
-    } else {
-      applyTheme(next, true);
-    }
+    const show = () => { currentTheme = next; applyTheme(true); };
+    if (motion.checked || !document.startViewTransition) return show();
+    const { left, top, width, height } = from.getBoundingClientRect();
+    document.documentElement.style.setProperty("--lamp-x", `${Math.round(left + width / 2)}px`);
+    document.documentElement.style.setProperty("--lamp-y", `${Math.round(top + height / 2)}px`);
+    document.startViewTransition(show);
   }
+  const switchTheme = (from) => setTheme(currentTheme === "dark" ? "light" : "dark", from);
 
-  applyTheme(currentTheme, false);
-  themeToggle?.addEventListener("click", () => toggleTheme(themeToggle));
-  $("contrast").addEventListener("click", () => applyTheme(currentTheme)); // app.js has changed "look" by now
+  applyTheme();
+  for (const button of themeButtons) button.addEventListener("click", () => setTheme(button.dataset.themeChoice, button));
+  $("contrast").addEventListener("click", () => applyTheme()); // app.js has changed "look" by now
   document.addEventListener("keydown", (event) => {
     if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === "t") {
       event.preventDefault();
-      toggleTheme(themeToggle);
+      switchTheme($("open-settings-drawer"));
     }
+  });
+
+  const textButtons = document.querySelectorAll("[data-text-size]");
+  function setTextSize(size) {
+    document.documentElement.dataset.text = size;
+    for (const button of textButtons) button.setAttribute("aria-pressed", String(button.dataset.textSize === size));
+  }
+  try { setTextSize(localStorage.getItem("kannakku-text") || "normal"); } catch { /* optional preference */ }
+  for (const button of textButtons) {
+    button.addEventListener("click", () => {
+      setTextSize(button.dataset.textSize);
+      try { localStorage.setItem("kannakku-text", button.dataset.textSize); } catch { /* optional preference */ }
+    });
+  }
+
+  for (const button of document.querySelectorAll("[data-ear]")) {
+    button.addEventListener("click", () => { if (!isBusy()) sound.inEar(button.dataset.ear); });
+  }
+
+  // The lines, the progress and the language stay.
+  $("reset-settings").addEventListener("click", () => {
+    try {
+      const work = JSON.parse(localStorage.getItem("kannakku")) ?? {};
+      for (const name of ["look", "voice", "slow", "handsFree"]) delete work[name];
+      localStorage.setItem("kannakku", JSON.stringify(work));
+      for (const name of ["motion", "theme", "text", "calm-bg", "hide-companion"]) localStorage.removeItem(`kannakku-${name}`);
+    } catch { /* nothing was saved */ }
+    location.reload();
   });
 
   // Interactive quick-action & voice-command companion pills in #workspace
   document.querySelectorAll("[data-quick-action]").forEach(btn => {
     btn.addEventListener("click", () => {
       const action = btn.dataset.quickAction;
-      if (action === "theme") toggleTheme(btn);
+      if (action === "theme") switchTheme(btn);
       else if (action === "voice-nav") $("voice-nav")?.click();
       else if (action === "talk") $("talk")?.focus();
     });
@@ -160,13 +170,6 @@
   }
   bindComfortToggle(calmBg, "kannakku-calm-bg", "calmBg");
   bindComfortToggle(hideCompanion, "kannakku-hide-companion", "hideCompanion");
-  document.querySelectorAll("[data-drawer-action]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const action = btn.dataset.drawerAction;
-      if (action === "theme") toggleTheme(btn);
-      else if (action === "contrast") $("contrast")?.click();
-    });
-  });
 
   // Short English labels that other languages say with a word the app already has.
   const shortLabels = Array.from(document.querySelectorAll("[data-word-elsewhere]"), (node) => [node, node.textContent]);
@@ -218,9 +221,14 @@
   });
   document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener("click", event => {
-      if (link.hash === "#settings") {
+      const target = $(link.hash.slice(1));
+      if (settingsDrawer.contains(target)) {
         event.preventDefault();
         setSettingsDrawer(true, link);
+        if (target.id === "settings") return;
+        const control = target.matches("button, input") ? target : target.querySelector("[aria-pressed='true'], input:checked, button");
+        control.focus({ preventScroll: true, focusVisible: true });
+        control.scrollIntoView({ block: "center", behavior: "instant" });
         return;
       }
       // Same-hash navigation must reopen a disclosure after a user closes it.
@@ -308,7 +316,7 @@
 
   // Active header link indicator as user scrolls through sections
   const navLinks = Array.from(document.querySelectorAll(".header-links a[href^='#']"));
-  const trackedIds = ["workspace", "features", "settings", "teachers"];
+  const trackedIds = ["workspace", "features", "teachers"];
   if (navLinks.length && "IntersectionObserver" in window) {
     const sectionObserver = new IntersectionObserver((entries) => {
       for (const entry of entries) {

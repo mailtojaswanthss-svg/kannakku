@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,7 +14,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kannakku, a voice-first algebra notebook. Say your algebra. Hear it back.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0d1526">
+  <meta name="theme-color" content="#f4efe4">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="preload" href="/static/fonts/anek-tamil-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/style.css">
@@ -92,14 +92,15 @@
       <nav class="header-links" aria-label="Main navigation" lang="en">
         <a href="#workspace" data-words="lines">Your lines</a>
         <a href="#features">Explore tools</a>
-        <a href="#settings" data-words="settings">Help and settings</a>
         <a href="#teachers" data-words="forTeachers">For teachers</a>
       </nav>
       <div class="header-controls">
         <div class="header-tools">
-          <span id="language-help" class="hidden"></span>
-          <label class="hidden" for="language" data-words="language">Language</label>
-          <select aria-describedby="language-help" id="language" name="language" data-name="language" aria-label="Language">
+          <span class="language-picker">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3Z"/></svg>
+            <span id="language-help" class="hidden"></span>
+            <label class="hidden" for="language" data-words="language">Language</label>
+            <select aria-describedby="language-help" id="language" name="language" data-name="language" aria-label="Language">
             <option value="ta-IN" lang="ta">தமிழ்</option>
             <option value="hi-IN" lang="hi">हिन्दी</option>
             <option value="te-IN" lang="te">తెలుగు</option>
@@ -112,30 +113,14 @@
             <option value="od-IN" lang="or">ଓଡ଼ିଆ</option>
             <option value="en-IN" lang="en">English</option>
           </select>
-          <button type="button" id="contrast" aria-pressed="false" data-name="contrast" aria-label="High contrast" title="High contrast">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z"/></svg>
-          </button>
-          <button type="button" id="theme-toggle" class="theme-lamp" aria-pressed="false" aria-keyshortcuts="Alt+T" aria-label="Day colours" title="Day or night (Alt+T)" lang="en">
-            <span class="lamp-track" aria-hidden="true">
-              <span class="lamp-stars"><i></i><i></i></span>
-              <span class="lamp-rays"><i></i><i></i><i></i></span>
-              <span class="lamp-orb">
-                <svg class="lamp-icon-moon" viewBox="0 0 24 24"><path d="M20.2 14.8A8.5 8.5 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11Z"/></svg>
-                <svg class="lamp-icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
-              </span>
-            </span>
-            <span class="lamp-label"></span>
-          </button>
-          <button type="button" id="open-settings-drawer" class="settings-trigger" aria-controls="settings-drawer" aria-expanded="false" aria-haspopup="dialog" title="Settings and voice help" lang="en">
+          </span>
+          <button type="button" id="open-settings-drawer" class="settings-trigger quiet" aria-controls="settings-drawer" aria-expanded="false" aria-haspopup="dialog" lang="en">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .32 1.76l.06.06a1.94 1.94 0 1 1-2.75 2.75l-.06-.06a1.6 1.6 0 0 0-1.76-.32 1.6 1.6 0 0 0-.97 1.46V21a1.94 1.94 0 1 1-3.88 0v-.09a1.6 1.6 0 0 0-1.05-1.46 1.6 1.6 0 0 0-1.76.32l-.06.06a1.94 1.94 0 1 1-2.75-2.75l.06-.06a1.6 1.6 0 0 0 .32-1.76 1.6 1.6 0 0 0-1.46-.97H3a1.94 1.94 0 1 1 0-3.88h.09a1.6 1.6 0 0 0 1.46-1.05 1.6 1.6 0 0 0-.32-1.76l-.06-.06a1.94 1.94 0 1 1 2.75-2.75l.06.06a1.6 1.6 0 0 0 1.76.32h.08a1.6 1.6 0 0 0 .97-1.46V3a1.94 1.94 0 1 1 3.88 0v.09a1.6 1.6 0 0 0 .97 1.46 1.6 1.6 0 0 0 1.76-.32l.06-.06a1.94 1.94 0 1 1 2.75 2.75l-.06.06a1.6 1.6 0 0 0-.32 1.76v.08a1.6 1.6 0 0 0 1.46.97H21a1.94 1.94 0 1 1 0 3.88h-.09a1.6 1.6 0 0 0-1.46.97Z"/></svg>
             <span data-word-elsewhere="settings">Settings</span>
           </button>
         </div>
-        <div class="voice-tools">
-          <button type="button" id="voice-nav" aria-pressed="false" aria-keyshortcuts="Alt+V" aria-describedby="nav-help">Voice navigation</button>
-          <button type="button" id="begin" aria-describedby="start-help">Start</button>
-          <span class="hidden" id="start-help"></span><span id="nav-help" class="hidden"></span>
-        </div>
+        <button type="button" id="begin" class="strong" aria-describedby="start-help">Start</button>
+        <span class="hidden" id="start-help"></span>
       </div>
     </div>
     <div class="scroll-meter" aria-hidden="true"><span class="scroll-meter-fill"></span></div>
@@ -155,12 +140,6 @@
 
         <div class="intro-grid">
           <div class="hero-copy">
-            <p class="audience" lang="en">
-              <span class="audience-pulse" aria-hidden="true"></span>
-              <span>01 · Meet Kannakku</span>
-              <span class="audience-sep" aria-hidden="true">•</span>
-              <span>Voice-first notebook for blind &amp; low-vision learners</span>
-            </p>
             <h2 class="huge" id="hero-title">
               <span class="rise" data-words="headline1">Say your algebra.</span>
               <span class="rise" data-words="headline2">Hear it back.</span>
@@ -182,10 +161,6 @@
             </div>
             <div class="hero-meta" lang="en">
               <p class="intro-note">No account. Microphone optional. Your work stays in this browser.</p>
-              <a class="hero-scroll-cue" href="#how-it-works">
-                <span class="cue-line" aria-hidden="true"></span>
-                <span>Follow the line</span>
-              </a>
             </div>
           </div>
 
@@ -242,7 +217,7 @@
             <img class="story-ribbon-echo" src="/static/assets/voice-ribbon-layer.webp" alt="" width="2720" height="1530" loading="lazy" decoding="async">
           </div>
           <div class="story-moment-copy">
-            <p class="story-moment-overline"><span class="chapter-pill">02 · Why this exists</span></p>
+            <p class="story-moment-overline"><span class="chapter-pill">Why this exists</span></p>
             <h2 id="story-moment-title">You can’t hold every line in your head.</h2>
           </div>
           <div class="story-moment-answer">
@@ -268,7 +243,6 @@
           <div class="principles-grid">
             <article class="principle principle-memory" data-step="01">
               <div class="principle-head">
-                <span class="step-badge" aria-hidden="true">01</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h14v16H4Zm4 4h6m-6 4h6m-6 4h3M18 7h3v14H7"/></svg>
               </div>
               <h3 data-words="linesTitle">What was on line one? Just ask.</h3>
@@ -282,7 +256,6 @@
 
             <article class="principle principle-stereo" data-step="02">
               <div class="principle-head">
-                <span class="step-badge" aria-hidden="true">02</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 12H2v7h4v-7Zm16 0h2v7h-4v-7ZM9 11h6m-6 4h6"/></svg>
               </div>
               <h3><span data-words="earsLeft">Left side on your left.</span> <span data-words="earsRight">Right side on your right.</span></h3>
@@ -295,7 +268,6 @@
 
             <article class="principle principle-check" data-step="03">
               <div class="principle-head">
-                <span class="step-badge" aria-hidden="true">03</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10m-10 6h6m-6 6h8m3-6 3 3 5-7"/></svg>
               </div>
               <h3 data-words="checkTitle">It points to the line. You find the mistake.</h3>
@@ -320,7 +292,7 @@
       </div>
       <div class="workspace-heading">
         <div>
-          <p class="workspace-label" lang="en"><span class="chapter-pill chapter-pill-desk">03 · Your notebook</span></p>
+          <p class="workspace-label" lang="en"><span class="chapter-pill chapter-pill-desk">Your notebook</span></p>
           <h2 id="workspace-title" data-words="yourTurn">Your turn.</h2>
         </div>
         <p class="workspace-shortcut" lang="en">Say or type one full equation at a time. Your lines stay in this browser.</p>
@@ -423,8 +395,8 @@
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1l2.1-2.1m10-10 2.1-2.1"/></svg>
               </span>
               <span class="launcher-copy">
-                <strong data-word-elsewhere="settings">Voice &amp; display settings</strong>
-                <small>Reader voice, speed, motion &amp; dark mode</small>
+                <strong data-word-elsewhere="settings">Settings</strong>
+                <small>Voice, look, text size and shortcuts</small>
               </span>
               <span class="launcher-arrow" aria-hidden="true">→</span>
             </button>
@@ -446,7 +418,7 @@
     <section id="teacher-studio" class="teacher-studio" aria-labelledby="teacher-studio-title" data-reveal>
       <div class="teacher-studio-top">
         <div>
-          <p class="teacher-overline" lang="en"><span class="chapter-pill chapter-pill-teal">04 · For teachers and parents</span></p>
+          <p class="teacher-overline" lang="en"><span class="chapter-pill chapter-pill-teal">For teachers and parents</span></p>
           <h2 id="teacher-studio-title" lang="en">Prepare practice sets. Reach families in their language.</h2>
         </div>
         <p class="teacher-purpose" lang="en">Send questions as a link, get new questions that Kannakku has checked, and send a voice note in the family’s language.</p>
@@ -457,7 +429,7 @@
         <div class="teacher-grid">
           <div class="teacher-card teacher-card-sets">
             <div class="teacher-card-head" lang="en">
-              <span class="teacher-badge">A · Question Sets</span>
+              <span class="teacher-badge">Question sets</span>
               <h3>Send questions in one link</h3>
             </div>
             <form id="make-link">
@@ -475,7 +447,7 @@
 
           <div class="teacher-card teacher-card-outreach">
             <div class="teacher-card-head" lang="en">
-              <span class="teacher-badge">B · Outreach &amp; Guide</span>
+              <span class="teacher-badge">Families and lessons</span>
               <h3>Translated voice notes, lesson guide &amp; help desk</h3>
             </div>
             <div id="voice-note" lang="en" hidden>
@@ -512,7 +484,7 @@
       </div>
       <div class="feature-map-top">
         <div class="feature-map-heading">
-          <p class="feature-overline" lang="en"><span class="chapter-pill">05 · All tools</span></p>
+          <p class="feature-overline" lang="en"><span class="chapter-pill">All tools</span></p>
           <h2 id="feature-map-title" lang="en">Find the tool you need.</h2>
           <p lang="en">Every tool has a place. Choose one to go straight to it.</p>
         </div>
@@ -579,17 +551,20 @@
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 9h8M8 15h8"/></svg>
             </span>
             <h3 id="feature-access-title" data-words="settings">Help and settings</h3>
-            <span class="group-count" aria-hidden="true">9 tools</span>
+            <span class="group-count" aria-hidden="true">12 tools</span>
           </div>
           <ul class="feature-links">
             <li><a href="#language" data-words="language">Language</a></li>
             <li><a href="#begin" lang="en">Start guide</a></li>
             <li><a href="#voice-nav" lang="en">Voice navigation</a></li>
-            <li><a href="#settings" data-words="whoReads">Who reads the replies?</a></li>
-            <li><a href="#settings" data-words="slowVoice">Slower voice</a></li>
+            <li><a href="#voice" data-words="whoReads">Who reads the replies?</a></li>
+            <li><a href="#slow" data-words="slowVoice">Slower voice</a></li>
             <li><a href="#contrast" data-words="contrast">High contrast</a></li>
-            <li><a href="#settings" data-words="tryDark">Try it in the dark</a></li>
-            <li><a href="#settings" lang="en">Keyboard and reduced motion</a></li>
+            <li><a href="#lights-off" data-words="tryDark">Try it in the dark</a></li>
+            <li><a href="#reduce-motion" lang="en">Reduce motion</a></li>
+            <li><a href="#theme-day" lang="en">Day or night</a></li>
+            <li><a href="#text-size" lang="en">Text size</a></li>
+            <li><a href="#ear-check" lang="en">Check your earphones</a></li>
             <li><a href="#hands-free" data-words="handsFree">Hands-free</a></li>
           </ul>
           <p class="feature-note" lang="en">Voice, typing, keyboard and screen-reader text are all supported. Hands-free uses Kannakku’s voice.</p>
@@ -667,48 +642,67 @@
   <div id="settings-backdrop" class="settings-backdrop" aria-hidden="true"></div>
   <div id="settings-drawer" class="settings-drawer" role="dialog" aria-label="Help and settings" data-open="false">
     <div class="drawer-header" lang="en">
-      <button type="button" id="close-settings-drawer" class="drawer-close" aria-label="Close settings">✕</button>
+      <button type="button" id="close-settings-drawer" class="drawer-close quiet" aria-label="Close settings">✕</button>
     </div>
     <div class="drawer-body">
       <details id="settings" open>
         <summary data-words="settings">Help and settings</summary>
-        <div class="drawer-card">
+        <section class="drawer-card">
+          <h3 lang="en">Voice</h3>
           <fieldset class="choice" id="voice">
             <legend data-words="whoReads">Who reads the replies?</legend>
             <label><input type="radio" name="voice" value="kannakku"><span data-words="ourVoice">Kannakku's voice</span></label>
             <label><input type="radio" name="voice" value="reader"><span data-words="theirVoice">My screen reader</span></label>
           </fieldset>
-          <div class="drawer-toggles">
-            <div class="choice"><label><input type="checkbox" name="slow"><span data-words="slowVoice">Slower voice</span></label></div>
-            <div class="choice"><label lang="en"><input type="checkbox" id="reduce-motion">Reduce motion</label></div>
-          </div>
           <p id="no-hands-free" data-words="noHandsFree" hidden>Hands-free works only with Kannakku's voice.</p>
-          <button type="button" id="lights-off" data-words="tryDark">Try it in the dark</button>
-        </div>
-
-        <div class="drawer-card" lang="en">
-          <h3>Page comfort &amp; focus</h3>
-          <p class="drawer-note">Quiet down anything on the main pages that feels distracting while you work.</p>
-          <div class="drawer-toggles">
-            <div class="choice"><label><input type="checkbox" id="calm-background"><span>Plain background</span></label></div>
-            <div class="choice"><label><input type="checkbox" id="hide-companion"><span>Hide quick-command bar</span></label></div>
+          <div class="choice"><label><input type="checkbox" id="slow" name="slow"><span data-words="slowVoice">Slower voice</span></label></div>
+          <button type="button" id="voice-nav" class="switch-row quiet" aria-pressed="false" aria-keyshortcuts="Alt+V" aria-describedby="nav-help">Voice navigation</button>
+          <span id="nav-help" class="hidden"></span>
+          <div class="setting-row" role="group" id="ear-check" aria-label="Check your earphones" lang="en">
+            <span>Check your earphones</span>
+            <span class="segments">
+              <button type="button" class="quiet" data-ear="left" aria-label="Left ear">Left</button>
+              <button type="button" class="quiet" data-ear="right" aria-label="Right ear">Right</button>
+            </span>
           </div>
-          <div class="drawer-quick-row">
-            <button type="button" data-drawer-action="theme">Switch Day / Night</button>
-            <button type="button" data-drawer-action="contrast">Toggle High contrast</button>
-          </div>
-        </div>
+        </section>
 
-        <div class="drawer-card">
+        <section class="drawer-card" lang="en">
+          <h3>Look</h3>
+          <div class="look-choices" role="group" aria-label="Look">
+            <button type="button" id="theme-day" class="look-choice quiet" data-theme-choice="light" aria-pressed="true" aria-keyshortcuts="Alt+T" aria-label="Day">Day</button>
+            <button type="button" id="theme-night" class="look-choice quiet" data-theme-choice="dark" aria-pressed="false" aria-keyshortcuts="Alt+T" aria-label="Night">Night</button>
+            <button type="button" id="contrast" class="look-choice quiet" aria-pressed="false" data-name="contrast" aria-label="High contrast"><span data-words="contrast">High contrast</span></button>
+          </div>
+          <div class="setting-row" role="group" id="text-size" aria-label="Text size">
+            <span>Text size</span>
+            <span class="segments text-sizes">
+              <button type="button" class="quiet" data-text-size="normal" aria-pressed="true" aria-label="Normal text">A</button>
+              <button type="button" class="quiet" data-text-size="large" aria-pressed="false" aria-label="Large text">A</button>
+              <button type="button" class="quiet" data-text-size="largest" aria-pressed="false" aria-label="Largest text">A</button>
+            </span>
+          </div>
+        </section>
+
+        <section class="drawer-card">
+          <h3 lang="en">Focus</h3>
+          <div class="choice"><label lang="en"><input type="checkbox" id="reduce-motion"><span>Reduce motion</span></label></div>
+          <div class="choice"><label lang="en"><input type="checkbox" id="calm-background"><span>Plain background</span></label></div>
+          <div class="choice"><label lang="en"><input type="checkbox" id="hide-companion"><span>Hide quick-command bar</span></label></div>
+          <button type="button" id="lights-off" class="quiet" data-words="tryDark">Try it in the dark</button>
+        </section>
+
+        <section class="drawer-card">
           <h3 data-words="canSay">Things you can say</h3>
           <ul id="help"></ul>
           <p data-words="keys">On a keyboard, press Space to talk and Space again to stop. Escape stops the voice and hands-free.</p>
           <p id="nav-instructions"></p>
-        </div>
+        </section>
 
-        <div class="drawer-card drawer-card-privacy">
+        <section class="drawer-card">
           <p data-words="privacy">Your lines and your progress are saved only in this browser. Your voice and photos go to Sarvam AI to be turned into text. Kannakku does not keep them.</p>
-        </div>
+          <button type="button" id="reset-settings" class="quiet" lang="en">Reset settings</button>
+        </section>
       </details>
     </div>
   </div>
