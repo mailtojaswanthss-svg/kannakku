@@ -8,6 +8,8 @@ It names the kind of slip and the part to look at. It never works out the correc
 import re
 from decimal import Decimal
 from fractions import Fraction
+from itertools import product
+from math import lcm
 
 from kannakku.parser import read_side
 
@@ -24,7 +26,7 @@ def find_slip(above: dict, line: dict) -> tuple[str, str] | None:
         new_left, new_right = (amount(read_side(line[side])) for side in ("left", "right"))
         found = {*_moved(left, right, new_left, new_right), *_bracket(left, right, new_left, new_right),
                  *_joined(left, right, new_left, new_right), *_divided(left, right, new_left, new_right)}
-        if not found:
+        if not found and not _is_half_cleared(left, right, new_left, new_right):
             found = {*_calculated(left, right, new_left, new_right)}
     except ValueError:
         return None
@@ -40,10 +42,38 @@ def is_unrelated(above: dict, line: dict) -> bool:
     try:
         old, new = ({_size(part) for side in ("left", "right") for part in _parts(read_side(row[side]))} for row in (above, line))
         was_long, is_long = _is_long(above), _is_long(line)
+        if _is_half_cleared(*(read_side(above[side]) for side in ("left", "right")), *(amount(read_side(line[side])) for side in ("left", "right"))):
+            return False
     except ValueError:
         return False
     shared = old & new
     return is_long and not (was_long and (len(shared) > 1 or shared and _partly_scaled(old, new)))
+
+
+def _is_half_cleared(left, right, new_left: Amount, new_right: Amount) -> bool:
+    """x + 1/2 = 3 became x + 1 = 6: they multiplied by 2 to remove the fraction, but not every part.
+    Then we can't say that a part is fine. The x looks the same, and it is the x that they forgot."""
+    parts, others = _terms(left), _terms(right)
+    unders = {*_unders(left), *_unders(right)}
+    unders.add(lcm(*unders))  # 1/2 and 1/3 go away together with 6
+    if len(parts) + len(others) > 8:
+        return False  # too many ways to try, and nobody says a line that long
+    for under in unders - {1}:
+        for times in product((1, under), repeat=len(parts) + len(others)):
+            if len(set(times)) == 2:
+                scaled = [_times(term, by) for term, by in zip([*parts, *others], times)]
+                if (_total(scaled[:len(parts)]), _total(scaled[len(parts):])) == (new_left, new_right):
+                    return True
+    return False
+
+
+def _unders(tree) -> list[int]:
+    """The numbers we divide by, as the student said them: 2/4 gives 4, not 2."""
+    if not isinstance(tree, tuple):
+        return []
+    under = tree[2] if tree[0] == "/" else None
+    own = [int(under)] if isinstance(under, Fraction) and under.denominator == 1 and under > 1 else []
+    return own + [number for part in tree[1:] for number in _unders(part)]
 
 
 def _partly_scaled(old: set[Amount], new: set[Amount]) -> bool:
@@ -229,6 +259,10 @@ def _is_number(tree) -> bool:
 
 def _plus(one: Amount, two: Amount) -> Amount:
     return one[0] + two[0], one[1] + two[1]
+
+
+def _total(terms: list[Amount]) -> Amount:
+    return sum((x for x, _ in terms), Fraction(0)), sum((number for _, number in terms), Fraction(0))
 
 
 def _times(one: Amount, number) -> Amount:
