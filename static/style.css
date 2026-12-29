@@ -3384,3 +3384,7 @@ html[data-theme="light"] .story-index { color: #7f4d00; }
 .stereo-key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .stereo-key .stereo-pill { min-height: 2.75rem; text-align: center; }
 @media (hover: none) and (pointer: coarse) { .cmd-pill kbd { display: none; } } /* a touch phone has no Alt key */
+
+/* Small gold labels on the light paper: dark enough to read (at least 4.5 to 1) */
+html[data-theme="light"] :is(.companion-kicker, .tool-rail-label, .closing-kicker, .launcher-arrow, .path-label, .moment-link, .moment-link span) { color: #7f4d00; }
+html[data-theme="light"] :is(.ear-eq, .stereo-mini b) { color: #a2301b; }
