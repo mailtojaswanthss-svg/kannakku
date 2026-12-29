@@ -10,14 +10,15 @@ from itertools import permutations
 
 from sympy import PolynomialError
 
-from kannakku import higher, letters
+from kannakku import higher, letters, tamil_stories
 from kannakku.higher_bank import STORIES
 from kannakku.higher_maths import is_plain, solutions, tree_of, value_of
 from kannakku.notebook import ANSWER, ASKS_FOR_ANSWER, CANCEL, KEEPS_EXAMPLE, NEXT, PUT_BACK, SMALL_WORDS, ENOUGH_FOR_NEXT, WELL_DONE
 from kannakku.parser import parse
-from kannakku.replies import ENGLISH
+from kannakku.replies import ENGLISH, TAMIL
 from kannakku.stories import MAX_STORY, QUESTIONS, looks_like_one, names_in, read, say_digits
 
+NAMES = ("nameone", "nametwo")  # the two people of a Tamil story. tamil_maths.py writes them in what the student said
 ASK_ONE = "Call the number x. Now say the story as an equation."
 ASK_TWO = "Call one of them x. Now say the story as an equation. Or use x and y, and say two equations."
 FITS = "That fits the story."
@@ -37,6 +38,8 @@ ASK_EXAMPLE = "To hear an example, say, I'm stuck."
 SENTENCES = (ASK_ONE, ASK_TWO, FITS, NOT_THIS, ASK_WHY, BITS, LESS, JOIN, AGAIN, OTHER_ONE, ONE_OF_THEM, ANSWER_FITS, NOT_THE_ANSWER, CANT, HELP, ASK_EXAMPLE)
 
 _WORDS_OF_MATHS = re.compile(r"[-+*/^()<>−×÷]|\b(?:plus|minus|times|into|by|more|less|than|squared?|twice|half|line|edit|sum|difference)\b|\d ?[a-z]\b", re.IGNORECASE)
+
+_AROUND_ANSWER = "விடை பதில் அந்த எண் எண்கள் நம்பர் அது தான் வயசு வயது மற்றும் எனக்கு வருது வந்துச்சு ஒண்ணு இன்னொண்ணு இன்னொரு க்கு ரெண்டும் கிட்ட இருக்கு ரூபா என்".split()
 
 
 def load_story(story) -> str:
@@ -92,6 +95,7 @@ def take_turn(heard: str, notebook: dict, normal: Callable[[dict], dict]) -> dic
 def give(turn) -> str:
     """The next story of our own."""
     now = turn.book.get("story")
+    now = QUESTIONS[tamil_stories.QUESTIONS.index(now)] if now in tamil_stories.QUESTIONS else now
     keep = turn.has_open_lines()
     turn.tell("practice")
     turn.put_away()
@@ -135,8 +139,7 @@ def _answer(turn, action: str) -> dict:
 
 
 def _say(turn, action: str, *sentences: str) -> str:
-    for text in sentences:
-        turn.maths(text, "centre")
+    turn.say += map(_part, sentences)
     return action
 
 
@@ -145,6 +148,10 @@ def _start(turn, story: str) -> str:
     turn.put_away()
     turn.book["story"] = story
     return _say(turn, "story", story, ASK_TWO if _has_two(story) else ASK_ONE)
+
+
+def _names(story: str) -> tuple[str, ...]:
+    return names_in(story) or NAMES[:len(tamil_stories.names_in(story))]
 
 
 def _has_two(story: str) -> bool:
@@ -189,7 +196,9 @@ def _answers_in(heard: str, story: str) -> list[tuple[str, object]] | None:
     text = say_digits(heard)
     if not text or _WORDS_OF_MATHS.search(heard) or _WORDS_OF_MATHS.search(text):
         return None
-    pieces, names = re.findall(r"\d+(?:\.\d+)?|[a-z]+", text), names_in(story)
+    if {*re.findall(f"[{tamil_stories.TAMIL_LETTERS}]+", heard)} - {*_AROUND_ANSWER, *re.findall(f"[{tamil_stories.TAMIL_LETTERS}]+", story)}:
+        return None  # "எனக்கு 5 நிமிஷம் குடுங்க" is no answer
+    pieces, names = re.findall(r"\d+(?:\.\d+)?|[a-z]+", text), _names(story)
     found = [piece for piece in pieces if piece[0].isdigit() or piece in names]
     numbers, named = [piece for piece in found if piece[0].isdigit()], [piece for piece in found if piece in names]
     if not numbers or len(pieces) > 4 + 6 * len(numbers):
@@ -202,7 +211,7 @@ def _answers_in(heard: str, story: str) -> list[tuple[str, object]] | None:
 
 def _judge(turn, story: str, said: list[tuple[str, object]]) -> str:
     """The student says the answer. We put it back in the story."""
-    names = names_in(story)
+    names = _names(story)
     for values in read(story):
         left = list(values)
         if all((value == values[names.index(name)] if name in names else value in left) and (value in left and not left.remove(value)) for name, value in said):
@@ -240,4 +249,4 @@ def _after(turn: dict, before: dict, story: str) -> dict:
 
 
 def _part(text: str) -> dict:
-    return {"text": text, "language": ENGLISH, "side": "centre"}
+    return {"text": text, "language": TAMIL if tamil_stories.IS_TAMIL.search(text) else ENGLISH, "side": "centre"}

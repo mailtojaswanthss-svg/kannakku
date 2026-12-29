@@ -2,13 +2,14 @@
 
 Our own rules read the story, never an AI. When they can't read all of it, we say so. We never say the equation.
 One story is a set of readings. Each reading has the values that make the story true: (5,), or (15, 10) for two people.
-In English only, like higher.py.
+Stories in Tamil are read in tamil_stories.py.
 """
 
 import re
 from fractions import Fraction
 from functools import cache
 
+from kannakku import tamil_stories
 from kannakku.parser import WORDS, _number_value, _Unclear
 
 MAX_STORY = 200  # characters, like every spoken line
@@ -204,6 +205,8 @@ def read(story: str) -> frozenset[tuple[Fraction, ...]]:
     """The values that make the story true, for each way to read it. Empty if we can't read all of it."""
     if not isinstance(story, str) or len(story) > MAX_STORY:
         return frozenset()
+    if tamil_stories.IS_TAMIL.search(story):
+        return tamil_stories.read(story)
     text = say_digits(story)
     text = _OPENS.sub("", text).strip(" ,.")
     text = _ASKS.sub("", text).strip(" ,.") or text
