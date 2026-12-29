@@ -249,7 +249,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 ## Where things are
 
 [STATUS.md](docs/STATUS.md) lists every part, its code, and what is still waiting. [DEVELOPING.md](docs/DEVELOPING.md) is for changing the code.
-The tests: 3,605 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
+The tests: 3,607 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
 
 ## Similar projects
 

@@ -21,6 +21,7 @@ TURNED = {">": "<", "<": ">", ">=": "<=", "<=": ">="}
 TASKS = ("expand", "factor", "simplify")  # what the student must do with an expression. Its value stays the same
 FUNCTIONS = (*TASKS, "sqrt", "cbrt", "sin", "cos", "tan", "diff", "int", "lim", "dist", "slope", "mid", "yint", "xint", "inf")
 WHOLE_OR_PART = "Is all of it {what}, or only the last part? Say, whole {how}. Or say, open bracket, and close bracket."
+TWO_BRACKETS = "Is that two brackets? Then say, open bracket, and close bracket, around each part."
 
 
 class Ask(Exception):
@@ -165,6 +166,10 @@ def _structure(text: str) -> str:
     return re.sub(r"\bof\b", " ", text)
 
 
+# "x plus 3 into x plus 4" in a question about brackets. Nobody means x + 3x + 4 there
+_TWO_SUMS = re.compile(r"(?:^|[= ])(?<![*^] )[a-zθ] [+-] [^()=*^]*\* (?:[\d.]+ )?[a-zθ] [+-] ")
+
+
 def read(text: str, question: dict | None = None) -> list[dict]:
     """The statements in a sentence, or []. With an open question, such as "expand (x + 2)^2", an expression alone is their next line.
     Raises Ask when it has two meanings."""
@@ -173,6 +178,8 @@ def read(text: str, question: dict | None = None) -> list[dict]:
     try:
         line = _group(_pieces(text))
         line = re.sub(r" ([+-]) or - ([\d.]+(?: / \d+)?)$", r" \2 or - \2", line) if line.count("=") == 1 else line  # x = plus or minus 7
+        if re.search(rf"\b(?:{'|'.join(TASKS)})\b", f"{line} {question['left'] if question else ''}") and _TWO_SUMS.search(line):
+            raise Ask(TWO_BRACKETS)
         parts = re.split(r" (?:,|;|and|then|or) ", line)
         if len(parts) > 1 and all(re.search(r"[=<>]", part) for part in parts):
             return _one_answer_each([made for part in parts for made in [_statement(part, question)]])
@@ -464,7 +471,8 @@ def valid(meaning: dict) -> str:
         return "equation"
     if left[0] == "int" and len(left) == 2:
         _letter(value_of(left[1]))
-        value_of(right)
+        if isinstance(value_of(right), tuple):
+            raise ValueError("a point is not an integral")
         return "same"
     ends = value_of(left), value_of(right)
     if any(isinstance(end, tuple) for end in ends) and not all(isinstance(end, tuple) for end in ends):
