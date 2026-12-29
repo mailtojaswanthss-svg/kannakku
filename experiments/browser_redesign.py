@@ -138,7 +138,7 @@ def fresh_home_has_unified_controls():
     with opened(url="/") as page:
         assert page.evaluate("location.pathname === '/' && location.hash === ''")
         assert page.locator("#story").is_visible()
-        assert "Say your algebra." in page.locator("#hero-title").inner_text()
+        assert "Now hear it." in page.locator("#hero-title").inner_text()
         assert page.locator(".sample-sheet").is_visible()
         assert page.locator(".sample-sheet").get_attribute("aria-label")
         assert page.locator(".sample-caption").inner_text() == "An example, not your saved work."
