@@ -2054,7 +2054,7 @@ html[data-theme="light"] .layer-vignette {
 html[data-theme="light"] #hero .huge,
 html[data-theme="light"] #hero h2.huge { color: #101d36; text-shadow: none; }
 html[data-theme="light"] .hero-hook { color: #13213c; }
-html[data-theme="light"] .hero-hook strong { color: #9c5e05; }
+html[data-theme="light"] .hero-hook strong { color: #855002; }
 html[data-theme="light"] .intro-copy > p:first-child { color: #364766; }
 html[data-theme="light"] .intro-note { color: #465773; }
 
@@ -3206,3 +3206,14 @@ html[data-look="plain"] .settings-drawer :is(#reduce-motion, input[type="checkbo
 
 /* These headings and rows are in English for now */
 :root:not(:lang(en)) .drawer-card h3[lang="en"], :root:not(:lang(en)) .drawer-card[lang="en"] h3 { display: none; }
+
+/* The gold ribbon stays faint behind words, so they are easy to read. Measured from the pixels: 4.5 to 1 or more. */
+.layer-ribbon {
+  -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.5) 44%, #000 56%);
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.5) 44%, #000 56%);
+}
+html[data-theme="light"] .story-ribbon-echo { opacity: 0.14; }
+@media (max-width: 56rem) {
+  .layer-ribbon, html[data-theme="light"] .layer-ribbon { opacity: 0.3; -webkit-mask-image: none; mask-image: none; }
+}
+html:is([data-theme="light"], [data-look="plain"]) :is(#questions, #wanted)::placeholder { color: #5b6980; }
