@@ -32,16 +32,18 @@ The short version is in the [README](../README.md).
 - **Understands everyday sentences**, such as "solve 2x + 5 = 15", "my answer is x = 5" or "is my answer right?". It checks your lines, and still never solves it for you.
 - **Takes a line the way you say it:** "add 3x = 21", "I think it's 3x = 21", "3x = 21, right?" or "subtracting 3 from both sides, we get 3x = 21". "No, I meant 3x = 21"
   changes your last line, and "that's wrong" takes it back. If you say only a step, such as "subtract 3 from both sides", or only "7", it asks for the whole line. The same in Tamil and Tanglish, such as "3x = 21 add pannunga".
-- **Checks maths of class 8 to 10, and the first steps of class 11.** New, and in English only for now. You can say "x squared minus 5x plus 6 equals 0", "x plus y equals 5",
+- **Checks maths of class 8 to 10, and the first steps of class 11.** New, in English and Tamil. You can say "x squared minus 5x plus 6 equals 0", "x plus y equals 5",
   "expand x plus 2 whole squared", "factorise x squared plus 7x plus 12", "10 minus 3x is greater than or equal to 1", "the slope from 1 comma 2 to 3 comma 8",
   "sin 30 equals 1 by 2", "the derivative of x cubed" or "the integral of 2x". It checks each step, tells you when there is another answer, and "why?" says where to look and never what to write.
   "Teach me calculus" and "give me a quadratic question" work too, and "what maths can you do?" reads the list. If "whole" or "square" can mean two things, it asks.
+  In Tamil, say the maths words in English, as in class: "x square plus 7x plus 12 factorize பண்ணுங்க", "2x plus 3, 7-ஐ விட பெரியது" or "x cube-ஓட derivative" ([`tamil_maths.py`](../kannakku/tamil_maths.py)).
 - **Teaches the harder maths one step at a time.** New. "Teach me quadratics" or "I'm stuck" gives an example with other numbers. It says the reason and then the line, and "next" goes on. "Why?", "repeat" and "slower" work inside it.
   If you say the next step of the example yourself, it notices. "What is a derivative?", "what does sin mean?" and "why are there two answers?" get a short answer. "My progress" counts these questions too.
-- **Takes word problems.** New, and in English only for now. Say "five more than twice a number is 15", or "give me a word problem". It reads the story back and asks for your equation. A wrong one is not written down, and "why?" says how to listen again,
+- **Takes word problems.** New, in English and Tamil. Say "five more than twice a number is 15", or "give me a word problem". It reads the story back and asks for your equation. A wrong one is not written down, and "why?" says how to listen again,
   such as "less than turns the order around". It never says the equation. You can also just say the answer, such as "Ravi is 15 and Meena is 10", and it puts it back in the story. At the end it reads the story once more, so you can hear if your answer makes sense.
   Our own rules read the story ([`stories.py`](../kannakku/stories.py)). A story that they can't read gets a clear "I can't read all of that story yet".
-- **Lets you hear a graph.** New, and in English only for now. "Play the graph of x squared" plays it from left to right. The tone is higher where the graph is higher, it shakes below the x line, and a tick is the y line.
+  In Tamil: "ஒரு எண்ணோட 2 மடங்குல 5 கூட்டினா 15 வருது" ([`tamil_stories.py`](../kannakku/tamil_stories.py)). Stories about prices and shapes work in English only.
+- **Lets you hear a graph.** New, in English and Tamil. "Play the graph of x squared" plays it from left to right. The tone is higher where the graph is higher, it shakes below the x line, and a tick is the y line.
   Then it says the shape, the slope or the lowest point, and where it crosses. "Play the graph" plays your own question, and keeps the crossing point to itself until you have found it. With two equations, you hear both lines, and then the two together. There is a small drawing too, for a student who sees a little, and a line moves over it together with the tone.
 - **Ends a question properly.** "Put it back in the question. When x is 7, both sides are 38. Well done! This question is finished." Then "next question" gives you another one of the same kind. "Am I done?" works at any time.
 - **Keeps today's homework page.** Every question that you finish stays in your browser until the end of the day. "Read my homework" reads the page, and "Send to teacher" sends all of it, with your steps.
@@ -93,9 +95,9 @@ A few sums, typed into the app:
   nobody has talked for about half a minute, after a problem, and when you leave the page.
 - **Two voices, never at once.** Choose Kannakku's voice or your own screen reader.
 - **Try it in the dark.** The screen goes black, and you use the notebook only by ear.
-- **Fixed sentences are recorded.** 1,691 of them, in 11 languages, such as "Check line 2". They play from our own site and use no Sarvam credits. Your equations, and sentences with your own numbers in them, are always spoken live.
+- **Fixed sentences are recorded.** 1,831 of them, in 11 languages, such as "Check line 2". They play from our own site and use no Sarvam credits. Your equations, and sentences with your own numbers in them, are always spoken live.
 - **Clear when something fails.** The "no internet" message is recorded, so you hear it even without internet.
-- **One page, no 3D.** The notebook, the tools, the teacher's part and the settings are on one page, and it needs no graphics card. The part being said lights up, and fractions are drawn as fractions. Choose day colours, night colours or black on white. The ten languages after English get a shorter page, without the English story.
+- **One page, no 3D.** The notebook, the tools, the teacher's part and the settings are on one page, and it needs no graphics card. The part being said lights up, and fractions are drawn as fractions. Day colours come first. In the settings you choose night colours or black on white, bigger text, a slower voice, less motion, and you can check that each earphone is in the right ear. The ten languages after English get a shorter page, without the English story.
 
 
 ## How it chooses a reply

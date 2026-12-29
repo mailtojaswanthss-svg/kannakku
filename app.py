@@ -9,13 +9,14 @@ from flask import Flask, Response, jsonify, request
 from itsdangerous import BadData, URLSafeTimedSerializer
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from kannakku import conversation, dialogue, drafts, dubbing, helpdesk, higher, homework, navigation, sarvam, tutor
+from kannakku import conversation, dialogue, drafts, dubbing, helpdesk, higher, homework, navigation, sarvam, tamil_maths, tutor
 from kannakku.limits import (RUPEES_PER_CALL, RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_DICTATION, RUPEES_PER_DRAFT,
                               RUPEES_PER_LETTER, RUPEES_PER_PHOTO, RUPEES_PER_TRANSLATED_LETTER, Budget)
 from kannakku.notebook import MAX_TEXT, load, take_turn
 from kannakku.photo import MAX_QUESTIONS, instruction_in, language_of, questions_in, say_question
 from kannakku.progress import load_progress
 from kannakku.replies import ENGLISH, LANGUAGES, TAMIL, reply, service_error
+from kannakku.tamil_words import SENTENCES
 from kannakku.working import has_steps, take_steps, typed_lines
 
 SPEECH_MODE = "codemix"  # writes "2x plus 5 equals 15", which our parser reads best
@@ -75,8 +76,9 @@ def turn():
             heard = ""  # nothing is broken. take_turn() asks again
     if heard is None:
         return _problem(reply("heard_nothing", language), 400, language)
-    if homework.asks(heard) and not notebook["pending"]:
-        return jsonify(heard=heard, action="homework", notebook=notebook, say=homework.read_out(work), slip=None, topic=last, error=None)
+    if homework.asks(tamil_maths.in_english(heard[:MAX_TEXT]) if language == TAMIL else heard) and not notebook["pending"]:
+        page = homework.read_out(work)
+        return jsonify(heard=heard, action="homework", notebook=notebook, say=tamil_maths.in_tamil(page) if language == TAMIL else page, slip=None, topic=last, error=None)
     if audio and "screen" in request.form:
         try:
             labels = json.loads(request.form.get("controls", "[]"))
@@ -99,10 +101,14 @@ def turn():
 def _with_homework(answer: dict, language: str) -> dict:
     """Tell the page when a question is finished, so it keeps it for the teacher. The page says each tip once in a visit."""
     finished = answer["action"] in ("add", "edit") and homework.is_finished(answer["notebook"])
-    if finished and language == ENGLISH:
-        answer["say"].append({"text": homework.ON_THE_PAGE, "language": ENGLISH, "side": "centre", "hint": True})
-    if answer["action"] == "help" and not answer["notebook"]["lines"] and language == ENGLISH and answer["say"][-1]["text"] != higher.MENU:
-        answer["say"].append({"text": higher.MORE_MATHS, "language": ENGLISH, "side": "centre", "hint": True})
+    tips = []
+    if finished:
+        tips.append(homework.ON_THE_PAGE)
+    if answer["action"] == "help" and not answer["notebook"]["lines"] and answer["say"][-1]["text"] not in (higher.MENU, SENTENCES[higher.MENU]):
+        tips.append(higher.MORE_MATHS)
+    if language in (ENGLISH, TAMIL):  # nobody has checked the words in another language
+        tips = [{"text": tip, "language": ENGLISH, "side": "centre", "hint": True} for tip in tips]
+        answer["say"] += tamil_maths.in_tamil(tips) if language == TAMIL else tips
     return {**answer, "finished": finished}
 
 

@@ -67,7 +67,7 @@ def test_a_new_question_takes_the_place_of_the_open_one_and_undo_brings_it_back(
 @pytest.mark.parametrize("language", [TAMIL, *MORE])
 def test_every_language_says_it(language):
     s = Session()
-    s.hear("x squared = 9", language=language)
+    s.hear("x^2 + y^2 = 25" if language == TAMIL else "x squared = 9", language=language)  # Tamil knows squares
     assert s.reply["say"] == [{"text": reply("only_x", language), "language": language, "side": "centre"}]
 
 
