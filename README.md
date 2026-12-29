@@ -22,7 +22,7 @@ The resolution: **"This year I will solve my equations on my own."** The skill i
 - **Practise it:** ask why a line needs checking, and "practise my mistakes" brings your slips back.
 - **Finish it:** when you find the answer, it puts it back in the question to check that it fits. Then it keeps the question on your homework page and gives you the next one.
 - **See it change:** "my progress" compares your last 5 questions with the ones before.
-- **Keep going:** new on 29 December, and in English for now, it goes from sums to class 10 topics and the first steps of calculus. It also takes word problems, and you can hear a graph.
+- **Keep going:** new on 29 December, in English and Tamil, it goes from sums to class 10 topics and the first steps of calculus. It also takes word problems, and you can hear a graph.
 
 **Try it now: [kannakku-preview.onrender.com](https://kannakku-preview.onrender.com/)**. Nothing to install and no account. The newest changes here can reach it a little later.
 
@@ -124,7 +124,7 @@ flowchart TD
 **AI listens and speaks. Plain code does the maths.** Our own rules turn the words into an equation. The checker solves the last
 good line and the new line, and compares them. In a sum without x, it works out both sides with exact fractions. No AI model decides whether a step is right.
 
-**Common replies start fast and cost nothing.** 1,691 fixed sentences in 11 languages, such as "Check line 2", are recorded once with Bulbul
+**Common replies start fast and cost nothing.** 1,831 fixed sentences in 11 languages, such as "Check line 2", are recorded once with Bulbul
 and play from our own site. Only your own equations and numbers are spoken live.
 
 How it handles questions about the maths is in [CONVERSATION.md](docs/CONVERSATION.md).
@@ -188,7 +188,7 @@ first time, and 15 of 21 others that night. We fixed them, and they are [tests](
 - It does not cover a whole school syllabus. No geometry proofs, constructions, statistics, matrices or logarithms. It can't use the letters e, i, l and o.
 - It reads only simple word problems: one number, two numbers or people, numbers in a row, equal prices and a few shapes. It can't read one about speed, or about "after 3 years".
   It plays graphs up to x cubed, and sin and cos. No student has tried the word problems or the graph sounds yet.
-- The maths past one-letter equations is new and in English only. We tested it with typed lines and one computer voice, not with students. Photos and teacher links still take only one-letter equations and sums.
+- The maths past one-letter equations is new, in English and Tamil only. We tested it with typed lines and computer voices, not with students. Photos and teacher links still take only one-letter equations and sums.
 - It can mishear. "Fifteen" was once heard as "fifty". That is why every line is read back. Noise makes this worse: with people talking behind our 20 test clips, only 11 were right.
 - No speaker has checked the nine newer languages yet.
 - A photo of a real textbook, or of handwriting, is not tested yet.
@@ -249,7 +249,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 ## Where things are
 
 [STATUS.md](docs/STATUS.md) lists every part, its code, and what is still waiting. [DEVELOPING.md](docs/DEVELOPING.md) is for changing the code.
-The tests: 3,609 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
+The tests: 3,722 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
 
 ## Similar projects
 
