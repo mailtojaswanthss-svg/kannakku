@@ -55,7 +55,7 @@ def test_the_words_of_our_own_page_need_no_reply_first(site):
     client, calls, _ = site
     for text in ["Welcome to Kannakku. Say Start to begin.", "Kannakku", "Give me a question", "On", "12.", "தமிழ்",
                  "கணக்குக்கு வரவேற்கிறோம். தொடங்கு என்று சொல்லுங்கள்.",
-                 "Kannakku home", "Open notebook", "Reduce motion"]:
+                 "Kannakku கணக்கு", "Open notebook", "Reduce motion"]:
         assert send(client, "speak", dict(PART, text=text)).status_code == 200, text
     for text in ["Welcome to my shop.", "x equals 5", "", "100."]:
         assert send(client, "speak", dict(PART, text=text)).status_code == 403, text
