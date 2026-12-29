@@ -13,7 +13,7 @@ from sympy import PolynomialError
 from kannakku import higher, letters, tamil_stories
 from kannakku.higher_bank import STORIES
 from kannakku.higher_maths import is_plain, solutions, tree_of, value_of
-from kannakku.notebook import ANSWER, ASKS_FOR_ANSWER, CANCEL, KEEPS_EXAMPLE, NEXT, PUT_BACK, SMALL_WORDS, ENOUGH_FOR_NEXT, WELL_DONE
+from kannakku.notebook import ANSWER, ASKS_FOR_ANSWER, CANCEL, KEEPS_EXAMPLE, NEXT, PUT_BACK, SMALL_WORDS, ENOUGH_FOR_NEXT, NEXT_ONE, WELL_DONE
 from kannakku.parser import parse
 from kannakku.replies import ENGLISH, TAMIL
 from kannakku.stories import MAX_STORY, QUESTIONS, looks_like_one, names_in, read, say_digits
@@ -215,7 +215,11 @@ def _judge(turn, story: str, said: list[tuple[str, object]]) -> str:
     for values in read(story):
         left = list(values)
         if all((value == values[names.index(name)] if name in names else value in left) and (value in left and not left.remove(value)) for name, value in said):
-            return _say(turn, "story", ONE_OF_THEM) if left and len(values) == 2 else _say(turn, "story", ANSWER_FITS, WELL_DONE)
+            if left and len(values) == 2:
+                return _say(turn, "story", ONE_OF_THEM)
+            _say(turn, "story", ANSWER_FITS, WELL_DONE)
+            turn.hint(NEXT_ONE)
+            return "story"
     return _say(turn, "story", NOT_THE_ANSWER)
 
 
@@ -229,9 +233,10 @@ def _after(turn: dict, before: dict, story: str) -> dict:
         return {**turn, "notebook": {**book, "story": None}}
     if not changed:
         kept = {**turn, "notebook": {**book, "story": story}}
-        if turn["action"] in ("add", "edit") and turn["say"] and turn["say"][-1]["text"] == WELL_DONE:
+        if turn["action"] in ("add", "edit") and [part["text"] for part in turn["say"][-2:]] == [WELL_DONE, NEXT_ONE]:
             two = _has_two(story) and len({letter for line in lines for letter in higher.letters_in(_plain(line["meaning"]))}) == 1
-            kept["say"][-1:] = [_part(AGAIN), _part(story), *([_part(OTHER_ONE)] if two else [_part(WELL_DONE)])]
+            again = [_part(AGAIN), _part(story)]
+            kept["say"][-2:] = [*again, _part(OTHER_ONE)] if two else [*({**part, "hint": AGAIN} for part in again), *turn["say"][-2:]]  # one hint for every story, so only the first one is read again
         return kept
     meanings = [line["meaning"] for line in lines if line["status"] == "start"]
     if not old and all(re.fullmatch(r"[a-z]", one["left"]) and is_plain(one["right"]) for one in map(_plain, meanings)):  # "x = 5" is the answer, not the equation

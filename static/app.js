@@ -33,6 +33,7 @@ let pendingPost = null; // only its owner may apply a response or finish a turn
 let limit; // the timer that ends a recording before it is too long
 let choices = []; // the questions in the last photo, or from a teacher
 const heardTips = new Set(); // tips that Kannakku has said in this visit. The same tip after every line is tiring
+const tipName = ({ hint, text }) => (hint === true ? text : hint); // the story after the answer is one tip, whichever story it is
 let stopsByItself = false; // this line ends when the student goes quiet, also without hands-free
 let introduced = false; // it has told a new student what to say, before the first tone
 let topic = null; // what Kannakku explained last, so "say it another way" works. Never saved
@@ -311,14 +312,14 @@ async function send(name, value, filename) {
   if ($("typed").value === value) $("typed").value = ""; // until now, so nothing typed is lost
   if (["add", "ask", "practice"].includes(answer.action)) choosing = false;
   if (["slower", "faster"].includes(answer.action)) document.querySelector("[name=slow]").checked = slow = answer.action === "slower";
-  answer.say = answer.say.filter((part) => !part.hint || !heardTips.has(part.text));
+  answer.say = answer.say.filter((part) => !part.hint || !heardTips.has(tipName(part)));
   useNotebook(answer);
   misses = answer.action === "unclear" ? misses + 1 : 0;
   const isLost = going && misses >= MISSES;
   if (isLost || answer.action === "stop") endHandsFree();
   const parts = window.pilot?.active ? pilot.mathReply(answer) : answer.say;
   const finished = await tell(isLost ? [...parts, ours("stopped")] : parts);
-  if (finished) for (const { hint, text } of answer.say) if (hint) heardTips.add(text); // if they stopped it, they may not have heard it
+  if (finished) for (const part of answer.say) if (part.hint) heardTips.add(tipName(part)); // if they stopped it, they may not have heard it
   return finished;
 }
 

@@ -51,7 +51,7 @@ _PHRASES = [(re.compile(pattern), sign) for pattern, sign in (
     (r"\b(?:the )?([xy])[ -]?intercept\b", r" \1int "),
     (r"\bopen ?brackets?\b", " ( "), (r"\bclose ?brackets?\b", " ) "), (r"\bbrackets? open\b", " ( "), (r"\bbrackets? close\b", " ) "),
     (r"\bto the power(?: of)?\b|\braised to\b|\bpower\b|\*\*", " ^ "),
-    (r"\bwhole squared?\b", " whole ^ 2 "), (r"\bwhole cubed?\b", " whole ^ 3 "),
+    (r"\bwhole (?:by )?squared?\b", " whole ^ 2 "), (r"\bwhole (?:by )?cubed?\b", " whole ^ 3 "),  # a pause is sometimes heard as "by"
     (r"\bsquare of\b", " unclear "), (r"\bsquared?\b", " ^word 2 "), (r"\bcubed?\b", " ^word 3 "),
     (r"\b(?:multiplied|multiply) by\b|×", " * "), (r"\bdivided? by\b", " by "), (r"÷", " / "), (r"−|–", " - "),
     (r"\b(factor|expand|simplify|diff|int|lim|slope|dist|mid|sqrt) +,", r"\1 "), (r"\bcomma\b", " , "), (r"\borminus\b", " or minus "), (r"([=<>]) +(?:a |one )?half\b", r"\1 1 / 2 "),  # cos 60 is half

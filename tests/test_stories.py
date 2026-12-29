@@ -7,7 +7,7 @@ import pytest
 
 from app import app
 from kannakku.higher_bank import STORIES
-from kannakku.notebook import empty, load, take_turn
+from kannakku.notebook import NEXT_ONE, empty, load, take_turn
 from kannakku.stories import QUESTIONS, looks_like_one, read
 from kannakku.story_talk import AGAIN, ANSWER_FITS, CANT, FITS, HELP, NOT_THE_ANSWER, NOT_THIS, ONE_OF_THEM, OTHER_ONE, fits
 from tests.test_notebook import Session
@@ -35,6 +35,16 @@ def test_it_never_guesses_a_story(story):
 def test_our_own_stories_have_one_meaning(story):
     [values] = read(story)
     assert all(value > 0 and value.denominator == 1 for value in values)
+
+
+def test_only_the_first_story_is_read_again_and_the_advice_comes_once():
+    """The page leaves out a hint that it has said. All stories share one, and what is left must still end the question."""
+    def end(*lines):
+        say = Session(*lines).reply["say"]
+        return {AGAIN if part["hint"] == AGAIN else part["text"] for part in say if part.get("hint")}, " ".join(part["text"] for part in say if not part.get("hint"))
+    one, two = end("five more than twice a number is 15", "2x + 5 = 15", "x = 5"), end("three times a number is 27", "3x = 27", "x = 9")
+    assert one[0] == two[0] == {AGAIN, NEXT_ONE} and "number is" not in one[1] + two[1]
+    assert one[1].endswith("When x is 5, both sides are 15. Well done! This question is finished.")
 
 
 def test_the_example_is_not_one_of_our_questions():

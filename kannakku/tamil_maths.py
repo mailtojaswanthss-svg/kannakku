@@ -52,7 +52,6 @@ _ORDER = [(re.compile(pattern, re.IGNORECASE), english) for pattern, english in 
     (rf"(\d+){_OF} square root\b", r"square root of \1"),
     (rf"^(.+?),? ({_VALUE}){_AS_OBJECT} ?விட[ச்ப்]* (?:பெரியது|பெருசு|பெரிசு|அதிகம்) or equals\W*$", r"\1 >= \2"), (rf"^(.+?),? ({_VALUE}){_AS_OBJECT} ?விட[ச்ப்]* (?:பெரியது|பெருசு|பெரிசு|அதிகம்)\W*$", r"\1 > \2"),
     (rf"^(.+?),? ({_VALUE}){_AS_OBJECT} ?விட[ச்ப்]* (?:சின்னது|சிறியது|சிறுசு|கம்மி|குறைவு) or equals\W*$", r"\1 <= \2"), (rf"^(.+?),? ({_VALUE}){_AS_OBJECT} ?விட[ச்ப்]* (?:சின்னது|சிறியது|சிறுசு|கம்மி|குறைவு)\W*$", r"\1 < \2"),
-    (r"\bwhole by square\b", "whole squared"),  # a pause is sometimes heard as "by"
 )]
 # Words that carry no maths. They go only when everything else in the sentence is maths
 _CARRIES_NOTHING = re.compile(rf" ?-? ?(?<![{TAMIL_LETTERS}])(?:பண்ணுங்க|பண்ணு|பண்ணணும்|பண்ணனும்|பண்ணி|போடுங்க|போடு|காட்டுங்க|காட்டு|கேக்கணும்|கேக்க|கேக்குறேன்|எப்படி|இருக்கும்|கண்டுபிடிங்க|கண்டுபிடி|எழுதுங்க|எழுது|சொல்லுங்க|வேணும்|எனக்கு|"

@@ -67,6 +67,16 @@ def test_line_1_can_become_a_plain_sum():  # the line after it stopped the whole
     assert s.lines == ["5+7=?"] and s.hear("derivative of x^2") and "Well done!" in s.hear("12")
 
 
+@pytest.mark.parametrize("heard,line", [("expand x plus 2 whole by square", "expand x plus 2 whole squared"), ("x plus 3 whole by squared equals 25", "x plus 3 whole squared equals 25"),
+                                        ("expand x minus 1 whole by cube", "expand x minus 1 whole cubed")])
+def test_whole_by_square_is_a_misheard_whole_square(heard, line):
+    assert Session(heard).lines == Session(line).lines != []
+
+
+def test_whole_by_still_divides():
+    assert Session("x plus 3 whole by 2 equals 5").lines == ["(x+3)/2=5"]
+
+
 def test_two_numbers_are_no_answer_to_an_integral():  # this one stopped the whole turn
     s = Session("integral of 2x")
     assert "didn't get that" in s.hear("(3, 7)") and len(s.lines) == 1

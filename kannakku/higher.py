@@ -15,7 +15,7 @@ from kannakku.higher_bank import BANK, STORIES, WORDS
 from kannakku.higher_maths import (SIGNS, TASKS, UNKNOWN, Ask, _boundary, bare, has_more_signs, hint_for, is_higher, judge, is_plain, letters_in, names_in, read, say, say_value,
                                     solutions, tree_of, valid, value_of)
 from kannakku.notebook import (ANSWER, ASKS_FOR_ANSWER, CANCEL, EDIT, FINISHED, KEEPS_EXAMPLE, MADE_BY_US, MAX_LINES, MAX_TEXT, NEXT, ON, PROGRESS, PUT_BACK, QUESTION, SMALL_WORDS, STOP, YES,
-                               ENOUGH_FOR_NEXT, ENOUGH_FOR_PROGRESS, ENOUGH_TO_GO_ON, ENOUGH_TO_STOP, WELL_DONE, WHAT_IS_X, _line, _load_pending, _load_text, _Turn, empty, load)
+                               ENOUGH_FOR_NEXT, ENOUGH_FOR_PROGRESS, ENOUGH_TO_GO_ON, ENOUGH_TO_STOP, NEXT_ONE, WELL_DONE, WHAT_IS_X, _line, _load_pending, _load_text, _Turn, empty, load)
 from kannakku.parser import parse
 from kannakku.progress import OTHER, summary
 from kannakku.replies import ENGLISH, reply
@@ -404,6 +404,7 @@ class _Higher(_Turn):
             letter, sign, end = _boundary(question)
             self.maths(f"So every number that {SIGNS[sign]} {say_value(end)} fits.", "centre")
         self.maths(WELL_DONE, "centre")
+        self.hint(NEXT_ONE)
 
     def read(self, line: dict, numbered: bool = True) -> None:
         if numbered:
