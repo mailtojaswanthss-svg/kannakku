@@ -74,6 +74,8 @@ def opened(*, url="/", viewport=(1440, 1000), reduced_motion="no-preference"):
             try:
                 page.goto(f"http://127.0.0.1:{server.server_port}{url}", wait_until="networkidle")
                 if os.getenv("AXE_JS"):
+                    # A section that is still fading in is pale for a moment. Measure the colours that stay.
+                    page.add_style_tag(content="[data-reveal], [data-reveal] * { transition: none !important; }")
                     page.add_script_tag(path=os.environ["AXE_JS"])
                     violations = page.evaluate("""async () => (await axe.run()).violations.map(v => ({
                       id: v.id, targets: v.nodes.map(n => n.target)
@@ -277,8 +279,7 @@ def a_line_moves_over_the_graph_with_the_tone():
         page.wait_for_function("document.querySelector('#reply .graph.playing')", timeout=60000)
         place = "new DOMMatrix(getComputedStyle(document.querySelector('.graph.playing .playhead')).transform).e"
         before = page.evaluate(place)
-        page.wait_for_timeout(700)
-        assert page.evaluate(place) > before
+        page.wait_for_function(f"document.querySelector('.graph.playing') && {place} > {before}")
         page.keyboard.press("Escape")
         page.wait_for_function("state === 'ready' && !document.querySelector('.graph.playing')")
         page.locator("#language").select_option("ta-IN")
