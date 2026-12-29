@@ -6,6 +6,7 @@ import time
 
 import pytest
 
+from app import app
 from kannakku import higher
 from kannakku.higher import OTHER_KIND, topic_in
 from kannakku.higher_bank import BANK
@@ -215,3 +216,19 @@ def test_right_lines_match_and_wrong_ones_never_do():
         less = {"left": f"-{a}x", "right": str(-a * p), "sign": sign}
         assert judge([less, {"left": "x", "right": str(p), "sign": turned}])["statuses"][1] == "ok"
         assert judge([less, {"left": "x", "right": str(p), "sign": sign}])["statuses"][1] == "check"
+
+
+@pytest.mark.parametrize("said", ["what maths can you do", "What maths can you do?", "which topics do you know", "what kind of maths can you teach me"])
+def test_it_says_which_maths_it_knows(said):
+    for lines in ([], ["2x + 5 = 15"], ["x^2 = 49"]):
+        talk = Session(*lines)
+        before = talk.lines
+        assert talk.hear(said) == higher.MENU and talk.lines == before
+
+
+def test_a_new_visitor_can_find_the_harder_maths():
+    def says(text, language="en-IN"):
+        return app.test_client().post("/api/turn", data={"text": text, "language": language, "notebook": json.dumps(empty())}).get_json()["say"]
+    assert says("help")[-1] == {"text": higher.MORE_MATHS, "language": "en-IN", "side": "centre", "hint": True}
+    assert higher.MORE_MATHS not in str(says("help", "ta-IN")) + str(says("what maths can you do"))
+    assert Session().hear("do you know calculus").startswith("Here is a question.")

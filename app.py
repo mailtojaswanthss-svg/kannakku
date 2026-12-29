@@ -9,7 +9,7 @@ from flask import Flask, Response, jsonify, request
 from itsdangerous import BadData, URLSafeTimedSerializer
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from kannakku import conversation, dialogue, drafts, dubbing, helpdesk, homework, navigation, sarvam, tutor
+from kannakku import conversation, dialogue, drafts, dubbing, helpdesk, higher, homework, navigation, sarvam, tutor
 from kannakku.limits import (RUPEES_PER_CALL, RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_DICTATION, RUPEES_PER_DRAFT,
                               RUPEES_PER_LETTER, RUPEES_PER_PHOTO, RUPEES_PER_TRANSLATED_LETTER, Budget)
 from kannakku.notebook import MAX_TEXT, load, take_turn
@@ -97,10 +97,12 @@ def turn():
 
 
 def _with_homework(answer: dict, language: str) -> dict:
-    """Tell the page when a question is finished, so it keeps it for the teacher."""
+    """Tell the page when a question is finished, so it keeps it for the teacher. The page says each tip once in a visit."""
     finished = answer["action"] in ("add", "edit") and homework.is_finished(answer["notebook"])
     if finished and language == ENGLISH:
         answer["say"].append({"text": homework.ON_THE_PAGE, "language": ENGLISH, "side": "centre", "hint": True})
+    if answer["action"] == "help" and not answer["notebook"]["lines"] and language == ENGLISH and answer["say"][-1]["text"] != higher.MENU:
+        answer["say"].append({"text": higher.MORE_MATHS, "language": ENGLISH, "side": "centre", "hint": True})
     return {**answer, "finished": finished}
 
 

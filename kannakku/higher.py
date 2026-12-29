@@ -23,7 +23,7 @@ TOPICS = [(name, re.compile(rf"\b(?:{words})\b")) for name, words in (
     ("inequality", "inequalit(?:y|ies)|inequations?|greater than|less than"), ("trigonometry", "trigonometry|trigonometric|trig|sin|cos|tan"),
     ("lines", "slopes?|distances?|mid ?points?|coordinates?|coordinate geometry|straight lines?|geometry"),
     ("differentiation", "differentiation|derivatives?|differentiate|calculus"), ("limits", "limits?"), ("integration", "integration|integrals?|integrate"))]
-_AROUND_TOPIC = set("a an the me my i give want need show teach learn help with on about for some another more one next new question questions problem problems sum sums practice practise "
+_AROUND_TOPIC = set("a an the me my i give want need show teach learn help with on about for some another more one next new question questions problem problems sum sums practice practise know try "
                     "example examples please can you let s do maths math equation equations of to how in standard class simple easy basic and".split())
 _TEACHES = re.compile(r"\b(?:teach|learn|example|examples|how|help)\b")
 _NEW = re.compile(r"^\W*(?:(?:ok|okay|so|now|please|start|begin|a|the)\W+)*(?:new|next|another|my) (?:question|problem|sum|one)(?: is)?\b[\s,.:]*", re.IGNORECASE)
@@ -35,6 +35,9 @@ OTHER_KIND = "That looks like a different question. To start it, say, new questi
 NO_NUMBER = "No real number fits this question, so it ends here. For another one, say, next question."
 OVER = "This question is finished. For another one, say, next question."
 NOT_OVER = "Not finished yet. Say your next line. To hear your lines, say, read all. To hear an example, say, I'm stuck."
+MENU = ("I can do sums, and equations with one letter. I can also do squares, two equations, quadratics, factors, greater than and less than, slopes, sin and cos, "
+        "and first calculus. To try one, say, give me a quadratic question.")
+MORE_MATHS = "To hear which maths I know, say, what maths can you do?"
 CANT = "I can't check that kind of maths yet."
 
 
@@ -46,7 +49,7 @@ def starts(heard: str, notebook: dict, language: str = ENGLISH) -> bool:
         return True
     if language != ENGLISH or notebook["pending"] or notebook.get("example") or notebook.get("explain") or len(heard) > MAX_TEXT:
         return False
-    if topic_in(heard):
+    if topic_in(heard) or asks_menu(heard):
         return True
     if parse(letters.change(heard, letters.letter_in(heard) or "x", "x")):
         return False
@@ -62,6 +65,12 @@ def is_ours(lines: list[dict]) -> bool:
         return bool(lines) and (is_higher(lines[0]["meaning"]) or any(has_more_signs(line["meaning"]) for line in lines))  # "edit line 1" can make the first one simple
     except (ValueError, KeyError, TypeError, PolynomialError):
         return False
+
+
+def asks_menu(text: str) -> bool:
+    """"What maths can you do?", "which topics do you know?"."""
+    words = {*re.findall("[a-z]+", text.lower())}
+    return bool(words & {"what", "which"} and words & {"math", "maths", "mathematics", "topic", "topics"} and "you" in words and words & {"can", "do", "know", "have", "teach"})
 
 
 def topic_in(text: str) -> str | None:
@@ -127,6 +136,9 @@ def words_of(meaning: dict) -> list[dict]:
 
 def take_turn(heard: str, notebook: dict) -> dict:
     turn = _Higher(heard.strip(), notebook, None, ENGLISH, [])
+    if asks_menu(heard):
+        turn.maths(MENU, "centre")
+        return {"heard": heard.strip(), "action": "help", "notebook": notebook, "say": turn.say, "slip": None, "topic": None}
     action = turn.act() if is_ours(notebook["lines"]) or not notebook["lines"] else turn.after_simple()
     return {"heard": heard.strip(), "action": action, "notebook": turn.book, "say": turn.say, "slip": None, "topic": None}
 
