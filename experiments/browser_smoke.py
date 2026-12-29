@@ -154,8 +154,9 @@ def main():
 
         # The other setting: the screen reader says everything, and our voice is never made
         calls = tts.call_count
-        page.click("summary")
+        page.click("#open-settings-drawer")
         choose("voice", "reader")
+        page.click("#close-settings-drawer")
         enter("2x = 22")
         assert "Check" in text("#lines") and "Check line 2" in text("#announcer")
         enter("edit line 2. 2x = 12")
@@ -190,7 +191,9 @@ def main():
         assert fits()
 
         # When things go wrong, the words are always there
+        page.click("#open-settings-drawer")
         choose("voice", "kannakku")
+        page.click("#close-settings-drawer")
         tts.side_effect = SarvamError("Speech unavailable.")
         enter("x = 87")  # a number with no recording, so it needs the voice that has just failed
         assert text("#announcer") == text("#reply")
