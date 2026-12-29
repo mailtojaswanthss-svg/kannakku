@@ -26,7 +26,8 @@ def ask(question, state, language="en-IN"):
 @pytest.fixture
 def router(monkeypatch):
     calls = []
-    route = {"topic": "compare", "line": None, "other": None}
+    route = {"intent": "explain", "topic": "compare", "line": None, "other": None,
+             "expression": "", "old": "", "destination": "unknown"}
 
     def post(path, **kwargs):
         assert path == "/v2/chat/completions" and kwargs["bearer"]
@@ -111,7 +112,7 @@ def test_fast_paths_and_pending(router):
 
 
 def test_existing_command_fallback(router, monkeypatch):
-    router[0]["topic"] = "unknown"
+    router[0].update(intent="unknown", topic="unknown")
     monkeypatch.setattr(sarvam, "read_command", lambda *_: {"action": "read_line", "line": 1})
     assert ask("Could you recite the opening entry?", book("2x=10"))["action"] == "read_line"
 
@@ -141,20 +142,17 @@ def test_budget_and_provider_failures(router, monkeypatch):
     def timeout(*args):
         raise sarvam.SarvamError("Timeout")
 
-    monkeypatch.setattr(sarvam, "question_topic", timeout)
+    monkeypatch.setattr(sarvam, "student_intent", timeout)
     assert ask(question, state)["notebook"] == state
 
 
-@pytest.mark.parametrize("kind, sure, asked", [("maths", 0.9, 1), ("hint", 0.9, 1), ("maths", 0.5, 0), ("notebook", 0.9, 0), ("answer", 0.9, 0), ("other", 0.9, 0)])
-def test_only_maths_questions_reach_105b(router, monkeypatch, kind, sure, asked):
-    """Without this, "okay okay" was told that its equations have different solutions."""
-    monkeypatch.undo()
-    monkeypatch.setattr(sarvam, "_choose", lambda heard, criteria, _: (kind, sure) if criteria is sarvam.KINDS else ("none", 0.9))
-    calls = []
-    monkeypatch.setattr(sarvam, "question_topic", lambda *_: calls.append(1) or {"topic": "balance", "line": None, "other": None})
+@pytest.mark.parametrize("intent", ["unknown", "clarify"])
+def test_uncertain_speech_does_not_invent_a_lesson(router, intent):
+    router[0].update(intent=intent, topic="balance")
     state = book("2x+5=15", "2x=20")
     result = ask("okay okay", state)
-    assert len(calls) == asked and result["action"] == ("conversation" if asked else "unclear") and result["notebook"] == state
+    assert result["action"] == "unclear" and result["notebook"] == state
+    assert 1 <= len(router[1]) <= 2
 
 
 def test_implicit_step_does_not_use_guessed_first_line(router):

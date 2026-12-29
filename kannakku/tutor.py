@@ -30,13 +30,6 @@ def prompt(turn, pending):
         say(turn, "Start with this question? Say yes or no.", "இந்த கேள்வியை ஆரம்பிக்கலாமா? ஆமா, வேண்டாம், இதுல ஒண்ணு சொல்லுங்க.")
 
 
-def composing(text):
-    items = maths_in(text)
-    return bool(re.search(r"\b(new|fresh|dictate|correction|swap|replace|misread|(?:another|different) (?:problem|equation|question))\b"
-                          r"|இன்னொரு|புது|மாற்ற|maath|mathu", text, re.I)
-                or ("=" in items[1:] or "instead" in text.lower()) and any(i.isdecimal() for i in items))
-
-
 def blocked(turn):
     if dialogue.UNSAFE.search(turn.text) or dialogue.OUTSIDE.search(turn.text):
         say(turn, "I can help with maths. Say an equation, ask about a step or try a practice question.",
@@ -99,72 +92,3 @@ def partial(turn, text):
         turn.maths(say_side(read_side(part[0]["left"])), "left")
         say(turn, "What does that equal? Say the full equation.", "இது எதுக்கு ஈக்குவல்? முழு லைனையும் சொல்லுங்க.")
         return "help"
-
-
-def route(turn):
-    lines = turn.book["lines"]
-    context = [{"line": row["id"], **row["meaning"], "status": row["status"]} for row in lines[-3:]]
-    result = sarvam.student_intent(turn.text, turn.language, context, (turn.last or {}).get("topic"))
-    intent = result["intent"]
-    if intent == "unknown":
-        return None
-    if intent == "outside":
-        say(turn, "I'm your maths assistant. Ask about a line, check your steps or practise another problem.",
-            "நான் கணக்குல உதவி பண்ணுவேன். உங்க கணக்கை சொல்லுங்க, இல்லன்னா ஒரு லைனை பத்தி கேளுங்க.")
-        return "refuse"
-    if intent == "unsupported":
-        say(turn, "I currently check arithmetic and algebra. Try a number sentence or an equation in one variable.",
-            "இப்போதைக்கு சாதாரண கணக்கும், x இருக்குற கணக்கும் மட்டும் பார்க்கலாம். செக் பண்ண வேண்டிய லைனை சொல்லுங்க.")
-        return "unclear"
-    if intent == "recall":
-        return turn.run("repeat", None)
-    if intent == "alternative":
-        if turn.last and turn.last.get("times"):
-            return turn.differently()
-        say(turn, "Try picturing both sides as balanced scales. Which change could you make equally on both sides?",
-            "ரெண்டு பக்கத்தையும் ஒரு தராசு மாதிரி நினைச்சு பாருங்க. ரெண்டு பக்கமும் ஒரே மாதிரி என்ன மாத்தலாம்?")
-        return "conversation"
-    text = span(turn.text, result["expression"])
-    if intent == "new" and "=" not in maths_in(turn.text) and "x" not in maths_in(turn.text):
-        if lines:
-            return turn.propose("new", "")
-        turn.tell("say_question")
-        return "new"
-    if intent == "partial" and text and "=" not in maths_in(turn.text):
-        return partial(turn, text) or recover(turn)
-    target = None
-    if intent == "edit":
-        target = turn.line_number()[0] or len(lines)
-        if not target or not turn.line_exists(target):
-            return "unclear" if target else recover(turn)
-        if not text or not parse(text):
-            old = term_span(turn.text, result["old"])
-            text = term_span(turn.text, result["expression"])
-            # A model may quote an entire old side instead of the spoken term.
-            # Only infer a missing source for exactly two distinct spoken coefficients.
-            items = maths_in(turn.text)
-            if not old and text and len(items) == 4 and items[1::2] == ["x", "x"] and all(i.isdecimal() for i in items[::2]):
-                candidates = {n + "x" for n in items[::2]} - {"".join(maths_in(text))}
-                if len(candidates) == 1:
-                    old = candidates.pop()
-            line = lines[target - 1]["meaning"]
-            text = replacement(line, old, text) if old and text else None
-            if not text and items.count("x") == 2:
-                # A spoken ordinal may precede the two terms. Only offer a change
-                # when exactly one of the two coefficients occurs in that line.
-                terms = [items[i - 1] + "x" for i, token in enumerate(items)
-                         if token == "x" and i and items[i - 1].isdecimal()]
-                if len(set(terms)) == 2 and not set(items) & {"+", "-", "*", "/", "="}:
-                    proposals = [replacement(line, a, b) for a, b in (terms, terms[::-1])]
-                    if proposals.count(None) == 1:
-                        text = proposals[0] or proposals[1]
-    if not text or intent not in ("new", "edit", "add"):
-        return recover(turn)
-    options = parse(text)
-    if len(options) == 2:
-        turn.book["pending"] = {"options": options, "replace_id": target, "heard": text, "purpose": intent}
-        turn.ask()
-        return "ask"
-    if len(options) != 1:
-        return recover(turn)
-    return turn.propose(intent, text, options[0], target)

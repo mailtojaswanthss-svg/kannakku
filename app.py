@@ -9,7 +9,7 @@ from flask import Flask, Response, jsonify, request
 from itsdangerous import BadData, URLSafeTimedSerializer
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from kannakku import conversation, dialogue, drafts, dubbing, helpdesk, higher, homework, navigation, sarvam, tamil_maths, tutor
+from kannakku import conversation, dialogue, drafts, dubbing, helpdesk, higher, homework, navigation, sarvam, tamil_maths, orchestration
 from kannakku.limits import (RUPEES_PER_CALL, RUPEES_PER_CLIP, RUPEES_PER_COMMAND, RUPEES_PER_DICTATION, RUPEES_PER_DRAFT,
                               RUPEES_PER_LETTER, RUPEES_PER_PHOTO, RUPEES_PER_TRANSLATED_LETTER, Budget)
 from kannakku.notebook import MAX_TEXT, load, take_turn
@@ -286,20 +286,9 @@ def _numbers(text: str) -> list[int]:
 
 
 def _ask_question(turn):
-    if refusal := tutor.blocked(turn):
-        return refusal
-    if len(turn.tokens) < 2 or _spend(RUPEES_PER_COMMAND):
-        return False
-    try:
-        if tutor.composing(turn.text) and len(turn.tokens) >= 3:
-            return tutor.route(turn)
-        if sarvam.asks_about_maths(turn.text):
-            return not _spend(RUPEES_PER_COMMAND) and conversation.respond(turn)
-        if len(turn.tokens) >= 3 and not _spend(RUPEES_PER_COMMAND):
-            return tutor.route(turn)
-        return False
-    except sarvam.SarvamError:
-        return False
+    screen = request.form.get("screen") if turn.audio else None
+    return orchestration.route(turn, lambda: _spend(RUPEES_PER_COMMAND),
+                               screen if screen in navigation.SCREENS else None, request.form.get("recent", ""))
 
 
 def _find_steps(audio: bytes, language: str) -> str:
