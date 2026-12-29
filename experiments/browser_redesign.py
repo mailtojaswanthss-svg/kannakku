@@ -285,6 +285,17 @@ def a_line_moves_over_the_graph_with_the_tone():
         assert page.locator("#hear-graph").is_hidden()  # the harder maths is in English for now
 
 
+def a_reply_is_on_the_screen_with_an_empty_notebook():
+    for viewport in ((1440, 900), (390, 844)):
+        with opened(url="/", viewport=viewport) as page:
+            page.evaluate("document.querySelector('#all-maths').click()")  # a reply that adds no line
+            page.wait_for_function("document.querySelector('#reply').textContent.length > 20", timeout=60000)
+            page.wait_for_timeout(500)
+            top = page.evaluate("document.querySelector('#reply').getBoundingClientRect().top")
+            assert 0 < top < viewport[1] - 200, (viewport, top)
+            page.keyboard.press("Escape")
+
+
 def high_contrast_is_black_on_white_at_night_too():
     colour = "getComputedStyle(document.querySelector('#hero-title')).color"
     with opened(url="/") as page:
@@ -395,6 +406,7 @@ CHECKS = [
     a_line_moves_over_the_graph_with_the_tone,
     ear_buttons_play_in_that_ear,
     high_contrast_is_black_on_white_at_night_too,
+    a_reply_is_on_the_screen_with_an_empty_notebook,
     reader_mode_uses_text_without_competing_audio,
     all_eleven_languages_fit_required_viewports,
     high_contrast_and_reduced_motion_preferences_work_and_persist,

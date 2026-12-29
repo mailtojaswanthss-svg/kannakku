@@ -20,7 +20,7 @@ $("guide").addEventListener("click", async () => {
   setState("starting");
   sound.stop();
   await sound.wake();
-  scrollTo({ top: 0, behavior: "instant" }); // the picture and the words are at the top
+  goToReply(); // the picture and the words are there
   for (let attempt = 1; attempt <= TRIES; attempt += 1) {
     const photo = await takePhoto(attempt);
     if (!photo || (session && session !== pilot.session)) return;
