@@ -8,6 +8,7 @@ import pytest
 
 from app import app
 from kannakku import higher
+from kannakku.conversation import LESSONS
 from kannakku.higher import LESSON_OVER, OTHER_KIND, meaning_in, steps_of, topic_in
 from kannakku.higher_bank import BANK, WORDS
 from kannakku.higher_maths import Ask, judge, read, say
@@ -58,6 +59,11 @@ def test_it_asks_about_two_brackets_and_not_about_a_working_step():
     for line in ("x squared plus 2 into 2 x plus 4", "x into x plus 2 into 2 x plus 4"):  # x^2 + 2(2x) + 4 is a good step
         s = Session("expand x plus 2 whole squared")
         assert "Matches line 1" in s.hear(line)
+
+
+def test_line_1_can_become_a_plain_sum():  # the line after it stopped the whole turn
+    s = Session("2x + 3 > 7", "edit line 1", "5 + 7 =")
+    assert s.lines == ["5+7=?"] and s.hear("derivative of x^2") and "Well done!" in s.hear("12")
 
 
 def test_two_numbers_are_no_answer_to_an_integral():  # this one stopped the whole turn
@@ -202,6 +208,11 @@ def test_it_explains_a_maths_word_and_changes_nothing(said, start):
 def test_a_word_in_a_sum_is_not_a_question_about_the_word():
     assert not any(map(meaning_in, ("what is sin 30", "why is line 2 wrong", "x squared equals 9", "what is the square root of 49", "why")))
     assert all(meaning.endswith(".") for _, meaning in WORDS) and all(steps_of(topic) for topic in BANK)
+
+
+def test_why_did_the_sign_change():
+    assert Session("x^2 - 9 = 0").hear("why does the sign change?") == LESSONS["inverse"]["en-IN"]
+    assert "the sign in the middle turns around" in Session("-2x > 6").hear("why does the sign change?")
 
 
 def test_wrong_harder_lines_count_for_my_progress():

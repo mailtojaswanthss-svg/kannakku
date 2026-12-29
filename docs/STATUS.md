@@ -36,7 +36,7 @@ Every part of the project, where its code is, and how far it is.
 | Use limit | [`kannakku/limits.py`](../kannakku/limits.py) | ✅ About 60 rupees an hour for a visitor, 200 a day for everyone |
 | Page and sound | [`static/`](../static) | ✅ Works in Chrome on a laptop. ⏳ On a real phone with TalkBack, [4 of 6 tests passed](https://github.com/mailtojaswanthss-svg/kannakku/pull/8) on 27 December. The problems were changed after that. Next: the same tests on the same phone again |
 | Recorded sentences | [`static/voice/`](../static/voice), [`page_voice.py`](../experiments/page_voice.py) | ✅ 1,691 fixed sentences in 11 languages, with the ones in "Hear an example". Never a student's equation |
-| Tests | [`tests/`](../tests), [`browser_smoke.py`](../experiments/browser_smoke.py), [`browser_upgrades.py`](../experiments/browser_upgrades.py), [`browser_navigation.py`](../experiments/browser_navigation.py) | ✅ 3,607 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
+| Tests | [`tests/`](../tests), [`browser_smoke.py`](../experiments/browser_smoke.py), [`browser_upgrades.py`](../experiments/browser_upgrades.py), [`browser_navigation.py`](../experiments/browser_navigation.py) | ✅ 3,609 pass, and so do the three scripts that test the page in Chrome. GitHub runs them all. 14 more use credits and run only when asked |
 | Recording card | [`docs/recording-card.pdf`](recording-card.pdf), [`card.txt`](../experiments/card.txt) | ✅ Ready. Waiting for voices |
 | Tester sheet | [`docs/phone-test.md`](phone-test.md) | ⏳ Ready, but nobody has done it yet |
 | Score on new people | [`experiments/measure.py`](../experiments/measure.py) | ⏳ Waiting for voices |
