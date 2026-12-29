@@ -1304,6 +1304,8 @@ body[data-workspace="open"] #story { display: none; }
 #notebook .buttons button { flex: 1 1 8.5rem; font-size: 0.92rem; }
 
 #typing { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--rule); }
+#reply-here { display: none; margin: 0 0 0.9rem; padding: 0.65rem 0.8rem; border-left: 4px solid var(--vermilion); color: var(--ink); font-size: 1.1rem; font-weight: 650; line-height: 1.45; }
+#typing[data-reply-away] #reply-here:not(:empty) { display: block; }
 #typing label { display: block; margin: 0 0 0.45rem; color: var(--ink); font-size: 0.95rem; font-weight: 750; }
 .row { display: flex; align-items: stretch; flex-wrap: wrap; gap: 0.5rem; }
 #typed {

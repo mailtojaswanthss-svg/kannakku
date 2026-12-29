@@ -345,7 +345,10 @@
     const outsideViewport = field.top < 0 || field.bottom > innerHeight;
     const covered = getComputedStyle(dock).position === "fixed" && field.top < bar.bottom &&
       field.bottom > bar.top && field.left < bar.right && field.right > bar.left;
-    if (outsideViewport || covered) {
+    const replyHere = $("reply-here").getBoundingClientRect(); // its height is 0 when it is not shown
+    const header = document.querySelector("header").getBoundingClientRect();
+    const replyCut = control === $("typed") && replyHere.height > 0 && replyHere.top < Math.max(0, header.bottom);
+    if (outsideViewport || covered || replyCut) {
       control.scrollIntoView({ block: "center", behavior: "instant" });
     }
   }
@@ -362,6 +365,13 @@
   observer.observe($("stage"), { attributes: true, attributeFilter: ["hidden"] });
   observer.observe($("lines"), { childList: true, subtree: true });
   observer.observe($("reply"), { childList: true, subtree: true });
+  // Somebody who types stays in the box. When the reply is off the screen, style.css shows it above the box too.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      $("typing").toggleAttribute("data-reply-away", entries.at(-1).intersectionRatio < 0.99);
+    }, { rootMargin: "-66px 0px -92px 0px", threshold: [0, 0.5, 0.99, 1] }).observe($("reply")); // not under the bars at the top and the bottom
+    observer.observe($("typing"), { attributes: true, attributeFilter: ["data-reply-away"] });
+  }
   document.addEventListener("focusin", queueReveal);
   addEventListener("resize", queueReveal);
   addEventListener("hashchange", route);
