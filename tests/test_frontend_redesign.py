@@ -106,7 +106,7 @@ def test_feature_directory_copy_and_voice_dock_group_are_clear():
     assert "Find the tool you need." in html
     assert "Every tool has a place." in html
     assert "Choose one to jump to its control or the page where it belongs." in html
-    assert 'class="bar" role="group" aria-label="Voice notebook controls"' in html
+    assert 'class="bar" role="region" aria-label="Voice notebook controls"' in html
 
 
 
