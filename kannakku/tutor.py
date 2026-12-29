@@ -21,13 +21,13 @@ def prompt(turn, pending):
         turn.equation(pending["proposal"])
     if pending["confirm"] == "edit":
         n = pending["replace_id"]
-        say(turn, f"Replace line {n} with this? Say yes or no.", f"லைன் {n} ஐ இப்படி மாற்றவா? ஆம் அல்லது இல்லை என்று சொல்லுங்க.")
+        say(turn, f"Replace line {n} with this? Say yes or no.", f"லைன் {n}-ஐ இப்படி மாத்தவா? ஆமா, வேண்டாம், இதுல ஒண்ணு சொல்லுங்க.")
     elif pending["confirm"] == "add":
-        say(turn, "Is that what you meant? Say yes or no.", "இதைத்தான் சொன்னீங்களா? ஆம் அல்லது இல்லை என்று சொல்லுங்க.")
+        say(turn, "Is that what you meant? Say yes or no.", "இதைத்தான் சொன்னீங்களா? ஆமா, இல்ல, இதுல ஒண்ணு சொல்லுங்க.")
     elif turn.book["lines"]:
         turn.tell("sure_new")
     else:
-        say(turn, "Start with this question? Say yes or no.", "இந்தக் கேள்வியைத் தொடங்கவா? ஆம் அல்லது இல்லை என்று சொல்லுங்க.")
+        say(turn, "Start with this question? Say yes or no.", "இந்த கேள்வியை ஆரம்பிக்கலாமா? ஆமா, வேண்டாம், இதுல ஒண்ணு சொல்லுங்க.")
 
 
 def composing(text):
@@ -40,11 +40,11 @@ def composing(text):
 def blocked(turn):
     if dialogue.UNSAFE.search(turn.text) or dialogue.OUTSIDE.search(turn.text):
         say(turn, "I can help with maths. Say an equation, ask about a step or try a practice question.",
-            "கணக்கில் உதவ முடியும். சமன்பாட்டைச் சொல்லுங்க அல்லது ஒரு படியைப் பற்றிக் கேளுங்க.")
+            "நான் கணக்குல உதவி பண்ணுவேன். உங்க கணக்கை சொல்லுங்க, இல்லன்னா ஒரு லைனை பத்தி கேளுங்க.")
         return "refuse"
     if GEOMETRY.search(turn.text):
         say(turn, "I can check algebra and arithmetic. For geometry, try saying just the equation you want to check.",
-            "இப்போது இயற்கணிதமும் எண்கணிதமும் பார்க்கலாம். சரிபார்க்க வேண்டிய சமன்பாட்டைச் சொல்லுங்க.")
+            "இப்போதைக்கு சாதாரண கணக்கும், x இருக்குற கணக்கும் மட்டும் பார்க்கலாம். செக் பண்ண வேண்டிய லைனை சொல்லுங்க.")
         return "unclear"
 
 
@@ -89,7 +89,7 @@ def replacement(line, old, new):
 
 def recover(turn):
     say(turn, "I couldn't confirm the whole equation. Say both sides, including equals. Nothing changed.",
-        "முழு சமன்பாடு தெளிவாக இல்லை. சமம் உட்பட இரு பக்கங்களையும் சொல்லுங்க. எதுவும் மாறவில்லை.")
+        "முழு லைனும் எனக்கு புரியல. ஈக்குவல்ஸ் சேர்த்து ரெண்டு பக்கமும் சொல்லுங்க. எதுவும் மாறல.")
     return "unclear"
 
 
@@ -97,7 +97,7 @@ def partial(turn, text):
     part = parse(text + "=0")
     if len(part) == 1:
         turn.maths(say_side(read_side(part[0]["left"])), "left")
-        say(turn, "What does that equal? Say the full equation.", "இது எதற்குச் சமம்? முழு சமன்பாட்டையும் சொல்லுங்க.")
+        say(turn, "What does that equal? Say the full equation.", "இது எதுக்கு ஈக்குவல்? முழு லைனையும் சொல்லுங்க.")
         return "help"
 
 
@@ -110,11 +110,11 @@ def route(turn):
         return None
     if intent == "outside":
         say(turn, "I'm your maths assistant. Ask about a line, check your steps or practise another problem.",
-            "நான் கணக்கில் உதவுவேன். ஒரு படியைப் பற்றிக் கேளுங்க அல்லது இன்னொரு கணக்கு பயிற்சி செய்யலாம்.")
+            "நான் கணக்குல உதவி பண்ணுவேன். உங்க கணக்கை சொல்லுங்க, இல்லன்னா ஒரு லைனை பத்தி கேளுங்க.")
         return "refuse"
     if intent == "unsupported":
         say(turn, "I currently check arithmetic and algebra. Try a number sentence or an equation in one variable.",
-            "இப்போது எண்கணிதமும் இயற்கணிதமும் பார்க்கலாம். ஒரு சமன்பாட்டைச் சொல்லுங்க.")
+            "இப்போதைக்கு சாதாரண கணக்கும், x இருக்குற கணக்கும் மட்டும் பார்க்கலாம். செக் பண்ண வேண்டிய லைனை சொல்லுங்க.")
         return "unclear"
     if intent == "recall":
         return turn.run("repeat", None)
@@ -122,7 +122,7 @@ def route(turn):
         if turn.last and turn.last.get("times"):
             return turn.differently()
         say(turn, "Try picturing both sides as balanced scales. Which change could you make equally on both sides?",
-            "இரு பக்கங்களையும் தராசாக நினைச்சுப் பாருங்க. இரு பக்கத்திலும் ஒரே மாதிரி என்ன மாற்றம் செய்யலாம்?")
+            "ரெண்டு பக்கத்தையும் ஒரு தராசு மாதிரி நினைச்சு பாருங்க. ரெண்டு பக்கமும் ஒரே மாதிரி என்ன மாத்தலாம்?")
         return "conversation"
     text = span(turn.text, result["expression"])
     if intent == "new" and "=" not in maths_in(turn.text) and "x" not in maths_in(turn.text):
