@@ -175,7 +175,7 @@ def open_notebook_and_hash_views_keep_focus_and_reopen():
                 assert page.evaluate("!document.activeElement.closest('header, main, footer')")
             page.keyboard.press("Escape")
             page.wait_for_function("name => document.activeElement === document.querySelector(name)", arg=opener)
-            assert page.locator("#settings-drawer").is_hidden()
+            page.locator("#settings-drawer").wait_for(state="hidden")
 
         page.locator(".brand").click()
         page.wait_for_function("location.hash === '#home' && document.activeElement.id === 'open-notebook'")
