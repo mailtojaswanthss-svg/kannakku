@@ -89,20 +89,8 @@ def turn():
         answer = take_steps(heard, _find_steps(audio, language) if audio else typed_lines(heard), notebook, language)
         if audio or answer["action"] == "add":
             return jsonify(**answer, error=None)
-    # The walkthrough is a fixed two-line exercise with a scripted correction.
-    scripted = False
-    if not audio and request.form.get("example") == "1":
-        rows = [row["meaning"] for row in notebook["lines"]]
-        pending = notebook["pending"] or {}
-        scripted = (
-            heard == "Edit line 2. 2 x equals 10." and not pending
-            and rows == [{"left": "2x+5", "right": "15"}, {"left": "2x", "right": "20"}]
-        ) or (
-            heard in ("first", "second") and pending.get("heard") == "x plus 1 by 2 equals 3."
-            and rows == [{"left": "2x+5", "right": "15"}, {"left": "2x", "right": "10"}]
-        )
     return jsonify(**take_turn(heard, notebook, audio, _read_command, language, choices, progress, _read_move,
-                               None if scripted else _ask_question, last=last), error=None)
+                               _ask_question, last=last), error=None)
 
 
 @app.post("/api/photo")

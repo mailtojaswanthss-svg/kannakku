@@ -237,7 +237,7 @@ def _load_pending(pending, line_count: int) -> dict | None:
             raise ValueError("bad clarification")
         checked["purpose"] = pending["purpose"]
     if "confirm" in pending:
-        if options or pending.get("line") is not None or pending["confirm"] not in ("add", "edit", "new", "practice"):
+        if options or pending.get("line") is not None or pending["confirm"] not in ("add", "edit", "new"):
             raise ValueError("bad confirmation")
         if (pending["confirm"] == "edit") != (replace_id is not None):
             raise ValueError("bad target")
@@ -389,7 +389,6 @@ def _take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comm
     if len(text) <= MAX_TEXT:
         text, corrects = everyday.equation_in(text)
     turn = _Turn(text, notebook, audio, language, progress)
-    turn.interactive = bool(ask_question)
     turn.mends, turn.last, turn.asks_new, turn.is_other = mends, last, asks_new, is_other
     if not text or (not turn.tokens and FILLERS & set(_TOKEN.findall(tidy(text[:MAX_TEXT])))):  # only "um"
         action = turn.unclear("heard_nothing")
@@ -433,7 +432,7 @@ def _take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comm
         action = turn.answer_question()
     elif turn.words & PUT_BACK and turn.words <= PUT_BACK | EDIT | SMALL_WORDS:
         action = turn.undo()
-    elif turn.interactive and turn.words & EDIT and turn.line_number()[0] is None and "x" in tidy(text).lower() and len(turn.tokens) > 3:
+    elif ask_question and turn.words & EDIT and turn.line_number()[0] is None and "x" in tidy(text).lower() and len(turn.tokens) > 3:
         action = ask_question(turn) or turn.edit()
         if action is True:
             action = "conversation"
@@ -442,10 +441,7 @@ def _take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comm
     elif meanings := parse(text) or turn.answer_line() or turn.labelled_line():
         turn.asks_new = asks_new and bool(parse(text))  # "line 2, 3x + 1 = 10" says that it is a line
         own = notebook["lines"] and notebook["lines"][-1]["heard"] not in (MADE_BY_US, *choices)  # a question we gave them stays
-        if turn.interactive and corrects and own and len(meanings) == 1:
-            action = turn.propose("edit", text, meanings[0], len(notebook["lines"]))
-        else:
-            action = turn.accept(meanings, text, replace_id=len(notebook["lines"]) if corrects and own else None)
+        action = turn.accept(meanings, text, replace_id=len(notebook["lines"]) if corrects and own else None)
     elif everyday.asks_for_sum(text):
         turn.maths(everyday.CHECKS_SUMS, "centre") if language == ENGLISH else turn.tell("no_answers")
         action = "refuse"
@@ -466,7 +462,6 @@ class _Turn:
 
     def __init__(self, text: str, notebook: dict, audio: bytes | None, language: str, progress: list[list[str]]):
         self.text, self.book, self.audio, self.language, self.progress = text, notebook, audio, language, progress
-        self.interactive = False
         self.mends = True
         self.asks_new = self.is_other = False
         self.last = self.topic = None  # what we explained in the last turn, and in this one
@@ -597,8 +592,6 @@ class _Turn:
         lines = self.book["lines"]
         if replace_id is None:
             if self.is_next_question(meanings[0]):
-                if self.interactive:
-                    return self.propose("new", heard, meanings[0])
                 self.tell("new_question")
                 return self.start(heard, meanings)
             if self.is_other and lines:
@@ -606,8 +599,6 @@ class _Turn:
                 self.ask()
                 return "ask"
             if self.mends and (kept := self.lines_to_keep(meanings[0])) is not None:
-                if self.interactive:
-                    return self.propose("edit", heard, meanings[0], len(kept) + 1)
                 return self.mend(kept, heard, meanings[0])
             if self.asks_new and self.may_be_new(meanings[0]):
                 self.book["pending"] = {"heard": heard, "options": [], "replace_id": None, "line": meanings[0]}
@@ -753,6 +744,7 @@ class _Turn:
         return parse(re.sub(r"^[\s,.:;]*(?:is\b)?", " ", rest))
 
     def propose(self, kind, text, equation=None, target=None):
+        """Ask first. Only for what the AI understood: what the parser reads for itself is written at once, and undo puts it back."""
         if self.is_other and target:
             return self.unclear("only_x")
         pending = {"confirm": kind, "options": [], "heard": text, "replace_id": target}
@@ -768,15 +760,6 @@ class _Turn:
         asked = pending and not pending["options"] and pending["replace_id"] is None
         if asked and pending.get("line") and not equation:
             return self.begin_line(pending)
-        if self.interactive and not asked and (self.book["lines"] or equation):
-            meanings = parse(equation)
-            if len(meanings) == 2:
-                self.book["pending"] = {"options": meanings, "replace_id": None, "heard": equation, "purpose": "new"}
-                self.ask()
-                return "ask"
-            if equation and not meanings:
-                return self.not_clear(equation)
-            return self.propose("new", equation, meanings[0] if meanings else None)
         clear = len(parse(equation)) == 1 and self.words & (NEW | START | NEXT | GIVE)  # "my question is 2x + 5 = 15" may only repeat this one
         if self.has_open_lines() and not asked and not clear:
             self.book["pending"] = {"heard": equation, "options": [], "replace_id": None}
@@ -893,8 +876,6 @@ class _Turn:
         new = question
         while new == question:
             new = practice.make(kind)
-        if self.interactive and lines:
-            return self.propose("practice", "", new)
         self.tell("easier" if easier else "practice_slip" if slip else "practice")
         first_time = not any(old and old[0]["heard"] == MADE_BY_US for old in [*self.book["history"], lines])
         self.start(MADE_BY_US, [new])
@@ -1202,10 +1183,6 @@ class _Turn:
         if pending.get("confirm"):
             if self.words & YES and self.words <= YES | SMALL_WORDS:
                 self.book["pending"] = None
-                if pending["confirm"] == "practice":
-                    self.tell("practice")
-                    self.start(MADE_BY_US, [pending["proposal"]])
-                    return "practice"
                 if pending["confirm"] == "new":
                     return self.start(pending["heard"], [pending["proposal"]]) if "proposal" in pending else self.begin("")
                 return self.accept([pending["proposal"]], pending["heard"], pending["replace_id"])
@@ -1214,8 +1191,6 @@ class _Turn:
             if self.words & YES and self.words <= YES | SMALL_WORDS:
                 return self.begin_line(pending) if pending.get("line") else self.begin(pending["heard"])
             return self.begin(self.text) if parse(self.text) else self.not_clear(self.text)
-        if self.interactive and not pending["options"] and pending["replace_id"] and len(parse(self.text)) == 1:
-            return self.propose("edit", self.text, parse(self.text)[0], pending["replace_id"])
         if not pending["options"] and self.words & EDIT:
             return self.edit()
         if pending["options"]:
@@ -1288,8 +1263,6 @@ class _Turn:
         used |= {i for i, token in enumerate(self.tokens) if token[0] in EDIT}
         rest = self.without(used)
         if meanings := parse(rest):
-            if self.interactive and len(meanings) == 1:
-                return self.propose("edit", rest, meanings[0], number)
             return self.accept(meanings, rest, number)
         self.book["pending"] = {"heard": self.text, "options": [], "replace_id": number}
         if rest:
@@ -1314,7 +1287,7 @@ class _Turn:
         return " ".join(rest.split()).strip(" ,.:") if kept else ""
 
     def command(self, read_command, read_move=None, ask_question=None) -> str:
-        if self.interactive:
+        if ask_question:
             from kannakku.tutor import partial
             if re.search(r"[+*/−-]|\b(plus|minus|times|by)\b|கூட்ட|கழி", self.text, re.I) and "=" not in self.text:
                 if response := partial(self, self.text):

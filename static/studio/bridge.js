@@ -159,7 +159,7 @@ async function example(replay=false,line=inputs[exampleIndex]){
  const token=++serial,idx=exampleIndex
  if(!replay){snapshot=demo;said=line}
  buttons.replaceChildren();sound.stop();sound.wake();sync(snapshot,'“'+aloud(said)+'”')
- const f=new FormData();f.set('text',said);f.set('example','1');f.set('language',language);f.set('notebook',JSON.stringify(snapshot))
+ const f=new FormData();f.set('text',said);f.set('language',language);f.set('notebook',JSON.stringify(snapshot))
  controller=new AbortController();let abort=controller
  const timer=setTimeout(()=>abort.abort(),25000)
  d.state='thinking';tick()
