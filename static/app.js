@@ -258,9 +258,8 @@ function stopVoice() {
 // ---------------------------------------------------------------- one turn
 
 // Returns true if the server understood and Kannakku could finish its reply.
-async function send(name, value, filename, example = false) {
+async function send(name, value, filename) {
   const form = new FormData();
-  if (example) form.append("example", "1");
   form.append("notebook", JSON.stringify(notebook));
   form.append("choices", JSON.stringify(choices));
   form.append("progress", JSON.stringify(progress.map(({ slips }) => slips)));
@@ -382,14 +381,14 @@ function rememberSlip({ action, slip }) {
 const isBusy = () => state === "starting" || state === "listening" || state === "thinking";
 
 // listenAfter: when hands-free is on, open the microphone after the reply. Not for somebody who is typing
-async function sendText(text, listenAfter = false, example = false) {
+async function sendText(text, listenAfter = false) {
   if (isBusy() || !text.trim()) return false;
   if (listenAfter || window.pilot?.active) startHandsFree();
   else endHandsFree();
   setState("starting");
   sound.stop();
   await sound.wake();
-  const finished = await send("text", text, undefined, example);
+  const finished = await send("text", text);
   if (finished && !window.pilot?.demo) listenAgain();
   return finished;
 }

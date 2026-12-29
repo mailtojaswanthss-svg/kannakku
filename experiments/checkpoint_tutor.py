@@ -92,9 +92,10 @@ def score(kind, response, before, topic):
     if kind == "equation":
         return meaning == {"left": "2x+5", "right": "15"} and action in ("add", "ask")
     if kind == "replace":
-        return same and pending.get("confirm") == "edit" and meaning == {"left": "3x+5", "right": "15"}
+        written = action == "edit" and lines[0]["meaning"]  # a clear change is written at once
+        return (written or same and pending.get("confirm") == "edit" and meaning) == {"left": "3x+5", "right": "15"}
     if kind == "new":
-        return same and pending.get("confirm") in ("new", "practice")
+        return action in ("new", "practice") or same and action == "ask" and pending["replace_id"] is None
     if kind == "ambiguity":
         return same and len(pending.get("options", [])) == 2
     if kind == "done":

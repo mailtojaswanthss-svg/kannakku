@@ -17,9 +17,6 @@ def say(turn, english, tamil):
 
 
 def prompt(turn, pending):
-    if pending["confirm"] == "practice":
-        turn.tell("sure_new")
-        return
     if "proposal" in pending:
         turn.equation(pending["proposal"])
     if pending["confirm"] == "edit":

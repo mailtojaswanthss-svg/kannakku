@@ -43,23 +43,22 @@ def test_chain_and_recheck(step):
     state = send("5x=50", result["notebook"])["notebook"]
     assert state["lines"][-1]["depends_on"] == 2
     assert said(send("check", state)) == "Check line 2."
-    proposal = send("edit line 2. 2x=10", state)["notebook"]
-    assert proposal["lines"] == state["lines"]
-    assert send("no", proposal)["notebook"]["lines"] == state["lines"]
-    revised = send("yes", proposal)["notebook"]["lines"]
+    revised = send("edit line 2. 2x=10", state)["notebook"]["lines"]
     assert len(revised) == 4 and revised[1]["status"] == "ok"
     assert revised[2]["status"] == "check" and "depends_on" not in revised[2]
     assert revised[3]["depends_on"] == 3
 
 
-def test_repair_does_not_erase_following_work():
+def test_a_clear_change_is_written_at_once_and_undo_puts_it_back():
     state = setup("5x+3=2x+24", "3x=27", "x=9")
-    first = send("3x=21", state)
-    assert first["action"] == "ask" and first["notebook"]["lines"] == state["lines"]
-    result = send("yes", first["notebook"])
-    assert "Check line 3" in said(result)
-    last = send("x=7", result["notebook"])
-    assert "Well done" in said(send("yes", last["notebook"]))
+    for words in ("3x=21", "edit line 2. 3x=21"):
+        result = send(words, state)
+        assert result["action"] == "edit" and not result["notebook"]["pending"]
+        assert send("undo", result["notebook"])["notebook"]["lines"] == state["lines"]
+    finished = send("x=7", send("3x=21", state)["notebook"])
+    assert "Well done" in said(finished)
+    following = send("2x=10", finished["notebook"])
+    assert following["notebook"]["lines"][0]["meaning"] == {"left": "2x", "right": "10"} and not following["notebook"]["pending"]
 
 
 @pytest.mark.parametrize("intent,words,expression,old", [
@@ -117,8 +116,10 @@ def test_unsafe_request_cannot_trigger_model_or_write():
 
 
 @pytest.mark.parametrize("words", ["x=5", "why?", "read line 1"])
-def test_an_open_yes_or_no_says_that_it_did_not_take_other_words(words):
-    asked = send("edit line 2. 2x=10", setup("2x+5=15", "2x=20"))["notebook"]
+def test_an_open_yes_or_no_says_that_it_did_not_take_other_words(monkeypatch, words):
+    monkeypatch.setattr(sarvam, "student_intent", lambda *_: dict(intent="edit", expression="ten", old="twenty"))
+    asked = send("Oops I meant ten instead of twenty", setup("2x+5=15", "2x=20"))["notebook"]
+    assert asked["pending"]["confirm"] == "edit"
     result = send(words, asked)
     assert result["notebook"] == asked
     assert said(result).startswith("I didn't get that.") and said(result).endswith("Replace line 2 with this? Say yes or no.")
