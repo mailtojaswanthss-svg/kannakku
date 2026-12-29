@@ -205,9 +205,19 @@ def empty() -> dict:
 
 def load(data) -> dict:
     """Check a notebook from the browser, and work out every status again. Raises ValueError."""
+    from kannakku import graphs, story_talk
+    book = _load(data)
+    if data.get("story") is not None:
+        book["story"] = story_talk.load_story(data["story"])
+    if data.get("graph") is not None:
+        book["graph"] = graphs.load_graph(data["graph"], book)
+    return book
+
+
+def _load(data) -> dict:
     from kannakku import higher  # here, because it imports from this file
     try:
-        if any(higher.is_ours(lines) for lines in [data["lines"], *data["history"]]):
+        if any(higher.is_ours(lines) for lines in [data["lines"], *data["history"]]) or higher.lesson_in(data):
             return higher.load_higher(data)
         history = data["history"]
         if not isinstance(history, list) or len(history) > MAX_HISTORY:
@@ -351,12 +361,29 @@ def _is_answer(line_meaning: dict) -> bool:
 
 def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_command=None,
               language: str = ENGLISH, choices: list[str] = (), *args, **more) -> dict:
+    """One spoken line. A graph, a word problem, harder maths, or an equation with one letter."""
+    from kannakku import graphs, story_talk
+    if graphs.starts(heard, notebook, language):
+        return graphs.take_turn(heard, notebook)
+    if notebook.get("graph"):
+        notebook = {**notebook, "graph": None}
+
+    def normal(book: dict) -> dict:
+        return _any_letter(heard, book, audio, read_command, language, choices, *args, **more)
+
+    return story_talk.take_turn(heard, notebook, normal) if story_talk.starts(heard, notebook, language) else normal(notebook)
+
+
+def _any_letter(heard: str, notebook: dict, audio: bytes | None = None, read_command=None,
+                language: str = ENGLISH, choices: list[str] = (), *args, **more) -> dict:
     """One spoken line, with any letter for the unknown. _take_turn() only knows x."""
     from kannakku import higher
     if higher.starts(heard, notebook, language):
-        return higher.take_turn(heard, notebook)
+        return higher.take_turn(heard, notebook, args[0] if args else more.get("progress", ()))
+    lesson = higher.lesson_in(notebook)
     # shortcut: undo can't go from here back to a question of higher.py. Keep both kinds in the history when students ask for it
-    notebook = {**notebook, "history": [lines for lines in notebook["history"] if not higher.is_ours(lines)]}
+    notebook = {**notebook, "history": [lines for lines in notebook["history"] if not higher.is_ours(lines)],
+                "example": None if lesson else notebook.get("example")}
     book = letters.inward(notebook)
     now, pending = letters.of_lines(book["lines"]), book["pending"]
     said = letters.letter_in(heard) if len(heard) <= MAX_TEXT else None
@@ -382,7 +409,10 @@ def take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_comma
             part["text"] = letters.change(part["text"], "x", spoken)
         if "maths" in part:
             part["maths"] = part["maths"].replace("x", spoken)
-    return {**turn, "heard": heard.strip(), "notebook": letters.outward(turn["notebook"], letter)}
+    after = letters.outward(turn["notebook"], letter)
+    if lesson and turn["action"] in KEEPS_EXAMPLE:  # "slower", in the middle of an example of higher.py
+        after["example"] = lesson
+    return {**turn, "heard": heard.strip(), "notebook": after}
 
 
 def _take_turn(heard: str, notebook: dict, audio: bytes | None = None, read_command=None,

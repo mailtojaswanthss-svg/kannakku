@@ -3336,14 +3336,52 @@ html[data-motion="reduce"] :is(.talk-eq i, .settings-trigger svg) {
 /* The long texts of the design are only in English. In another language the page leaves them out, and says the rest in that language. */
 :root:not(:lang(en)) :is(.audience, .hero-hook, .story-promise, .hero-meta, .sample-top, .sample-audio, .stereo-key, .sample-explainer, .sample-caption,
   .story-moment, .principles-heading, .principle-cue-check, .story-close, .workspace-label, .workspace-shortcut, .empty-copy h3, .input-note, .paper-tab,
-  .desk-companion, .tool-rail-head, .launcher-copy small, .teacher-studio-top, .teacher-card-head, .feature-map-top, .feature-note, .group-count,
+  .desk-companion, .tool-rail-head, .higher-tools, .launcher-copy small, .teacher-studio-top, .teacher-card-head, .feature-map-top, .feature-note, .group-count,
   .closing-copy, .site-footer p[lang="en"], .header-links a:not([data-words]), .feature-links li:has(a[lang="en"])) { display: none; }
 :root:not(:lang(en)) :is(h2, h3) { letter-spacing: 0; line-height: 1.25; }
 
-/* A graph beside the words that describe it, and the story of a word problem above its lines */
-.graph { display: block; width: min(100%, 20rem); margin: 0.4em 0; fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; }
-.graph .axes { stroke-width: 1; opacity: 0.6; }
-.word-problem { font-size: 1.3em; line-height: 1.4; }
+/* A graph on its own card in the reply. The upright line moves with the tone. */
+.graph {
+  display: block;
+  width: min(100%, 22rem);
+  margin: 0.6em 0;
+  padding: 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.45rem;
+  background: #fff;
+  fill: none;
+  stroke: #2b549a;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.many-graphs .graph { width: min(100%, 13rem); }
+.graph polyline + polyline { stroke: #b23a26; stroke-dasharray: 7 4; }
+.graph .axes { stroke: var(--ink); stroke-width: 1; opacity: 0.55; }
+.graph .playhead { stroke: var(--vermilion); stroke-width: 2.5; opacity: 0; }
+.graph.playing .playhead { opacity: 1; animation: graph-sweep var(--sweep, 4s) linear var(--pause, 0s) both; }
+@keyframes graph-sweep { to { transform: translateX(200px); } }
+@media (prefers-reduced-motion: reduce) { .graph.playing .playhead { animation: none; opacity: 0; } }
+html[data-motion="reduce"] .graph.playing .playhead { animation: none; opacity: 0; }
+html[data-look="plain"] .graph, html[data-look="plain"] .graph * { border-color: #000; stroke: #000; }
+
+/* The story of a word problem: the question card, above the student's own lines */
+.word-problem {
+  margin: 0 0 0.6rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--rule);
+  border-inline-start: 0.34rem solid var(--brass);
+  border-radius: 0.45rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.25em;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+/* The harder maths is in English for now */
+.higher-tools { margin-top: 0.9rem; }
+.higher-tools h3 { margin: 0 0 0.45rem; color: var(--brass-bright); font-size: 0.95rem; font-weight: 800; }
+html[data-theme="light"] .higher-tools h3 { color: #7f4d00; }
 
 /* Drawn, not read: the button's own name already says these */
 .talk-hotkey::before { content: "Space"; }
@@ -3364,3 +3402,5 @@ html[data-look="plain"] :is(.settings-drawer, .teacher-studio, .tool-rail) :not(
   color: #000 !important;
 }
 html[data-look="plain"] .paper-tab { border: 2px solid #000; background: #fff; color: #000; }
+
+html[data-theme="light"] .story-index { color: #7f4d00; }

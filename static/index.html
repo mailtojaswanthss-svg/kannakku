@@ -313,7 +313,7 @@
       </section>
     </div>
 
-    <section id="workspace" class="workspace" aria-labelledby="workspace-title" tabindex="-1" data-reveal>
+    <section id="workspace" class="workspace" aria-labelledby="workspace-title" tabindex="-1">
       <div class="panel-aura panel-aura-workspace" aria-hidden="true">
         <span class="aura-arc aura-arc-1"></span>
         <span class="aura-arc aura-arc-2"></span>
@@ -404,6 +404,15 @@
             <button type="button" id="take-photo" data-words="photo">Photo of a textbook</button>
             <button type="button" id="guide" data-words="guide" hidden>Photo with voice help</button>
             <input type="file" id="photo" accept="image/*" hidden>
+          </div>
+          <div class="higher-tools" lang="en">
+            <h3>Go further</h3>
+            <div class="buttons tool-buttons">
+              <button type="button" id="story-question" data-say="give me a word problem">Word problem</button>
+              <button type="button" id="hear-graph" data-say="play the graph of x squared">Hear a graph</button>
+              <button type="button" id="learn-quadratics" data-say="teach me quadratics">Learn quadratics</button>
+              <button type="button" id="all-maths" data-say="what maths can you do?">What maths can you do?</button>
+            </div>
           </div>
 
           <div class="rail-launchers" lang="en">
@@ -551,13 +560,17 @@
               <svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13H2v6h4v-6Zm16 0h2v6h-4v-6Z"/></svg>
             </span>
             <h3 id="feature-learning-title" data-word-elsewhere="practise">Learn and practise</h3>
-            <span class="group-count" aria-hidden="true">6 tools</span>
+            <span class="group-count" aria-hidden="true">10 tools</span>
           </div>
           <ul class="feature-links">
             <li><a href="#teach-me" data-words="teach">Teach me</a></li>
             <li><a href="#get-question" data-words="practise">Give me a question</a></li>
             <li><a href="#progress" data-words="myProgress">My progress</a></li>
             <li><a href="#example" data-words="playExample">Play an example</a></li>
+            <li><a href="#story-question" lang="en">Word problem</a></li>
+            <li><a href="#hear-graph" lang="en">Hear a graph</a></li>
+            <li><a href="#learn-quadratics" lang="en">Learn quadratics</a></li>
+            <li><a href="#all-maths" lang="en">What maths can you do?</a></li>
             <li><a href="#play-line" lang="en">Hear left, equals, right</a></li>
             <li><a href="#demo-tamil" lang="en">Tamil audio demo</a></li>
           </ul>

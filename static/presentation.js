@@ -10,7 +10,7 @@ function raise() {}
 function restFloor() {}
 
 function putOut() {
-  for (const item of document.querySelectorAll(".now, .lit")) item.classList.remove("now", "lit");
+  for (const item of document.querySelectorAll(".now, .lit, .playing")) item.classList.remove("now", "lit", "playing");
 }
 
 // Audio parts and reply spans stay position-aligned, including centre/equals.
@@ -22,6 +22,13 @@ function follow(parts, index) {
   const inEquation = part.side !== "centre" || (next === "right" && !named);
   putOut();
   $("reply").children[index]?.classList.add("now", ...(inEquation ? ["lit"] : []));
+  const graph = part.graph && $("reply").children[index]?.querySelector(".graph");
+  if (graph) { // a line moves over the graph together with the tone
+    const { pause, length } = sound.sweepTime();
+    graph.style.setProperty("--pause", `${pause}s`);
+    graph.style.setProperty("--sweep", `${length}s`);
+    graph.classList.add("playing");
+  }
   if (part.side === "left" && index === 0 && parts[3]) { // a wrong line starts with its equation, and its number comes after it
     spokenLine = lineWith(parts[3].text.match(/\d+/)?.[0]) || undefined;
   }

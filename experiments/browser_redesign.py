@@ -271,6 +271,20 @@ def saved_notebook_survives_reload():
         assert page.evaluate("notebook.lines[0].meaning.left === '2x+5' && notebook.lines[1].meaning.right === '10'")
 
 
+def a_line_moves_over_the_graph_with_the_tone():
+    with opened(url="/") as page:
+        page.locator("#hear-graph").click()
+        page.wait_for_function("document.querySelector('#reply .graph.playing')", timeout=60000)
+        place = "new DOMMatrix(getComputedStyle(document.querySelector('.graph.playing .playhead')).transform).e"
+        before = page.evaluate(place)
+        page.wait_for_timeout(700)
+        assert page.evaluate(place) > before
+        page.keyboard.press("Escape")
+        page.wait_for_function("state === 'ready' && !document.querySelector('.graph.playing')")
+        page.locator("#language").select_option("ta-IN")
+        assert page.locator("#hear-graph").is_hidden()  # the harder maths is in English for now
+
+
 def reader_mode_uses_text_without_competing_audio():
     with opened(url="/?notebook") as page:
         requests = []
@@ -347,6 +361,7 @@ CHECKS = [
     typed_check_why_edit_and_undo_remain_available,
     both_ambiguity_choices_add_their_selected_meaning,
     saved_notebook_survives_reload,
+    a_line_moves_over_the_graph_with_the_tone,
     reader_mode_uses_text_without_competing_audio,
     all_eleven_languages_fit_required_viewports,
     high_contrast_and_reduced_motion_preferences_work_and_persist,

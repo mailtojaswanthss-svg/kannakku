@@ -108,6 +108,7 @@ def test_a_shared_link_has_a_picture():
     picture = real_app.test_client().get("/static/share.jpg")
     assert picture.status_code == 200 and picture.mimetype == "image/jpeg" and len(picture.data) < 300_000  # or WhatsApp may leave it out
     assert "!static/share.jpg" in (root / ".dockerignore").read_text().split()  # or the online copy has no picture
+    assert "!static/assets/*" in (root / ".dockerignore").read_text().split()  # or the first screen has no pictures
 
 
 def test_each_visitor_has_their_own_limit_on_render(monkeypatch):

@@ -26,5 +26,5 @@
 **/*.m4a
 !production.py
 
-!static/studio/
-!static/studio/*
+!static/assets/
+!static/assets/*

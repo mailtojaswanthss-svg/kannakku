@@ -36,7 +36,7 @@ def test_an_example_never_has_the_students_question_or_answer(kind):
 def test_any_question_can_be_open(question):
     s = Session(question)
     s.hear("teach me")
-    assert s.reply["action"] == "teach" and s.lines == [question]
+    assert s.reply["action"] == ("example" if question == "x*x=4" else "teach") and s.lines == [question]  # higher.py waits for "next"
 
 
 def test_what_is_said(monkeypatch):

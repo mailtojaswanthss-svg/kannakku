@@ -13,7 +13,7 @@ It remembers every line and says which one to check. It never gives the answer.
 
 </div>
 
-![Kannakku after its example. The computer screen in a warm study shows 2x + 5 = 15 marked "Question", then 2x = 10 and x + 1 over 2 = 3 as a real fraction, both marked "Matches". The reply is in big letters beside it: "Line 3. the whole of x plus 1, by 2 equals 3. Matches line 2." Below are "Try your own equation", "Try with your voice", "Hear an example" and "Type instead".](docs/page.jpg)
+![The first screen of Kannakku. The headline says "Say your algebra. Hear it back." Beside it is a paper page with two lines: 2x + 5 = 15 marked "Question", and 2x = 20 marked "Check". Under the headline are "Open notebook" and "Play an example", and at the bottom a big red Talk button.](docs/page.jpg)
 
 Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a New Skill**.
 The resolution: **"This year I will solve my equations on my own."** The skill is solving by ear.
@@ -22,7 +22,7 @@ The resolution: **"This year I will solve my equations on my own."** The skill i
 - **Practise it:** ask why a line needs checking, and "practise my mistakes" brings your slips back.
 - **Finish it:** when you find the answer, it puts it back in the question to check that it fits. Then it keeps the question on your homework page and gives you the next one.
 - **See it change:** "my progress" compares your last 5 questions with the ones before.
-- **Keep going:** new on 29 December, and in English for now, it goes from sums to class 10 topics and the first steps of calculus.
+- **Keep going:** new on 29 December, and in English for now, it goes from sums to class 10 topics and the first steps of calculus. It also takes word problems, and you can hear a graph.
 
 **Try it now: [kannakku-preview.onrender.com](https://kannakku-preview.onrender.com/)**. Nothing to install and no account. The newest changes here can reach it a little later.
 
@@ -34,8 +34,8 @@ The resolution: **"This year I will solve my equations on my own."** The skill i
 
 | Question | Where to look |
 |---|---|
-| Does it work? | [Open the app](https://kannakku-preview.onrender.com/) and press **Hear an example**: a mistake, the reason, the mended line and a two-way meaning, in about 40 seconds and without a microphone. Then finish a question of your own, and hear it put your answer back to check it. |
-| How far does the maths go? | Say or type "x squared minus 5x plus 6 equals 0", or ask "what maths can you do?". It goes from sums to quadratics, two equations and first calculus. [What is still missing](#what-it-cant-do). |
+| Does it work? | [Open the app](https://kannakku-preview.onrender.com/) and press **Play an example**: a mistake, the reason, the mended line and a two-way meaning, in about 40 seconds and without a microphone. Then finish a question of your own, and hear it put your answer back to check it. |
+| How far does the maths go? | Say or type "x squared minus 5x plus 6 equals 0", or ask "what maths can you do?". It goes from sums to quadratics, two equations and first calculus. Then try "give me a word problem", or "play the graph of x squared". [What is still missing](#what-it-cant-do). |
 | What does Sarvam do? | It is the ears and the voice: without Sarvam, the notebook can't hear you or read your equations aloud. [Each product, its job and its code](#sarvam-models). |
 | Who needs it? | A blind student doing homework alone, who can't look back at the last line. [What a study in Indian schools found](#why). |
 | What is different? | It asks when spoken maths has two meanings, puts each side of the equation in its own ear, and names the kind of mistake but [never gives the answer](#how-it-works). |
@@ -43,9 +43,9 @@ The resolution: **"This year I will solve my equations on my own."** The skill i
 
 ## Try it in 60 seconds
 
-**No microphone?** [Open the app](https://kannakku-preview.onrender.com/) and press **Hear an example**. In about 40 seconds you hear a wrong step, why it is wrong, the mended line, and an equation with two meanings. Then you choose which one was meant.
+**No microphone?** [Open the app](https://kannakku-preview.onrender.com/) and press **Play an example**. In about 40 seconds you hear a wrong step, why it is wrong, the mended line, and an equation with two meanings. Then you choose which one was meant.
 
-Or press **Type instead** and type these lines, or press **Try with your voice** and say them. These are its real replies. A tip, such as "say, why", comes only once in a visit.
+Or press **Open notebook** and type these lines, or press **Talk** and say them. These are its real replies. A tip, such as "say, why", comes only once in a visit.
 
 | You | Kannakku |
 |---|---|
@@ -60,7 +60,10 @@ Or press **Type instead** and type these lines, or press **Try with your voice**
 | `x = 7` | "Line 3. x equals 7. Matches line 2. Put it back in the question. When x is 7, both sides are 38. Well done! This question is finished. For another one, say, next question. It is on your homework page. To hear the page, say, read my homework." |
 | `x squared minus 5x plus 6 equals 0` | "Line 1. x squared, minus 5 x, plus 6 equals 0. Now say your first step, or the answer." |
 | `x = 2` | "Line 2. x equals 2. Matches line 1. That is one answer. There is another one." |
-| `what maths can you do?` | "I can do sums, and equations with one letter. I can also do squares, two equations, quadratics, factors, greater than and less than, slopes, sin and cos, and first calculus. To try one, say, give me a quadratic question." |
+| `what maths can you do?` | "I can do sums, and equations with one letter. I can also do squares, two equations, quadratics, factors, greater than and less than, slopes, sin and cos, and first calculus. To try one, say, give me a quadratic question. Or say, give me a word problem. Or, play the graph of x squared." |
+| `new question, five more than twice a number is 15` | "Five more than twice a number is 15. Call the number x. Now say the story as an equation." |
+| `2x + 5 = 15` | "Line 1. 2 x plus 5 equals 15. That fits the story." |
+| `play the graph of x squared` | "Listen from left to right. The tone is higher where the graph is higher. It shakes below the x line, and you hear a tick at the y line. The graph of y equals x squared. *(four seconds of sound)* It is a curve like the letter U. It meets the x line once. Its lowest point is where x is 0, and y is 0. It goes through the middle, where x and y are both zero. To hear it again, say, repeat." |
 
 ## Why
 
@@ -87,14 +90,20 @@ wrong line and may never know.
 - **Checks each step**, says which line to look at, and names the kind of mistake when you ask "why?". Sums without x too.
 - **Goes past one equation (new, in English):** squares and roots, expanding and factorising, two equations with x and y, quadratics, greater than and less than,
   slopes and distances, sin, cos and tan, and the first steps of class 11: limits, derivatives and simple integrals.
+- **Helps you turn a story into an equation (new, in English):** say "Ravi is 5 years older than Meena, and together they are 25". It reads the story back, and checks your equation
+  and your answer against it. It never says the equation. Our own rules read the story, not AI, and it says so when it can't read one.
+- **Plays a graph (new, in English):** the tone goes up where the graph goes up, and it moves from your left ear to your right. For two equations it plays both lines together, and they become one tone where they meet.
+  Then it says the shape in words. While your question is open, it does not say where the graph crosses, because that is the answer.
 - **Ends properly.** When you find the answer, it puts it back in the question, says that you are finished, and gives you the next one when you ask.
   Finished questions stay on today's homework page. Say "read my homework", or send the whole page to your teacher.
-- **Teaches without giving your answer.** "Teach me" and "I'm stuck" solve another question of the same kind, step by step. "Practise my mistakes" brings your slips back.
+- **Teaches without giving your answer.** "Teach me" and "I'm stuck" solve another question of the same kind, one step at a time, with the reason for each step. Ask "what is a quadratic?" or "why are there two answers?" and it explains the word. "Practise my mistakes" brings your slips back.
 - **Lets you explain your step** in your own words, and tells you if that is not what your line does.
 - **Works by ear.** The left side is in your left ear, the right side in your right ear. It can run hands-free, and you can move around the page by voice.
 - **Reads questions from a photo** of a printed page, or from a teacher's link. A teacher can add a voice note, and hear it in the student's language before sending.
 
 ![A finished quadratic equation. Line 1 is x² − 5x + 6 = 0, marked "Question". Line 2 is (x − 2)(x − 3) = 0 and line 3 is x = 2 or 3, both marked "Matches". The reply says "Put each answer back in line 1. When x is 2, both sides are 0. When x is 3, both sides are 0. Well done! This question is finished."](docs/quadratic.jpg)
+
+![Two graphs that meet. The reply shows one line that goes down, one that goes up, and then both together, where they cross. It says "Now both together. The answer is where the two tones become one." Under it is the notebook with x + y = 5 and x − y = 1.](docs/graph.jpg)
 
 The whole list, with real sessions, is in [FEATURES.md](docs/FEATURES.md).
 
@@ -115,7 +124,7 @@ flowchart TD
 **AI listens and speaks. Plain code does the maths.** Our own rules turn the words into an equation. The checker solves the last
 good line and the new line, and compares them. In a sum without x, it works out both sides with exact fractions. No AI model decides whether a step is right.
 
-**Common replies start fast and cost nothing.** 1,580 fixed sentences in 11 languages, such as "Check line 2", are recorded once with Bulbul
+**Common replies start fast and cost nothing.** 1,691 fixed sentences in 11 languages, such as "Check line 2", are recorded once with Bulbul
 and play from our own site. Only your own equations and numbers are spoken live.
 
 How it handles questions about the maths is in [CONVERSATION.md](docs/CONVERSATION.md).
@@ -176,13 +185,15 @@ first time, and 15 of 21 others that night. We fixed them, and they are [tests](
 ### What it can't do
 
 - **No blind student has tried it yet.** Monith, from our team, tried it with TalkBack on one Android phone. [Two of the six tests found problems](https://github.com/mailtojaswanthss-svg/kannakku/pull/8). They are changed now, but not tried on that phone again yet.
-- It does not cover a whole school syllabus. No geometry proofs, constructions, statistics, matrices or graphs, and no logarithms. It can't use the letters e, i, l and o.
+- It does not cover a whole school syllabus. No geometry proofs, constructions, statistics, matrices or logarithms. It can't use the letters e, i, l and o.
+- It reads only simple word problems: one number, two numbers or people, numbers in a row, equal prices and a few shapes. It can't read one about speed, or about "after 3 years".
+  It plays graphs up to x cubed, and sin and cos. No student has tried the word problems or the graph sounds yet.
 - The maths past one-letter equations is new and in English only. We tested it with typed lines and one computer voice, not with students. Photos and teacher links still take only one-letter equations and sums.
 - It can mishear. "Fifteen" was once heard as "fifty". That is why every line is read back. Noise makes this worse: with people talking behind our 20 test clips, only 11 were right.
 - No speaker has checked the nine newer languages yet.
 - A photo of a real textbook, or of handwriting, is not tested yet.
 - It needs the internet, because the speech models run at Sarvam.
-- Our free site has a limit: about 150 spoken lines an hour for everyone on one Wi-Fi together, and about 500 a day for all visitors. Typing and **Hear an example** use much less of it.
+- Our free site has a limit: about 150 spoken lines an hour for everyone on one Wi-Fi together, and about 500 a day for all visitors. Typing and **Play an example** use much less of it.
 
 ## Privacy
 
@@ -238,7 +249,7 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 ## Where things are
 
 [STATUS.md](docs/STATUS.md) lists every part, its code, and what is still waiting. [DEVELOPING.md](docs/DEVELOPING.md) is for changing the code.
-The tests: 3,492 pass, and so do three scripts that test the page in real Chrome. GitHub runs them all.
+The tests: 3,614 pass, and so do four scripts that test the page in real Chrome. GitHub runs them all.
 
 ## Similar projects
 

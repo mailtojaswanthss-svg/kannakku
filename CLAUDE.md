@@ -48,7 +48,7 @@ kannakku/limits.py     use limit, so nobody can finish our credits
 kannakku/meaning.py    chooses between two meanings, or asks
 static/                index.html, style.css, app.js (each turn, and hands-free), sound.js (tones and voice), words.js (every word on the page), maths.js (draws equations)
                        camera.js (takes the photo of a page by itself), teacher.js (questions in a link)
-                       field.js and stage.js (the 3D floor), story.js (the first screen), recorded.js and voice/ (made by page_voice.py, never edit them)
+                       presentation.js (lights up what is being said), shell.js (day and night, the settings panel, the menu), story.js (the example), recorded.js and voice/ (made by page_voice.py, never edit them)
 tests/                 pytest files
 experiments/           saaras_test.py, meaning_model.py, measure.py (writes RESULTS.md, never edit its numbers by hand)
                        page_voice.py (records our fixed sentences), browser_smoke.py and browser_upgrades.py (test the page in Chrome), count_slips.py (counts how often the kind of slip is named right)
