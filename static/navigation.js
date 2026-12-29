@@ -260,7 +260,7 @@ window.pilot = (() => {
       node.click();
       return false;
     }
-    if (node.matches("a,select,#share,#send-link,#take-photo,#make-note")) {
+    if (node.matches("a,select,#share,#send-link,#take-photo,#make-note,#reset-settings")) {
       // Leave OS pickers, other lists, external links, sharing and paid voice notes to a trusted gesture.
       point(node);
       endHandsFree();
@@ -279,10 +279,11 @@ window.pilot = (() => {
         return false;
       }
       if (node.name === "slow") return act(slow ? "fast" : "slow");
-      if (node === $("reduce-motion")) node.click();
+      node.click();
       return speak(...describe(node));
     }
-    if (node === $("contrast")) {
+    if (node.dataset.ear) return speak({ ...part(label(node), ENGLISH), side: node.dataset.ear });
+    if (node.matches(".look-choice,[data-text-size]")) {
       node.click();
       return speak(...describe(node));
     }

@@ -13,12 +13,13 @@ def loop():
         assert page.evaluate("state === 'ready' && !recorder")
         page.keyboard.press("Tab")
         assert page.locator(".skip").evaluate("node => node === document.activeElement")
-        for _ in range(16):
-            page.keyboard.press("Tab")
-            if page.evaluate("document.activeElement.id === 'voice-nav'"):
-                break
-        assert page.evaluate("document.activeElement.id === 'voice-nav'")
-        page.keyboard.press("Enter")
+        for control in ("open-settings-drawer", "voice-nav"):
+            for _ in range(16):
+                page.keyboard.press("Tab")
+                if page.evaluate("document.activeElement.id") == control:
+                    break
+            assert page.evaluate("document.activeElement.id") == control
+            page.keyboard.press("Enter")
         wait_until(page, "listening")
         assert "Welcome to Kannakku. Say Start to begin." in reply(page)
         page.wait_for_function("!pilot.active && seen.filter(([s]) => s === 'listening').length === 3")
@@ -51,7 +52,7 @@ def every_word_is_spoken_on_the_live_site(commands, code):
         refused = []
         page.on("response", lambda r: "/api/" in r.url and r.status != 200 and
                 refused.append((r.url, r.status, r.request.post_data)))
-        page.click("#voice-nav")
+        page.keyboard.press("Alt+v")
         for command in commands:
             turn(page)
             assert not refused, (command, refused)
@@ -62,7 +63,7 @@ def every_word_is_spoken_on_the_live_site(commands, code):
 
 def solve(commands, language):
     with opened(commands, voice=False, **PHONE) as (page, clips, _):
-        page.click("#voice-nav")
+        page.keyboard.press("Alt+v")
         for index, _ in enumerate(commands):
             turn(page)
             if index == 0:
@@ -81,15 +82,18 @@ def solve(commands, language):
         stays_ready(page)
 
 
+STEPS = 12  # from the top of the settings to "Reduce motion"
+
+
 def motion_preference_by_voice():
-    commands = ["start", "English", "settings", *["next option"] * 4, "select this", "select this"]
+    commands = ["start", "English", "settings", *["next option"] * STEPS, "select this", "select this"]
     with opened(commands, voice=False) as (page, _, _):
-        page.click("#voice-nav")
+        page.keyboard.press("Alt+v")
         for index, _ in enumerate(commands):
             turn(page)
-            if index == 6:
+            if index == 2 + STEPS:
                 assert page.evaluate("document.activeElement.id === 'reduce-motion'")
-            if index == 7:
+            if index == 3 + STEPS:
                 assert page.locator("#reduce-motion").is_checked()
                 assert page.evaluate("localStorage.getItem('kannakku-motion') === 'reduce'")
         assert not page.locator("#reduce-motion").is_checked()
@@ -121,7 +125,7 @@ def cursor():
                 "select this", "3x=12", "make the link", "home", "play an example", "first", "where am I",
                 "settings", "next option", "next option"]
     with opened(commands, voice=False) as (page, _, _):
-        page.click("#voice-nav")
+        page.keyboard.press("Alt+v")
         for command in commands:
             turn(page)
             if command == "make the link":
@@ -141,7 +145,7 @@ def the_agent_by_voice():
                 "2 easy questions", "write questions", "home"]
     with opened(commands, voice=False) as (page, _, _), \
             patch("app.drafts.ask", return_value=(["2x + 3 = x + 7", "x = 4"], {})) as agent:
-        page.click("#voice-nav")
+        page.keyboard.press("Alt+v")
         for command in commands:
             turn(page)
             if command == "write questions":
@@ -154,7 +158,7 @@ def the_agent_by_voice():
 
 def the_tamil_demo_by_voice():
     with opened(["start", "English", "Tamil demo"], voice=False) as (page, clips, _):
-        page.click("#voice-nav")
+        page.keyboard.press("Alt+v")
         turn(page)
         turn(page)
         wait_until(page, "listening")
@@ -167,7 +171,7 @@ def the_tamil_demo_by_voice():
 
 def a_list_is_never_silent():
     with opened(["start", "English", "teacher", *["next option"] * 5, "select this"], voice=False) as (page, _, _):
-        page.click("#voice-nav")
+        page.keyboard.press("Alt+v")
         for _ in range(8):
             turn(page)
         assert page.evaluate("document.activeElement.id") == "note-language"
@@ -181,7 +185,7 @@ def a_list_is_never_silent():
 
 def interrupt():
     with opened(["try it in the dark", "lights on", "where am I"], voice=False) as (page, _, _):
-        page.click("#voice-nav")
+        page.keyboard.press("Alt+v")
         turn(page)
         assert page.evaluate("$('dark').open && $('dark').contains(document.activeElement)")
         turn(page)
@@ -190,7 +194,7 @@ def interrupt():
         stays_ready(page)
     with opened() as (page, clips, _):
         page.route("**/api/speak", lambda route: None)
-        page.click("#voice-nav")
+        page.keyboard.press("Alt+v")
         wait_until(page, "speaking")
         assert page.evaluate("micRequest.stream.getTracks().every(t=>!t.enabled) && !recorder")
         page.keyboard.press("Escape")
@@ -229,7 +233,7 @@ def pending_requests():
             page.select_option("#language", code)
             assert page.evaluate("state === 'ready' && !going && !pilot.active && !pendingPost")
         assert page.evaluate("held.signal.aborted && language === 'ta-IN'")
-        page.click("#voice-nav")
+        page.keyboard.press("Alt+v")
         wait_until(page, "listening")
         page.evaluate("held.finish()")
         assert page.evaluate("pilot.active && state === 'listening' && !notebook.lines.length")
@@ -237,7 +241,7 @@ def pending_requests():
         page.keyboard.press("Escape")
         assert page.evaluate("held.signal.aborted && state === 'ready' && !pilot.active")
         page.evaluate("held.finish()")
-        page.click("#voice-nav")
+        page.keyboard.press("Alt+v")
         hold()
         page.click("#talk")
         wait_until(page, "listening")
@@ -274,7 +278,7 @@ def lessons_and_misses():
 def recovery():
     with opened(voice=False) as (page, clips, _):
         page.evaluate("() => {navigator.mediaDevices.getUserMedia = async () => {throw new DOMException('Denied','NotAllowedError')}}")
-        page.click("#voice-nav")
+        page.keyboard.press("Alt+v")
         wait_until(page, "ready")
         assert "browser settings" in reply(page) and clips.call_count == 0
         assert page.evaluate("!going && !pilot.active")

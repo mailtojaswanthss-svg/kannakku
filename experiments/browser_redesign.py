@@ -143,8 +143,8 @@ def fresh_home_has_unified_controls():
         assert page.locator(".sample-sheet").get_attribute("aria-label")
         assert page.locator(".sample-caption").inner_text() == "An example, not your saved work."
         for selector in (
-            ".skip", "#open-notebook", "#example", "#talk", "#typed", "#voice-nav",
-            "#begin", "#contrast", "#language", "#empty-notebook",
+            ".skip", "#open-notebook", "#example", "#talk", "#typed",
+            "#begin", "#open-settings-drawer", "#language", "#empty-notebook",
         ):
             assert page.locator(selector).is_visible(), selector
         assert page.locator("#notebook").is_hidden() and page.locator("#lines li").count() == 0
@@ -169,7 +169,7 @@ def open_notebook_and_hash_views_keep_focus_and_reopen():
         link.click()  # the same link opens it again
         page.wait_for_function(summary)
 
-        for opener in (".header-links a[href='#settings']", "#open-settings-drawer", "[data-open-settings]"):
+        for opener in ("#open-settings-drawer", "[data-open-settings]"):
             page.locator(opener).click()
             page.wait_for_function("document.activeElement.id === 'close-settings-drawer'")
             for _ in range(30):  # Tab never goes to the page behind the panel
@@ -300,7 +300,12 @@ def a_reply_is_on_the_screen_with_an_empty_notebook():
 def high_contrast_is_black_on_white_at_night_too():
     colour = "getComputedStyle(document.querySelector('#hero-title')).color"
     with opened(url="/") as page:
+        assert page.evaluate("document.documentElement.dataset.theme") == "light"  # day is the first look
+        page.keyboard.press("Alt+t")
+        page.wait_for_function("document.documentElement.dataset.theme === 'dark'")
+        page.wait_for_timeout(1500)
         night = page.evaluate(colour)
+        page.locator("#open-settings-drawer").click()
         page.locator("#contrast").click()
         page.wait_for_function(f"{colour} !== '{night}'")
         page.wait_for_timeout(600)  # the colours fade
@@ -310,8 +315,35 @@ def high_contrast_is_black_on_white_at_night_too():
             assert max(red, green, blue) < 110, (selector, red, green, blue)
         page.reload(wait_until="networkidle")
         assert page.evaluate(colour) != night
+        page.locator("#open-settings-drawer").click()
         page.locator("#contrast").click()
         assert page.evaluate("document.documentElement.dataset.theme") == "dark"  # the student's own choice is back
+
+
+def settings_are_kept_and_can_be_reset():
+    text = "parseFloat(getComputedStyle(document.documentElement).fontSize)"
+    with opened(url="/") as page:
+        enter(page, "2x + 5 = 15")
+        page.locator(".feature-links a[href='#text-size']").click()  # a link goes to the control itself
+        page.wait_for_function("document.activeElement.dataset.textSize === 'normal'")
+        page.locator("[data-text-size='largest']").click()
+        page.locator("#theme-night").click()
+        page.locator("label:has(#slow)").click()
+        for _ in range(2):
+            assert page.evaluate(text) == 20 and page.evaluate("slow")
+            page.wait_for_function("document.documentElement.dataset.theme === 'dark'")
+            page.reload(wait_until="networkidle")
+            wait_ready(page)
+        for size, width in (("large", 390), ("largest", 390), ("largest", 1440)):
+            page.set_viewport_size({"width": width, "height": 900})
+            page.evaluate("(size) => document.querySelector(`[data-text-size='${size}']`).click()", size)
+            assert_no_horizontal_overflow(page, width)
+        page.locator("#open-settings-drawer").click()
+        page.locator("#reset-settings").click()
+        page.wait_for_function("document.readyState === 'complete' && document.documentElement.dataset.theme === 'light'")
+        wait_ready(page)
+        assert page.evaluate(text) == 16 and not page.evaluate("slow")
+        assert page.locator("#lines li").count() == 1  # the work is still there
 
 
 def ear_buttons_play_in_that_ear():
@@ -369,13 +401,13 @@ def high_contrast_and_reduced_motion_preferences_work_and_persist():
         assert page.evaluate("document.documentElement.dataset.motion === 'reduce'")
         assert page.evaluate("getComputedStyle(document.documentElement).scrollBehavior === 'auto'")
 
+        page.locator("#open-settings-drawer").click()
         page.locator("#contrast").click()
         assert page.locator("#contrast").get_attribute("aria-pressed") == "true"
         assert page.evaluate("document.documentElement.dataset.look === 'plain'")
         assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() === '#000'")
         assert page.locator(".sample-sheet").is_visible()
 
-        page.locator("#open-settings-drawer").click()
         page.locator("#reduce-motion").uncheck()
         assert page.evaluate("document.documentElement.dataset.motion === 'full' && localStorage.getItem('kannakku-motion') === 'full'")
         page.reload(wait_until="networkidle")
@@ -408,6 +440,7 @@ CHECKS = [
     ear_buttons_play_in_that_ear,
     high_contrast_is_black_on_white_at_night_too,
     a_reply_is_on_the_screen_with_an_empty_notebook,
+    settings_are_kept_and_can_be_reset,
     reader_mode_uses_text_without_competing_audio,
     all_eleven_languages_fit_required_viewports,
     high_contrast_and_reduced_motion_preferences_work_and_persist,
