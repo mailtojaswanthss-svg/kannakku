@@ -5,23 +5,28 @@ In English only for now, because nobody has checked the words in another languag
 """
 
 import re
+from functools import cache
 
 from sympy import PolynomialError
 
-from kannakku import letters
-from kannakku.higher_bank import BANK
+from kannakku import conversation, letters
+from kannakku.dialogue import meaning_of_word
+from kannakku.higher_bank import BANK, STORIES, WORDS
 from kannakku.higher_maths import (SIGNS, TASKS, UNKNOWN, Ask, _boundary, bare, has_more_signs, hint_for, is_higher, judge, is_plain, letters_in, names_in, read, say, say_value,
                                     solutions, tree_of, valid, value_of)
-from kannakku.notebook import (ANSWER, ASKS_FOR_ANSWER, CANCEL, EDIT, FINISHED, MADE_BY_US, MAX_LINES, MAX_TEXT, NEXT, PUT_BACK, SMALL_WORDS, STOP, YES,
-                               ENOUGH_FOR_NEXT, ENOUGH_TO_STOP, WELL_DONE, _line, _load_pending, _load_text, _Turn, empty, load)
+from kannakku.notebook import (ANSWER, ASKS_FOR_ANSWER, CANCEL, EDIT, FINISHED, KEEPS_EXAMPLE, MADE_BY_US, MAX_LINES, MAX_TEXT, NEXT, ON, PROGRESS, PUT_BACK, QUESTION, SMALL_WORDS, STOP, YES,
+                               ENOUGH_FOR_NEXT, ENOUGH_FOR_PROGRESS, ENOUGH_TO_GO_ON, ENOUGH_TO_STOP, WELL_DONE, WHAT_IS_X, _line, _load_pending, _load_text, _Turn, empty, load)
 from kannakku.parser import parse
-from kannakku.replies import ENGLISH
+from kannakku.progress import OTHER, summary
+from kannakku.replies import ENGLISH, reply
 
 TOPICS = [(name, re.compile(rf"\b(?:{words})\b")) for name, words in (
+    ("story", "word (?:problems?|questions?|sums?)|story (?:problems?|questions?|sums?)|stories|story|age problems?"),
     ("quadratic", "quadratics?|quadratic equations?"), ("two_equations", "two equations?|2 equations?|simultaneous(?: equations?)?|two letters?|linear pairs?|pairs? of equations?"),
-    ("powers", "powers?|squares?|cubes?|square roots?|roots?|exponents?"), ("identities", "identit(?:y|ies)|expanding|expansions?|factori[sz]ing|factori[sz]ation|factors?"),
+    ("powers", "powers?|squares?|cubes?|square roots?|roots?|exponents?"), ("factorising", "factori[sz]ing|factori[sz]ation|factori[sz]e|factors?"),
+    ("identities", "identit(?:y|ies)|expanding|expansions?|expand"),
     ("inequality", "inequalit(?:y|ies)|inequations?|greater than|less than"), ("trigonometry", "trigonometry|trigonometric|trig|sin|cos|tan"),
-    ("lines", "slopes?|distances?|mid ?points?|coordinates?|coordinate geometry|straight lines?|geometry"),
+    ("distance", "distances?"), ("midpoint", "mid ?points?"), ("slope", "slopes?|coordinates?|coordinate geometry|straight lines?|geometry"),
     ("differentiation", "differentiation|derivatives?|differentiate|calculus"), ("limits", "limits?"), ("integration", "integration|integrals?|integrate"))]
 _AROUND_TOPIC = set("a an the me my i give want need show teach learn help with on about for some another more one next new question questions problem problems sum sums practice practise know try "
                     "example examples please can you let s do maths math equation equations of to how in standard class simple easy basic and".split())
@@ -36,9 +41,14 @@ NO_NUMBER = "No real number fits this question, so it ends here. For another one
 OVER = "This question is finished. For another one, say, next question."
 NOT_OVER = "Not finished yet. Say your next line. To hear your lines, say, read all. To hear an example, say, I'm stuck."
 MENU = ("I can do sums, and equations with one letter. I can also do squares, two equations, quadratics, factors, greater than and less than, slopes, sin and cos, "
-        "and first calculus. To try one, say, give me a quadratic question.")
+        "and first calculus. To try one, say, give me a quadratic question. Or say, give me a word problem. Or, play the graph of x squared.")
 MORE_MATHS = "To hear which maths I know, say, what maths can you do?"
 CANT = "I can't check that kind of maths yet."
+LESSONS = {**BANK, **STORIES}
+LESSON_OVER = "That is the end of the example. To try one yourself, say, next. To leave, say, no."
+_ASKS_MEANING = re.compile(r"\b(?:what|whats|define|meaning|means?|explain|why)\b")
+_AROUND_WORD = set("what whats is are s a an the does do did mean means meaning of define explain tell me please in maths math by word you can to ok so and i know want equation equations number "
+                   "exactly actually again really".split())
 
 
 def starts(heard: str, notebook: dict, language: str = ENGLISH) -> bool:
@@ -47,9 +57,14 @@ def starts(heard: str, notebook: dict, language: str = ENGLISH) -> bool:
         return True
     if not notebook["lines"] and notebook["history"] and is_ours(notebook["history"][-1]) and {*re.findall("[a-z]+", heard.lower())} & {"undo", "cancel"}:
         return True
-    if language != ENGLISH or notebook["pending"] or notebook.get("example") or notebook.get("explain") or len(heard) > MAX_TEXT:
+    lesson = lesson_in(notebook)
+    if lesson and len(heard) <= MAX_TEXT:
+        turn = _Higher(heard.strip(), {**notebook}, None, ENGLISH, [])
+        if _NEW.match(heard) or turn.wants_practice() or turn.in_lesson():
+            return True
+    if language != ENGLISH or notebook["pending"] or notebook.get("example") and not lesson or notebook.get("explain") or len(heard) > MAX_TEXT:
         return False
-    if topic_in(heard) or asks_menu(heard):
+    if topic_in(heard) or asks_menu(heard) or meaning_in(heard):
         return True
     if parse(letters.change(heard, letters.letter_in(heard) or "x", "x")):
         return False
@@ -73,6 +88,33 @@ def asks_menu(text: str) -> bool:
     return bool(words & {"what", "which"} and words & {"math", "maths", "mathematics", "topic", "topics"} and "you" in words and words & {"can", "do", "know", "have", "teach"})
 
 
+def meaning_in(text: str) -> str | None:
+    """What a maths word means: "what is a quadratic?", "why are there two answers?". Not "what is sin 30", which asks for an answer."""
+    text = " ".join(re.findall(r"[a-z]+|\d+", text.lower()))
+    if not _ASKS_MEANING.search(text):
+        return None
+    for words, meaning in WORDS:
+        rest, found = re.subn(words, " ", text)
+        if found and (words.startswith("why") or {*rest.split()} <= _AROUND_WORD):
+            return meaning
+    return None
+
+
+def lesson_in(book: dict) -> dict | None:
+    """An example of ours that waits for "next". The ones of notebook.py have a question instead of a topic."""
+    example = book.get("example")
+    return example if isinstance(example, dict) and "topic" in example else None
+
+
+@cache
+def steps_of(topic: str) -> list[tuple[str, list[dict]]]:
+    """The steps of our example: the reason, and what to write."""
+    steps = []
+    for why, text in LESSONS[topic]["example"]:
+        steps.append((why, read(text, steps[0][1][0] if steps and steps[0][1] else None) if text else []))
+    return steps
+
+
 def topic_in(text: str) -> str | None:
     """"Give me a quadratic question", "teach me calculus". Not a word in the middle of something else."""
     text = " ".join(re.findall(r"[a-z]+|\d+", text.lower()))
@@ -89,9 +131,13 @@ def load_higher(data) -> dict:
     if not isinstance(history, list) or len(history) > 20:
         raise ValueError("bad history")
     lines = _load_lines(data["lines"])
-    if not lines and not any(map(is_ours, history)):
+    lesson = lesson_in(data)
+    if not lines and not lesson and not any(map(is_ours, history)):
         raise ValueError("not ours")
-    book = {**empty(), "lines": _with_statuses(lines), "history": [_load_lines(old) for old in history]}
+    if lesson and (lines and not is_ours(lines) or lesson["topic"] not in LESSONS or type(lesson["step"]) is not int or not 0 <= lesson["step"] < len(steps_of(lesson["topic"]))):
+        raise ValueError("bad example")
+    book = {**empty(), "lines": _with_statuses(lines), "history": [_load_lines(old) for old in history],
+            "example": lesson and {"topic": lesson["topic"], "step": lesson["step"]}}
     if isinstance(data.get("pending"), dict):
         pending = data["pending"]
         book["pending"] = _load_pending({"heard": pending.get("heard"), "options": [], "replace_id": pending.get("replace_id")}, len(lines))
@@ -118,7 +164,7 @@ def topic_of(meaning: dict) -> str:
     left, right = tree_of(meaning["left"]), tree_of(meaning["right"])
     names, kind = names_in(left) | names_in(right), valid(meaning)
     for words, topic in (({"diff"}, "differentiation"), ({"int"}, "integration"), ({"lim"}, "limits"), ({"sin", "cos", "tan"}, "trigonometry"),
-                         ({"dist", "slope", "mid", "xint", "yint"}, "lines"), ({*TASKS}, "identities")):
+                         ({"dist"}, "distance"), ({"mid"}, "midpoint"), ({"slope", "xint", "yint"}, "slope"), ({"factor"}, "factorising"), ({*TASKS}, "identities")):
         if names & words:
             return topic
     return {"inequality": "inequality", "two_letters": "two_equations", "equation": "quadratic"}.get(kind, "identities" if letters_in(meaning) else "powers")
@@ -134,13 +180,19 @@ def words_of(meaning: dict) -> list[dict]:
     return [{"text": text, "language": ENGLISH, "side": side} | ({"maths": meaning[side]} if side != "centre" else {}) for side, text in sides]
 
 
-def take_turn(heard: str, notebook: dict) -> dict:
-    turn = _Higher(heard.strip(), notebook, None, ENGLISH, [])
+def take_turn(heard: str, notebook: dict, progress: list[list[str]] = ()) -> dict:
+    turn = _Higher(heard.strip(), {**notebook}, None, ENGLISH, progress)
     if asks_menu(heard):
         turn.maths(MENU, "centre")
-        return {"heard": heard.strip(), "action": "help", "notebook": notebook, "say": turn.say, "slip": None, "topic": None}
-    action = turn.act() if is_ours(notebook["lines"]) or not notebook["lines"] else turn.after_simple()
-    return {"heard": heard.strip(), "action": action, "notebook": turn.book, "say": turn.say, "slip": None, "topic": None}
+        action = "help"
+    elif len(heard) <= MAX_TEXT and not notebook["pending"] and (meaning := meaning_in(heard)):
+        turn.maths(meaning, "centre")
+        action = "help"
+    else:
+        action = turn.act() if is_ours(notebook["lines"]) or not notebook["lines"] else turn.after_simple()
+    if action not in KEEPS_EXAMPLE:
+        turn.book["example"] = None
+    return {"heard": heard.strip(), "action": action, "notebook": turn.book, "say": turn.say, "slip": turn.slip, "topic": None}
 
 
 class _Higher(_Turn):
@@ -157,6 +209,8 @@ class _Higher(_Turn):
             return "stop"
         if self.book["pending"]:
             return self.answer()
+        if lesson_in(self.book) and (went_on := self.in_lesson()):
+            return went_on
         if topic := topic_in(self.text):
             return self.teach_topic(topic) if _TEACHES.search(self.text.lower()) else self.give(topic)
         if self.book["lines"] and self.words & {"teach", "learn", "example", "examples"} and self.words <= _AROUND_TOPIC:
@@ -165,21 +219,32 @@ class _Higher(_Turn):
             return self.new(self.text[new.end():], new[0].lower())
         if self.book["lines"] and self.words & NEXT and self.words <= ENOUGH_FOR_NEXT and self.is_finished():
             return self.give(topic_of(self.book["lines"][0]["meaning"]))
-        if self.wants_practice() and self.book["lines"]:
+        if self.wants_practice() and (self.book["lines"] or lesson_in(self.book)):
             return self.new("", "another question")
         if self.words & PUT_BACK and self.words <= PUT_BACK | EDIT | SMALL_WORDS:
             return self.undo()
+        if {"why", "sign"} <= self.words and self.book["lines"] and valid(self.book["lines"][0]["meaning"]) == "inequality":  # "why did the sign change?"
+            self.maths(meaning_in("why does the sign turn around"), "centre")
+            return "help"
         if self.book["lines"] and self.words & EDIT:
             return self.edit()
         if self.asks_for_question():
             return self.run("read_line", 1)
         if self.is_line():  # before the commands, because of "solve x squared = 9"
             return self.write(self.text)
+        if self.words & PROGRESS and self.words <= ENOUGH_FOR_PROGRESS | SMALL_WORDS:
+            self.say += [{"text": text, "language": ENGLISH, "side": "centre"} for text in summary(self.progress, ENGLISH)]
+            return "progress"
         if kind := self.asks_for():
             return self.help_with(kind)
         action, number = self.match_command()
         if action:
             return self.run(action, number) if number is None or self.line_exists(number) else "unclear"
+        if self.asks_what_x_is():
+            self.maths(WHAT_IS_X, "centre")
+            return "help"
+        if meaning_of_word(self) or conversation.COEFFICIENT.search(self.text) and conversation.explain(self, "coefficient"):  # variable, constant
+            return "conversation"
         return self.write(self.text)
 
     def after_simple(self) -> str:
@@ -267,8 +332,10 @@ class _Higher(_Turn):
         if not self.is_finished():
             return False
         kind = valid(lines[0]["meaning"])
+        if said[0]["right"] == UNKNOWN:  # judge() can't check a question
+            return True
         together = judge([*(line["meaning"] for line in lines), *said])
-        return kind == "same" or together["statuses"][len(lines)] not in ("ok",) or said[0]["right"] == "?"
+        return kind == "same" or together["statuses"][len(lines)] != "ok"
 
     def start_with(self, text: str, said: list[dict]) -> str:
         if self.book["lines"]:
@@ -276,7 +343,7 @@ class _Higher(_Turn):
         if not any(map(is_higher, said)):  # 2x + 5 = 15 goes back to notebook.py, which knows more about it
             from kannakku.notebook import take_turn as simple
             turn = simple(text, empty())
-            self.book, self.say = turn["notebook"], self.say + turn["say"]
+            self.book, self.say, self.slip = turn["notebook"], self.say + turn["say"], turn["slip"]
             return turn["action"]
         self.put_away()
         self.save([_line(number, text, one) for number, one in enumerate(said, 1)], [*range(1, len(said) + 1)], remember=False)
@@ -301,6 +368,8 @@ class _Higher(_Turn):
         now = judge([line["meaning"] for line in lines])
         for number in changed:
             line = self.book["lines"][number - 1]
+            if line["status"] == "check":
+                self.slip = OTHER
             self.read(line, numbered=len(changed) > 1 or line["status"] != "check")
             if note := {"part": ONE_MORE, "second": SECOND, "never": NEVER_MEET}.get(now["notes"][number - 1]):
                 if note != ONE_MORE or not now["finished"]:
@@ -365,7 +434,8 @@ class _Higher(_Turn):
         if re.search(r"\w", rest):
             return self.lost()
         if "new" not in words and "my" not in words:
-            return self.give(topic_of(self.book["lines"][0]["meaning"]) if self.book["lines"] else "quadratic")
+            lesson = lesson_in(self.book)
+            return self.give(topic_of(self.book["lines"][0]["meaning"]) if self.book["lines"] else lesson["topic"] if lesson else "quadratic")
         if self.has_open_lines():
             self.book["pending"] = {"heard": self.text, "options": [], "replace_id": None}
             self.tell("sure_new")
@@ -374,9 +444,9 @@ class _Higher(_Turn):
         self.tell("say_question")
         return "new"
 
-    def _read(self, text: str) -> list[dict]:
+    def _read(self, text: str, first: dict | None = None) -> list[dict]:
         try:
-            return read(text)
+            return read(text, first)
         except Ask:
             return []
 
@@ -493,22 +563,66 @@ class _Higher(_Turn):
         return self.teach_topic(topic_of(lines[0]["meaning"]))
 
     def teach_topic(self, topic: str) -> str:
-        """How to do it, and a full example with other numbers. Never an example with an answer of theirs."""
-        self.maths(BANK[topic]["how"], "centre")
-        steps, lines = [], self.book["lines"]
-        for text in BANK[topic]["example"]:
-            steps += read(text, steps[0] if steps else None)
+        """How to do it, and then an example with other numbers, one step at a time. Never an example with an answer of theirs."""
+        self.maths(LESSONS[topic]["how"], "centre")
+        steps, lines = [line for _, step in steps_of(topic) for line in step], self.book["lines"]
         mine = lines[0]["meaning"] if lines else None
         if mine and (mine == steps[0] or valid(mine) in ("equation", "two_letters") and "ok" in judge([mine, *steps])["statuses"][1:]):
             return "teach"
         self.tell("teach_start")
-        for step in steps:
-            self.equation(step)
-        self.maths("Now say your own next line." if lines else "To try one, say, next question." if topic == "quadratic" else "To try one, ask me for a question like it.", "centre")
-        return "teach"
+        self.book["example"] = {"topic": topic, "step": 0}
+        return self.show_lesson()
+
+    def show_lesson(self) -> str:
+        """The reason and then the step. The numbers are never the student's, so this is not their next step."""
+        lesson = lesson_in(self.book)
+        topic, step = lesson["topic"], lesson["step"]
+        steps = steps_of(topic)
+        why, lines = steps[step]
+        if why:
+            self.maths(why, "centre")
+        for line in lines:
+            self.equation(line)
+        if step < len(steps) - 1:
+            self.hint(reply("say_next", ENGLISH))
+        elif self.book["lines"] or self.book.get("story"):
+            self.tell("example_over")
+            self.book["example"] = None
+        else:
+            self.maths(LESSON_OVER, "centre")  # it stays open, so "next" gives them one of the same kind
+        return "example"
+
+    def in_lesson(self) -> str | None:
+        """The student heard one step of our example. None if they said something that is not about it."""
+        lesson = lesson_in(self.book)
+        steps = steps_of(lesson["topic"])
+        if self.words & (CANCEL | PUT_BACK) and self.words <= CANCEL | PUT_BACK | SMALL_WORDS:  # never remove a line of their own
+            self.tell("not_changed")
+            return "cancel"
+        said = self._read(self.text, next(iter(steps[0][1]), None))
+        ahead = next((at for at, (_, lines) in enumerate(steps) if at > lesson["step"] and said and said == lines), None)  # they did the step themselves
+        if ahead is None and self.words & ON and self.words <= ENOUGH_TO_GO_ON - QUESTION:
+            if lesson["step"] == len(steps) - 1:
+                return self.give(lesson["topic"])
+            ahead = lesson["step"] + 1
+        if ahead is not None:
+            self.book["example"] = {**lesson, "step": ahead}
+            return self.show_lesson()
+        asked, command = self.asks_for(), self.match_command()
+        if asked == "help":
+            self.tell("help_example")
+            return "help"
+        if asked == "stuck" or command == ("why", None):
+            self.maths(LESSONS[lesson["topic"]]["how"], "centre")
+        elif command != ("repeat", None):
+            return None
+        return self.show_lesson()
 
     def give(self, topic: str) -> str:
         """The next question of this kind from our own list."""
+        if topic in STORIES:
+            from kannakku import story_talk
+            return story_talk.give(self)
         questions = [read(text) for text in BANK[topic]["questions"]]
         now = self.book["lines"][0]["meaning"] if self.book["lines"] else None
         at = next((number for number, one in enumerate(questions) if one[0] == now), -1)
