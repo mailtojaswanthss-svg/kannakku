@@ -665,7 +665,7 @@ def android_audio_and_labels():
         stop, = [row for row in events if row[0] == 440]
         assert stop[2] - stop[1] >= 0.28
         assert next(row[2] for row in events[events.index(stop):] if row[0] == "voice") >= stop[2] + 0.23
-        assert page.get_by_role("button", name="Line 1", exact=False).count() == 1
+        assert page.locator("#lines").get_by_role("button", name="Line 1", exact=False).count() == 1
         assert not page.locator("#announcer").text_content()
         page.evaluate("""() => {
           events.length = 0;

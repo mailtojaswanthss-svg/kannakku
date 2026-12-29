@@ -23,7 +23,6 @@
 
   // Studio Lamp Theme Switcher (Night Studio <-> Sunlit Atelier Light)
   const themeToggle = $("theme-toggle");
-  const themeLabel = themeToggle?.querySelector("[data-theme-label]");
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   let savedTheme = null;
   try { savedTheme = localStorage.getItem("kannakku-theme"); } catch { /* optional preference */ }
@@ -34,13 +33,7 @@
     document.documentElement.dataset.theme = currentTheme;
     if (themeMeta) themeMeta.content = currentTheme === "light" ? "#f4efe4" : "#0d1526";
     if (themeToggle) {
-      const isLight = currentTheme === "light";
-      themeToggle.setAttribute("aria-pressed", String(isLight));
-      themeToggle.setAttribute(
-        "aria-label",
-        "Day colours"
-      );
-      if (themeLabel) themeLabel.textContent = isLight ? "Day" : "Night";
+      themeToggle.setAttribute("aria-pressed", String(currentTheme === "light"));
     }
     if (announce && $("announcer")) {
       $("announcer").textContent = currentTheme === "light"

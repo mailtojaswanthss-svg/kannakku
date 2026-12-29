@@ -3078,7 +3078,7 @@ html[data-theme="light"] .teacher-card audio { color-scheme: light; }
 .drawer-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 1rem;
   padding: 1.15rem 1.35rem;
   border-bottom: 1px solid var(--surface-border);
@@ -3100,7 +3100,7 @@ html[data-theme="light"] .teacher-card audio { color-scheme: light; }
   overflow-y: auto;
   padding: 1.15rem 1.35rem 2.5rem;
 }
-.settings-drawer #settings > summary { margin-bottom: 0.9rem; }
+.settings-drawer #settings > summary { position: absolute; top: 0; left: 0; display: flex; align-items: center; height: 4.6rem; padding: 0 1.35rem; color: var(--text-light); font-size: 1.4rem; font-weight: 800; }
 .drawer-card {
   display: grid;
   gap: 0.72rem;
@@ -3322,12 +3322,10 @@ html[data-look="plain"] :is(.teacher-studio, .teacher-workbench, .teacher-card, 
   border: 2px solid #000 !important;
   box-shadow: none !important;
 }
-html[data-look="plain"] :is(body, .site-header, .hero-band, .story-moment, .principles, .principle, .workspace, .work-paper, .desk-companion, .companion-ears, .cmd-pill, .tool-rail, #more details, .feature-map, .feature-group, .closing, .bar, .sample-sheet, .sample-row, #lines > li, button, input, select, textarea, .feature-links a, .story-close) {
 html[data-motion="reduce"] :is(.talk-eq i, .settings-trigger svg) {
   animation: none !important;
   transition: none !important;
 }
-html[data-motion="reduce"] :is(.ambient-orb, .bp-arcs, .bp-wave, .layer-backdrop, .layer-ribbon, .audience-pulse, .sample-signal span, .path-node, .talk-rings, .hero-copy, .sample-sheet, .sample-row, .path-fill) {
 
 /* ≥ and < are letters, not the two bars of "=" */
 .line .equals.other { font-weight: 800; }
@@ -3336,10 +3334,24 @@ html[data-motion="reduce"] :is(.ambient-orb, .bp-arcs, .bp-wave, .layer-backdrop
 .settings-drawer[data-open="true"], .settings-backdrop.is-open { transition: transform 280ms var(--ease-out), opacity 240ms var(--ease-out), visibility 0s; }
 
 /* The long texts of the design are only in English. In another language the page leaves them out, and says the rest in that language. */
-:root:not(:lang(en)) :is(.audience, .hero-hook, .story-promise, .hero-scroll-cue, .story-moment, .principles-heading, .principle-cue-check, .story-close,
-  .workspace-label, .workspace-shortcut, .empty-copy h3, .input-note, .desk-companion, .tool-rail-label, .feature-overline, .feature-note, .closing-kicker) { display: none; }
+:root:not(:lang(en)) :is(.audience, .hero-hook, .story-promise, .hero-meta, .sample-top, .sample-audio, .stereo-key, .sample-explainer, .sample-caption,
+  .story-moment, .principles-heading, .principle-cue-check, .story-close, .workspace-label, .workspace-shortcut, .empty-copy h3, .input-note, .paper-tab,
+  .desk-companion, .tool-rail-head, .launcher-copy small, .teacher-studio-top, .teacher-card-head, .feature-map-top, .feature-note, .group-count,
+  .closing-copy, .site-footer p[lang="en"], .header-links a:not([data-words]), .feature-links li:has(a[lang="en"])) { display: none; }
+:root:not(:lang(en)) :is(h2, h3) { letter-spacing: 0; line-height: 1.25; }
 
 /* A graph beside the words that describe it, and the story of a word problem above its lines */
 .graph { display: block; width: min(100%, 20rem); margin: 0.4em 0; fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; }
 .graph .axes { stroke-width: 1; opacity: 0.6; }
 .word-problem { font-size: 1.3em; line-height: 1.4; }
+
+/* Drawn, not read: the button's own name already says these */
+.talk-hotkey::before { content: "Space"; }
+.lamp-label::before { content: "Night"; }
+[data-theme="light"] .lamp-label::before { content: "Day"; }
+
+/* On a phone the menu is one row. The gear opens the settings, so its link is not repeated. */
+@media (max-width: 38rem) {
+  .header-links { display: flex; justify-content: space-between; }
+  .header-links a[href="#settings"] { display: none; }
+}
