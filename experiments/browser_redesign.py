@@ -297,6 +297,22 @@ def a_reply_is_on_the_screen_with_an_empty_notebook():
             page.keyboard.press("Escape")
 
 
+def a_reply_is_on_the_screen_after_a_real_press():
+    """A press also moves the focus. The page must not go back to the button."""
+    top, why = "document.querySelector('#reply').getBoundingClientRect().top", ".notebook-actions [data-say='why']"
+    for viewport in ((1440, 900), (390, 844)):
+        for button in ("#teach-me", "#get-question", "#hear-graph", "#story-question", why):
+            with opened(url="/", viewport=viewport) as page:
+                if button == why:
+                    enter(page, "2x + 5 = 15")
+                    enter(page, "2x = 20")
+                before = page.evaluate("$('reply').innerText")
+                page.locator(button).click()
+                page.wait_for_function("(old) => $('reply').textContent.length > 10 && $('reply').innerText !== old", arg=before)
+                page.wait_for_timeout(500)
+                assert 0 < page.evaluate(top) < viewport[1] - 200, (viewport, button, page.evaluate(top))
+
+
 def high_contrast_is_black_on_white_at_night_too():
     colour = "getComputedStyle(document.querySelector('#hero-title')).color"
     with opened(url="/") as page:
@@ -442,6 +458,7 @@ CHECKS = [
     ear_buttons_play_in_that_ear,
     high_contrast_is_black_on_white_at_night_too,
     a_reply_is_on_the_screen_with_an_empty_notebook,
+    a_reply_is_on_the_screen_after_a_real_press,
     settings_are_kept_and_can_be_reset,
     reader_mode_uses_text_without_competing_audio,
     all_eleven_languages_fit_required_viewports,
