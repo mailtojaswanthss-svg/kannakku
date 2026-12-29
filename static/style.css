@@ -3217,3 +3217,4 @@ html[data-theme="light"] .story-ribbon-echo { opacity: 0.14; }
   .layer-ribbon, html[data-theme="light"] .layer-ribbon { opacity: 0.3; -webkit-mask-image: none; mask-image: none; }
 }
 html:is([data-theme="light"], [data-look="plain"]) :is(#questions, #wanted)::placeholder { color: #5b6980; }
+#reply-title { scroll-margin-top: 5.5rem; } /* below the bar at the top */
