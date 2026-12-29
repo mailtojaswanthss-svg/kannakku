@@ -329,6 +329,8 @@
             </div>
           </section>
           <form id="typing">
+            <!-- For the eyes of somebody who types, when the real reply above is off the screen. A screen reader already gets it from #announcer. -->
+            <p id="reply-here" aria-hidden="true"></p>
             <label for="typed" data-words="type">Press Talk and say a line. You can also type it here.</label>
             <div class="row">
               <input id="typed" type="text" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="2x + 5 = 15">

@@ -313,6 +313,27 @@ def a_reply_is_on_the_screen_after_a_real_press():
                 assert 0 < page.evaluate(top) < viewport[1] - 200, (viewport, button, page.evaluate(top))
 
 
+def a_typed_line_gets_a_reply_on_the_screen():
+    """They stay in the typing box, so the reply comes to them. A screen reader must not find it twice."""
+    seen = """() => {
+        const top = Math.max(0, document.querySelector('header').getBoundingClientRect().bottom);
+        const bottom = document.querySelector('.bar').getBoundingClientRect().top;
+        const isSeen = (item) => { const box = item.getBoundingClientRect(); return box.height > 0 && box.top >= top - 1 && box.bottom <= bottom + 1; };
+        return [$('reply'), $('reply-here')].filter(isSeen).map((item) => item.innerText.trim());
+    }"""
+    for viewport in ((1536, 730), (390, 844)):
+        with opened(url="/", viewport=viewport) as page:
+            for line in ("5x + 3 = 2x + 24", "3x = 27", "why?", "new question", "yes", "x plus one by two equals three"):
+                enter(page, line)
+                page.wait_for_timeout(400)
+                assert page.evaluate("document.activeElement.id") == "typed"
+                assert page.evaluate(seen) == [page.locator("#reply").inner_text().strip()], (viewport, line, page.evaluate(seen))
+                box = page.locator("#typed").bounding_box()
+                assert box["y"] >= 0 and box["y"] + box["height"] <= page.locator(".bar").bounding_box()["y"] + 1, (viewport, line, box)
+            assert page.locator("#reply-here").get_attribute("aria-hidden") == "true"
+            assert_no_horizontal_overflow(page, viewport[0])
+
+
 def high_contrast_is_black_on_white_at_night_too():
     colour = "getComputedStyle(document.querySelector('#hero-title')).color"
     with opened(url="/") as page:
@@ -459,6 +480,7 @@ CHECKS = [
     high_contrast_is_black_on_white_at_night_too,
     a_reply_is_on_the_screen_with_an_empty_notebook,
     a_reply_is_on_the_screen_after_a_real_press,
+    a_typed_line_gets_a_reply_on_the_screen,
     settings_are_kept_and_can_be_reset,
     reader_mode_uses_text_without_competing_audio,
     all_eleven_languages_fit_required_viewports,

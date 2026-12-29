@@ -217,6 +217,9 @@ function showReply(parts) {
   $("reply").classList.toggle("many-graphs", parts.filter((part) => part.graph).length > 1);
   $("stage").hidden = parts.length === 0 && notebook.lines.length === 0;
   $("reply").replaceChildren(...replyWords(parts));
+  // It goes away with the next reply, not when they leave the box. Or a button would move while they press it.
+  const typing = $("typing").contains(document.activeElement);
+  $("reply-here").replaceChildren(...(typing ? replyWords(parts.map(({ graph, ...part }) => part)) : [])); // the picture stays in the real reply
   aimCamera();
 }
 
