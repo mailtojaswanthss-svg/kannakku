@@ -3388,3 +3388,7 @@ html[data-theme="light"] .story-index { color: #7f4d00; }
 /* Small gold labels on the light paper: dark enough to read (at least 4.5 to 1) */
 html[data-theme="light"] :is(.companion-kicker, .tool-rail-label, .closing-kicker, .launcher-arrow, .path-label, .moment-link, .moment-link span) { color: #7f4d00; }
 html[data-theme="light"] :is(.ear-eq, .stereo-mini b) { color: #a2301b; }
+
+/* The toolkit follows beside a long notebook, and the scripts with signs above and below the letters get room */
+@media (min-width: 56.01rem) and (min-height: 54rem) { .tool-rail { position: sticky; top: 5.3rem; align-self: start; } }
+:root:not(:lang(en)) #hero h2.huge { line-height: 1.3; }
