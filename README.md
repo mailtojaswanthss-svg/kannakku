@@ -7,17 +7,17 @@
 A maths notebook that blind students can talk to, in English and ten Indian languages.<br>
 It remembers every line and says which one to check. It never gives the answer.
 
-[**Open the app**](https://kannakku-preview.onrender.com/) · [**Watch the film**](docs/demo.mp4) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How it works](#how-it-works) · [Results](#results) · [What it can't do](#what-it-cant-do) · [Run it](#run-it) · [Status](docs/STATUS.md)
+[**Open the app**](https://kannakku-preview.onrender.com/) · [**Watch the film**](https://cdn.jsdelivr.net/gh/mailtojaswanthss-svg/kannakku@14909ae/docs/demo.mp4) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How it works](#how-it-works) · [Results](#results) · [What it can't do](#what-it-cant-do) · [Run it](#run-it) · [Status](docs/STATUS.md)
 
 [![Tests](https://github.com/mailtojaswanthss-svg/kannakku/actions/workflows/tests.yml/badge.svg)](https://github.com/mailtojaswanthss-svg/kannakku/actions/workflows/tests.yml)
 
 </div>
 
-[![The cover of our film, with a play button. Two lines from the notebook: 2x + 5 = 15 marked "Question", and 2x = 20 marked "Check". Under them is one big word: "Caught."](docs/film.jpg)](docs/demo.mp4)
+[![The cover of our film, with a play button. Two lines from the notebook: 2x + 5 = 15 marked "Question", and 2x = 20 marked "Check". Under them is one big word: "Caught."](docs/film.jpg)](https://cdn.jsdelivr.net/gh/mailtojaswanthss-svg/kannakku@14909ae/docs/demo.mp4)
 
 <div align="center">
 
-**[Watch the film](docs/demo.mp4)**, 2 minutes, with sound · [A shorter one](docs/demo-short.mp4), 72 seconds · [Read it instead](docs/FILM.md), with every picture described
+**[Watch the film](https://cdn.jsdelivr.net/gh/mailtojaswanthss-svg/kannakku@14909ae/docs/demo.mp4)**, 2 minutes, with sound · [A shorter one](https://cdn.jsdelivr.net/gh/mailtojaswanthss-svg/kannakku@14909ae/docs/demo-short.mp4), 72 seconds · [Read it instead](docs/FILM.md), with every picture described
 
 </div>
 

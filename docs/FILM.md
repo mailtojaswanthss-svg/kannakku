@@ -1,6 +1,6 @@
 # The film, in words
 
-For everyone who can't see it, can't hear it, or would rather read. Watch it: [2 minutes](demo.mp4), or [72 seconds](demo-short.mp4).
+For everyone who can't see it, can't hear it, or would rather read. Watch it: [2 minutes](https://cdn.jsdelivr.net/gh/mailtojaswanthss-svg/kannakku@14909ae/docs/demo.mp4), or [72 seconds](https://cdn.jsdelivr.net/gh/mailtojaswanthss-svg/kannakku@14909ae/docs/demo-short.mp4).
 
 The app is real, shortened. The app's voice is Sarvam Bulbul. The presenter, the student's voice, the music and the story shots are AI.
 
