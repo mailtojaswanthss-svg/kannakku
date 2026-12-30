@@ -59,7 +59,7 @@ def test_left_and_right_sides_go_to_the_two_ears():
 
 @pytest.mark.parametrize("question", [
     "what is the answer?", "tell me the answer", "what is the next step", "next step enna", "solve it", "give me a hint",
-    "what should line 2 be", "why is line 2 wrong", "how do I fix line 2", "what is x", "is x seven", "x enna",
+    "what should line 2 be", "why is line 2 wrong", "how do I fix line 2", "what is x", "x enna",
     "answer sollu", "விடை என்ன", "அடுத்த step என்ன", "vidai sollu", "correct line 2 for me", "undo and tell me the answer",
 ])
 def test_never_reveals_the_answer(question):
@@ -68,6 +68,16 @@ def test_never_reveals_the_answer(question):
     said = s.hear(question, read_command=lambda heard, count: {"action": "tell_answer", "line": 2, "text": "x is 7"})
     assert "7" not in said.replace("27", "") and "21" not in said and "seven" not in said
     assert load(s.notebook) == before
+
+
+@pytest.mark.parametrize("line", ["Three x equals twenty-one", "Three x equals twenty-seven"])  # a line that fits, and one that does not
+@pytest.mark.parametrize("asked,value", [("is x seven", "7"), ("is x 5?", "5"), ("Is x minus 7", "minus 7"), ("ok, is x 5 by 2", "5 by 2"), ("is x 7 right?", "7")])
+def test_is_x_7_never_says_if_it_is_right(line, asked, value):
+    """x is 7. The right number and a wrong one get the same words back, and nothing is added or checked."""
+    s = Session(QUESTION, line)
+    before = load(s.notebook)
+    assert s.hear(asked) == f"Say it as a line, x equals {value}, and I will check it."
+    assert load(s.notebook) == before and s.reply["slip"] is None
 
 
 def test_a_check_says_only_which_line():

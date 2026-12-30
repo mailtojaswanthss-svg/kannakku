@@ -1,12 +1,14 @@
 """What people say around the maths when nobody told them the commands: "add 3x = 21", "no, I meant 3x = 21", "that's wrong"."""
 import re
 
-from kannakku.parser import WORDS, parse
+from kannakku.parser import WORDS, parse, read_side
 from kannakku.replies import ENGLISH
+from kannakku.speech import say_side
 
 DO_THE_STEP = "Do that step yourself. Then say the whole new line, with equals in it."
 CHECKS_SUMS = "I can't work it out for you. Say it with your answer, and I will check it. Like this. 2 plus 3 equals 5."
 NEEDS_EQUALS = "That is not a whole line yet. Say the whole line, with equals in it."
+SAY_THE_LINE = "Say it as a line, x equals {value}, and I will check it."  # the same for a right and a wrong value
 VOLUME = "I can't change the volume. Use the volume buttons on your phone or computer."
 
 _GAP = r"(?:[\s,:;]|\.(?!\d))+"  # never a minus or the point of .5, which belong to the equation
@@ -77,6 +79,10 @@ SAID = {phrase: kind for kind, text in {
 _STEP = re.compile(r"(?:(?:ok|okay|so|now|then|next|first|and|please|i|we|will|ll|want|to|let|me|us|lets|s) )*"
                    r"(?:subtract|minus|add|take|divide|multiply|move|bring|shift|cancel|remove) (?!.*\b(?:line|question|why|what|how|equals?)\b)")
 _AROUND_A_NUMBER = set("i it s is the my answer got get so and value think ok okay".split())
+
+
+# "Is x 5?" asks for the answer. Their own number goes back to them as a line to say, and nothing is checked yet
+_ASKS_X = re.compile(rf"{_SOFT}is x (?P<value>.+?)(?:\s+(?:right|correct))?[\s?!.]*$", re.IGNORECASE)
 
 
 _ASKS_SUM = re.compile(r"(?:(?:and|so|ok|okay|please|then|can you|tell me)[\s,]+)*(?:what(?:'s|s| is)|how much is|calculate|compute|work out)\s+(?P<a>.+)"
@@ -152,6 +158,9 @@ def answer(turn) -> str | None:
     maths = [word for word in said if word.isdecimal() or word in WORDS]
     if not any(word.isdecimal() or isinstance(WORDS[word], int) or WORDS[word] == "x" for word in maths) or WORDS.get(said[-1]) == "=":  # "x equals" was cut off, so they have to say it again
         return None
+    if in_english and (asks := _ASKS_X.match(turn.text)) and len(meant := parse(f"x equals {asks['value']}")) == 1 and "x" not in meant[0]["right"]:
+        turn.maths(SAY_THE_LINE.format(value=say_side(read_side(meant[0]["right"]))), "centre")
+        return "help"
     if set(said) <= {*maths, *_AROUND_A_NUMBER}:  # "7", "the answer is 7", "3x plus 5"
         turn.maths(NEEDS_EQUALS, "centre") if in_english else turn.tell("help_open")
         return "help"
