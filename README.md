@@ -7,13 +7,25 @@
 A maths notebook that blind students can talk to, in English and ten Indian languages.<br>
 It remembers every line and says which one to check. It never gives the answer.
 
-[**Open the app**](https://kannakku-preview.onrender.com/) · [Watch the demo](https://youtube.com/shorts/K0lu7-3Mm_E) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How it works](#how-it-works) · [Results](#results) · [What it can't do](#what-it-cant-do) · [Run it](#run-it) · [Status](docs/STATUS.md)
+[**Open the app**](https://kannakku-preview.onrender.com/) · [**Watch the film**](docs/demo.mp4) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How it works](#how-it-works) · [Results](#results) · [What it can't do](#what-it-cant-do) · [Run it](#run-it) · [Status](docs/STATUS.md)
 
 [![Tests](https://github.com/mailtojaswanthss-svg/kannakku/actions/workflows/tests.yml/badge.svg)](https://github.com/mailtojaswanthss-svg/kannakku/actions/workflows/tests.yml)
 
 </div>
 
-![The first screen of Kannakku. The headline says "Maths was made to be seen. Now hear it." Beside it is a paper page with two lines: 2x + 5 = 15 marked "Question", and 2x = 20 marked "Check". Under them the student asks "Why?", and Kannakku says "Look at the 5. When something moves across equals, its sign changes." Below are "Open notebook", "Play an example" and a big red Talk button.](docs/page.jpg)
+[![The cover of our film, with a play button. Two lines from the notebook: 2x + 5 = 15 marked "Question", and 2x = 20 marked "Check". Under them is one big word: "Caught."](docs/film.jpg)](docs/demo.mp4)
+
+<div align="center">
+
+**[Watch the film](docs/demo.mp4)**, 2 minutes, with sound · [A shorter one](docs/demo-short.mp4), 72 seconds · [Read it instead](docs/FILM.md), with every picture described
+
+</div>
+
+Many maths apps give you the answer. A blind student doing homework alone needs something else: a page that remembers, reads back, and notices a slip. That is Kannakku.
+
+| You say it | It reads it back | It checks | You fix it |
+|---|---|---|---|
+| "2x equals 20" | in your ears, left side left, right side right | "Check line 2." | Ask "why?" for where to look. The fix is yours |
 
 Built by a team of two for the Sarvam Year-End Hackathon 2026, track **Learn a New Skill**.
 The resolution: **"This year I will solve my equations on my own."** The skill is solving by ear.
@@ -22,11 +34,13 @@ The resolution: **"This year I will solve my equations on my own."** The skill i
 - **Practise it:** ask why a line needs checking, and "practise my mistakes" brings your slips back.
 - **Finish it:** when you find the answer, it puts it back in the question to check that it fits. Then it keeps the question on your homework page and gives you the next one.
 - **See it change:** "my progress" compares your last 5 questions with the ones before.
-- **Keep going:** new on 29 December, in English and Tamil, it goes from sums to class 10 topics and the first steps of calculus. It also takes word problems, and you can hear a graph.
+- **Keep going:** in English and Tamil, it goes from sums to class 10 topics and the first steps of calculus. It also takes word problems, and you can hear a graph.
 
-**Try it now: [kannakku-preview.onrender.com](https://kannakku-preview.onrender.com/)**. Nothing to install and no account. The newest changes here can reach it a little later.
+**Try it now: [kannakku-preview.onrender.com](https://kannakku-preview.onrender.com/)**. Nothing to install and no account.
 
-- **Demo video:** [1 minute 39 seconds on YouTube](https://youtube.com/shorts/K0lu7-3Mm_E). It is the real app, shortened. The student and story voices are AI.
+![The first screen of Kannakku. The headline says "Maths was made to be seen. Now hear it." Beside it is a paper page with two lines: 2x + 5 = 15 marked "Question", and 2x = 20 marked "Check". Under them the student asks "Why?", and Kannakku says "Look at the 5. When something moves across equals, its sign changes." Below are "Open notebook", "Play an example" and a big red Talk button.](docs/page.jpg)
+
+- **In the film:** the app is real, shortened. The app's voice is Sarvam Bulbul. The presenter, the student's voice, the music and the story shots are AI. Our [first demo](https://youtube.com/shorts/K0lu7-3Mm_E), 1 minute 39 seconds, is on YouTube.
 - **The demo in Tamil:** [listen to it](static/demo-tamil.mp3), sound only. Dubbed by Sarvam.
 - **Languages that work today:** Tamil, Hindi, Telugu, Malayalam, Kannada, Bengali, Marathi, Gujarati, Punjabi, Odia and English, spoken alone or mixed with English maths words. All except Tamil and English are new. We tested the new ones with computer voices, and no speaker has checked them yet.
 
@@ -36,6 +50,7 @@ The resolution: **"This year I will solve my equations on my own."** The skill i
 |---|---|
 | Does it work? | [Open the app](https://kannakku-preview.onrender.com/) and press **Play an example**: a mistake, the reason, the mended line and a two-way meaning, in about 40 seconds and without a microphone. Then finish a question of your own, and hear it put your answer back to check it. |
 | How far does the maths go? | Say or type "x squared minus 5x plus 6 equals 0", or ask "what maths can you do?". It goes from sums to quadratics, two equations and first calculus. Then try "give me a word problem", or "play the graph of x squared". [What is still missing](#what-it-cant-do). |
+| Can you talk to it normally? | Yes. After `2x + 5 = 15` and `2x = 20`, say "the twenty in my second line should be ten". Sarvam 105B works out what you mean, our code checks it, and [it asks before it changes your line](#how-it-works): "2 x equals 10. Replace line 2 with this? Say yes or no." |
 | What does Sarvam do? | It is the ears and the voice: without Sarvam, the notebook can't hear you or read your equations aloud. [Each product, its job and its code](#sarvam-models). |
 | Who needs it? | A blind student doing homework alone, who can't look back at the last line. [What a study in Indian schools found](#why). |
 | What is different? | It asks when spoken maths has two meanings, puts each side of the equation in its own ear, and names the kind of mistake but [never gives the answer](#how-it-works). |
@@ -58,12 +73,19 @@ Or press **Open notebook** and type these lines, or press **Talk** and say them.
 | `what changed?` | "From line 1 to line 2. Left side: 5 x plus 3, then 3 x. Right side: 2 x plus 24, then 27." |
 | `3x = 21` | "Line 2. 3 x equals 21. Matches line 1. Say undo to get your old lines back." |
 | `x = 7` | "Line 3. x equals 7. Matches line 2. Put it back in the question. When x is 7, both sides are 38. Well done! This question is finished. For another one, say, next question. It is on your homework page. To hear the page, say, read my homework." |
+<details>
+<summary>More to try: quadratics, a word problem, and a graph you can hear</summary>
+
+| You | Kannakku |
+|---|---|
 | `x squared minus 5x plus 6 equals 0` | "Line 1. x squared, minus 5 x, plus 6 equals 0. Now say your first step, or the answer." |
 | `x = 2` | "Line 2. x equals 2. Matches line 1. That is one answer. There is another one." |
 | `what maths can you do?` | "I can do sums, and equations with one letter. I can also do squares, two equations, quadratics, factors, greater than and less than, slopes, sin and cos, and first calculus. To try one, say, give me a quadratic question. Or say, give me a word problem. Or, play the graph of x squared." |
 | `new question, five more than twice a number is 15` | "Five more than twice a number is 15. Call the number x. Now say the story as an equation." |
 | `2x + 5 = 15` | "Line 1. 2 x plus 5 equals 15. That fits the story." |
 | `play the graph of x squared` | "Listen from left to right. The tone is higher where the graph is higher. It shakes below the x line, and you hear a tick at the y line. The graph of y equals x squared. *(four seconds of sound)* It is a curve like the letter U. It meets the x line once. Its lowest point is where x is 0, and y is 0. It goes through the middle, where x and y are both zero. To hear it again, say, repeat." |
+
+</details>
 
 ## Why
 
@@ -87,12 +109,13 @@ wrong line and may never know.
 - **Listens to maths the way people say it**, such as "Okay, so the question is 2x + 5 = 15" or "Rendu x kooda anju koottina pathinanju", and reads every line back.
 - **Asks when a line has two meanings.** It never guesses silently.
 - **Takes the letter in your textbook**: 3y + 2 = 11 works like 3x + 2 = 11.
+- **Understands everyday talk.** If our own rules don't know a sentence, Sarvam 105B works out what you want. It can only suggest: before a line is added or changed this way, you hear it and say yes or no.
 - **Checks each step**, says which line to look at, and names the kind of mistake when you ask "why?". Sums without x too.
-- **Goes past one equation (new, in English and Tamil):** squares and roots, expanding and factorising, two equations with x and y, quadratics, greater than and less than,
+- **Goes past one equation (in English and Tamil):** squares and roots, expanding and factorising, two equations with x and y, quadratics, greater than and less than,
   slopes and distances, sin, cos and tan, and the first steps of class 11: limits, derivatives and simple integrals.
-- **Helps you turn a story into an equation (new, in English and Tamil):** say "Ravi is 5 years older than Meena, and together they are 25". It reads the story back, and checks your equation
+- **Helps you turn a story into an equation (in English and Tamil):** say "Ravi is 5 years older than Meena, and together they are 25". It reads the story back, and checks your equation
   and your answer against it. It never says the equation. Our own rules read the story, not AI, and it says so when it can't read one.
-- **Plays a graph (new, in English and Tamil):** the tone goes up where the graph goes up, and it moves from your left ear to your right. For two equations it plays both lines together, and they become one tone where they meet.
+- **Plays a graph (in English and Tamil):** the tone goes up where the graph goes up, and it moves from your left ear to your right. For two equations it plays both lines together, and they become one tone where they meet.
   Then it says the shape in words. While your question is open, it does not say where the graph crosses, because that is the answer.
 - **Ends properly.** When you find the answer, it puts it back in the question, says that you are finished, and gives you the next one when you ask.
   Finished questions stay on today's homework page. Say "read my homework", or send the whole page to your teacher.
@@ -118,6 +141,9 @@ flowchart TD
     C -->|one meaning| D[Code checks the step]
     C -->|two meanings| E[Ask which one]
     C -->|no| F[Command: read, edit, undo]
+    C -->|everyday talk| G[Sarvam 105B suggests what you mean]
+    G --> I[Code checks it, and you say yes to a change]
+    I --> H
     E --> D
     D --> H([Bulbul reads it back])
     F --> H
@@ -148,7 +174,7 @@ Each one has one clear job, and none of them decides if a step is right.
 | **Saaras** `saaras:v4` | Turns speech in 11 languages, alone or mixed with English, into text | [`sarvam.py`](kannakku/sarvam.py) `transcribe` |
 | **Bulbul** `bulbul:v4-flash` | Speaks the replies, with a native voice for each Indian language | [`sarvam.py`](kannakku/sarvam.py) `speak` |
 | **Prism** `sarvam-prism` | Picks what an unusual command means, and which step you describe after "let me explain". It can't change a line | [`sarvam.py`](kannakku/sarvam.py) `choose_command`, `choose_move` |
-| **Sarvam 105B** `sarvam-105b-conversations` | Finds the topic of a question about the maths, and which line you mean. It never writes the reply | [`sarvam.py`](kannakku/sarvam.py) `question_topic` |
+| **Sarvam 105B** `sarvam-105b-conversations` | Works out what you want when you talk in your own words, and which line you mean. It only suggests: our code checks it, and it never writes the reply | [`orchestration.py`](kannakku/orchestration.py) `route`, [`sarvam.py`](kannakku/sarvam.py) `student_intent` |
 | **Gemma 4** `gemma4`, an open-weight model in Sarvam's Token Factory | The backup when a call to Sarvam 105B fails, with the same limits | [`sarvam.py`](kannakku/sarvam.py) `_classify` |
 | **Dictate** `/v2/dictate` | Shows where each step ends when you say several in one go. It can't change a line | [`sarvam.py`](kannakku/sarvam.py) `dictate_steps` |
 | **Document AI** (Sarvam Vision) | Reads a photo of a textbook page. Our own code picks the equations | [`sarvam.py`](kannakku/sarvam.py) `read_page` |
@@ -168,6 +194,7 @@ Each one has one clear job, and none of them decides if a step is right.
 | 45 clips of 14 strangers from a [public voice set](https://huggingface.co/datasets/marsianin500/Speech2Latex), run once | **0 wrong lines** added. **24** right at once. For **15** it asked which meaning, and the right one was always a choice. For **6** it asked to hear it again. English sums without x |
 | Our 10 test lines, said by the two of us | **19 of 20** right. We built the parser with these lines, so this is not our accuracy |
 | The new maths: 51 sentences, said three times by one computer voice | **148 of 153** heard and read right. The other five added no wrong line. We mended our reader with these same sentences, so this is not our accuracy |
+| 232 everyday sentences, made up by us and typed, with the real Sarvam 105B | **194** did exactly what we meant. It was 177 the first time. We then fixed things with these same sentences, so 194 is not a score for new people. [Every miss is listed](docs/orchestration-evaluation.md) |
 | Time from sending a clip to the first sound, on our laptop | middle **1.7 s**, slowest **2.9 s** |
 | Equations with x from new people, in our own app | **Not measured yet.** [One person](#people-who-tried-it) is too few |
 
@@ -250,7 +277,17 @@ Install it with `winget install --id Gyan.FFmpeg -e`.
 
 ## Where things are
 
-[STATUS.md](docs/STATUS.md) lists every part, its code, and what is still waiting. [DEVELOPING.md](docs/DEVELOPING.md) is for changing the code.
+| Page | What it is for |
+|---|---|
+| [STATUS.md](docs/STATUS.md) | Every part, its code, and what is still waiting |
+| [FEATURES.md](docs/FEATURES.md) | Everything it can do, with real sessions |
+| [MEASURED.md](docs/MEASURED.md) | Every number, with the ones that are less good |
+| [CONVERSATION.md](docs/CONVERSATION.md) | How it answers questions about the maths |
+| [VOICE_NAVIGATION.md](docs/VOICE_NAVIGATION.md) | Using the whole page by ear |
+| [TEACHER_GUIDE.md](docs/TEACHER_GUIDE.md) | A first lesson, for teachers |
+| [PRIVACY.md](docs/PRIVACY.md) | What is sent where, and what is never saved |
+| [DEVELOPING.md](docs/DEVELOPING.md), [DEPLOY.md](DEPLOY.md) | Changing the code, and putting it online |
+
 The tests: 3,753 pass, and so do four scripts that test the page in real Chrome. GitHub runs them all.
 
 ## Similar projects
@@ -268,8 +305,8 @@ each step and names the kind of mistake, without giving the answer.
 
 | | Work |
 |---|---|
-| [Jaswanth](https://github.com/mailtojaswanthss-svg) | Parser, checker, notebook, app, submission |
-| [Monith](https://github.com/monithcodes-creator) | Sarvam calls, hosting setup, voice clips |
+| [Jaswanth](https://github.com/mailtojaswanthss-svg) | Parser, checker, notebook, class 8 to 11 maths, word problems, graphs, app, submission |
+| [Monith](https://github.com/monithcodes-creator) | Sarvam calls, everyday talk and questions about the maths, voice navigation, TalkBack test, hosting setup, voice clips |
 | Both | Page, testing, README, video |
 
 We used Claude Code, an AI coding tool, to help write this project. Licence: [MIT](LICENSE).

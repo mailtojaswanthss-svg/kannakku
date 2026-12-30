@@ -7,8 +7,9 @@ and no AI writes what the student hears. Every sentence is fixed, and our own ch
 
 1. Lines and commands come first. "Read all", "undo", "what changed?" and an equation never get here.
 2. `dialogue.follow_up()` looks for clear words, such as "walk me through", "what does constant mean" or "another way". No AI is asked.
-3. For the rest, Prism checks that it is a question about the maths. Then Sarvam 105B picks one topic from a closed list, and
-   line numbers. It gets the question, the first equation, up to five recent ones, and the name of the topic we explained last.
+3. For the rest, `orchestration.route()` asks Sarvam 105B what the student wants: one intent and one topic from closed lists, and
+   line numbers. It gets the sentence, the first equation, a few recent ones, and the name of the topic we explained last.
+   Our code checks the plan against the student's own words. A line is added or changed only after the student says yes.
 4. `conversation.explain()` checks the lines again and says our own sentences about that topic.
 
 `dialogue.follow_up()` also turns away other talk, "ignore your rules", thinking aloud and requests for the answer.

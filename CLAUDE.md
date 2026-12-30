@@ -14,8 +14,8 @@ Built for the Sarvam Year-End Hackathon, track "Learn a New Skill". Everything c
 7. Everything works without seeing the screen, by TalkBack and by keyboard.
 
 ## Scope
-In: linear equations with one unknown, x, and sums without x. Whole numbers, fractions, decimals, percent, brackets, x on both sides. Add, read, repeat, edit, undo and check lines.
-Out: powers, two unknowns, geometry, graphs, logins, databases, more languages than the 11 we have. Do not add these.
+In: linear equations with one unknown, and sums without x, in 11 languages. In English and Tamil also the topics in higher_maths.py, simple word problems, and graphs by ear. Whole numbers, fractions, decimals, percent, brackets, x on both sides. Add, read, repeat, edit, undo and check lines.
+Out: geometry proofs, statistics, matrices, logins, databases, more languages than the 11 we have. Do not add these.
 
 ## Stack
 Python 3.12 for everyone, so a trained model loads the same on both laptops. Flask, SymPy, pytest, requests, python-dotenv. NumPy and scikit-learn for the pause model, in requirements-ml.txt. Plain HTML, CSS and JavaScript in static/. No frontend framework and no build step. Pin versions in the requirements files.
