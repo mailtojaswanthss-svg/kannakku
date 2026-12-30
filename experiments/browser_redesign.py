@@ -182,7 +182,7 @@ def open_notebook_and_hash_views_keep_focus_and_reopen():
             page.locator("#settings-drawer").wait_for(state="hidden")
 
         page.locator(".brand").click()
-        page.wait_for_function("location.hash === '#home' && document.activeElement.id === 'open-notebook'")
+        page.wait_for_function("location.hash === '#home' && document.activeElement.id === 'example'")
         assert page.locator("#story").is_visible()
 
         page.goto(f"{page.url.split('#')[0].split('?')[0]}?notebook", wait_until="networkidle")
@@ -339,6 +339,7 @@ def saved_notebook_survives_reload():
 
 def a_line_moves_over_the_graph_with_the_tone():
     with opened(url="/?notebook") as page:
+        page.locator("#more-tools > summary").click()
         page.locator("#hear-graph").click()
         page.wait_for_function("document.querySelector('#reply .graph.playing')", timeout=60000)
         place = "new DOMMatrix(getComputedStyle(document.querySelector('.graph.playing .playhead')).transform).e"
@@ -370,6 +371,8 @@ def a_reply_is_on_the_screen_after_a_real_press():
                 if button == why:
                     enter(page, "2x + 5 = 15")
                     enter(page, "2x = 20")
+                if button in ("#hear-graph", "#story-question"):
+                    page.locator("#more-tools > summary").click()
                 before = page.evaluate("$('reply').innerText")
                 page.locator(button).click()
                 page.wait_for_function("(old) => $('reply').textContent.length > 10 && $('reply').innerText !== old", arg=before)

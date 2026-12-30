@@ -140,8 +140,10 @@
           </h2>
           <p class="hero-pitch" data-words="pitch">A talking maths notebook for blind students. It remembers every line, points to the one to check, and never gives away the answer.</p>
           <div class="starts">
-            <button type="button" class="strong" id="open-notebook" lang="en"><span data-word-elsewhere="lines">Open notebook</span></button>
-            <button type="button" id="example" data-words="playExample">Play an example</button>
+            <button type="button" class="strong" id="example" data-words="playExample" aria-describedby="example-note">Play an example</button>
+            <button type="button" id="open-notebook" lang="en"><span data-word-elsewhere="lines">Open notebook</span></button>
+            <p class="example-note" id="example-note" data-words="exampleNote">About 45 seconds. Use earphones.</p>
+            <button type="button" id="hear-tamil" data-words="hearTamil">Hear it in Tamil</button>
           </div>
           <p class="hero-note" lang="en">Free. No account. Typing works too.</p>
         </div>
@@ -314,6 +316,10 @@
             <button type="button" id="hands-free" aria-pressed="false" data-words="handsFree">Hands-free</button>
             <button type="button" id="teach-me" data-say="teach me" data-words="teach">Teach me</button>
             <button type="button" id="get-question" data-say="give me a question" data-words="practise">Give me a question</button>
+          </div>
+          <details id="more-tools" class="more-tools">
+            <summary data-words="more">More</summary>
+          <div class="buttons tool-buttons">
             <button type="button" id="progress" data-say="my progress" data-words="myProgress">My progress</button>
             <button type="button" id="take-photo" data-words="photo">Photo of a textbook</button>
             <button type="button" id="guide" data-words="guide" hidden>Photo with voice help</button>
@@ -356,6 +362,7 @@
             <figcaption id="dub-name" lang="en">The demo in Tamil. Dubbed by Sarvam.</figcaption>
             <audio id="demo-tamil" controls preload="none" src="/static/demo-tamil.mp3" aria-labelledby="dub-name"></audio>
           </figure>
+          </details>
           </details>
         </section>
       </div>

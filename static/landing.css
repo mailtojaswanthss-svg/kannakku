@@ -94,6 +94,7 @@ body[data-place="home"] .helper { display: none; }
 #hero-title span { display: block; }
 #hero-title span + span { margin-top: 0.1em; }
 .hero-pitch { max-width: 34rem; margin-block: clamp(1.1rem, 2.2vw, 1.75rem) !important; color: var(--text-light); font-size: clamp(1.12rem, 1.5vw, 1.32rem); line-height: 1.5; }
+.example-note { flex: 1 0 100%; color: var(--text-light); font-weight: 650; }
 .hero-note { margin-top: 1rem !important; color: var(--text-muted); }
 
 /* The example page: two lines, a question and an answer. It fills in once, like a lesson. */
@@ -251,6 +252,7 @@ html[data-theme][data-look="plain"] .work-paper { box-shadow: none; }
 .workspace-heading { margin-bottom: 1rem; }
 .what-line { margin-top: 0.5rem; color: var(--ink-soft); font-size: 0.96rem; }
 .what-line summary { display: inline-flex; align-items: center; min-height: 2.75rem; color: #1f4ea8; font-weight: 700; text-decoration: underline; text-underline-offset: 0.22em; cursor: pointer; }
+.more-tools[open] { padding-bottom: 0.8rem; }
 .extra-help { margin-top: 1rem; border-top: 1px solid var(--surface-border); }
 .extra-help summary { display: flex; align-items: center; min-height: 3rem; color: var(--text-light); font-weight: 700; cursor: pointer; }
 .extra-help .desk-companion { grid-template-columns: minmax(0, 1fr); }

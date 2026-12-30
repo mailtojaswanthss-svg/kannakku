@@ -70,6 +70,7 @@ window.pilot = (() => {
     focus = node;
     if (!node) return;
     const target = node.tagName === "OPTION" ? $("language") : node;
+    openFolds(target);
     target.focus({ preventScroll: true });
     target.scrollIntoView({ block: "center", behavior: "instant" });
     node.setAttribute("data-voice-focus", "");
@@ -297,6 +298,7 @@ window.pilot = (() => {
       node.click();
       return false;
     }
+    if (node === $("hear-tamil")) endHandsFree(); // or the microphone would hear the demo
     if (node === $("guide")) place("scan");
     if (node === $("example")) place("notebook"); // it ends with a question for them
     if (node.dataset.say) {
@@ -346,7 +348,7 @@ window.pilot = (() => {
     }
     if (intent === "dub") {
       place("notebook"); // settings and the teacher's part show only their own controls
-      $("extra-help").open = true;
+      openFolds($("demo-tamil"));
       return press($("demo-tamil"));
     }
     if (intent === "line") return press($("play-line"));

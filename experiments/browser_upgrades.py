@@ -232,6 +232,7 @@ def only_with_our_own_voice():
 def the_camera_takes_the_photo():
     with opened(read=["", "(1) 3x = 12\n(2) x + 1/2 = 6", "", "", ""], **PHONE) as (page, _, photos):
         is_closed = "$('view').srcObject === null && $('view').hidden && state === 'ready'"
+        page.click("#more-tools > summary")
         page.click("#guide")
         page.locator("#view").wait_for()
         page.locator("#options button").nth(1).wait_for()  # the first photo had no question
@@ -412,6 +413,7 @@ def the_tamil_demo_plays_alone():
         plays = "!$('demo-tamil').paused && $('demo-tamil').currentTime > 0"
         page.click("#example")
         page.wait_for_function("state === 'speaking'")
+        page.evaluate("openFolds($('demo-tamil'))")
         page.focus("#demo-tamil")
         page.keyboard.press("Space")  # the browser's own player
         page.wait_for_function(plays)
@@ -434,7 +436,7 @@ def talk_covers_no_button_on_a_phone():
             for code in ("en-IN", "ta-IN", "ml-IN"):  # Malayalam has the longest words
                 page.select_option("#language", code)
                 page.evaluate("document.fonts.ready")
-                for selector in ("#example", "#open-notebook"):
+                for selector in ("#example", "#open-notebook", "#hear-tamil"):
                     page.locator(selector).focus()
                     page.wait_for_function("""selector => {
                       const button = document.querySelector(selector).getBoundingClientRect();
@@ -443,6 +445,72 @@ def talk_covers_no_button_on_a_phone():
                         button.top < dock.bottom && button.bottom > dock.top;
                       return button.height > 0 && button.top >= 0 && button.bottom <= innerHeight && !covered;
                     }""", arg=selector)
+
+
+def the_home_page_starts_with_the_example():
+    with opened(voice=False, start_at="/") as (page, _, __):
+        strong = "[...document.querySelectorAll('.hero .starts .strong')].filter((button) => !button.hidden).map((button) => button.id).join()"
+        assert page.evaluate(strong) == "example"
+        for code in page.evaluate("LANGUAGES"):
+            page.select_option("#language", code)
+            assert page.locator("#example-note").is_visible() and "45" in page.locator("#example-note").inner_text(), code
+        page.select_option("#language", "en-IN")
+        page.focus("#hear-tamil")
+        page.keyboard.press("Enter")
+        page.wait_for_function("!$('demo-tamil').paused && $('demo-tamil').currentTime > 0 && $('hear-tamil').getAttribute('aria-label') === 'Stop'")
+        page.keyboard.press("Enter")
+        page.wait_for_function("$('demo-tamil').paused && $('hear-tamil').getAttribute('aria-label') === 'Hear it in Tamil'")
+        page.keyboard.press("Enter")
+        page.wait_for_function("!$('demo-tamil').paused")
+        page.keyboard.press("Escape")
+        page.wait_for_function("$('demo-tamil').paused")
+        page.click("#open-notebook")
+        type_line(page, "2x + 5 = 15")
+        page.click(".brand")  # they have work now, so the example is away and their own notebook is the main button
+        assert page.evaluate(strong) == "open-notebook"
+        assert page.locator("#example").is_hidden() and page.locator("#example-note").is_hidden()
+
+
+def three_tools_and_the_rest_under_more():
+    with opened(voice=False) as (page, _, __):
+        shown = "[...document.querySelectorAll('#more button, #more summary')].filter((one) => one.checkVisibility()).map((one) => one.textContent.trim())"
+        assert page.evaluate(shown) == ["Hands-free", "Teach me", "Give me a question", "More"]
+        page.focus("#get-question")
+        page.keyboard.press("Tab")
+        assert page.evaluate("document.activeElement.parentElement.id") == "more-tools"
+        page.keyboard.press("Enter")
+        page.keyboard.press("Tab")
+        assert page.evaluate("$('more-tools').open && document.activeElement.id === 'progress'")
+        page.keyboard.press("Shift+Tab")
+        page.keyboard.press("Space")
+        assert not page.evaluate("$('more-tools').open") and page.evaluate("state") == "ready"  # Space on More is never the Talk key
+        page.evaluate("location.hash = 'demo-tamil'")  # a link from All tools opens what is folded
+        page.wait_for_function("$('more-tools').open && $('extra-help').open && document.activeElement.id === 'demo-tamil'")
+        for code in page.evaluate("LANGUAGES"):
+            page.select_option("#language", code)
+            name = page.evaluate("[document.querySelector('#more-tools > summary').textContent, words('more')]")
+            assert name[0] == name[1] and name[0], code
+
+
+def why_shows_only_beside_a_line_to_check():
+    with opened(voice=False) as (page, _, __):
+        why = page.locator("#options [data-say='why']")
+        for line, shows in (("2x + 5 = 15", 0), ("2x = 20", 1), ("tell me the answer", 0), ("check", 1), ("help", 0), ("read line 2", 1), ("edit line 2. 2x = 10", 0), ("is x 5", 0)):
+            type_line(page, line)
+            assert why.count() == shows, line
+        type_line(page, "edit line 2. 2x = 20")
+        page.reload()
+        assert why.count() == 1
+        type_line(page, "why")
+        page.reload()
+        assert why.count() == 0
+
+
+def type_line(page, line):
+    with page.expect_response("**/api/turn"):
+        page.fill("#typed", line)
+        page.press("#typed", "Enter")
+    wait_until(page, "ready")
 
 
 def the_example_needs_no_live_voice():
@@ -578,12 +646,14 @@ def progress_counts_the_mistakes():
         enter("3x + 1 = 10", "3x = 11", "no", "3x = 9")  # this one was, so it was only misheard
         new_question()
         enter("x + 4 = 90")
+        page.click("#more-tools > summary")
         page.click("[data-say='my progress']")
         page.wait_for_function("document.getElementById('reply').textContent.includes('Do a few questions first')")
         wait_until(page, "ready")
         enter("x = 5", "edit line 1. x + 4 = 9")  # the question was misheard, so x = 5 was never a slip
         page.reload()  # it is saved
         page.evaluate("sound.play = async () => 'done'")
+        page.click("#more-tools > summary")
         page.click("[data-say='my progress']")
         page.wait_for_function("document.getElementById('reply').textContent.includes('Sign mistakes: 1 in your last 3 questions.')")
         wait_until(page, "ready")
@@ -776,7 +846,7 @@ def the_user_started_example_works_without_autoplay():
 
 
 
-CHECKS = [a_new_student_hears_what_to_say_first, a_press_skips_the_first_sentence, axe_finds_nothing, a_mouse_never_hides_the_words, unified_interface_is_the_fresh_home, the_user_started_example_works_without_autoplay, android_audio_and_labels, language_and_control_names, an_equation_from_nowhere_asks_if_it_is_new, initial_screen_is_lightweight_without_3d, silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
+CHECKS = [the_home_page_starts_with_the_example, three_tools_and_the_rest_under_more, why_shows_only_beside_a_line_to_check, a_new_student_hears_what_to_say_first, a_press_skips_the_first_sentence, axe_finds_nothing, a_mouse_never_hides_the_words, unified_interface_is_the_fresh_home, the_user_started_example_works_without_autoplay, android_audio_and_labels, language_and_control_names, an_equation_from_nowhere_asks_if_it_is_new, initial_screen_is_lightweight_without_3d, silence_is_never_sent, somebody_who_thinks_first_is_not_cut_off, a_pause_inside_a_line_does_not_end_it, it_does_not_go_on_after_a_problem,
           only_with_our_own_voice, the_camera_takes_the_photo, the_teacher_sends_a_link, the_agent_writes_for_the_teacher, the_help_desk_is_a_call_of_its_own, the_teacher_gets_a_voice_note, the_tamil_demo_plays_alone, talk_covers_no_button_on_a_phone, the_example_needs_no_live_voice, a_stuck_student_gets_help,
           each_part_lights_up_as_it_is_read, they_explain_their_step, progress_counts_the_mistakes]
 

@@ -623,7 +623,7 @@ section[id]{ scroll-margin-top: 5.25rem; }
   background: rgba(242, 190, 84, 0.18);
   color: var(--brass-bright);
 }
-.tool-buttons #take-photo:has(+ #guide[hidden]) { grid-column: 1 / -1; }
+.tool-buttons :is(#hands-free:not([hidden]) ~ #get-question, #guide) { grid-column: 1 / -1; }
 
 #more details {
   margin-top: 0.6rem;
@@ -1139,7 +1139,7 @@ html[data-theme="light"] .site-header {
 }
 html[data-theme="light"] .brand-tamil { color: #7f4d00; }
 
-html[data-theme="light"] button:not(#talk):not(.strong):not(#open-notebook):not(#begin):not(.stereo-pill):not(.quiet):not(.filter-chip):not(.send-btn) {
+html[data-theme="light"] button:not(#talk):not(.strong):not(#begin):not(.stereo-pill):not(.quiet):not(.filter-chip):not(.send-btn) {
   background: rgba(255, 253, 248, 0.94);
   border-color: rgba(24, 48, 92, 0.2);
   color: #13213c;
@@ -1272,7 +1272,7 @@ html[data-theme="light"] .helper {
 
 @media (hover: hover) and (pointer: fine) {
 
-  html[data-theme="light"] button:not(#talk):not(.stereo-pill):not(.quiet):not(.filter-chip):not(.strong):not(#open-notebook):not(#begin):not(.send-btn):hover {
+  html[data-theme="light"] button:not(#talk):not(.stereo-pill):not(.quiet):not(.filter-chip):not(.strong):not(#begin):not(.send-btn):hover {
     background: #fff4d6;
     border-color: #c98212;
     color: #101d36;
@@ -1318,7 +1318,7 @@ html[data-look="plain"] :is(body, .site-header, .workspace, .work-paper, .desk-c
 html[data-look="plain"] :is(.workspace, .work-paper, .tool-rail, #more details, .feature-map, .feature-group, .bar, button, input, select, textarea, .feature-links a) {
   border: 2px solid #000 !important;
 }
-html[data-look="plain"] :is(#open-notebook, #begin, #talk, .work-paper .send-btn, #reply .lit) {
+html[data-look="plain"] :is(.starts .strong, #begin, #talk, .work-paper .send-btn, #reply .lit) {
   background: #000 !important;
   color: #fff !important;
   border-color: #000 !important;

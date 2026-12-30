@@ -205,7 +205,7 @@
     }
     if (!placeOf[id]) { // a link to one control, such as "Hear a graph"
       const control = $(id);
-      if (control) showPlace(placeWith(control));
+      if (control) { showPlace(placeWith(control)); openFolds(control); }
       if (control && focus) {
         control.focus({ preventScroll: true, focusVisible: true });
         control.scrollIntoView({ block: "center", behavior: "instant" });
@@ -215,7 +215,7 @@
     showPlace(placeOf[id]);
     if (!focus) return;
     if (id === "teachers") $("teachers").open = true;
-    const target = { home: $("open-notebook"), teachers: $("teachers").querySelector("summary") }[id] ?? $(id);
+    const target = { home: $("example").hidden ? $("open-notebook") : $("example"), teachers: $("teachers").querySelector("summary") }[id] ?? $(id);
     target.focus({ preventScroll: true });
     scrollTo({ top: 0, behavior: "instant" });
   }

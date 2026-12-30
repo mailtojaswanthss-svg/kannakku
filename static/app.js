@@ -14,6 +14,7 @@ const FRESH = 7000; // while nobody talks, record from the start again. Or a stu
 const ROUNDS = 4; // after this many times, it stops listening
 const MISSES = 3; // after this many turns that we can't understand, it stops. It may be hearing a TV
 const MOST_REMEMBERED = 50; // questions, and slips in one question. The same as in progress.py
+const POINTS_TO_A_LINE = ["add", "edit", "check", "undo", "no", "repeat", "read_line", "read_all"]; // the replies that can say "check line 2". After any other reply, such as "I can't give the answer", "Why?" would be about something else
 const MOST_WORK = 20; // finished questions in one day. The same as in homework.py
 const TAMIL = "ta-IN";
 const ENGLISH = "en-IN";
@@ -24,8 +25,9 @@ const $ = (id) => document.getElementById(id);
 const smallScreen = matchMedia("(max-width: 60rem)");
 // spoken: how each equation is read out, for screen readers. reply: the last thing Kannakku said
 // progress: the kinds of slip in each question, oldest first
+// action: what the last reply was about, as the server names it
 // homework: the lines of each question they finished today, for the teacher
-let { notebook, spoken, reply, language, voice, look, handsFree, slow, progress, homework } = readSaved();
+let { notebook, spoken, reply, action, language, voice, look, handsFree, slow, progress, homework } = readSaved();
 let state = "ready"; // ready, starting, listening, thinking or speaking
 let recorder;
 let micRequest = null;
@@ -59,6 +61,7 @@ function readSaved() {
     notebook: emptyNotebook(),
     spoken: {},
     reply: [],
+    action: "",
     // the first Indian language that we have, even when the phone is set to English first
     language: navigator.languages.map((name) => `${name.slice(0, 2).replace("or", "od")}-IN`).find((name) => name !== ENGLISH && LANGUAGES.includes(name)) ?? ENGLISH,
     voice: "kannakku",
@@ -77,7 +80,7 @@ function readSaved() {
 
 function save() {
   try {
-    localStorage.setItem("kannakku", JSON.stringify({ notebook, spoken, reply, language, voice, look, handsFree, slow, progress, homework }));
+    localStorage.setItem("kannakku", JSON.stringify({ notebook, spoken, reply, action, language, voice, look, handsFree, slow, progress, homework }));
   } catch {
     // Storage is blocked or full. The notebook still works until the page is closed.
   }
@@ -136,6 +139,12 @@ $("lines").before(wordProblem);
 
 const isWaiting = () => notebook.lines.length === 0 && Boolean(notebook.story || notebook.example); // a word problem or a lesson, and no line yet
 
+// Opens every folded part around a control, so a link or a voice command never points at something that is hidden.
+function openFolds(control) {
+  const inside = control.matches("summary") ? control.parentElement.parentElement : control;
+  for (let fold = inside.closest("details"); fold; fold = fold.parentElement.closest("details")) fold.open = true;
+}
+
 // One place shows at a time: "home", "notebook", "teachers" or "tools". landing.css hides the others.
 function showPlace(place) {
   if (document.body.dataset.place === place) return;
@@ -156,7 +165,8 @@ function showNotebook() {
   if (isWaiting()) field.show([]); // the floor shows "2x + 5" on the first page, and that could be the answer
   document.body.dataset.mode = isEmpty ? "story" : "notebook";
   if (isEmpty && $("notebook").contains(document.activeElement)) $("talk").focus({ preventScroll: true }); // that button is about to go away
-  $("example").hidden = $("dark-demo").hidden = !isEmpty; // the example would write in the student's own notebook
+  $("example").hidden = $("example-note").hidden = $("dark-demo").hidden = !isEmpty; // the example would write in the student's own notebook
+  $("open-notebook").classList.toggle("strong", !isEmpty); // one main button: the example for a new person, their own notebook for the others
   $("notebook").hidden = isEmpty;
   $("lines").replaceChildren(...notebook.lines.map(showLine));
   wordProblem.textContent = notebook.story ?? "";
@@ -165,7 +175,7 @@ function showNotebook() {
   $("typed").placeholder = notebook.story ? "" : "2x + 5 = 15"; // an example must not be the answer to the story
   const options = notebook.pending?.options ?? [];
   const isSure = notebook.pending && !options.length && (notebook.pending.confirm || notebook.pending.replace_id === null); // "start a new question?"
-  const slipped = !notebook.pending && notebook.lines.at(-1)?.status === "check"; // "Why?" is right there when they need it
+  const slipped = !notebook.pending && notebook.lines.at(-1)?.status === "check" && POINTS_TO_A_LINE.includes(action); // "Why?" is right there when they need it
   const buttons = notebook.explain ? [choice("no", words("no"))]
     : notebook.example ? ["next", "no"].map((name) => choice(name, words(name)))
     : isSure ? ["yes", "no"].map((name) => choice(name, words(name)))
@@ -404,6 +414,7 @@ function useNotebook(answer) {
   if (["new", "practice", "undo"].includes(answer.action) || notebook.lines.length <= 1 && ["add", "edit"].includes(answer.action)) {
     recentTurns = [];
   }
+  action = answer.action;
   recentTurns = [...recentTurns, {action: answer.action, lesson: topic}].slice(-4);
   reply = answer.say;
   const allChanged = notebook.lines.filter((line) => before.get(line.id) !== nameOf(line.meaning)); // more than one when they said all their steps
@@ -773,6 +784,7 @@ async function usePhoto(answer) {
   choices = answer.questions;
   choosing = choices.length > 0;
   reply = answer.say;
+  action = "";
   showNotebook();
   goToReply();
   $("talk").focus({ preventScroll: true });
@@ -859,6 +871,20 @@ $("demo-tamil").addEventListener("play", () => {
   stopGuide();
   stopVoice();
 });
+
+// The same recording from the home page. The button turns into "Stop" while it plays.
+$("hear-tamil").addEventListener("click", () => {
+  if (!$("demo-tamil").paused) return $("demo-tamil").pause();
+  $("demo-tamil").play().catch((error) => error.name !== "AbortError" && tellWords("service"));
+});
+for (const change of ["play", "pause", "ended"]) {
+  $("demo-tamil").addEventListener(change, () => {
+    const button = $("hear-tamil");
+    button.dataset.words = $("demo-tamil").paused ? "hearTamil" : "stop";
+    button.textContent = words(button.dataset.words);
+    button.setAttribute("aria-label", button.textContent);
+  });
+}
 
 $("typing").addEventListener("submit", (event) => {
   event.preventDefault();
