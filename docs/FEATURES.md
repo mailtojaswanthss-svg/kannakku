@@ -45,7 +45,7 @@ The short version is in the [README](../README.md).
   In Tamil: "ஒரு எண்ணோட 2 மடங்குல 5 கூட்டினா 15 வருது" ([`tamil_stories.py`](../kannakku/tamil_stories.py)). Stories about prices and shapes work in English only.
 - **Lets you hear a graph.** New, in English and Tamil. "Play the graph of x squared" plays it from left to right. The tone is higher where the graph is higher, it shakes below the x line, and a tick is the y line.
   Then it says the shape, the slope or the lowest point, and where it crosses. "Play the graph" plays your own question, and keeps the crossing point to itself until you have found it. With two equations, you hear both lines, and then the two together. There is a small drawing too, for a student who sees a little, and a line moves over it together with the tone.
-- **Ends a question properly.** "Put it back in the question. When x is 7, both sides are 38. Well done! This question is finished." Then "next question" gives you another one of the same kind. "Am I done?" works at any time.
+- **Ends a question properly.** "When x is 7, both sides are 38. Well done!" Then "next question" gives you another one of the same kind. "Am I done?" works at any time.
 - **Keeps today's homework page.** Every question that you finish stays in your browser until the end of the day. "Read my homework" reads the page, and "Send to teacher" sends all of it, with your steps.
 - **Gives practice questions.** If you made a slip, the next question practises that slip. "Too hard" gives you an easier one.
   "Give me a fraction question" and "give me a division question" work too.
