@@ -140,7 +140,7 @@ flowchart TD
     B --> C{Is it an equation?}
     C -->|one meaning| D[Code checks the step]
     C -->|two meanings| E[Ask which one]
-    C -->|no| F[Command: read, edit, undo]
+    C -->|a command| F[Command: read, edit, undo]
     C -->|everyday talk| G[Sarvam 105B suggests what you mean]
     G --> I[Code checks it, and you say yes to a change]
     I --> H
