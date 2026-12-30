@@ -175,7 +175,8 @@ def test_the_homework_page_in_tamil():
         return app.test_client().post("/api/turn", data=sent).get_json()
     book = says("x square equals 49", empty())["notebook"]
     done = says("x equals 7 அல்லது minus 7", book)
-    assert done["say"][-1]["language"] == TAMIL and "ஹோம்வொர்க்" in done["say"][-1]["text"]
+    helped = says("help", done["notebook"])
+    assert helped["say"][-1]["language"] == TAMIL and "ஹோம்வொர்க்" in helped["say"][-1]["text"]
     page = says("என் homework-ஐ படிங்க.", empty())
     assert page["action"] == "homework" and all(part["language"] == TAMIL for part in page["say"])
 

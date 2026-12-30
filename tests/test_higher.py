@@ -17,7 +17,7 @@ from kannakku.replies import TAMIL
 from kannakku.tamil_words import SENTENCES
 from tests.test_notebook import Session
 
-END = "Well done! This question is finished. For another one, say, next question."
+END = "Well done! For another one, say, next question."
 
 
 @pytest.mark.parametrize("said,line", [
@@ -112,18 +112,18 @@ def test_every_kind_has_an_ending_and_a_next_question(lines, proof):
 
 def test_the_simple_questions_have_the_same_ending():
     s = Session("5x + 3 = 2x + 24", "3x = 21")
-    assert s.hear("x = 7").endswith(f"Put it back in the question. When x is 7, both sides are 38. {END}")
+    assert s.hear("x = 7").endswith(f"When x is 7, both sides are 38. {END}")
     s.hear("next")
     assert s.reply["action"] == "practice" and len(s.lines) == 1
 
 
 def test_half_of_the_answers_is_not_the_end():
     s = Session("x^2 = 49")
-    assert "There is another one." in s.hear("x = 7") and "finished" in s.hear("x = -7")
+    assert "There is another one." in s.hear("x = 7") and "Well done!" in s.hear("x = -7")
 
 
 def test_a_wrong_second_answer_is_not_the_end():
-    assert "finished" not in Session("x^2 = 49", "x = 7").hear("x = 8")
+    assert "Well done!" not in Session("x^2 = 49", "x = 7").hear("x = 8")
 
 
 def test_it_never_gives_the_answer():

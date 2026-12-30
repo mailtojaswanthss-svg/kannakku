@@ -293,5 +293,5 @@ def test_a_practice_sum_from_start_to_finish(monkeypatch):
     assert s.hear("80 by 4 equals 20").endswith("Both sides are equal.")
     assert s.hear("x equals 24").endswith("Check line 3.")
     assert s.hear("why") == "Line 3. The x part is fine. Work out the plain number again."
-    assert "finished" in s.hear("Edit line 3. x equals 21")
-    assert "finished" not in s.hear("4 into 21 equals 84")
+    assert "Well done!" in s.hear("Edit line 3. x equals 21")
+    assert "Well done!" not in s.hear("4 into 21 equals 84")

@@ -28,7 +28,7 @@ ASK_WHY = "To hear where to look, say, why."
 ASK_EXAMPLE = "To hear an example, say, I'm stuck."
 NOT_AN_EQUATION = "I didn't get that. Say an equation, like, 2 x plus 5 equals 15. Or say, help."
 WHAT_IS_X = "x is a number we don't know yet. Your steps help you find it."  # English in every language, until a speaker writes the others
-WELL_DONE = "Well done! This question is finished."
+WELL_DONE = "Well done!"
 NEXT_ONE = "For another one, say, next question."  # always a hint, so the page says it once in a visit
 MADE_BY_US = ""  # what we "heard" for a practice question
 PLAYED = ["2x+5=15", "2x=20"]  # the two lines of "Play an example". They are also in static/story.js
@@ -723,7 +723,7 @@ class _Turn:
             return self.tell("finished")
         question = next(line["meaning"] for line in lines if has_x(line["meaning"]))
         if worth := side_at_answer(question):  # put the answer back, so they know that it fits, and not only that we say so
-            self.maths(f"Put it back in the question. When x is {say_value(worth[0])}, both sides are {say_value(worth[1])}.", "centre")
+            self.maths(f"When x is {say_value(worth[0])}, both sides are {say_value(worth[1])}.", "centre")
         self.maths(WELL_DONE, "centre")
         self.hint(NEXT_ONE)
 

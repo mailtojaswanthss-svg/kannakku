@@ -6,7 +6,7 @@ import pytest
 
 from app import app
 from kannakku.homework import HAND_IN, NOTHING_YET, ON_THE_PAGE, asks
-from kannakku.notebook import empty
+from kannakku.notebook import NEXT_ONE, empty
 
 
 def turn(text, notebook=None, homework=(), language="en-IN"):
@@ -30,7 +30,9 @@ def finish(*lines):
 def test_a_finished_question_goes_on_the_page(lines):
     assert finish(lines[0])["finished"] is False
     done = finish(*lines)
-    assert done["finished"] is True and done["say"][-1]["text"] == ON_THE_PAGE and done["say"][-1]["hint"]
+    assert done["finished"] is True and done["say"][-1]["text"] == NEXT_ONE and ON_THE_PAGE not in words(done)
+    helped = turn("help", done["notebook"])["say"][-1]
+    assert helped["text"] == ON_THE_PAGE and helped["hint"]
     assert turn("read all", done["notebook"])["finished"] is False
 
 

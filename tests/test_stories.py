@@ -44,7 +44,7 @@ def test_only_the_first_story_is_read_again_and_the_advice_comes_once():
         return {AGAIN if part["hint"] == AGAIN else part["text"] for part in say if part.get("hint")}, " ".join(part["text"] for part in say if not part.get("hint"))
     one, two = end("five more than twice a number is 15", "2x + 5 = 15", "x = 5"), end("three times a number is 27", "3x = 27", "x = 9")
     assert one[0] == two[0] == {AGAIN, NEXT_ONE} and "number is" not in one[1] + two[1]
-    assert one[1].endswith("When x is 5, both sides are 15. Well done! This question is finished.")
+    assert one[1].endswith("When x is 5, both sides are 15. Well done!")
 
 
 def test_the_example_is_not_one_of_our_questions():
@@ -60,7 +60,7 @@ def test_a_story_from_start_to_end():
     assert FITS in s.hear("2x + 5 = 15") and s.lines == ["2x+5=15"]
     s.hear("2x = 10")
     said = s.hear("x = 5")
-    assert AGAIN in said and "Five more than twice" in said and "This question is finished" in said
+    assert AGAIN in said and "Five more than twice" in said and "Well done!" in said
     assert "Here is a question. " + QUESTIONS[0] in s.hear("next question") and not s.lines
     assert FITS in Session("7 less than a number is 13").hear("n - 7 = 13")
 

@@ -102,7 +102,7 @@ def _with_homework(answer: dict, language: str) -> dict:
     """Tell the page when a question is finished, so it keeps it for the teacher. The page says each tip once in a visit."""
     finished = answer["action"] in ("add", "edit") and homework.is_finished(answer["notebook"])
     tips = []
-    if finished:
+    if answer["say"] and answer["say"][0]["text"] in (reply("help_done", language), higher.OVER, SENTENCES[higher.OVER]):  # "help" after a finished question. Not at the end of every question. "Read my homework" always works
         tips.append(homework.ON_THE_PAGE)
     if answer["action"] == "help" and not answer["notebook"]["lines"] and answer["say"][-1]["text"] not in (higher.MENU, SENTENCES[higher.MENU]):
         tips.append(higher.MORE_MATHS)

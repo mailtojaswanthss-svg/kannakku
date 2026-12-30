@@ -22,7 +22,7 @@ SENTENCES = {
     notebook.ASK_EXAMPLE: _STUCK,
     notebook.NOT_AN_EQUATION: REPLIES["unclear"][1],
     notebook.WHAT_IS_X: "x-ங்கிறது, நமக்கு இன்னும் தெரியாத ஒரு நம்பர். உங்க ஸ்டெப் தான் அதை கண்டுபிடிக்க உதவும்.",
-    notebook.WELL_DONE: "நல்லா பண்ணீங்க! இந்த கணக்கு முடிஞ்சது.",
+    notebook.WELL_DONE: "நல்லா பண்ணீங்க!",
     notebook.NEXT_ONE: "இன்னொண்ணு வேணும்னா, அடுத்த கணக்குன்னு சொல்லுங்க.",
     higher.SAY_ANSWER: "இப்போ உங்க முதல் ஸ்டெப்பை சொல்லுங்க. இல்லன்னா, விடையை சொல்லுங்க.",
     "Now say the second equation.": "இப்போ ரெண்டாவது ஈக்குவேஷனை சொல்லுங்க.",
@@ -185,12 +185,9 @@ SENTENCES |= {english: tamil for (_, english), tamil in zip(WORDS, MEANINGS, str
 
 # Sentences with numbers in them. {names} are kept, and numbers inside them are said in Tamil
 PATTERNS = [(re.compile(english), tamil) for english, tamil in (
-    (r"Put it back in line 1\.(?P<rest>.*)", "அதை லைன் 1-ல போட்டு பாக்கலாம்.{rest}"),
-    (r"Put each answer back in line 1\.(?P<rest>.*)", "ஒவ்வொரு விடையையும் லைன் 1-ல போட்டு பாக்கலாம்.{rest}"),
-    (r"Put it back in the question\.(?P<rest>.*)", "அதை கணக்குல போட்டு பாக்கலாம்.{rest}"),
     (r"When (?P<x>\w+) is (?P<a>[^,]+), both sides are (?P<b>[^.]+(?:\.\d+)?)\.(?P<rest>.*)", "{x}-க்கு பதிலா {a} போட்டா, ரெண்டு பக்கமும் {b}.{rest}"),
-    (r"Put them back\. When (?P<x>\w+) is (?P<a>.+?) and (?P<y>\w+) is (?P<b>.+?), both sides of equation 1 are (?P<c>.+?), and both sides of equation 2 are (?P<d>.+)\.",
-     "ரெண்டையும் போட்டு பாக்கலாம். {x}-க்கு பதிலா {a}, {y}-க்கு பதிலா {b} போட்டா, முதல் ஈக்குவேஷன்ல ரெண்டு பக்கமும் {c}, ரெண்டாவது ஈக்குவேஷன்ல ரெண்டு பக்கமும் {d}."),
+    (r"When (?P<x>\w+) is (?P<a>.+?) and (?P<y>\w+) is (?P<b>.+?), both sides of equation 1 are (?P<c>.+?), and both sides of equation 2 are (?P<d>.+)\.",
+     "{x}-க்கு பதிலா {a}, {y}-க்கு பதிலா {b} போட்டா, முதல் ஈக்குவேஷன்ல ரெண்டு பக்கமும் {c}, ரெண்டாவது ஈக்குவேஷன்ல ரெண்டு பக்கமும் {d}."),
     (r"So every number that is greater than or equal to (?P<a>.+) fits\.", "அதனால, {a}, அதை விட பெரிய எல்லா நம்பரும் பொருந்தும்."),
     (r"So every number that is less than or equal to (?P<a>.+) fits\.", "அதனால, {a}, அதை விட சின்ன எல்லா நம்பரும் பொருந்தும்."),
     (r"So every number that is greater than (?P<a>.+) fits\.", "அதனால, {a}-ஐ விட பெரிய எல்லா நம்பரும் பொருந்தும்."),

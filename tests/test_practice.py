@@ -58,7 +58,7 @@ def test_a_whole_practice_round(monkeypatch):
     s.hear("3x = 23")
     assert "sign" in s.hear("why")
     s.hear("edit line 2. 3x = 15")
-    assert s.hear("x = 5").endswith("When x is 5, both sides are 19. Well done! This question is finished. For another one, say, next question.")
+    assert s.hear("x = 5").endswith("When x is 5, both sides are 19. Well done! For another one, say, next question.")
     # The slip was mended, but we remember it, and practise that kind again
     assert s.hear("another question").startswith("Here is a question to practise that slip. Line 1. 5 x plus 2")
     assert kinds == ["move", "move"]
@@ -75,7 +75,7 @@ def test_an_unfinished_question_comes_back_with_undo():
 def test_finished_means_x_alone_with_a_worked_out_number(monkeypatch, last, finished):
     monkeypatch.setattr("kannakku.practice.make", lambda kind: {"left": "2x+5", "right": "15"})
     s = Session("give me a question")
-    assert ("finished" in s.hear(last)) == finished
+    assert ("Well done!" in s.hear(last)) == finished
 
 
 # ---- why

@@ -392,14 +392,14 @@ class _Higher(_Turn):
             letter, left = next(iter(letters_in(question))), value_of(tree_of(question["left"]))
             checks = [f"When {letter} is {say_value(value)}, both sides are {say_value(left.subs(dict.fromkeys(left.free_symbols, value)).expand())}."
                       for value in solutions(question)]
-            self.maths(" ".join([f"Put {'it' if len(checks) == 1 else 'each answer'} back in line 1.", *checks]), "centre")
+            self.maths(" ".join(checks), "centre")
         elif kind == "two_letters":
             point = {letter: values[0] for letter, values in now["answers"].items()}
             sides = []
             for number, line in enumerate(now["given"], 1):
                 left = value_of(tree_of(line["left"]))
                 sides.append(f"both sides of equation {number} are {say_value(left.subs({one: point[str(one)] for one in left.free_symbols}))}")
-            self.maths(f"Put them back. When {' and '.join(f'{letter} is {say_value(value)}' for letter, value in sorted(point.items()))}, {', and '.join(sides)}.", "centre")
+            self.maths(f"When {' and '.join(f'{letter} is {say_value(value)}' for letter, value in sorted(point.items()))}, {', and '.join(sides)}.", "centre")
         elif kind == "inequality":
             letter, sign, end = _boundary(question)
             self.maths(f"So every number that {SIGNS[sign]} {say_value(end)} fits.", "centre")
